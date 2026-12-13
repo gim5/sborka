@@ -71,7 +71,7 @@
   margin: 0;
 }
 
-@media (max-width: 440px) {
+@media (max-width: 560px) {
   .header {
     height: auto;
     flex-wrap: wrap;
@@ -83,6 +83,10 @@
     flex: 1 0 100%;
     flex-wrap: wrap;
   }
+}
+
+@media (max-width: 410px) {
+  .header nav a { padding-inline: 5px; }
 }
 
 .preparation-table {
