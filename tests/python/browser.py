@@ -96,7 +96,7 @@ for width in [1280, 360]:
     assert not p.locator('.portal[href="#/train/python"]').count()
     p.locator('header a[data-nav="python"]').press("Enter")
     p.wait_for_selector("#python-course progress")
-    assert p.locator("#python-course .portal").count() == 14
+    assert p.locator("#python-course .portal").count() == 24
     p.locator("#python-course a.portal").nth(7).press("Enter")
     p.wait_for_selector("section")
     p.go_back()
@@ -156,6 +156,41 @@ for trainer, selector in [
 ]:
     p.goto(url + "#/train/" + trainer, wait_until="commit")
     p.wait_for_selector(selector)
+# Extended course, independent drafts and trace predictions.
+p.goto(url + "#/train/python")
+p.wait_for_selector("#python-course progress")
+click("path:short")
+assert p.locator("#python-course .portal").count() == 14
+click("path:full")
+click("notes")
+assert p.locator("dialog article").count() == 24
+p.keyboard.press("Escape")
+goto("15/learn")
+for _ in range(3):
+    click("move:1")
+assert "достигнута" in p.inner_text(".display")
+goto("04/steps")
+click("first")
+p.fill("[data-trace]", "9")
+p.locator('[data-action^="trace:"]').click()
+assert "Верно" in p.inner_text(".study")
+click("next")
+click("next")
+assert p.inner_text(".flow .chosen") == "Нет"
+goto("19/notes")
+p.fill("#plan", "План решения")
+p.reload()
+assert p.input_value("#plan") == "План решения"
+click("sheet")
+assert p.locator("dialog article").count() == 1
+p.keyboard.press("Escape")
+goto("20/practice")
+click("task:4")
+submit(refs["20-practice-5"])
+goto("13/practice")
+click("task:3")
+submit("print(input()[0])", False)
+assert "Старшая цифра" in p.inner_text("#result")
 assert not errors, errors
 print("Browser checks passed")
 browser.close()

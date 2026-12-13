@@ -6,7 +6,7 @@ from build import generate
 
 assert generate() == (root / "lessons.js").read_text(encoding="utf-8")
 
-assert set(lessons) == {f"{n:02}" for n in range(1, 15)}
+assert set(lessons) == {f"{n:02}" for n in range(1, 25)}
 ids = set()
 cases = 0
 programs = {}
@@ -74,6 +74,7 @@ rejects("12-check-3", "    x = int(input())", "")
 rejects("13-practice-3", "while n > 0", "while n % 10 != 0")
 rejects("08-practice-3", " and i % 5 != 0", "")
 
+assert any(x[0] != y for x, y in programs["13-practice-4"].items())
 # Independently specified cases from the brief.
 fixtures = [
     [("4", "7"), ("-3", "0")],
@@ -102,5 +103,24 @@ for v, outs in [("A", ["3", "14", "2", "-2"]), ("B", ["3", "15", "2", "-2"])]:
     assert [t["tests"][0][1] for t in lessons["14"][v]] == outs
     assert lessons["14"][v][3]["tests"][1][1] == "NO"
 print(
-    f"{len(lessons)} lessons, {len(ids)} tasks, {len(programs)} programs, {cases} cases, 7 mutants rejected"
+    f"{len(lessons)} lessons, {len(ids)} tasks, {len(programs)} programs, {cases} cases, 8 mutants rejected"
 )
+
+# Independent expected values for the extended route and optional projects.
+for key, data, expected in [
+    ("17-check-3", "3\n5", "6 11"),
+    ("18-check-3", "0\n7", "07\n7"),
+    ("19-check-3", "3\n5", "25"),
+    ("19-practice-5", "3\n5", "8 990"),
+    ("20-check-3", "3661", "1 1"),
+    ("20-practice-5", "86399", "0 0 0"),
+    ("21-check-3", "1\n1", "False"),
+    ("06-practice-5", "61", "150"),
+    ("22-check-3", "4", "4\n2\n0"),
+    ("23-check-3", "5", "-3"),
+    ("24-check-3", "3", "123\n123\n123"),
+    ("24-practice-5", "2\n4", "X--X\nX--X"),
+    ("13-practice-5", "300102", "YES"),
+    ("13-practice-4", "391", "9"),
+]:
+    assert programs[key][data] == expected, key

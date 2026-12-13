@@ -1,3 +1,5 @@
+import { routeIds, modules, titles, guide, templates } from './guide.js';
+import { experiment, diagram, traceTable } from './lab.js';
 import { lessons } from './lessons.js';
 import { execute } from './runner.js';
 import { judge } from './judge.js';
@@ -9,10 +11,15 @@ document.head.append(css);
 
 const base = '#/train/python',
   key = 'sborka.python.v1';
-const tabs = { learn: 'Разбор', steps: 'По шагам', practice: 'Практика', check: 'Проверка' };
-const finalTabs = { learn: 'Выбор алгоритма', practice: 'Практикум', check: 'Итоги' };
-const groups = { '01': 'Первые программы', '04': 'Условия', '07': 'Повторения', 10: 'Обработка данных' };
-const all = Object.values(lessons).sort((a, b) => a.id.localeCompare(b.id));
+const tabs = {
+  learn: 'Исследуем',
+  steps: 'По шагам',
+  notes: 'В тетрадь',
+  practice: 'Практика',
+  check: 'Проверка',
+};
+const finalTabs = { learn: 'Выбор алгоритма', notes: 'План решения', practice: 'Практикум', check: 'Итоги' };
+const full = routeIds.map((id) => ({ ...lessons[id], title: titles[id] || lessons[id].title }));
 const pad = (n) => String(n).padStart(2, '0');
 const url = (id, tab = 'learn') => base + '/' + id + '/' + tab;
 const esc = (x) =>
@@ -65,11 +72,34 @@ function save() {
         : 'Прогресс хранится только в этом браузере.';
 }
 function summary(l) {
-  return `<div class="note"><h3>В тетрадь</h3><p>${esc(l.note)}</p>${pre(l.sample)}<p>Частая ошибка. ${esc(l.mistake)}</p></div>`;
+  const [terms, idea] = guide[l.id];
+  return `<div class="note"><h3>В тетрадь</h3><div class="row">${terms
+    .split(' / ')
+    .map((t) => '<b>' + esc(t) + '</b>')
+    .join('')}</div>
+ <p>${esc(idea)}</p>${l.note ? '<p>' + esc(l.note) + '</p>' : ''}
+ ${l.sample && l.id !== '04' ? pre(l.sample) : ''}${templates[l.id] ? pre(templates[l.id]) : ''}
+ ${l.mistake ? '<p><strong>Частая ошибка</strong><br>' + esc(l.mistake) + '</p>' : ''}</div>`;
 }
 export function mount(root, route, arrow) {
   const [, , , id, part] = route.split('/');
-  const l = lessons[id]?.title ? lessons[id] : null;
+  const l = full.find((x) => x.id === id);
+  let all, number, groups, play;
+  function routePlan() {
+    all = db.short ? full.filter((x) => +x.id <= 14) : full;
+    if (l && !all.includes(l)) all = full;
+    number = (id) => pad(all.findIndex((x) => x.id === id) + 1);
+    groups =
+      all === full
+        ? modules
+        : {
+            '01': 'Алгоритмы и данные',
+            '02': 'Вычисления',
+            '04': 'Ветвление',
+            '07': 'Повторение',
+            10: 'Обработка данных',
+          };
+  }
   const final = id === '14';
   const labels = final ? finalTabs : tabs;
   const tab = Object.hasOwn(labels, part) ? part : 'learn';
@@ -83,7 +113,7 @@ export function mount(root, route, arrow) {
       : solved(l.practice[2]) && l.check.every(solved);
   const status = (t) =>
     solved(t) ? (state(t).accepted === state(t).code ? 'Верно' : 'Ранее решено') : state(t).status || '';
-  const review = (n) => link(url(pad(n)), pad(n) + ' · ' + lessons[pad(n)].title);
+  const review = (n) => link(url(pad(n)), number(pad(n)) + '  ' + (titles[pad(n)] || lessons[pad(n)].title));
   function elapsed() {
     const seconds = Math.max(0, Math.floor((Date.now() - local.started) / 1000));
     return Math.floor(seconds / 60) + ' мин ' + pad(seconds % 60) + ' с';
@@ -94,11 +124,13 @@ export function mount(root, route, arrow) {
       }, 1000)
     : null;
   function map() {
-    const last = lessons[db.last],
-      total = all.filter(complete).length;
-    return `<h1>Python с нуля</h1><p>14 занятий. От первой команды до самостоятельного решения задач</p>
-      <div class="row">${link(last ? url(last.id, db[last.id].tab) : url('01'), (last ? 'Продолжить · ' + last.title : 'Начать') + arrow, 'primary')}
-      <strong>Завершено ${total} из 14</strong><progress value="${total}" max="14" aria-label="Прогресс курса"></progress></div>
+    const last = all.find((x) => x.id === db.last);
+    const total = all.filter(complete).length;
+    return `<h1>Python. От алгоритма к программе</h1>
+      <div class="row">${btn('path:full', 'Полный курс (24)', selected(!db.short))}${btn('path:short', 'Краткий курс (14)', selected(db.short))}</div>
+      <p>${db.short ? 'Для тех, кто уже знаком с алгоритмами.' : 'Начни с команд робота и дойди до самостоятельной обработки данных.'} На каждое занятие отведено 45 минут.</p>
+      <div class="row">${link(last ? url(last.id, db[last.id].tab) : url(all[0].id), (last ? 'Продолжить — ' + last.title : 'Начать') + arrow, 'primary')}
+      <strong>Завершено ${total} из ${all.length}</strong><progress value="${total}" max="${all.length}" aria-label="Прогресс курса"></progress>${btn('notes', 'Весь конспект')}</div>
       <div class="row">${btn('guest', guest ? 'Выйти из гостевого режима' : 'Гостевой режим')}<span>${guest ? 'Черновики исчезнут при обновлении страницы.' : 'На общем компьютере включи перед началом.'}</span></div>
       <details><summary>Шпаргалка</summary>${
         all
@@ -109,7 +141,7 @@ export function mount(root, route, arrow) {
       ${all
         .map(
           (x) => `${groups[x.id] ? '<h2>' + groups[x.id] + '</h2>' : ''}
-      <a class="portal" href="${url(x.id, db[x.id]?.tab)}"><b>${x.id}</b><span><strong>${x.title}</strong><small>${x.goal}</small></span><em>${complete(x) ? 'Завершено' : db[x.id] ? 'Начато' : 'Не начато'}</em>${arrow}</a>`,
+      <a class="portal" href="${url(x.id, db[x.id]?.tab)}"><b>${number(x.id)}</b><span><strong>${x.title}</strong><small>${x.goal}</small>${db[x.id] ? '<small>' + [db[x.id].seen ? 'Разбор открыт' : '', db[x.id].conceptOK ? 'Понятие усвоено' : '', x.practice?.[2] && solved(x.practice[2]) ? 'Самостоятельная задача решена' : '', x.check?.every(solved) ? 'Проверка пройдена' : ''].filter(Boolean).join(' / ') + '</small>' : ''}</span><em>${complete(x) ? 'Завершено' : db[x.id] ? 'Начато' : 'Не начато'}</em>${arrow}</a>`,
         )
         .join('')}`;
   }
@@ -122,27 +154,94 @@ export function mount(root, route, arrow) {
     const keys = Object.keys(labels),
       next = keys[keys.indexOf(tab) + 1];
     let body;
-    if (final && tab !== 'practice') body = finalPage();
+    if (tab === 'notes')
+      body =
+        `<details open><summary>Запись для тетради</summary>${summary(l)}</details>` +
+        btn('print', 'Распечатать запись') +
+        `<h2>Закрой запись и проверь себя</h2>${concept()}<label>Свой пример и план решения<textarea id="plan" rows="4" placeholder="Что дано? Что нужно получить? Как проверить ответ?">${esc(local.plan)}</textarea></label>`;
+    else if (final && tab !== 'practice') body = finalPage() + (tab === 'check' ? concept() : '');
     else if (tab === 'learn' || tab === 'steps') body = example();
     else body = exercise();
-    const prev = lessons[pad(+id - 1)];
-    return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${id} · 45 минут</span><strong>${complete(l) ? 'Завершено' : ''}</strong>
-      ${!final ? btn('notes', 'Весь конспект') : ''}</div><h1>${l.title}</h1>
-      <p>${l.goal}</p>
+    const exam = {
+      15: 5,
+      16: 5,
+      21: 3,
+      '05': 3,
+      '04': 6,
+      '06': 6,
+      '08': 16,
+      '09': 16,
+      10: 16,
+      11: 16,
+      12: 16,
+      13: 16,
+      14: 16,
+    }[id];
+    if (exam && tab === 'check')
+      body += `<div class="row">${link('#/oge/sections/' + exam, 'Попробовать задание ОГЭ № ' + exam + arrow)}</div>`;
+    const prev = all[+number(id) - 2],
+      following = all[+number(id)];
+    return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${number(id)} / 45 минут</span><strong>${complete(l) ? 'Завершено' : ''}</strong>
+      ${btn('notes', 'Весь конспект')}${btn('sheet', 'Рабочий лист')}${btn('board', db.board ? 'Обычный вид' : 'Для проектора', selected(db.board))}</div><h1>${l.title}</h1>
+      <p>${l.goal}</p>${tab === 'learn' ? `<details><summary>Весь конспект для тетради</summary>${summary(l)}</details>` : ''}
       <div class="row tabs">${keys.map((k) => link(url(id, k), labels[k], selected(tab === k))).join('')}</div>
       ${final ? `<div class="row">${sets()}<span>Прошло <time id="elapsed">${elapsed()}</time></span>${btn('clock', 'Обнулить время')}</div>` : ''}
-      ${prev && tab === 'learn' && !final ? `<details><summary>Разминка · вспомни занятие ${prev.id}</summary>Предскажи вывод для ввода${pre(prev.examples[0].runs[0][0].rest || 'Без ввода')}${pre(prev.examples[0].code)}<details><summary>Сверить</summary>${pre(prev.examples[0].runs[0].at(-1).output || 'Нет вывода')}${review(prev.id)}</details></details>` : ''}
-      <section>${body}</section><div class="row">${next ? link(url(id, next), labels[next] + arrow, 'next') : final ? link(base, 'Карта курса') : link(url(pad(+id + 1)), 'Далее · ' + lessons[pad(+id + 1)].title + arrow, 'next')}</div>
-      <dialog><form method="dialog"><button>Закрыть</button></form>${all
-        .filter((x) => x.id !== '14')
-        .map((x) => '<h2>' + x.id + ' · ' + x.title + '</h2>' + summary(x))
-        .join('')}</dialog>`;
+      ${prev && tab === 'learn' && !final ? `<details><summary>Вспомни занятие ${number(prev.id)}</summary>Предскажи вывод для ввода${pre(prev.examples[0].runs[0][0].rest || 'Без ввода')}${pre(prev.examples[0].code)}<details><summary>Сверить</summary>${pre(prev.examples[0].runs[0].at(-1).output || 'Нет вывода')}${review(prev.id)}</details></details>` : ''}
+      <section>${body}</section><div class="row">${next ? link(url(id, next), labels[next] + arrow, 'next') : final ? link(base, 'Карта курса') : link(url(following.id), 'Далее — ' + following.title + arrow, 'next')}</div>
+      `;
+  }
+  function concept() {
+    const [, , prompt, a, b, correct, why] = guide[id];
+    return `<div class="concept"><h3>${esc(prompt)}</h3><div class="row">${[a, b].map((x, i) => btn('concept:' + i, esc(x), selected(local.choice === i))).join('')}</div><div role="status">${local.choice === undefined ? '' : (local.choice === correct ? 'Верно! ' : 'Проверь ещё раз. ') + esc(why)}</div></div>`;
+  }
+  function worksheet() {
+    const sample = final ? lessons['08'].examples[0] : l.examples[0];
+    const tasks = final ? l[variant].slice(0, 3) : [l.practice[2], l.check[2]];
+    const [terms, , question, a, b] = guide[id];
+    return `<dialog><form method="dialog"><button>Закрыть</button> ${btn('print', 'Печать или PDF', '', 'type="button"')}</form>
+      <article><h2>${number(id)} ${esc(l.title)} ${final ? (variant === 'A' ? '(А)' : '(Б)') : ''}</h2>
+      <p>Имя _______________________ Дата __________</p>
+      <h3>Сформулируй своими словами</h3><p>${esc(terms)}</p><div class="ruled"></div>
+      <h3>Выбери вариант и обоснуй</h3><p>${esc(question)}<br>А) ${esc(a)}<br>Б) ${esc(b)}</p>
+      <h3>Проследи выполнение</h3><p>${sample.runs[0][0].rest ? 'Входные данные по строкам — ' + esc(sample.runs[0][0].rest.split('\n').join(', ')) : 'Ввод не требуется'}. Запиши значения переменных и вывод.</p>${pre(sample.code)}<div class="ruled"></div>
+      <h3>Реши самостоятельно</h3>${tasks.map((t, i) => `<p>${i + 1}) ${esc(t.text)} ${esc(t.limits)}</p>`).join('')}
+      <p>Запиши план, проверь решение на двух примерах. Для одного из них выбери граничное значение.</p></article></dialog>`;
+  }
+  function notebook() {
+    return `<dialog><form method="dialog"><button>Закрыть</button> ${btn('print', 'Печать или PDF', '', 'type="button"')}</form>${all.map((x) => '<article><h2>' + number(x.id) + ' ' + esc(x.title) + '</h2>' + summary(x) + '</article>').join('')}</dialog>`;
+  }
+  function traceQuiz(index) {
+    const next = states[index + 1];
+    if (!next) return '<p>Сравни первую и последнюю строки таблицы. Объясни, откуда взялся результат.</p>';
+    const variable = Object.keys(next.variables).find(
+      (k) => next.variables[k] !== states[index].variables[k],
+    );
+    const decision = /Условие (истинно|ложно)/.test(next.msg);
+    const output = next.output.slice(states[index].output.length).trim();
+    if (!variable && !decision && !output)
+      return '<p>Какая строка выполнится следующей? Проверь кнопкой «Следующий шаг».</p>';
+    const key = 'trace-' + [local.example || 0, local.run || 0, index].join('-');
+    const label = variable
+      ? 'Значение ' + variable + ' после следующего шага (без кавычек)'
+      : decision
+        ? 'Результат следующего условия (да или нет)'
+        : 'Какой текст добавится к выводу?';
+    const value = variable
+      ? String(next.variables[variable])
+      : decision
+        ? /истинно/.test(next.msg)
+          ? 'да'
+          : 'нет'
+        : output;
+    const draft = local[key] || '';
+    const correct = decision ? draft.trim().toLowerCase() === value : draft.trim() === value;
+    return `<label>${esc(label)}<input data-trace="${key}" autocomplete="off" value="${esc(draft)}"></label>${btn('trace:' + key, 'Сверить прогноз')}<p role="status">${local.tested === key ? (correct ? 'Верно! Сделай шаг и сверь таблицу.' : draft.trim() ? 'Пока не совпадает. Проследи строку ' + next.line + ' с текущими значениями.' : 'Сначала введи прогноз.') : ''}</p>`;
   }
   function example() {
     if (tab === 'learn') local.seen = true;
     ex = l.examples[local.example || 0];
     states = ex.runs[local.run || 0];
-    const index = local[tab + 'Step'] || 0,
+    const index = Math.min(local[tab + 'Step'] || 0, states.length - 1),
       s = states[index],
       before = states[index - 1],
       end = states.length - 1;
@@ -180,7 +279,7 @@ export function mount(root, route, arrow) {
             btn('pick:' + i, i + 1, selected(marked.includes(i)), `aria-pressed="${!!marked.includes(i)}"`),
           ).join('')
         : '';
-    return `<div class="row">${l.examples.map((e, i) => btn('example:' + i, e.title, selected(ex === e))).join('')}</div>
+    return `${tab === 'learn' ? experiment(id, local) + '<h2>Проверь на Python</h2>' : '<p>' + esc(guide[id][1]) + '</p>'}<div class="row">${l.examples.map((e, i) => btn('example:' + i, e.title, selected(ex === e))).join('')}</div>
       <p>${ex.intro}</p>${visual}<div class="row">Ввод ${id === '05' ? input : ex.runs.map((r, i) => btn('run:' + i, esc(r[0].rest || 'Не нужен'), selected(states === r))).join('')}</div>
       ${tab === 'learn' ? `<label>Что появится в выводе? Можно записать догадку<textarea id="guess" rows="2">${esc(local['guess' + ex.title + input])}</textarea></label><div class="row">${choices}</div>${choices && index === end ? '<p>' + (Array.from({ length: +input }, (_, i) => marked.includes(i) === ((i + 1) % (id === '08' ? 3 : 2) === 0)).every(Boolean) ? 'Верно, отмечены все подходящие числа.' : 'Сверь отмеченные числа с теми, на которых меняется k.') + '</p>' : ''}` : ''}
       <div class="grid trace"><pre class="source">${lines}</pre><div>
@@ -189,15 +288,15 @@ export function mount(root, route, arrow) {
         Object.entries(s.variables)
           .map(
             ([k, v]) =>
-              `<code class="${before?.variables[k] !== v ? 'changed' : ''}">${k} = ${esc(v)}</code>`,
+              `<code class="${before?.variables[k] !== v ? 'changed' : ''}">${k} = ${esc(JSON.stringify(v))}</code>`,
           )
           .join('') || 'Пока не заданы'
       }</div>
       <strong>Вывод</strong>${pre(s.output || '—')}</div></div>
-      <div class="row">${tab === 'learn' ? btn('step:' + end, 'Запустить', 'primary') + link(url(id, 'steps'), 'По шагам') : btn('first', 'Сначала') + btn('prev', 'Шаг назад', '', disabled(!index)) + btn('next', 'Следующий шаг', 'primary', disabled(index === end)) + btn('end', 'К концу')}</div>
-      <div role="status">${s.line ? 'Строка ' + s.line + (s.lap ? ' · Проход ' + s.lap : '') + ' · ' + esc(s.msg) : 'Начало. Ни одна строка ещё не выполнена.'}</div>
+      <div class="row">${tab === 'learn' ? btn('step:' + end, 'Запустить', 'primary') + link(url(id, 'steps'), 'По шагам') : btn('first', 'Сначала') + btn('prev', 'Шаг назад', '', disabled(!index)) + btn('next', 'Следующий шаг', 'primary', disabled(index === end)) + btn('end', 'К концу') + btn('auto', play ? 'Пауза' : 'Автопоказ', '', disabled(index === end))}</div>
+      <div role="status">${s.line ? 'Строка ' + s.line + (s.lap ? ' — Проход ' + s.lap : '') + ' — ' + esc(s.msg) : 'Начало. Ни одна строка ещё не выполнена.'}</div>
       ${index === end ? '<p>' + ex.why + '</p>' + btn('replay', 'Разобрать с начала') + (l.examples[(local.example || 0) + 1] ? btn('example:' + ((local.example || 0) + 1), 'Следующий опыт') : '') : ''}
-      ${table}${summary(l)}`;
+      ${tab === 'steps' ? `<div class="study"><div><h3>Схема алгоритма</h3>${diagram(ex.code, s, esc)}</div><div>${traceTable(states, index, esc)}${traceQuiz(index)}</div></div>${table}${summary(l)}` : ''}`;
   }
   function sets() {
     return ['A', 'B']
@@ -206,9 +305,9 @@ export function mount(root, route, arrow) {
   }
   function finalPage() {
     if (tab === 'learn')
-      return `<h2>Подбери способ · 5 минут</h2>${['Числа от 1 до N', 'Сначала длина, затем температуры', 'Измерения до нуля', 'Сумма цифр'].map((text, i) => `<label>${text}<select data-match="${i}"><option value="">Выбери действие</option>${[2, 0, 3, 1].map((j) => `<option value="${j}" ${local['m' + i] === String(j) ? 'selected' : ''}>${['Перебрать диапазон', 'Прочитать N значений', 'Читать до признака окончания', 'Удалять цифры по одной'][j]}</option>`).join('')}</select>${local['m' + i] ? (local['m' + i] === String(i) ? 'Верно' : 'Попробуй ещё') : ''}</label>`).join('')}`;
+      return `<h2>Подбери способ — 5 минут</h2>${['Числа от 1 до N', 'Сначала длина, затем температуры', 'Измерения до нуля', 'Сумма цифр'].map((text, i) => `<label>${text}<select data-match="${i}"><option value="">Выбери действие</option>${[2, 0, 3, 1].map((j) => `<option value="${j}" ${local['m' + i] === String(j) ? 'selected' : ''}>${['Перебрать диапазон', 'Прочитать N значений', 'Читать до признака окончания', 'Удалять цифры по одной'][j]}</option>`).join('')}</select>${local['m' + i] ? (local['m' + i] === String(i) ? 'Верно' : 'Попробуй ещё') : ''}</label>`).join('')}`;
     return (
-      '<h2>Исправление и повторение · 8 минут</h2>' +
+      '<h2>Исправление и повторение — 8 минут</h2>' +
       l[variant]
         .map(
           (x, i) =>
@@ -244,22 +343,31 @@ export function mount(root, route, arrow) {
     d.input ??= t.tests?.[0][0] || '';
     const predict = t.type === 'predict',
       practice = !final && tab === 'practice';
-    return `${final ? '<p>Три программы · 32 минуты. Работай в своём темпе.</p>' : ''}
-      <div class="row numbers">${list.map((x, j) => btn('task:' + j, (j >= 3 ? 'Ещё задача' + (j > 3 ? ' ' + (j - 2) : '') : j + 1) + ' ' + status(x), selected(j === i))).join('')}</div>
+    const nextTask = list.map((_, j) => (i + 1 + j) % list.length).find((j) => j !== i && !solved(list[j]));
+    return `${tab === 'check' ? '<h2>Теория</h2>' + concept() + '<h2>Практика</h2>' : ''}
+      ${final ? '<p>Три программы — 32 минуты. Работай в своём темпе.</p>' : ''}
+      <div class="row numbers">${list.map((x, j) => btn('task:' + j, taskLabel(x, j), selected(j === i) + (solved(x) ? ' passed' : ''), `aria-label="Задание ${j + 1} ${status(x)}" ${j === i ? 'aria-current="step"' : ''}`)).join('')}</div>
+      ${practice ? `<p>Для завершения занятия реши третье задание и пройди проверку. Звёздочкой отмечены дополнительные задачи.</p>` : ''}${practice && list.length > 4 ? btn('task:4', esc(list[4].text.split('. ')[0]), selected(i === 4)) : ''}
+      ${local.plan ? '<details><summary>Мой план</summary>' + pre(local.plan) + '</details>' : ''}
       <h2>${esc(t.text)}</h2>
       ${id === '01' && i === 0 && practice ? '<p>Перемещай строки кнопками. Код в редакторе меняется вместе с ними. «Запустить» покажет результат для твоего ввода. «Проверить» испытает программу на нескольких примерах.</p>' : ''}
-      ${predict ? `<label>Твой прогноз<input id="code" value="${esc(d.code)}" autocomplete="off"></label>` : editor()}
+      ${predict ? `<label>Твой ответ<input id="code" value="${esc(d.code)}" autocomplete="off"></label>` : editor()}
       <div class="row">${predict ? '' : btn('start', 'Запустить')}${btn('test', 'Проверить', 'primary')}${btn('skip', 'Пропустить')}</div>
       <div id="result" role="status">${result()}</div>
-      <div class="row">${(d.hints || 0) < 2 ? btn('hint', 'Подсказка ' + ((d.hints || 0) + 1)) : ''}${i < list.length - 1 ? btn('task:' + (i + 1), i >= 2 ? 'Ещё задача' : 'Следующее задание') : ''}</div>
+      <div class="row">${(d.hints || 0) < 2 ? btn('hint', 'Подсказка ' + ((d.hints || 0) + 1)) : ''}${nextTask !== undefined ? btn('task:' + nextTask, 'Следующее задание') : ''}</div>
       ${t.hints
         .slice(0, d.hints || 0)
         .map((x) => '<p>' + esc(x) + '</p>')
         .join('')}
-      ${practice && d.attempt ? `<details><summary>Разбор решения</summary>${esc(t.feedback)}${pre(t.solution)}</details>` : ''}
-      ${practice ? '<p>В тетрадь запиши ключевую строку и пример, на котором ты её проверил.</p>' : ''}
+      ${practice && d.attempt && t.solution ? `<details><summary>Разбор решения</summary>${esc(t.feedback)}${pre(t.solution)}</details>` : ''}
+      ${practice && !predict ? '<p>В тетрадь запиши ключевую строку и пример, на котором ты её проверил.</p>' : ''}
       ${!practice && d.attempt && !solved(t) ? (final ? references(i) : review(id)) : ''}
+      ${tab === 'check' ? '<details><summary>Самое главное</summary><p>' + esc(guide[id][1]) + '</p><p>' + esc(l.note) + '</p></details>' : ''}
+      ${tab === 'check' && list.every(solved) ? `<p>С первой попытки решено ${list.filter((x) => state(x).firstTry).length} из ${list.length}${list.some((x) => state(x).tries === undefined) ? ' (для старых решений число попыток неизвестно)' : ''}</p>${btn('repeat', 'Пройти проверку ещё раз')}` : ''}
       ${tab === 'check' ? '<p>' + (complete(l) ? 'Занятие завершено.' : (!solved(l.practice[2]) ? btn('third', 'Реши третью задачу практики') : '') + (list.every(solved) ? 'Проверка пройдена.' : 'Вернись к номерам без отметки «Верно».')) + '</p>' : ''}`;
+  }
+  function taskLabel(x, j) {
+    return (j >= 3 ? '★ ' : '') + (j + 1) + (solved(x) ? ' ✓' : state(x).status === 'Пропущено' ? ' ↷' : '');
   }
   function orderRows() {
     return d.code
@@ -272,7 +380,7 @@ export function mount(root, route, arrow) {
   }
   function editor() {
     const [input, output] = t.tests[0];
-    return `<p>${esc(t.limits)} Вводи по одному числу в строке.</p>
+    return `<p>${esc(t.limits)} ${t.start?.includes('?') ? 'Замени знак вопроса подходящим выражением.' : ''} Вводи по одному числу в строке.</p>
       <details open><summary>Пример</summary><div class="pair"><div>Ввод${pre(input)}</div><div>Вывод${pre(output)}</div></div>${esc(t.feedback)}</details>
       ${
         t.type === 'order'
@@ -294,9 +402,15 @@ export function mount(root, route, arrow) {
   }
   function render(focus) {
     db = load();
+    routePlan();
+    root.classList.toggle('board', !!db.board);
     root.innerHTML =
       (l ? lesson() : map()) +
       `<div class="row foot"><span id="py-storage"></span>${l ? btn('guest', guest ? 'Выйти из гостевого режима' : 'Гостевой режим') : ''}${btn('clear', 'Сбросить курс')}</div>`;
+    if (tab === 'steps' && l) {
+      const h = $('.history');
+      if (h) h.scrollTop = h.scrollHeight;
+    }
     save();
     if (focus) {
       const target = root.querySelector('[data-action="' + focus + '"]');
@@ -314,7 +428,11 @@ export function mount(root, route, arrow) {
       if (!r.retry) d.attempt = true;
       if (test && !r.retry) {
         d.dirty = false;
-        if (r.passed) d.accepted = d.code;
+        d.tries = (d.tries || 0) + 1;
+        if (r.passed) {
+          d.accepted = d.code;
+          d.firstTry ??= d.tries === 1;
+        }
         d.status = r.passed ? 'Верно' : 'Попробуй ещё';
       }
       render(test ? 'test' : 'start');
@@ -332,7 +450,7 @@ export function mount(root, route, arrow) {
     const busy = (text) => ($('#result').innerHTML = text + ' ' + btn('stop', 'Остановить'));
     busy('Загрузка Python…');
     stop = execute(d.code, test ? t.tests.map((x) => x[0]) : [d.input], (r) => {
-      if (r.loading) return busy('Загрузка Python · ' + r.loading);
+      if (r.loading) return busy('Загрузка Python — ' + r.loading);
       if (r.running) return busy('Программа выполняется…');
       if (r.error) {
         if (r.error.includes('3 секунды')) d.attempt = true;
@@ -348,6 +466,21 @@ export function mount(root, route, arrow) {
       }
       if (t.id === '08-practice-3' && answer.output?.trim() === '5' && answer.test?.[0] === '15')
         answer.message = t.feedback;
+      if (answer.test && !answer.detail && answer.output?.trim()) {
+        const [input, expected] = answer.test,
+          got = answer.output.trim();
+        if (t.id === '13-practice-4' && got === input[0] && got !== expected)
+          answer.message = 'Старшая цифра совпала с твоим ответом. Проверь цифры в середине и справа.';
+        else if (id === '11' && got === '0' && Number(expected) < 0)
+          answer.message = 'Проверь начального кандидата. Встречался ли ноль во входных значениях?';
+        else if (/^(YES|NO|True|False)$/.test(got) && /^(YES|NO|True|False)$/.test(expected))
+          answer.message = 'Подставь данные в условие вручную. ' + t.hints[0];
+        else if (
+          expected.split('\n').length === got.split('\n').length + 1 &&
+          expected.startsWith(got + '\n')
+        )
+          answer.message = 'Не хватает последней строки. Проверь предел диапазона и условие выхода.';
+      }
       finish(answer);
     });
   }
@@ -361,8 +494,7 @@ export function mount(root, route, arrow) {
     if ($('#order')) $('#order').innerHTML = orderRows();
     if ($('#code').value !== code) $('#code').value = code;
     const pos = list.indexOf(t);
-    $('.numbers').children[pos].textContent =
-      (pos >= 3 ? 'Ещё задача' + (pos > 3 ? ' ' + (pos - 2) : '') : pos + 1) + ' ' + status(t);
+    $('.numbers').children[pos].textContent = taskLabel(t, pos);
     $('#result').innerHTML = result();
     if ($('#output')) $('#output').innerHTML = pre('—');
     save();
@@ -400,6 +532,25 @@ export function mount(root, route, arrow) {
     }
   };
   root.oninput = ({ target: x }) => {
+    if (x.dataset.trace) {
+      local[x.dataset.trace] = x.value;
+      local.tested = null;
+      $('.study [role=status]').textContent = '';
+      save();
+    }
+    if (x.id === 'plan') {
+      local.plan = x.value;
+      save();
+    }
+    if (x.dataset.var !== undefined) {
+      local.model ??= {};
+      local.model[x.dataset.var] = Number(x.value);
+      if (x.previousElementSibling) x.previousElementSibling.textContent = x.value;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = experiment(id, local);
+      $('.display').innerHTML = tmp.querySelector('.display').innerHTML;
+      save();
+    }
     if (x.id === 'code') change(x.value);
     if (x.id === 'input') {
       d.input = x.value;
@@ -420,7 +571,58 @@ export function mount(root, route, arrow) {
     if (!action) return;
     const [a, v] = action.split(':'),
       i = +v;
+    const wasPlaying = !!play;
+    clearInterval(play);
+    play = null;
     switch (a) {
+      case 'trace':
+        local.tested = v;
+        break;
+      case 'path':
+        db.short = v === 'short';
+        break;
+      case 'move': {
+        const to = (local.robot ?? 2) + i;
+        local.edge = to < 1 || to > 6;
+        if (!local.edge) {
+          local.robot = to;
+          local.moves = (local.moves || 0) + 1;
+        }
+        break;
+      }
+      case 'restore':
+        Object.assign(local, { robot: 2, moves: 0, edge: false, model: {} });
+        break;
+      case 'board':
+        db.board = !db.board;
+        break;
+      case 'concept':
+        local.choice = i;
+        if (i === guide[id][5]) local.conceptOK = true;
+        break;
+      case 'print':
+        if (!$('dialog[open]') && $('section > details')) $('section > details').open = true;
+        window.print();
+        return;
+      case 'repeat':
+        if (!confirm('Сбросить ответы только этой проверки?')) return;
+        for (const x of list) delete db[x.id];
+        delete local.choice;
+        delete local.conceptOK;
+        local[tab + variant] = 0;
+        history = [];
+        break;
+      case 'auto':
+        if (!wasPlaying)
+          play = setInterval(() => {
+            local.stepsStep = (local.stepsStep || 0) + 1;
+            if (local.stepsStep >= states.length - 1) {
+              clearInterval(play);
+              play = null;
+            }
+            render('auto');
+          }, 1350);
+        break;
       case 'guest':
         if (guest && !confirm('Удалить гостевые черновики и выйти?')) return;
         temporary = {};
@@ -439,7 +641,10 @@ export function mount(root, route, arrow) {
       case 'clock':
         local.started = Date.now();
         break;
+      case 'sheet':
       case 'notes':
+        $('dialog')?.remove();
+        root.insertAdjacentHTML('beforeend', a === 'sheet' ? worksheet() : notebook());
         return $('dialog').showModal();
       case 'prev':
         local.stepsStep--;
@@ -491,7 +696,10 @@ export function mount(root, route, arrow) {
         return;
       case 'skip':
         if (!solved(t)) d.status = 'Пропущено';
-        local[tab + variant] = (list.indexOf(t) + 1) % list.length;
+        local[tab + variant] =
+          list
+            .map((_, j) => (list.indexOf(t) + j + 1) % list.length)
+            .find((j) => j !== list.indexOf(t) && !solved(list[j])) ?? (list.indexOf(t) + 1) % list.length;
         history = [];
         break;
       case 'task':
@@ -540,12 +748,14 @@ export function mount(root, route, arrow) {
       }
     }
     render(action);
+    if (a === 'trace') $('.study input')?.focus({ preventScroll: true });
     if (a === 'step' || a === 'replay') $('.trace')?.scrollIntoView({ block: 'nearest' });
     if (['task', 'skip', 'example'].includes(a)) $('section').scrollIntoView({ block: 'start' });
   };
   render();
   return () => {
     clearInterval(clock);
+    clearInterval(play);
     stop?.();
     window.pythonUnmount = null;
   };

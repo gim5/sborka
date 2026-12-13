@@ -28,7 +28,7 @@ export function judge(results, tests, source) {
         message: kind
           ? 'Строка ' +
             line +
-            ' · ' +
+            ' — ' +
             source.split('\n')[line - 1] +
             '\n' +
             (messages[kind] || 'Посмотри текст ошибки и проверь эту строку.')

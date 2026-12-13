@@ -302,3 +302,322 @@
     max-height: 105px;
   }
 }
+#python-course {
+  & .lab {
+    padding: clamp(14px, 3vw, 26px);
+    border: 1px solid #49566b;
+    background: linear-gradient(125deg, #243348, #232730);
+    border-radius: 16px;
+  }
+  & .lab h2 {
+    margin-top: 0;
+    max-width: 38em;
+  }
+  & .controls,
+  & .display,
+  & .box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+  & .controls {
+    align-items: end;
+  }
+  & .controls label {
+    flex: 1 1 155px;
+    min-width: 0;
+  }
+  & .controls output {
+    float: right;
+    color: #c5d9ff;
+    font-weight: 700;
+  }
+  & .controls :is(select, input) {
+    margin: 4px 0 0;
+    min-height: 44px;
+  }
+  & .controls input {
+    padding: 0;
+    accent-color: #b4d2ff;
+  }
+  & .display {
+    padding: 18px 0 0;
+    min-height: 90px;
+    gap: 8px;
+  }
+  & .meter,
+  & .chip {
+    padding: 10px 14px;
+    background: #151c26;
+    border-radius: 10px;
+    color: #bdd7ff;
+    max-width: 100%;
+  }
+  & .meter strong {
+    display: block;
+    font: 600 1.25em/1.5 monospace;
+  }
+  & .chip {
+    border: 1px solid #637186;
+    min-width: 42px;
+    text-align: center;
+  }
+  & .lit,
+  & .chosen {
+    background: var(--mint);
+    color: #152e26;
+    font-weight: 700;
+  }
+  & .box {
+    gap: 4px;
+    border: 1px solid #91a1b7;
+    border-radius: 8px;
+    padding: 6px;
+    max-width: 100%;
+  }
+  & .box i {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #7d8ba1;
+    border-radius: 3px;
+  }
+  & .box .filled {
+    background: var(--mint);
+    border-color: transparent;
+  }
+  & .study {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 22px;
+    align-items: start;
+  }
+  & .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    font-size: 0.94em;
+  }
+  & .flow :is(.block, .decision, .oval) {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    border: 1px solid #8394ac;
+    background: #192637;
+    padding: 8px 14px;
+  }
+  & .flow .io {
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+    background: #253d52;
+  }
+  & .flow .oval {
+    border-radius: 24px;
+    padding-inline: 24px;
+  }
+  & .flow .decision {
+    background: #44395e;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    padding: 24px 12%;
+    width: 100%;
+    max-width: 330px;
+  }
+  & .flow .hot {
+    background: var(--mint);
+    color: #162520;
+    font-weight: 700;
+  }
+  & .flow :is(.block, .decision, .paths, .oval):not(:last-child) {
+    margin-bottom: 20px;
+    position: relative;
+  }
+  & .flow {
+    background: linear-gradient(#8d9cb0, #8d9cb0) center / 1px 100% no-repeat;
+  }
+  & .paths {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 5px;
+    border-block: 1px solid #8d9cb0;
+    background: var(--panel);
+    padding: 7px 0;
+  }
+  & .paths b {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 6px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: #cebcff;
+  }
+  & .paths b.chosen {
+    color: #162520;
+  }
+  & .paths .paths {
+    grid-template-columns: 1fr;
+  }
+  & .paths .block {
+    padding: 6px 10px;
+    font-size: 0.9em;
+  }
+  & .paths .block:not(:last-child) {
+    margin-bottom: 6px;
+  }
+  & .history {
+    max-height: 380px;
+    margin-top: 12px;
+  }
+  & .history table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  & caption {
+    text-align: left;
+    font-weight: bold;
+    padding-block: 10px;
+  }
+  & .history thead {
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+  }
+  & .history td {
+    white-space: pre;
+  }
+  & .numbers button {
+    min-width: 46px;
+    min-height: 46px;
+    padding: 8px;
+  }
+  & .numbers .passed {
+    color: var(--mint);
+    border-color: var(--mint);
+  }
+  & .numbers .active {
+    background: #51406c;
+    color: white;
+    border-color: #c8adff;
+  }
+  & .concept {
+    border-left: 3px solid #bca3ed;
+    padding: 4px 16px;
+    margin-block: 16px;
+  }
+  & .concept h3 {
+    margin-top: 0;
+  }
+  & .note b {
+    border: 1px solid #527f6a;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  &.board {
+    max-width: 1400px;
+    font-size: 1.28rem;
+  }
+  &.board :is(pre, code, textarea, h2) {
+    font-size: 1.1em;
+  }
+  & .portal small {
+    display: block;
+  }
+  @media (max-width: 850px) {
+    & .study {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .tabs a {
+      text-align: center;
+      min-width: 0;
+    }
+    & .lab {
+      padding: 12px;
+    }
+    & .chip {
+      padding: 6px;
+      min-width: 34px;
+    }
+  }
+}
+@media print {
+  body:has(#python-course) :is(header, footer, .crumb),
+  #python-course > :not(section, dialog),
+  #python-course:has(dialog[open]) > section,
+  #python-course section > :not(.note, details),
+  #python-course section > details > summary,
+  #python-course dialog form {
+    display: none !important;
+  }
+  body:has(#python-course),
+  #python-course,
+  #python-course :is(dialog[open], section, .note, article, pre) {
+    background: white !important;
+    color: black !important;
+    max-height: none;
+    overflow: visible;
+    position: static;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+  #python-course dialog[open] {
+    display: block;
+  }
+  #python-course dialog::backdrop {
+    background: white;
+  }
+  #python-course article {
+    break-after: page;
+  }
+  #python-course :is(h2, h3, p, b, pre) {
+    color: black !important;
+    white-space: pre-wrap;
+  }
+}
+#python-course {
+  & .ruled {
+    height: 5rem;
+    background: repeating-linear-gradient(transparent 0 1.55rem, #8592a0 1.55rem 1.6rem);
+    print-color-adjust: exact;
+  }
+  & .study label {
+    margin-top: 16px;
+  }
+  & .controls input {
+    resize: none;
+  }
+  & .flow > :is(.block, .decision, .paths, .oval):not(:last-child) {
+    margin-bottom: 26px;
+  }
+  & .flow > * + *::before {
+    content: none;
+  }
+  & .arrow-down {
+    height: 26px;
+    line-height: 24px;
+    color: #b9c9de;
+    background: var(--panel);
+    margin-top: -26px;
+    position: relative;
+  }
+  & .paths .decision {
+    padding: 24px 20%;
+    clip-path: polygon(50% 0, 100% 20%, 100% 80%, 50% 100%, 0 80%, 0 20%);
+  }
+  & .paths .paths .paths {
+    border: none;
+  }
+}
+@media print {
+  #python-course dialog[open] article {
+    font-size: 11pt;
+  }
+  #python-course dialog[open] :is(h2, h3) {
+    margin: 10pt 0 4pt;
+  }
+  #python-course dialog[open] p {
+    margin: 5pt 0;
+  }
+}
