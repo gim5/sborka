@@ -62,6 +62,7 @@ const classMaterials = {
     },
     {
       id: 'logic',
+      lessons: [logicLesson],
       title: 'Логика',
       slidesLocked: true,
       practice: '#/class/10/practice/logic',
