@@ -14,10 +14,10 @@ const logicLesson = (() => {
 
   // Поляков, Еремин. Информатика, 10 класс, часть 1. §§ 18–19.
   const statements = [
-    ['rain', 'Сейчас идёт дождь.', 1, 'Посмотри в окно. Для этого места и момента ответ однозначен.'],
-    ['rain', 'Сейчас идёт дождь?', null, 'Вопрос. Достаточно заменить вопросительный знак точкой, чтобы получить утверждение.'],
-    ['rain', 'Посмотрите на улицу.', null, 'Это просьба. Её можно выполнить, но нельзя назвать истинной или ложной.'],
-    ['rain', 'Красиво!', null, 'Это восклицание. Каждый может оценить вид из окна по-своему.'],
+    ['score', 'Синие выиграли матч.', 1, 'На табло итоговый счёт. У синих на два очка больше.'],
+    ['score', 'Синие выиграли матч?', null, 'Вопрос. Замени вопросительный знак точкой и получишь утверждение.'],
+    ['score', 'Посмотрите на табло.', null, 'Это просьба. Её можно выполнить, но нельзя назвать истинной или ложной.'],
+    ['score', 'Вот это игра!', null, 'Это восклицание. Оно выражает эмоцию.'],
     ['shape', 'У квадрата 10 сторон, и все равные.', 0, 'У квадрата четыре стороны. Ошибочное утверждение тоже является высказыванием.'],
     ['shape', 'Все стороны квадрата равны.', 1, 'Это свойство любого квадрата.'],
     ['shape', 'Синий квадрат.', null, 'Назван предмет. Сравни с утверждением «Этот квадрат синий».'],
@@ -29,17 +29,12 @@ const logicLesson = (() => {
     ['math', 'Сумма 20 и 15 равна 36.', 0, 'Теперь оба числа известны. 20 + 15 = 35, поэтому высказывание ложно.']
   ];
   const scenes = {
-    rain: `<rect width="300" height="210" fill="#9ac8de"/>
-      <circle cx="239" cy="50" r="31" fill="#ffda91"/>
-      <path d="M-5 80Q0 41 38 46C52-9 127 4 131 44Q171 25 187 61Q238 58 234 88H-5" fill="#e1f1f3"/>
-      <path d="M104 101Q101 71 140 70Q159 33 202 63Q221 86 244 73Q290 63 305 88V116H100" fill="#c2deeb"/>
-      <path d="M0 166Q120 88 300 160V210H0" fill="#72aaa2"/>
-      <path d="M0 150Q85 134 192 210H0" fill="#447b78"/>
-      <path d="M190 191v-56l33-24 34 24v56" fill="#ffe2aa"/>
-      <path d="M180 138l43-33 43 33Z" fill="#995447"/><path d="M211 151h22v22h-22" fill="#416572"/>
-      <path d="M23 210Q177 175 300 183V210" fill="#315956"/>
-      <g stroke="#487993" stroke-width="3" stroke-linecap="round">${Array.from({length:24},(_,i)=>
-        `<path d="M${16+i%8*38+(i%3)*7} ${24+Math.floor(i/8)*53+i%4*10}l-7 14"/>`).join('')}</g>`,
+    score: `<rect width="300" height="210" fill="#121e29"/>
+      <text x="150" y="36" font-size="16" fill="#d0dfeb" letter-spacing="3">КОНЕЦ МАТЧА</text>
+      <rect x="14" y="55" width="130" height="139" rx="12" fill="#a2cfff"/>
+      <rect x="156" y="55" width="130" height="139" rx="12" fill="#ffb6a8"/>
+      <g font-size="18"><text x="79" y="89">Синие</text><text x="221" y="89">Красные</text></g>
+      <g font-size="67"><text x="79" y="164">68</text><text x="221" y="164">66</text></g>`,
     shape: `<path d="M82 37h136v136H82Z" fill="#669fdb" stroke="#244976" stroke-width="4"/>
       <path d="M82 56h19V37M82 154h19v19M199 37v19h19M199 173v-19h19M150 28v18m0 118v18M73 105h18m118 0h18" fill="none" stroke="#244976" stroke-width="4"/>`,
     book: `<path d="M40 42h163l52 24v98l-24 22H40Z" fill="#886abc"/>
@@ -52,27 +47,28 @@ const logicLesson = (() => {
     math: '<text x="150" y="118" font-size="36">X + Y = 36</text>'
   };
 
-  function note(page, text) {
-    return `<details class="ll-note"><summary>${icon('book')} В тетрадь <small>с. ${page}</small></summary>${text}</details>`;
+  function note(text) {
+    return `<details class="ll-note"><summary>${icon('book')} В тетрадь</summary>${text}</details>`;
   }
   function choices(key, names, current = 0) {
     return names.map((name,i) => `<button data-${key}="${i}" aria-pressed="${current === i}">${name}</button>`).join('');
   }
   function examples() {
-    return `<div class="ll-row ll-numbers">${choices('example', statements.map((_,i)=>i+1))}</div>
+    return `<div class="ll-row ll-nav">
+        <button data-back aria-label="Предыдущий пример">←</button><span data-position></span>
+        <button data-forward aria-label="Следующий пример">→</button>
+      </div>
       <div class="ll-panel ll-example">
         <svg viewBox="0 0 300 210" role="img" aria-label="Иллюстрация к примеру"></svg>
         <div><h2></h2><p>Это высказывание?</p>
           <div class="ll-row">${choices('claim',['Да','Нет'], -1)}</div>
-          <div class="ll-row" data-truth hidden>${choices('value',['0 · Ложь','1 · Истина'], -1)}</div>
+          <div class="ll-row" data-truth hidden>${choices('value',['Ложь (0)','Истина (1)'], -1)}</div>
           <div role="status"></div>
+          <button data-continue hidden>Дальше →</button>
         </div>
       </div>
-      ${note('159–161', `<p><b>Логика</b> — это наука о законах и формах правильного мышления.</p>
-        <p><b>Логическое высказывание</b> — это повествовательное предложение, про которое можно однозначно сказать, истинно оно или ложно.</p>
-        <p><b>Алгебра логики</b> — это математический аппарат, с помощью которого записывают, вычисляют, упрощают и преобразуют логические высказывания.</p>
-        <p>Простые высказывания нельзя разделить на более мелкие высказывания.</p>
-        <p>Сложные (составные) высказывания строятся из простых с помощью логических связок (операций) «И», «ИЛИ», «НЕ», «если..., то», «тогда и только тогда».</p>`)}
+      ${note(`<p><b>Логическое высказывание</b> — это повествовательное предложение, про которое можно однозначно сказать, истинно оно или ложно.</p>
+        <p><b>Алгебра логики</b> — это математический аппарат, с помощью которого записывают, вычисляют, упрощают и преобразуют логические высказывания.</p>`)}
       <p class="ll-muted">Джордж Буль разработал основы алгебры логики. &nbsp; <b>0</b> — ложь, <b>1</b> — истина.</p>`;
   }
 
@@ -83,13 +79,16 @@ const logicLesson = (() => {
     const panel = root.querySelector('.ll-example');
     const status = panel.querySelector('[role=status]');
     const truth = panel.querySelector('[data-truth]');
-    const labels = {rain:'За окном идёт дождь', shape:'Синий квадрат', book:'Аня говорит «Мне интересна история!»',
+    const labels = {score:'Итог матча. Синие 68, красные 66', shape:'Синий квадрат', book:'Аня говорит «Мне интересна история!»',
       city:'Город', math:'X + Y = 36'};
     let index;
     function show(i) {
       index = i;
       const [scene, phrase] = statements[i];
-      select(root,'example',i);
+      root.querySelector('[data-position]').textContent = `Пример ${i+1} из ${statements.length}`;
+      root.querySelector('[data-back]').disabled = i===0;
+      root.querySelector('[data-forward]').disabled = i===statements.length-1;
+      next.hidden = true;
       select(root,'claim',-1);
       select(root,'value',-1);
       truth.hidden = true;
@@ -99,18 +98,28 @@ const logicLesson = (() => {
       picture.innerHTML = scenes[scene];
       picture.setAttribute('aria-label',labels[scene]);
     }
-    root.querySelectorAll('[data-example]').forEach((button,i)=>button.onclick=()=>show(i));
+    const next = panel.querySelector('[data-continue]');
+    root.querySelector('[data-back]').onclick=()=>show(index-1);
+    root.querySelector('[data-forward]').onclick=()=>show(index+1);
+    next.onclick=()=>{
+      if (index+1<statements.length) show(index+1);
+      else root.closest('.ll').querySelector('[data-section="1"]').click();
+    };
     root.querySelectorAll('[data-claim]').forEach((button,i)=>button.onclick=()=>{
       select(root,'claim',i);
       select(root,'value',-1);
       const [,,value,why] = statements[index];
       const correct = (value === null) === (i === 1);
+      button.classList.toggle('ll-wrong',!correct);
+      next.hidden = !correct || value!==null;
       truth.hidden = !correct || value === null;
       status.textContent = truth.hidden ? (correct ? 'Верно. ' : 'Проверь свой выбор. ') + why : 'Каково его значение?';
     });
     root.querySelectorAll('[data-value]').forEach((button,i)=>button.onclick=()=>{
       select(root,'value',i);
       const [,,value,why] = statements[index];
+      button.classList.toggle('ll-wrong',value!==i);
+      next.hidden = value!==i;
       status.textContent = (value === i ? 'Верно. ' : 'Проверь ещё раз. ') + why;
     });
     show(0);
@@ -118,50 +127,68 @@ const logicLesson = (() => {
 
   const operations = [
     {
-      tab:'НЕ', name:'Отрицание · инверсия', sign:'¬', formula:'¬A', calc:a=>1-a,
-      phrase:'Сейчас нет дождя.', rule:'Значение меняется на противоположное.',
-      identities:'¬(¬A) = A', page:162,
-      quote:'Операцию «НЕ» называют отрицанием или инверсией (англ. <i>inverse</i> — обратный). В алгебре логики всего два возможных значения (0 и 1), поэтому логическое отрицание — это переход от одного значения к другому, от 1 к 0 или наоборот. Если высказывание A истинно, то НЕ A ложно, и наоборот.'
+      tab:'НЕ', name:'Инверсия', formula:'<span class="ll-bar">A</span>', other:'НЕ A', python:'not A', cpp:'!A',
+      calc:a=>1-a, order:[1,0],
+      task:'Микрофон выключен, когда режим «Без звука» включён.',
+      facts:[['Режим «Без звука» выключен','Режим «Без звука» включён']],
+      ask:'Микрофон работает?', rule:'Отрицание меняет 1 на 0 и 0 на 1.',
+      identity:'<span class="ll-bar"><span class="ll-bar">A</span></span> = A'
     },
     {
-      tab:'И', name:'Конъюнкция · логическое умножение', sign:'∧', formula:'A · B', calc:(a,b)=>a*b,
-      phrase:'Идёт дождь, и форточка открыта.', rule:'Нужны обе единицы.',
-      identities:'A ∧ B = A · B &nbsp; &nbsp; A · 0 = 0 &nbsp; &nbsp; A · 1 = A', page:163,
-      quote:'Пусть есть два высказывания: A — «Сейчас идёт дождь», B — «Форточка открыта». Сложное высказывание «A И B» выглядит так: «Сейчас идёт дождь и открыта форточка». Оно будет истинным в том и только в том случае, когда оба высказывания A и B истинны одновременно.'
+      tab:'И', name:'Конъюнкция', formula:'A ∧ B', other:'A · B, A &amp; B', python:'A and B', cpp:'A &amp;&amp; B',
+      calc:(a,b)=>a*b, order:[2,3,1,0],
+      task:'Для входа в аккаунт нужны и верный пароль, и код из приложения.',
+      facts:[['Пароль неверный','Пароль верный'],['Код не введён','Код введён верно']],
+      ask:'Вход разрешён?', rule:'Нужны обе единицы.', identity:'Логическое умножение'
     },
     {
-      tab:'ИЛИ', name:'Дизъюнкция · логическое сложение', sign:'∨', formula:'A + B', calc:(a,b)=>Math.max(a,b),
-      phrase:'Идёт дождь или форточка открыта.', rule:'Достаточно одной единицы. Две тоже подходят.',
-      identities:'A ∨ B = A + B &nbsp; &nbsp; A + 0 = A &nbsp; &nbsp; A + 1 = 1', page:164,
-      quote:'Высказывание «Сейчас идёт дождь или форточка открыта» истинно тогда, когда истинно хотя бы одно из входящих в него высказываний (в том числе когда истинны оба высказывания одновременно).'
+      tab:'ИЛИ', name:'Дизъюнкция', formula:'A ∨ B', other:'A + B', python:'A or B', cpp:'A || B',
+      calc:(a,b)=>Math.max(a,b), order:[3,2,1,0],
+      task:'Музей даёт скидку школьникам или жителям города.',
+      facts:[['Гость не учится в школе','Гость учится в школе'],['Живёт в другом городе','Живёт в этом городе']],
+      ask:'Гость получит скидку?', rule:'Достаточно одного условия. Оба вместе тоже подходят.', identity:'Логическое сложение'
     },
     {
-      tab:'XOR', name:'Исключающее ИЛИ · сложение по модулю 2', sign:'⊕', formula:'A ⊕ B', calc:(a,b)=>a^b,
-      phrase:'Либо идёт дождь, либо открыта форточка. Только одно из двух.', rule:'Значения должны различаться.',
-      identities:'A ⊕ B = (¬A · B) + (A · ¬B) <br> A ⊕ 0 = A &nbsp; &nbsp; A ⊕ 1 = ¬A &nbsp; &nbsp; A ⊕ A = 0', page:165,
-      quote:'Операция «исключающее ИЛИ» отличается от обычного «ИЛИ» только тем, что её результат равен 0, если оба значения равны 1 (последняя строка в таблице истинности). То есть результат этой операции — истина в том и только в том случае, когда два значения не равны (рис. 3.6).'
+      tab:'XOR', name:'Исключающее ИЛИ', formula:'A ⊕ B', other:'A xor B', python:'A != B', cpp:'A != B',
+      calc:(a,b)=>a^b, order:[3,1,2,0],
+      task:'К обеду можно выбрать ровно один напиток — сок или чай.',
+      facts:[['Сок не выбран','Выбран сок'],['Чай не выбран','Выбран чай']],
+      ask:'Заказ оформлен по правилу?', rule:'Подходит только один напиток. Значения должны различаться.',
+      identity:'Сложение по модулю 2',
+      expansion:'A ⊕ B = <span class="ll-bar">A</span> · B + A · <span class="ll-bar">B</span>'
     },
     {
-      tab:'Импликация', name:'Импликация · следование', sign:'→', formula:'A → B', calc:(a,b)=>Number(a<=b),
-      phrase:'Если идёт дождь, то форточка открыта.', rule:'Ложь только при A = 1 и B = 0.',
-      identities:'A → B = ¬A ∨ B', page:167,
-      quote:'Мы часто используем логическую связку «если..., то», например: «Если пойдёт дождь, то я надену плащ» или «Если все стороны прямоугольника равны, то это квадрат». В логике эта связка называется импликацией (следованием) и обозначается стрелкой: A → B («если A, то B», «из A следует B»).'
+      tab:'Импликация', name:'Если …, то …', formula:'A → B', other:'A ⇒ B', python:'(not A) or B', cpp:'!A || B',
+      calc:(a,b)=>Number(a<=b), order:[2,1,0,3],
+      task:'«Если команда выиграет, то я угощу всех пиццей», — пообещал тренер.',
+      facts:[['Команда проиграла','Команда выиграла'],['Пиццы не было','Тренер купил всем пиццу']],
+      ask:'Тренер сдержал слово?', rule:'Нарушение только одно — победа без пиццы.',
+      reasons:['При поражении тренер ничего не обещал.','Угостить после поражения можно. Обещание этого не запрещает.','Команда выиграла, а угощения не было. Обещание нарушено.','Команда выиграла и получила обещанную пиццу.'],
+      identity:'A → B = <span class="ll-bar">A</span> + B'
     },
     {
-      tab:'Эквивалентность', name:'Эквивалентность · эквиваленция', sign:'↔', formula:'A ↔ B', calc:(a,b)=>Number(a===b),
-      phrase:'Дождь идёт тогда и только тогда, когда форточка открыта.', rule:'Значения должны совпадать. Два нуля тоже подходят.',
-      identities:'A ↔ B = ¬(A ⊕ B) = (¬A · ¬B) + (A · B)', page:168,
-      quote:'Эквивалентность (или эквиваленция, равносильность) — это логическая операция, которая соответствует связке «тогда и только тогда». Высказывание A ↔ B истинно в том и только в том случае, когда A = B (см. таблицу истинности — рис. 3.9).'
+      tab:'Эквивалентность', name:'Тогда и только тогда', formula:'A ↔ B', other:'A ≡ B', python:'A == B', cpp:'A == B',
+      calc:(a,b)=>Number(a===b), order:[0,1,2,3],
+      task:'Значок выдаётся тогда и только тогда, когда пройдены все уровни.',
+      facts:[['Остались уровни','Все уровни пройдены'],['Значка нет','Значок выдан']],
+      ask:'Игра соблюдает правило?', rule:'Значения должны совпадать. Два нуля тоже подходят.',
+      identity:'Эквиваленция',
+      expansion:'A ↔ B = <span class="ll-bar">A ⊕ B</span> = <span class="ll-bar">A</span> · <span class="ll-bar">B</span> + A · B'
     },
     {
-      tab:'И-НЕ', name:'Штрих Шеффера · И-НЕ', sign:'|', formula:'A | B', calc:(a,b)=>1-a*b,
-      phrase:'Неверно, что идёт дождь и открыта форточка.', rule:'Сначала И, затем отрицание результата.',
-      identities:'A | B = ¬(A · B)'
+      tab:'И-НЕ', name:'Штрих Шеффера', formula:'A | B', other:'A ↑ B', python:'not (A and B)', cpp:'!(A &amp;&amp; B)',
+      calc:(a,b)=>1-a*b, order:[2,3,1,0],
+      task:'В купе два места. Если хотя бы одно свободно, можно купить билет.',
+      facts:[['Первое место свободно','Первое место занято'],['Второе место свободно','Второе место занято']],
+      ask:'Можно купить билет?', rule:'Запрещена только пара 11.',
+      identity:'A | B = <span class="ll-bar">A ∧ B</span>'
     },
     {
-      tab:'ИЛИ-НЕ', name:'Стрелка Пирса · ИЛИ-НЕ', sign:'↓', formula:'A ↓ B', calc:(a,b)=>1-Math.max(a,b),
-      phrase:'Нет дождя, и форточка закрыта.', rule:'Сначала ИЛИ, затем отрицание результата.',
-      identities:'A ↓ B = ¬(A + B)'
+      tab:'ИЛИ-НЕ', name:'Стрелка Пирса', formula:'A ↓ B', other:'<span class="ll-bar">A ∨ B</span>', python:'not (A or B)', cpp:'!(A || B)',
+      calc:(a,b)=>1-Math.max(a,b), order:[0,1,2,3],
+      task:'Студия свободна, если в ней нет ни записи, ни репетиции.',
+      facts:[['Записи нет','Идёт запись'],['Репетиции нет','Идёт репетиция']],
+      ask:'Студия свободна?', rule:'Обе активности должны отсутствовать.'
     }
   ];
   const pairs = [[0,0],[0,1],[1,0],[1,1]];
@@ -193,75 +220,79 @@ const logicLesson = (() => {
   }
   function mountLab(root) {
     const area = root.querySelector('.ll-operation');
-    const bits = [1,0];
-    let covered = false;
+    const progress = operations.map(()=>({step:0, solved:new Set()}));
     function show(i) {
       select(root,'operation',i);
       const op = operations[i];
-      const single = i===0;
-      const rows = single ? [[0],[1]] : pairs;
-      area.innerHTML = `<h2>${op.name}</h2><p>${op.phrase}</p>
+      const state = progress[i];
+      const rows = op.facts.length===1 ? [[0],[1]] : pairs;
+      const row = op.order[state.step];
+      const values = rows[row];
+      const answer = op.calc(...values);
+      const why = op.reasons?.[row] || op.rule;
+      area.innerHTML = `<div class="ll-title"><h2>${op.name}</h2><strong>${op.formula}</strong></div>
         <div class="ll-panel ll-lab">
           <div>
-            <div class="ll-machine">
-              <div>${inputs(single ? ['A · Идёт дождь'] : ['A · Идёт дождь','B · Открыта форточка'])}</div>
-              <svg viewBox="0 0 200 140" preserveAspectRatio="none" aria-hidden="true">
-                <path d="${single?'M0 70H80':'M0 34H45V55H90'}"/>
-                ${single?'':'<path d="M0 106H45V85H90"/>'}<path d="M120 70H200"/>
-              </svg>
-              <strong>${op.sign}</strong><span>${bulb}</span>
+            <p class="ll-task">${op.task}</p>
+            ${values.map((v,k)=>`<p class="ll-fact"><b>${'AB'[k]} = ${v}</b> ${op.facts[k][v]}</p>`).join('')}
+            <h3>${op.ask}</h3>
+            <div class="ll-row">${choices('guess',['Да','Нет'],-1)}
+              <button data-more hidden>${state.step<rows.length-1?'Дальше →':'Следующая тема →'}</button>
             </div>
-            <div class="ll-equation" aria-live="polite"></div>
-            <div class="ll-row" data-predict hidden>Результат ${choices('guess',['0','1'],-1)}</div>
-            <p data-reason role="status"></p>
+            <p role="status"></p>
           </div>
           <div class="ll-table">
-            ${table(single?['A',op.formula]:['A','B',op.formula], rows.map(values=>[...values,op.calc(...values)]))}
-            <button data-cover>Заполнить таблицу</button>
+            ${table(values.length===1?['A',op.formula]:['A','B',op.formula],
+              rows.map((r,j)=>[...r,state.solved.has(j)?op.calc(...r):'?']))}
+            <button data-cover>Показать таблицу</button>
+            <button data-repeat hidden>Ещё раз</button>
           </div>
         </div>
-        <p class="ll-identity">${op.identities}</p>
-        ${op.quote ? note(single ? '162–163' : op.page, `<p>${op.quote}</p>` + (single ?
-          '<p>Эта таблица состоит из двух частей: слева перечисляются все возможные значения исходной величины (их всего два — 0 и 1), а в последнем столбце записывают результат выполнения логической операции для каждого из этих вариантов. Такая таблица называется таблицей истинности логической операции.</p><p>Таблица истинности задаёт логическую функцию, т. е. правила преобразования входных логических значений в выходные.</p>' : '')) : ''}`;
-      const cover = area.querySelector('[data-cover]');
-      const solved = new Set();
-      const reason = area.querySelector('[data-reason]');
+        <div class="ll-signs">
+          <div><small>Обозначения</small>${op.formula}, ${op.other}</div>
+          <div><small>Python</small><code>${op.python}</code></div>
+          <div><small>C++</small><code>${op.cpp}</code></div>
+        </div>
+        ${op.identity ? `<p class="ll-identity">${op.identity}</p>` : ''}
+        ${op.expansion ? `<details><summary>Через НЕ, И, ИЛИ</summary>${op.expansion}</details>` : ''}`;
       const cells = area.querySelectorAll('tbody td:last-child');
-      const wires = area.querySelectorAll('.ll-machine > svg path');
-      const currentRow = ()=>single ? bits[0] : 2*bits[0]+bits[1];
-      function render() {
-        const [a,b] = bits;
-        const row = currentRow();
-        const value = op.calc(a,b);
-        const waiting = covered && !solved.has(row);
-        cover.textContent = covered ? 'Показать таблицу' : 'Заполнить таблицу';
-        cells.forEach((cell,j)=>{
-          cell.parentElement.classList.toggle('ll-active',row===j);
-          cell.textContent = covered && !solved.has(j) ? '?' : op.calc(...rows[j]);
-        });
-        area.querySelector('[data-predict]').hidden = !waiting;
-        area.querySelector('.ll-machine span').classList.toggle('ll-lit',!waiting && !!value);
-        wires.forEach((wire,j)=>wire.classList.toggle('ll-on',j===wires.length-1 ? !waiting && !!value : !!bits[j]));
-        const expression = op.formula.replace('A',a).replace('B',b);
-        area.querySelector('.ll-equation').textContent = `${op.formula} = (${expression}) = ${waiting?'?':value}`;
-        reason.textContent = waiting ? '' : i===4 && !a ?
-          'Дождя нет. Условие ничего не требует от форточки. Оба значения B подходят.' : op.rule;
-      }
+      cells[row].parentElement.classList.add('ll-active');
+      const status = area.querySelector('[role=status]');
+      const more = area.querySelector('[data-more]');
+      const cover = area.querySelector('[data-cover]');
+      const repeat = area.querySelector('[data-repeat]');
+      repeat.onclick=()=>{
+        state.step = 0;
+        state.solved.clear();
+        show(i);
+      };
+      let visible = false;
       cover.onclick=()=>{
-        covered = !covered;
-        solved.clear();
-        render();
+        visible = !visible;
+        cells.forEach((cell,j)=>cell.textContent = visible || state.solved.has(j) ? op.calc(...rows[j]) : '?');
+        cover.textContent = visible ? 'Скрыть ответы' : 'Показать таблицу';
+      };
+      more.onclick=()=>{
+        if (state.step<rows.length-1) {
+          state.step++;
+          show(i);
+        } else if (i+1<operations.length) show(i+1);
+        else root.closest('.ll').querySelector('[data-section="2"]').click();
       };
       area.querySelectorAll('[data-guess]').forEach((button,j)=>button.onclick=()=>{
-        if (j!==op.calc(...bits)) {
-          reason.textContent = 'Попробуй ещё раз. ' + op.rule;
-          return;
+        select(area,'guess',j);
+        const correct = answer===1-j;
+        button.classList.toggle('ll-wrong',!correct);
+        status.textContent = (correct?'Верно. ':'Попробуй ещё раз. ') + why;
+        more.hidden = !correct;
+        if (correct) {
+          state.solved.add(row);
+          cells[row].textContent = answer;
+          cover.hidden = state.solved.size===rows.length;
+          repeat.hidden = !cover.hidden;
         }
-        solved.add(currentRow());
-        render();
-        reason.textContent = (solved.size===rows.length ? 'Таблица заполнена. ' : 'Верно. ') + reason.textContent;
       });
-      mountBits(area,bits,render);
+      if (state.solved.has(row)) area.querySelectorAll('[data-guess]')[1-answer].click();
     }
     root.querySelectorAll('[data-operation]').forEach((button,i)=>button.onclick=()=>show(i));
     show(0);
@@ -276,18 +307,17 @@ const logicLesson = (() => {
         <div class="ll-equation" aria-live="polite"></div>
         <div class="ll-row"><button data-prev>Назад</button><button data-next>Следующий шаг</button></div>
         <p class="ll-muted">В тесте знак * обозначает И, знак + обозначает ИЛИ.</p>
-        ${note(171,'<p><b>Формализация</b> — это переход от конкретного содержания к формальной записи с помощью некоторого языка.</p>')}
       </div>
       <div class="ll-panel" data-demo hidden>
         <h2>Как опровергнуть фразу?</h2>
         <p>«Свет включён и дверь открыта».</p>
-        <div class="ll-row">${inputs(['A · Свет включён','B · Дверь открыта'])}</div>
+        <div class="ll-row">${inputs(['A — свет включён','B — дверь открыта'])}</div>
         <div class="ll-equation" aria-live="polite"></div>
         <p>Достаточно, чтобы не выполнялось хотя бы одно условие.</p>
         <details><summary>Отрицание</summary><p>«Свет выключен или дверь закрыта».</p>
-          <p class="ll-identity">¬(A · B) = ¬A + ¬B</p>
+          <p class="ll-identity"><span class="ll-bar">A · B</span> = <span class="ll-bar">A</span> + <span class="ll-bar">B</span></p>
           <p>А если в исходной фразе стоит «или»?</p>
-          <p class="ll-identity">¬(A + B) = ¬A · ¬B</p>
+          <p class="ll-identity"><span class="ll-bar">A + B</span> = <span class="ll-bar">A</span> · <span class="ll-bar">B</span></p>
         </details>
       </div>
       <div class="ll-panel" data-demo hidden>
@@ -339,7 +369,7 @@ const logicLesson = (() => {
       show(0);
     });
     mountBits(negative,[1,1],(a,b)=>{
-      negative.querySelector('.ll-equation').textContent = `A · B = ${a*b}　 ¬(A · B) = ${1-a*b}`;
+      negative.querySelector('.ll-equation').innerHTML = `A · B = ${a*b}　 <span class="ll-bar">A · B</span> = ${1-a*b}`;
     });
     mountBits(reverse,[1,0],(a,b)=>{
       const rows = operations.slice(0,5).map(({tab,calc})=>{
@@ -349,11 +379,11 @@ const logicLesson = (() => {
       });
       reverse.querySelector('.ll-reverse').innerHTML = table(['','A','Шаг 1','Шаг 2','A вернулось?'],rows);
     });
-    const names = ['0','И','A · ¬B','A','¬A · B','B','XOR','ИЛИ','ИЛИ-НЕ','Эквивалентность','¬B','B → A','¬A','A → B','И-НЕ','1'];
+    const names = ['0','И','A · <span class="ll-bar">B</span>','A','<span class="ll-bar">A</span> · B','B','XOR','ИЛИ','ИЛИ-НЕ','Эквивалентность','<span class="ll-bar">B</span>','B → A','<span class="ll-bar">A</span>','A → B','И-НЕ','1'];
     const outputs = count.querySelectorAll('[data-out]');
     function identify() {
       const column = Array.from(outputs,button=>button.textContent).join('');
-      count.querySelector('.ll-equation').textContent = `${column} → ${names[parseInt(column,2)]}`;
+      count.querySelector('.ll-equation').innerHTML = `${column} → ${names[parseInt(column,2)]}`;
     }
     outputs.forEach(button=>button.onclick=()=>{
       button.textContent = 1-Number(button.textContent);
@@ -369,10 +399,10 @@ const logicLesson = (() => {
         'Например, «12 больше 8» — истина. «3 больше 8» — ложь.'],
       ['Запиши отрицание фразы «Файл сохранён и окно закрыто».',
         'Файл не сохранён или окно не закрыто. Достаточно одного нарушения.'],
-      ['Построй таблицу истинности для (A + B) · ¬(A · B). Узнай операцию.',
-        table(['A','B','A + B','¬(A · B)','F'],pairs.map(([a,b])=>[a,b,Math.max(a,b),1-a*b,a^b]))+'Это исключающее ИЛИ.'],
-      ['Вычисли (A + C) · (B + C) + A · ¬B при A = 1, B = 0, C = 0. Запиши промежуточные значения.',
-        '(1 + 0) · (0 + 0) + 1 · ¬0 = 1 · 0 + 1 · 1 = 0 + 1 = 1.']
+      ['Построй таблицу истинности для (A + B) · <span class="ll-bar">A · B</span>. Узнай операцию.',
+        table(['A','B','A + B','<span class="ll-bar">A · B</span>','F'],pairs.map(([a,b])=>[a,b,Math.max(a,b),1-a*b,a^b]))+'Это исключающее ИЛИ.'],
+      ['Вычисли (A + C) · (B + C) + A · <span class="ll-bar">B</span> при A = 1, B = 0, C = 0. Запиши промежуточные значения.',
+        '(1 + 0) · (0 + 0) + 1 · <span class="ll-bar">0</span> = 1 · 0 + 1 · 1 = 0 + 1 = 1.']
     ];
     return `<h2>Самостоятельно в тетради</h2><ol class="ll-tasks">${tasks.map(([task,solution])=>
       `<li>${task}<details><summary>Сверить</summary>${solution}</details></li>`).join('')}</ol>`;
@@ -385,7 +415,7 @@ const logicLesson = (() => {
       'Ложное утверждение тоже подходит. В последней фразе город не указан.'],
     ['Кто разработал основы алгебры логики?',
       ['Блез Паскаль','Аристотель','Джордж Буль','Клод Шеннон'], [2], 'Алгебру логики также называют булевой алгеброй.'],
-    ['Как записать конъюнкцию?', ['A + B','A · B','¬A','A ⊕ B'], [1], 'Конъюнкция — это И. Нужны две единицы.'],
+    ['Как записать конъюнкцию?', ['A ∨ B','A ∧ B','<span class="ll-bar">A</span>','A ⊕ B'], [1], 'Конъюнкция — это И. Нужны две единицы.'],
     ['У какой операции результат равен 0 только для пары 00?',
       ['Конъюнкция','Импликация','Дизъюнкция','Исключающее ИЛИ'], [2], 'У обычного ИЛИ достаточно одной единицы.'],
     ['«Лампа горит тогда и только тогда, когда цепь замкнута». Какая это операция?',
@@ -393,18 +423,18 @@ const logicLesson = (() => {
     ['«Если число делится на 10, то оно делится на 5». Какая это операция?',
       ['Конъюнкция','Эквивалентность','Импликация','Дизъюнкция'], [2], '«Если …, то …» записывают стрелкой →.'],
     ['Какие выражения всегда равны 0?',
-      ['A · ¬A','A xor 0','0 · A','A + A','A xor A'], [0,2,4], 'Подставь по очереди 0 и 1. У XOR равные входы дают ноль.'],
+      ['A · <span class="ll-bar">A</span>','A xor 0','0 · A','A + A','A xor A'], [0,2,4], 'Подставь по очереди 0 и 1. У XOR равные входы дают ноль.'],
     ['Какие выражения всегда равны 1?',
-      ['A · 1','A + ¬A','A xor 1','1 + A','(A xor A) xor 1'], [1,3,4], 'Проверь оба значения A. Запись xor означает ⊕.'],
+      ['A · 1','A + <span class="ll-bar">A</span>','A xor 1','1 + A','(A xor A) xor 1'], [1,3,4], 'Проверь оба значения A. Запись xor означает ⊕.'],
     ['Сколько разных последних столбцов может быть в таблице истинности операции с двумя переменными?',
       null,'16','Для каждой из четырёх строк есть два варианта. Перемножь числа вариантов.'],
     ['Какие из этих операций всегда возвращают A после двух применений? В обоих шагах B одинаково.',
       ['И','НЕ','ИЛИ','Импликация','XOR'], [1,4], 'Два отрицания отменяют друг друга. Для XOR проверь отдельно B = 0 и B = 1.'],
     ['Вычисли (A + B) · (A + C) + B · C при A = 0, B = 1, C = 1.',
       null,'1','В обеих скобках получается 1. Вспомни, чему равно логическое 1 + 1.'],
-    ['Какой операции равносильно ¬X ∨ Y?',
+    ['Какой операции равносильно <span class="ll-bar">X</span> ∨ Y?',
       ['Y → X','X ↔ Y','X → Y','X ∧ Y'], [2], 'Выражение ложно только при X = 1 и Y = 0.'],
-    ['Что задаёт выражение (A ∧ ¬B) ∨ (¬A ∧ B)?',
+    ['Что задаёт выражение (A ∧ <span class="ll-bar">B</span>) ∨ (<span class="ll-bar">A</span> ∧ B)?',
       ['Эквиваленцию','Сложение по модулю 2','И','Обычное ИЛИ'], [1], 'Единица получается только для пар 10 и 01.'],
     ['Выбери отрицание фразы «Идёт дождь и дует ветер».',
       ['Нет дождя и нет ветра.', 'Идёт дождь или дует ветер.', 'Нет дождя или нет ветра.', 'Нет дождя и дует ветер.'], [2],
