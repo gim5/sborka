@@ -16,7 +16,7 @@
       "class-7-lessons": [],
       "class-8-lessons": [],
       "class-9-lessons": [],
-      "class-10-lessons": [],
+      "class-10-lessons": [["Кодирование звуковой и видеоинформации", "#/class/10/lessons/sound"]],
       "class-11-lessons": [],
       "train": [],
       "ege-demo": [["Демоверсия ЕГЭ 2027", "ege-assets/ege-2027-demo-informatics.pdf"]],
@@ -225,6 +225,7 @@ main{padding-block:52px 72px}h1,h2,p{margin:0}h1{font-size:clamp(2.35rem,4.35vw,
 }
   </style>
   <link rel="stylesheet" href="practice/bank.css">
+  <link rel="stylesheet" href="class-topics/sound.css">
   <link rel="stylesheet" href="class-topics/topics.css?v=2">
   <link rel="stylesheet" href="class-topics/slides.css">
   <link rel="stylesheet" href="trainers/turtle.css">
@@ -239,6 +240,7 @@ main{padding-block:52px 72px}h1,h2,p{margin:0}h1{font-size:clamp(2.35rem,4.35vw,
     <nav aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
+<script src="class-topics/sound.js"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
 <script src="class-topics/materials.js?v=2"></script>
@@ -420,6 +422,7 @@ const safe=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 function shelf(section, heading) {
   const links = (materials[section] || []).map(([title, path]) => {
     if (!title || !path) return '';
+    if (path === "#"+soundLesson.route) return soundLesson.card(title);
     const target = new URL(path, document.baseURI);
     if (!['https:', 'http:', 'file:'].includes(target.protocol)) return '';
     const file = /\.(pdf|docx?|pptx?|xlsx?|ods|odt|odp|txt|csv|zip|py)$/i.exec(target.pathname);
@@ -429,7 +432,7 @@ function shelf(section, heading) {
   const empty = section.endsWith('-lessons') ? 'Уроки пока не добавлены.' : section === 'train' ? 'Тренажёров пока нет.' : 'Материалов пока нет.';
   return `<section class="shelf">${heading ? '<h2>' + heading + '</h2>' : ''}<div class="entries">${links || '<p class="empty">' + empty + '</p>'}</div></section>`;
 }
-function classPage(n){return `${crumb([[`${n} класс`]])}<h1>${n} класс</h1><div class="subjects grade-${n}">${preparation.gradeLink(n)}${classTopics.catalog(n)}${shelf('class-'+n+'-lessons','Уроки')}</div>`;}
+function classPage(n){return `${crumb([[`${n} класс`]])}<h1>${n} класс</h1><div class="subjects grade-${n}">${preparation.gradeLink(n)}${n==='10'?shelf('class-10-lessons','Уроки'):''}${classTopics.catalog(n)}${n==='10'?'':shelf('class-'+n+'-lessons','Уроки')}</div>`;}
 const examExercises = {
   ...JSON.parse(document.querySelector('#practice-exercises').textContent),
   ...JSON.parse(document.querySelector('#exam-exercises').textContent)
@@ -557,6 +560,7 @@ function render(focus=false){
   const topicPage = classTopics.page(route);
   if(route==='/')html=home();
   else if(grade && Object.hasOwn(gradeArt,grade)){html=classPage(grade);title=grade+' класс';}
+  else if(route===soundLesson.route){title=materials['class-10-lessons'].find(([,url])=>url==='#'+route)[0];html=soundLesson.page(title);}
   else if(practiceBank){({html,title}=practiceBank.page(route));}
   else if(topicPage){({html,title}=topicPage);}
   else if(preparation.matches(route)){({html,title}=preparation.page(route));tab='preparation';}
@@ -569,6 +573,7 @@ function render(focus=false){
   else html='<h1>Страница не найдена</h1><a class="return" href="#/">Вернуться на главную</a>';
   main.innerHTML=html;document.title=title==='Главная'?'Сборка':title+' — Сборка';
   classTopics.mount(main);
+  soundLesson.mount(main);
   if(preparation.matches(route)) preparation.mount(main, route);
   if(route==='/train/turtle') turtleTrainer.mount(main);
   if(route==='/train/powers') powersTrainer.mount(main);

@@ -1,0 +1,59 @@
+.sl-card,.sl-row,.sl-tabs,.sl button,.sl aside>strong,.sl-key{display:flex;align-items:center;gap:12px}
+.sl-card{gap:clamp(12px,3vw,24px);padding:clamp(14px,3vw,24px);border:1px solid #554b68;border-radius:18px;background:linear-gradient(112deg,#302b40,#242530);transition:border-color .2s}
+.sl-card:hover{border-color:#cfbaff}
+.sl-logo{width:clamp(52px,8vw,82px);flex:none}
+.sl-card strong{color:var(--text);font-size:clamp(1rem,2.4vw,1.35rem);max-width:380px;line-height:1.28;overflow-wrap:anywhere}
+.sl-wave{width:23%;margin-left:auto;fill:#baa5e9;opacity:.7}
+.sl-card>.icon{margin-left:auto;color:#dfcfff;flex:none}
+.sl{max-width:950px;--lilac:#d3bfff;--mint:#97e3ce;font-size:1.05rem;line-height:1.5;scroll-margin:20px}
+.sl h1{letter-spacing:-.035em;font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.12;max-width:810px;margin-bottom:24px}
+.sl h2{letter-spacing:-.025em;font-size:clamp(1.35rem,3vw,1.85rem);line-height:1.22;margin:0 0 12px}
+.sl h3{font-size:1.17rem;margin:14px 0}
+.sl p{margin:10px 0}
+.sl p:empty{display:none}
+.sl-row,.sl-tabs{flex-wrap:wrap}
+.sl-tabs{gap:6px;margin-bottom:26px}
+.sl button,.sl select,.sl input:not([type=range]){font:inherit;background:#30333c;border:1px solid #474954;color:var(--text);border-radius:11px;padding:10px 15px;min-height:44px}
+.sl button{cursor:pointer;justify-content:center;gap:8px;font-size:.95rem;font-weight:600}
+.sl button:hover{border-color:var(--lilac)}
+.sl-tabs button{flex:1 0 auto;background:transparent;color:var(--muted)}
+.sl button[aria-pressed=true],.sl #forward,.sl form button{background:var(--lilac);color:#281c3b}
+.sl-lab,.sl aside{margin:18px 0;padding:clamp(16px,3vw,26px);border-radius:18px;border:1px solid var(--line);background:var(--panel)}
+.sl aside{border:1px solid #46665e;border-left:4px solid var(--mint);background:#212f2e}
+.sl aside>strong{color:var(--mint);font-size:.92rem;margin-bottom:12px}
+.sl aside p:last-child{margin-bottom:0}
+.sl-equation{font:italic 2rem Georgia,serif;color:var(--mint);margin:10px 0 16px}
+.sl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.sl label,.sl small,.sl-key,.sl-row>span,.sl summary{font-size:.94rem;color:var(--muted)}
+.sl output{float:right;color:var(--mint);font-weight:600}
+.sl input[type=range],.sl select{display:block;width:100%;margin:7px 0 0;accent-color:var(--lilac)}
+.sl input[type=range]{height:26px;cursor:pointer}
+.sl input:not([type=range]){width:9em}
+.sl summary{cursor:pointer;color:var(--lilac);padding:8px 0}
+.sl-key{gap:7px}
+.sl-key:before{content:'';width:22px;height:3px;background:var(--lilac)}
+.sl-key.digital:before{background:var(--mint)}
+.sl #signal{display:block;width:100%;overflow:visible;margin:20px 0}
+.sl #samples,.sl #sound-status{color:var(--muted);font-size:.94rem}
+.sl #volume,.sl #total{margin-top:16px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.sl-lab strong{font-size:1.35rem;color:var(--mint)}
+.sl-score{display:flex;align-items:flex-end;gap:4px;margin-bottom:22px;background:repeating-linear-gradient(0deg,#393d43 0 1px,transparent 1px 12px)}
+.sl-score span{flex:1;background:var(--lilac);color:#251f34;text-align:center;border-radius:6px;padding:4px 0;font-size:.9rem}
+.sl-stage{margin:0 18px 20px;position:relative;background:linear-gradient(#605872,#605872) center/100% 2px no-repeat;height:44px}
+.sl #ball{position:absolute;top:5px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff5d8,#efa280 60%,#9f5c55);transform:translateX(-50%)}
+.sl-grid+.sl-row{margin-top:16px}
+.sl-end{justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+@media(max-width:650px){
+ .sl-wave{display:none}
+ .sl{font-size:1rem}
+ .sl-grid{grid-template-columns:1fr;gap:8px}
+ .sl-tabs button{flex:1 0 27%}
+ .sl-tabs button:nth-child(-n+2){flex-basis:42%}
+ .sl-tabs button,.sl button[data-play]{padding:9px;font-size:.86rem}
+ .sl-row{gap:8px}
+ .sl-score span{font-size:.73rem}
+ .sl #signal{height:125px}
+ .sl-card strong{font-size:1rem}
+ .sl-card>.icon{width:19px}
+}
+.sl-lab details{margin-bottom:10px}.sl code{overflow-wrap:anywhere;color:var(--mint)}
