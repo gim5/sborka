@@ -55,6 +55,21 @@ header{border-bottom:1px solid #34383c}.header{height:88px;display:flex;align-it
 nav{display:flex;align-items:center;gap:6px}nav a{font-size:.94rem;font-weight:530;line-height:1.2;padding:10px 17px;border-radius:8px;color:#c1c3c4}nav a[aria-current]{background:#31353b;color:#fafaf5}nav a:hover{color:white;background:#2c3035}
 main{padding-block:52px 72px}h1,h2,p{margin:0}h1{font-size:clamp(2.35rem,4.35vw,4.15rem);font-weight:620;letter-spacing:-.069em;line-height:1.08;margin-bottom:32px;text-wrap:balance}h2{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:590;letter-spacing:-.045em;line-height:1.2}
 .posters,.portals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.logic-tile{color:#a5ddc1;background:#283f39}
+main:has(.logic-frame){padding-block:16px}
+.logic-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
+.logic-bar .crumb{margin:0}
+.logic-bar .return{font-size:.94rem}
+.logic-frame{display:block;width:100%;height:calc(100dvh - 165px);min-height:520px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+@media(max-width:720px){
+  main.shell:has(.logic-frame){width:100%}
+  .logic-bar{margin-inline:14px}
+  .logic-frame{height:calc(100dvh - 190px);border-inline:0;border-radius:0}
+}
+/* Оставляем место для счётчика очков в шапке внешнего тренажёра. */
+@media(max-width:374px){
+  .logic-frame{zoom:.84;height:calc((100dvh - 190px) / .84);min-height:540px}
+}
 .poster{position:relative;overflow:hidden;isolation:isolate;border-radius:16px;aspect-ratio:1.68;color:#203128;background:#b8d2a6;display:block}
 .tone-7{color:#243746;background:#adcfe0;--open-bg:#293f50}
 .tone-8{color:#453420;background:#eed199;--open-bg:#493820}
@@ -380,6 +395,7 @@ const artwork = {"computer": "data:image/webp;base64,UklGRmabAABXRUJQVlA4WAoAAAA
 
 const main = document.querySelector('main');
 const icons = {
+  circuit:'<path d="M2 8h5m-5 8h5M7 5h4a7 7 0 0 1 0 14H7zM18 12h4"/>',
   arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',
   folder:'<path d="M3 8V5.8c0-1 .8-1.8 1.8-1.8h5l2 2H19a2 2 0 0 1 2 2v1"/><path d="M4.6 20h13.8a2 2 0 0 0 1.9-1.4l2-7.3A1 1 0 0 0 21.3 10H6.5a2 2 0 0 0-1.9 1.4L3 17.9V8"/>',
   book:'<path d="m3 5.5 8.5 2.4L21 5v13l-9.5 3L3 18.5z"/><path d="M11.5 8v13M6 4l6 1.8L19 3.5"/>',
@@ -546,8 +562,18 @@ function task(number, index = 1) {
 
 function trainerPage(){return `${crumb([['Тренажёры']])}<h1>Тренажёры</h1>
   <div class="portals"><a href="#/train/turtle" class="portal"><span class="tile blue">${icon('grid')}</span><span><strong>Черепашка</strong><small>Постройте рисунок командами Python и проверьте ответ</small></span></a>
-  <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени · 9–11 классы</small></span></a></div>
+  <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени · 9–11 классы</small></span></a>
+  <a href="#/train/logic" class="portal"><span class="tile logic-tile">${icon('circuit')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a></div>
   ${materials.train.length ? `<div class="subjects">${shelf('train','')}</div>` : ''}`;}
+function logicTrainerPage(){
+  const url='https://педобраз.рф/apps/logic/game.html';
+  return `<div class="logic-bar">
+    ${crumb([['Тренажёры','#/train'],['Логические элементы']])}
+    <a class="return" href="${url}" target="_blank" rel="noopener noreferrer">Открыть на педобраз.рф ↗</a>
+  </div>
+  <iframe class="logic-frame" title="Тренажёр «Логические элементы»" src="${url}"
+    referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-downloads allow-modals"></iframe>`;
+}
 const practiceBanks = [dataEncodingBank, informationBank, numberSystemsBank, logicBank];
 function render(focus=false){
   egeVariant.unmount();
@@ -568,6 +594,7 @@ function render(focus=false){
   else if(route==='/train'){html=trainerPage();tab='train';title='Тренажёры';}
   else if(route==='/train/turtle'){html=crumb([['Тренажёры','#/train'],['Черепашка']])+turtleTrainer.page();tab='train';title='Черепашка';}
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
+  else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
   else html='<h1>Страница не найдена</h1><a class="return" href="#/">Вернуться на главную</a>';
   main.innerHTML=html;document.title=title==='Главная'?'Сборка':title+' — Сборка';
   classTopics.mount(main);
