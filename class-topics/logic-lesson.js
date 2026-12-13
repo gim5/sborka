@@ -127,64 +127,53 @@ const logicLesson = (() => {
 
   const operations = [
     {
-      tab:'НЕ', name:'Инверсия', formula:'<span class="ll-bar">A</span>', other:'НЕ A', python:'not A', cpp:'!A',
-      calc:a=>1-a, order:[1,0],
-      task:'Микрофон выключен, когда режим «Без звука» включён.',
-      facts:[['Режим «Без звука» выключен','Режим «Без звука» включён']],
-      ask:'Микрофон работает?', rule:'Отрицание меняет 1 на 0 и 0 на 1.',
-      identity:'<span class="ll-bar"><span class="ll-bar">A</span></span> = A'
+      tab:'НЕ', name:'Операция НЕ (Инверсия)', formula:'<span class="ll-bar">A</span>', other:'НЕ A', python:'not A', cpp:'!A',
+      calc:a=>1-a, switches:['A'], rule:'Лампа горит при выключенном A.'
     },
     {
-      tab:'И', name:'Конъюнкция', formula:'A ∧ B', other:'A · B, A &amp; B', python:'A and B', cpp:'A &amp;&amp; B',
-      calc:(a,b)=>a*b, order:[2,3,1,0],
-      task:'Для входа в аккаунт нужны и верный пароль, и код из приложения.',
-      facts:[['Пароль неверный','Пароль верный'],['Код не введён','Код введён верно']],
-      ask:'Вход разрешён?', rule:'Нужны обе единицы.', identity:'Логическое умножение'
+      tab:'И', name:'Операция И (Логическое умножение, конъюнкция)', formula:'A ∧ B', other:'A · B, A &amp; B', python:'A and B', cpp:'A &amp;&amp; B',
+      calc:(a,b)=>a*b, switches:['A','B'], rule:'Лампа горит, когда включены оба выключателя.'
     },
     {
-      tab:'ИЛИ', name:'Дизъюнкция', formula:'A ∨ B', other:'A + B', python:'A or B', cpp:'A || B',
-      calc:(a,b)=>Math.max(a,b), order:[3,2,1,0],
-      task:'Музей даёт скидку школьникам или жителям города.',
-      facts:[['Гость не учится в школе','Гость учится в школе'],['Живёт в другом городе','Живёт в этом городе']],
-      ask:'Гость получит скидку?', rule:'Достаточно одного условия. Оба вместе тоже подходят.', identity:'Логическое сложение'
+      tab:'ИЛИ', name:'Операция ИЛИ (логическое сложение, дизъюнкция)', formula:'A ∨ B', other:'A + B', python:'A or B', cpp:'A || B',
+      calc:(a,b)=>Math.max(a,b), switches:['A','B'], rule:'Лампа горит, когда включён хотя бы один выключатель.'
     },
     {
-      tab:'XOR', name:'Исключающее ИЛИ', formula:'A ⊕ B', other:'A xor B', python:'A != B', cpp:'A != B',
+      tab:'XOR', name:'Операция «исключающее ИЛИ» (сложение по модулю 2)', formula:'A ⊕ B', other:'A xor B', python:'A != B', cpp:'A != B',
       calc:(a,b)=>a^b, order:[3,1,2,0],
       task:'К обеду можно выбрать ровно один напиток — сок или чай.',
       facts:[['Сок не выбран','Выбран сок'],['Чай не выбран','Выбран чай']],
       ask:'Заказ оформлен по правилу?', rule:'Подходит только один напиток. Значения должны различаться.',
-      identity:'Сложение по модулю 2',
       expansion:'A ⊕ B = <span class="ll-bar">A</span> · B + A · <span class="ll-bar">B</span>'
     },
     {
-      tab:'Импликация', name:'Если …, то …', formula:'A → B', other:'A ⇒ B', python:'(not A) or B', cpp:'!A || B',
+      tab:'Импликация', name:'Импликация («если …, то …»)', formula:'A → B', other:'A ⇒ B', python:'(not A) or B', cpp:'!A || B',
       calc:(a,b)=>Number(a<=b), order:[2,1,0,3],
       task:'«Если команда выиграет, то я угощу всех пиццей», — пообещал тренер.',
       facts:[['Команда проиграла','Команда выиграла'],['Пиццы не было','Тренер купил всем пиццу']],
-      ask:'Тренер сдержал слово?', rule:'Нарушение только одно — победа без пиццы.',
+      ask:'Ситуация согласуется с обещанием?', rule:'Нарушение только одно — победа без пиццы.',
       reasons:['При поражении тренер ничего не обещал.','Угостить после поражения можно. Обещание этого не запрещает.','Команда выиграла, а угощения не было. Обещание нарушено.','Команда выиграла и получила обещанную пиццу.'],
       identity:'A → B = <span class="ll-bar">A</span> + B'
     },
     {
-      tab:'Эквивалентность', name:'Тогда и только тогда', formula:'A ↔ B', other:'A ≡ B', python:'A == B', cpp:'A == B',
+      tab:'Эквивалентность', name:'Эквиваленция («тогда и только тогда»)', formula:'A ↔ B', other:'A ≡ B', python:'A == B', cpp:'A == B',
       calc:(a,b)=>Number(a===b), order:[0,1,2,3],
       task:'Значок выдаётся тогда и только тогда, когда пройдены все уровни.',
       facts:[['Остались уровни','Все уровни пройдены'],['Значка нет','Значок выдан']],
       ask:'Игра соблюдает правило?', rule:'Значения должны совпадать. Два нуля тоже подходят.',
-      identity:'Эквиваленция',
+      identity:'Эквивалентность',
       expansion:'A ↔ B = <span class="ll-bar">A ⊕ B</span> = <span class="ll-bar">A</span> · <span class="ll-bar">B</span> + A · B'
     },
     {
-      tab:'И-НЕ', name:'Штрих Шеффера', formula:'A | B', other:'A ↑ B', python:'not (A and B)', cpp:'!(A &amp;&amp; B)',
+      tab:'И-НЕ', name:'Штрих Шеффера («И-НЕ»)', formula:'A | B', other:'A ↑ B', python:'not (A and B)', cpp:'!(A &amp;&amp; B)',
       calc:(a,b)=>1-a*b, order:[2,3,1,0],
       task:'В купе два места. Если хотя бы одно свободно, можно купить билет.',
       facts:[['Первое место свободно','Первое место занято'],['Второе место свободно','Второе место занято']],
-      ask:'Можно купить билет?', rule:'Запрещена только пара 11.',
+      ask:'Можно купить билет?', rule:'Билетов нет, только если оба места заняты.',
       identity:'A | B = <span class="ll-bar">A ∧ B</span>'
     },
     {
-      tab:'ИЛИ-НЕ', name:'Стрелка Пирса', formula:'A ↓ B', other:'<span class="ll-bar">A ∨ B</span>', python:'not (A or B)', cpp:'!(A || B)',
+      tab:'ИЛИ-НЕ', name:'Стрелка Пирса («ИЛИ-НЕ»)', formula:'A ↓ B', other:'<span class="ll-bar">A ∨ B</span>', python:'not (A or B)', cpp:'!(A || B)',
       calc:(a,b)=>1-Math.max(a,b), order:[0,1,2,3],
       task:'Студия свободна, если в ней нет ни записи, ни репетиции.',
       facts:[['Записи нет','Идёт запись'],['Репетиции нет','Идёт репетиция']],
@@ -218,14 +207,63 @@ const logicLesson = (() => {
     return `<div class="ll-row ll-sub">${choices('operation', operations.map(op=>op.tab))}</div>
       <div class="ll-operation"></div>`;
   }
+  function notation(op) {
+    return `        <div class="ll-signs">
+          <div><small>Обозначения</small>${op.formula}, ${op.other}</div>
+          <div><small>Python</small><code>${op.python}</code></div>
+          <div><small>C++</small><code>${op.cpp}</code></div>
+        </div>
+        ${op.identity ? `<p class="ll-identity">${op.identity}</p>` : ''}
+        ${op.expansion ? `<details><summary>Через НЕ, И, ИЛИ</summary>${op.expansion}</details>` : ''}`;
+  }
+
+  function lamp(area, op, bits) {
+    const rows = bits.length===1 ? [[0],[1]] : pairs;
+    area.innerHTML = `<div class="ll-title"><h2>${op.name}</h2></div>
+      <div class="ll-panel ll-lab">
+        <div>
+          <div class="ll-board">
+            <div class="ll-switches">${op.switches.map(label=>
+              `<button role="switch" aria-label="Выключатель ${label}"><b>${label}</b><span></span><em></em></button>`).join('')}
+            </div>
+            <div class="ll-light">${bulb}<strong></strong></div>
+          </div>
+          <div class="ll-equation" aria-live="polite"></div>
+          <p>${op.rule}</p>
+        </div>
+        ${table([...op.switches,op.formula],rows.map(r=>[...r,op.calc(...r)]))}
+      </div>${notation(op)}`;
+    const buttons = area.querySelectorAll('[role=switch]');
+    const light = area.querySelector('.ll-light');
+    function update() {
+      const result = op.calc(...bits);
+      buttons.forEach((button,j)=>{
+        button.setAttribute('aria-checked',!!bits[j]);
+        button.querySelector('em').textContent = bits[j] ? 'Вкл' : 'Выкл';
+      });
+      light.classList.toggle('ll-glow',!!result);
+      light.querySelector('strong').textContent = result ? 'Горит' : 'Не горит';
+      const expression = op.formula.replace('A',bits[0]).replace('B',bits[1]);
+      area.querySelector('.ll-equation').innerHTML = `${expression} = ${result}`;
+      area.querySelectorAll('tbody tr').forEach((tr,j)=>
+        tr.classList.toggle('ll-active',rows[j].every((v,k)=>v===bits[k])));
+    }
+    buttons.forEach((button,j)=>button.onclick=()=>{
+      bits[j] = 1-bits[j];
+      update();
+    });
+    update();
+  }
+
   function mountLab(root) {
     const area = root.querySelector('.ll-operation');
-    const progress = operations.map(()=>({step:0, solved:new Set()}));
+    const progress = operations.map(op=>op.switches ? op.switches.map(()=>0) : {step:0, solved:new Set()});
     function show(i) {
       select(root,'operation',i);
       const op = operations[i];
       const state = progress[i];
-      const rows = op.facts.length===1 ? [[0],[1]] : pairs;
+      if (op.switches) return lamp(area, op, state);
+      const rows = pairs;
       const row = op.order[state.step];
       const values = rows[row];
       const answer = op.calc(...values);
@@ -242,19 +280,13 @@ const logicLesson = (() => {
             <p role="status"></p>
           </div>
           <div class="ll-table">
-            ${table(values.length===1?['A',op.formula]:['A','B',op.formula],
+            ${table(['A','B',op.formula],
               rows.map((r,j)=>[...r,state.solved.has(j)?op.calc(...r):'?']))}
             <button data-cover>Показать таблицу</button>
             <button data-repeat hidden>Ещё раз</button>
           </div>
         </div>
-        <div class="ll-signs">
-          <div><small>Обозначения</small>${op.formula}, ${op.other}</div>
-          <div><small>Python</small><code>${op.python}</code></div>
-          <div><small>C++</small><code>${op.cpp}</code></div>
-        </div>
-        ${op.identity ? `<p class="ll-identity">${op.identity}</p>` : ''}
-        ${op.expansion ? `<details><summary>Через НЕ, И, ИЛИ</summary>${op.expansion}</details>` : ''}`;
+        ${notation(op)}`;
       const cells = area.querySelectorAll('tbody td:last-child');
       cells[row].parentElement.classList.add('ll-active');
       const status = area.querySelector('[role=status]');
@@ -301,12 +333,15 @@ const logicLesson = (() => {
   function expressions() {
     return `<div class="ll-row ll-sub">${choices('topic',['Порядок действий','Отрицание фразы','Обратимость','Сколько операций?'])}</div>
       <div class="ll-panel" data-demo>
-        <h2>(A + B) · (B + C) + A · C</h2>
-        <p>Скобки → НЕ → И → ИЛИ и XOR → импликация → эквивалентность</p>
-        <div class="ll-row">${inputs(['A','B','C'])}</div>
-        <div class="ll-equation" aria-live="polite"></div>
-        <div class="ll-row"><button data-prev>Назад</button><button data-next>Следующий шаг</button></div>
-        <p class="ll-muted">В тесте знак * обозначает И, знак + обозначает ИЛИ.</p>
+        <h2>Порядок действий</h2>
+        <ol class="ll-order" start="0">
+          <li>Скобки</li>
+          <li>Отрицание (НЕ)</li>
+          <li>Логическое умножение (И)</li>
+          <li>Логическое сложение (ИЛИ) и исключающее ИЛИ (XOR)</li>
+          <li>Импликация</li>
+          <li>Эквивалентность</li>
+        </ol>
       </div>
       <div class="ll-panel" data-demo hidden>
         <h2>Как опровергнуть фразу?</h2>
@@ -321,11 +356,12 @@ const logicLesson = (() => {
         </details>
       </div>
       <div class="ll-panel" data-demo hidden>
-        <h2>Вернётся ли A после двух действий?</h2>
-        <p>Во второй раз берём то же значение B.</p>
-        <div class="ll-row">${inputs(['A','B'])}</div>
+        <h2>Как вернуть исходное значение?</h2>
+        <p>Применим одну операцию дважды. На втором шаге берём результат первого. Если при любом выборе входов снова получаем A, операция обратима в этом смысле.</p>
+        <div class="ll-row">${choices('undo',['НЕ','XOR','И'])}</div>
         <div class="ll-reverse"></div>
-        <p>Проверь все четыре пары. Для НЕ и XOR исходное значение возвращается всегда.</p>
+        ${note(`<p>Двойное отрицание &nbsp; <span class="ll-bar"><span class="ll-bar">A</span></span> = A</p>
+          <p>Дважды XOR с одним и тем же B &nbsp; (A ⊕ B) ⊕ B = A</p>`)}
       </div>
       <div class="ll-panel" data-demo hidden>
         <h2>Сколько операций с двумя переменными?</h2>
@@ -348,37 +384,34 @@ const logicLesson = (() => {
       select(root,'topic',i);
       demos.forEach((demo,j)=>demo.hidden=i!==j);
     });
-    const [order, negative, reverse, count] = demos;
-    const prev = order.querySelector('[data-prev]');
-    const next = order.querySelector('[data-next]');
-    mountBits(order,[1,0,1],(a,b,c)=>{
-      const x = Math.max(a,b), y = Math.max(b,c);
-      const steps = [
-        `(${a} + ${b}) · (${b} + ${c}) + ${a} · ${c}`,
-        `${x} · ${y} + ${a} · ${c}`,
-        `${x*y} + ${a*c}`,
-        String(Math.max(x*y,a*c))
-      ];
-      function show(i) {
-        order.querySelector('.ll-equation').textContent = steps[i];
-        prev.disabled = i===0;
-        next.textContent = i===steps.length-1 ? 'Сначала' : 'Следующий шаг';
-        prev.onclick = ()=>show(i-1);
-        next.onclick = ()=>show((i+1)%steps.length);
-      }
-      show(0);
-    });
+    const [, negative, reverse, count] = demos;
     mountBits(negative,[1,1],(a,b)=>{
       negative.querySelector('.ll-equation').innerHTML = `A · B = ${a*b}　 <span class="ll-bar">A · B</span> = ${1-a*b}`;
     });
-    mountBits(reverse,[1,0],(a,b)=>{
-      const rows = operations.slice(0,5).map(({tab,calc})=>{
-        const first = calc(a,b);
-        const second = calc(first,b);
-        return [tab,a,first,second,second===a?'Да':'Нет'];
+    const example = reverse.querySelector('.ll-reverse');
+    function explain(i) {
+      select(reverse,'undo',i);
+      const op = operations[[0,3,1][i]];
+      const bits = [[1],[1,1],[1,0]][i];
+      example.innerHTML = `<div class="ll-row">${inputs(i ? ['A','B'] : ['A'])}
+        ${i ? '<span>На обоих шагах берём одно и то же B.</span>' : ''}</div>
+        <div aria-live="polite"></div>`;
+      mountBits(example,bits,(a,b)=>{
+        const first = op.calc(a,b), last = op.calc(first,b);
+        const step = v=>op.formula.replace('A',v).replace('B',b);
+        const why = [
+          'Первое НЕ меняет значение на противоположное. Второе НЕ возвращает исходное.',
+          b ? 'XOR с 1 дважды меняет значение на противоположное.' : 'XOR с 0 оба раза оставляет значение без изменения.',
+          'И с нулём всегда даёт 0. Если A = 1 и B = 0, единицу уже не вернуть.'
+        ][i];
+        example.querySelector('[aria-live]').innerHTML = `<div class="ll-steps">
+          <div><small>Шаг 1</small>${step(a)} = ${first}</div>
+          <div><small>Шаг 2</small>${step(first)} = ${last}</div></div>
+          <p><b>${a===last?'Получили исходное A.':'Исходное A потеряно.'}</b> ${why}</p>`;
       });
-      reverse.querySelector('.ll-reverse').innerHTML = table(['','A','Шаг 1','Шаг 2','A вернулось?'],rows);
-    });
+    }
+    reverse.querySelectorAll('[data-undo]').forEach((btn,i)=>btn.onclick=()=>explain(i));
+    explain(0);
     const names = ['0','И','A · <span class="ll-bar">B</span>','A','<span class="ll-bar">A</span> · B','B','XOR','ИЛИ','ИЛИ-НЕ','Эквивалентность','<span class="ll-bar">B</span>','B → A','<span class="ll-bar">A</span>','A → B','И-НЕ','1'];
     const outputs = count.querySelectorAll('[data-out]');
     function identify() {

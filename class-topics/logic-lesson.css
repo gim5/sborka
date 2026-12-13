@@ -90,7 +90,6 @@ body:has(.ll-dialog[open]){overflow:hidden}
   .ll-example svg{max-width:190px;margin:auto}
   .ll-example button{min-width:4em;font-size:.92em}
   .ll-lab>div:first-child{min-width:0}
-  .ll-reverse table{font-size:.85em}
   .ll th,.ll td{padding:.35em .2em}
   .ll-count{grid-template-columns:1fr}
   .ll-equation{font-size:1.18em}
@@ -134,3 +133,32 @@ body:has(.ll-dialog[open]){overflow:hidden}
 .ll-signs small{display:block;margin-bottom:.3em}
 .ll-signs code{color:var(--green)}
 .ll p.ll-identity{font-size:1em}
+.ll-board,.ll-steps{display:flex;align-items:center;gap:1em}
+.ll-board{justify-content:space-around;min-height:9em}
+.ll-switches{display:grid;gap:.8em}
+.ll button[role=switch]{font-size:1.05em;gap:.8em;padding:.6em .9em}
+.ll [role=switch] em{width:3em;font-style:normal;text-align:left}
+.ll [role=switch] span{width:3.1em;background:#59616a;padding:.18em;border-radius:2em}
+.ll [role=switch] span:before{content:'';display:block;width:1.23em;height:1.23em;border-radius:50%;background:white;transition:transform .15s}
+.ll [role=switch][aria-checked=true]{border-color:var(--green);color:var(--green);background:#253e38}
+.ll [role=switch][aria-checked=true] span{background:#318266}
+.ll [role=switch][aria-checked=true] span:before{transform:translateX(1.51em)}
+.ll-light{display:grid;justify-items:center;gap:.5em;color:#adb6c0;min-width:5em}
+.ll-light svg{width:6.5em;color:#68717c}
+.ll-light:not(.ll-glow) path:last-child{stroke-dasharray:20 6 12 100}
+.ll-glow,.ll-glow svg{color:#ffdc81}
+.ll-glow svg{filter:drop-shadow(0 0 1em #ffb73899)}
+.ll-board + .ll-equation{margin:.5em 0}
+.ll-order{padding-left:1.7em;margin-bottom:0}
+.ll-order li{padding:.32em 0 .32em .45em}
+.ll-order li::marker{content:counter(list-item) ') ';color:var(--green);font-weight:650}
+.ll-steps{margin-top:.7em}
+.ll-steps>div{flex:1;background:#30353b;border-radius:12px;padding:.6em .9em;font-size:1.35em;color:var(--gold)}
+.ll-steps small{display:block;font-size:.68em;margin-bottom:.3em}
+@media(max-width:520px){
+ .ll-board{gap:.4em;font-size:.86em}
+ .ll-light svg{width:4.7em}
+ .ll button[role=switch]{gap:.45em;padding:.55em}
+ .ll-steps{gap:.5em}
+ .ll-steps>div{font-size:1.05em;padding:.55em}
+}
