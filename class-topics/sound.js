@@ -1,4 +1,6 @@
 const soundLesson = (() => {
+  const title = 'Кодирование звуковой и видеоинформации';
+  const topicUrl = '#/class/10/lessons/data-encoding';
   const route = '/class/10/lessons/sound';
   const names = ['Оцифровка','Объём звука','MIDI','Видео','Проверка'];
   const logo = `<svg class="sl-logo" viewBox="0 0 84 84" aria-hidden="true">
@@ -9,7 +11,7 @@ const soundLesson = (() => {
       <ellipse cx="25" cy="56" rx="10" ry="8"/><ellipse cx="53" cy="51" rx="10" ry="8"/>
     </g><path fill="#fff5ce" d="M17 16l2.6 7.4L27 26l-7.4 2.6L17 36l-2.6-7.4L7 26l7.4-2.6ZM66 54l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
   </svg>`;
-  function card(title) {
+  function card() {
     return `<a class="sl-card" href="#${route}">${logo}<strong>${safe(title)}</strong>
       <svg class="sl-wave" viewBox="0 0 180 72" aria-hidden="true">${[10,18,32,14,24,46,68,42,20,12,22,44,28,16,30,54,34,14,8].map((h,i)=>`<rect x="${i*9+5}" y="${36-h/2}" width="5" height="${h}" rx="2.5"/>`).join('')}</svg>${icon('arrow')}</a>`;
   }
@@ -20,8 +22,8 @@ const soundLesson = (() => {
   }).join('')}</select></label>`;
   const fmt = n => n.toLocaleString('ru-RU',{maximumFractionDigits:4});
   const play = label => `<button data-play="${label}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1L13 7 2 13Z"/></svg>${label}</button>`;
-  function page(title) {
-    return crumb([['10 класс','#/class/10'],['Уроки']])+`<div class="sl">
+  function page() {
+    return crumb([['10 класс','#/class/10'],['Кодирование данных',topicUrl],['Урок']])+`<div class="sl">
       <h1>${safe(title)}</h1>
       <div class="sl-tabs">${names.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('')}</div>
       <details class="sl-notes"><summary>Весь конспект для тетради</summary><div id="all-notes"></div></details>
@@ -173,8 +175,8 @@ const soundLesson = (() => {
       el('sound-status').textContent='';
       panels.forEach((p,i)=>p.hidden=i!==n);
       tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
-      el('forward').innerHTML=n===4?'К материалам класса':names[n+1]+icon('arrow');
-      el('forward').onclick=()=>{if(n===4) location.hash='/class/10';else step(n+1);};
+      el('forward').innerHTML=n===4?'К урокам темы':names[n+1]+icon('arrow');
+      el('forward').onclick=()=>{if(n===4) location.hash=topicUrl;else step(n+1);};
       if(scroll){root.querySelector('.sl-notes').open=false;tabs[n].focus({preventScroll:true});root.scrollIntoView({block:'start'});}
     }
     tabs.forEach((b,i)=>b.onclick=()=>step(i));
@@ -353,5 +355,5 @@ const soundLesson = (() => {
     }
     question();
   }
-  return {route,card,page,mount};
+  return {title,route,card,page,mount};
 })();

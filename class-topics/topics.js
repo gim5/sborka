@@ -2,7 +2,8 @@ const classTopics = (() => {
   const sections = {
     practice: {label: 'Практика', empty: 'Задачи для практики пока не добавлены.', iconName: 'book', field: 'practiceTasks'},
     questions: {label: 'Вопросы и задания', empty: 'Вопросы и задания пока не добавлены.'},
-    reports: {label: 'Сообщения', empty: 'Темы для коротких сообщений пока не добавлены.'}
+    reports: {label: 'Сообщения', empty: 'Темы для коротких сообщений пока не добавлены.'},
+    lessons: {label: 'Уроки', empty: 'Уроки по этой теме пока не добавлены.'}
   };
   let slideSession;
 
@@ -55,7 +56,7 @@ const classTopics = (() => {
   }
 
   function page(route) {
-    const match = /^\/class\/(7|8|9|10|11)\/(practice|questions|reports|slides)\/([a-z0-9-]+)$/.exec(route);
+    const match = /^\/class\/(7|8|9|10|11)\/(practice|questions|reports|lessons|slides)\/([a-z0-9-]+)$/.exec(route);
     if (!match) return null;
 
     const [, grade, section, topicId] = match;
@@ -79,7 +80,12 @@ const classTopics = (() => {
     const groups = topic.groups?.[section];
     const lettered = section === 'reports' && topic.letteredReports;
     const tag = section === 'reports' && !lettered ? 'ul' : 'ol';
-    let content = entries.length ? entryList(entries, tag, lettered) : `<p class="empty">${empty}</p>`;
+    let content = `<p class="empty">${empty}</p>`;
+    if (entries.length) {
+      content = section === 'lessons'
+        ? `<div class="entries">${entries.map(lesson => lesson.card()).join('')}</div>`
+        : entryList(entries, tag, lettered);
+    }
     if (groups?.length) {
       content = `<div class="topic-entry-groups">${groups.map(({title, items}) =>
         `<section><h3>${safe(title)}</h3>${entryList(items, tag, lettered)}</section>`
