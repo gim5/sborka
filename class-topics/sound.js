@@ -24,19 +24,37 @@ const soundLesson = (() => {
     return crumb([['10 класс','#/class/10'],['Уроки']])+`<div class="sl">
       <h1>${safe(title)}</h1>
       <div class="sl-tabs">${names.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('')}</div>
+      <details class="sl-notes"><summary>Весь конспект для тетради</summary><div id="all-notes"></div></details>
       <section>
         <h2>Как записать волну числами?</h2>
-        <p>Меняй частоту дискретизации и разрядность. Сравни звучание.</p>
+        <p>Сначала выбери, <b>когда</b> измерять сигнал. Затем реши, <b>какое значение</b> записать.</p>
         <div class="sl-lab">
-          <div class="sl-row"><span class="sl-key">Исходная волна</span><span class="sl-key digital">Кодированные отсчёты</span><span>Время, 4 мс</span></div>
+          <div class="sl-modes">
+            <button data-mode="0">1. По времени</button><button data-mode="1">2. По уровню</button><button data-mode="2">3. В памяти</button>
+          </div>
+          <p id="guide" aria-live="polite"></p>
+          <div class="sl-row"><span class="sl-key">Исходная волна</span><span class="sl-key digital" id="legend"></span></div>
+          <div class="sl-axes">Амплитуда ↑</div>
           <svg id="signal" preserveAspectRatio="none" viewBox="0 0 800 180" role="img" aria-label="Зависимость амплитуды от времени"></svg>
-          <div class="sl-grid"><label>Частота <output id="freq"></output><input id="rate" type="range" min="2" max="24" value="4"></label>
-          <label>Разрядность <output id="bits"></output><input id="depth" type="range" min="2" max="16" value="3"></label></div>
-          <p id="samples"></p><details><summary>Как выглядят первые четыре отсчёта в памяти?</summary><code id="binary"></code></details><div class="sl-row">${play('Оригинал')}${play('После оцифровки')}</div>
+          <div class="sl-time"><span>0</span><span>1</span><span>2</span><span>3</span><span>4 мс →</span></div>
+          <div class="sl-grid"><label>Частота f <output id="freq"></output><input id="rate" type="range" min="2" max="24" value="4"></label>
+          <label>Разрядность i <output id="bits"></output><input id="depth" type="range" min="2" max="16" value="3"></label></div>
+          <p id="samples"></p>
+          <div id="encoded" hidden><p>Первые четыре кода</p><code id="binary"></code>
+            <div class="sl-row">${play('Оригинал')}${play('После оцифровки')}</div>
+          </div>
+          <button id="mode-next"></button>
         </div>
-        ${note(`<p><b>Оцифровка</b> — преобразование аналогового сигнала в цифровой код.</p>
-          <p><b>Дискретизация</b> — измерение сигнала через равные интервалы времени. Частота <i>f</i> — число отсчётов в секунду. Интервал <i>T</i> = 1 / <i>f</i>.</p>
-          <p><b>Квантование</b> — замена измеренного значения ближайшим допустимым уровнем. Разрядность <i>i</i> — число бит на отсчёт. Число уровней <i>N</i> = 2<sup>i</sup>.</p>`)}
+        <div id="contrast"></div>
+        ${note(`<p><b>Оцифровка</b> — преобразование аналогового сигнала в цифровой код. Так можно записать любой звук.</p>
+          <p><b>По времени — когда измерять?</b> Через равные интервалы T берут значения сигнала (отсчёты). Частота дискретизации f — число отсчётов за секунду в одном канале. T = 1 / f.</p>
+          <p><b>По уровню — какое значение сохранить?</b> Квантование заменяет амплитуду ближайшим допустимым уровнем. Разрядность звуковой карты (глубина кодирования) i — число бит на один отсчёт одного канала.</p>
+          <p><b>N = 2<sup>i</sup></b> уровней. Выбираем минимальное i, при котором 2<sup>i</sup> ≥ N. Например, для 16 уровней нужны 4 бита.</p>
+          <p>В памяти хранятся двоичные коды уровней. Если удерживать каждое значение до следующего отсчёта, получится ступенчатое приближение сигнала.</p>`)}
+        <h3>Почему для музыки часто хватает 44,1 кГц?</h3>
+        ${note(`<p>Человек слышит звуки примерно до 20 кГц. Для восстановления сигнала частота дискретизации должна превышать удвоенную верхнюю частоту звука.</p>
+        <p>44,1 кГц &gt; 2 · 20 кГц. Дальнейшее увеличение f увеличивает объём, а разница на слух обычно мала.</p>`)}
+        <p>44,1 кГц здесь означает 44 100 измерений в секунду. Высота самой ноты от этого не меняется.</p>
         <details><summary>Как звук попадает в наушники?</summary>Микрофон → АЦП → цифровая запись → ЦАП → наушники. АЦП переводит сигнал в код, ЦАП выполняет обратное преобразование.</details>
       </section>
       <section hidden>
@@ -44,17 +62,33 @@ const soundLesson = (() => {
         ${note(`<p>Объём звука без сжатия и заголовка в битах</p><div class="sl-equation">I = f · i · t · k</div>
           <div class="sl-grid"><span><i>f</i> — частота дискретизации, Гц</span><span><i>i</i> — разрядность, бит</span>
           <span><i>t</i> — время, с</span><span><i>k</i> — число каналов</span></div>
-          <p>1 кГц = 1 000 Гц. Моно — 1 канал, стерео — 2.</p>`)}
+          <p>Моно — 1 канал, стерео — 2, квадро — 4.</p>
+          <p>1 кГц = 1 000 Гц. 1 мин = 60 с. 1 байт = 8 бит. 1 Кбайт = 1024 байта. 1 Мбайт = 1024 Кбайта.</p>
+          <p><b>Время</b> t = I / (f · i · k). Сначала переведи объём в биты. Чтобы получить минуты, раздели секунды на 60.</p>
+          <p><b>Выбор режима.</b> Подставь каждую пару f и i. Сравни объёмы в одинаковых единицах, округляй только в конце.</p>`)}
         <p>Переключи стерео на моно. Как изменится объём?</p>
         <div class="sl-lab">
           <div class="sl-grid">
-          ${select('hz','Частота, кГц',[8,11,22,44,[44.1,'44,1'],48,96],44)}
-          ${select('size','Разрядность, бит',[8,16,24],16)}
-          ${select('seconds','Время, с',[1,4,8,16,30,60,120,180],60)}
-          ${select('channels','Каналы',[[1,'Моно'],[2,'Стерео']],2)}</div>
+          ${select('hz','Частота, кГц',[8,11,16,22,32,44,[44.1,'44,1'],48,64,96],44)}
+          ${select('size','Разрядность, бит',[4,5,6,8,16,24],16)}
+          ${select('seconds','Время, с',[1,4,8,16,30,40,60,120,128,180,240,256],60)}
+          ${select('channels','Каналы',[[1,'Моно'],[2,'Стерео'],[4,'Квадро']],2)}</div>
           <div id="volume" aria-live="polite"></div>
         </div>
-        <p>Биты делим на 8, байты на 1024, Кбайты ещё раз на 1024.</p>
+        <h3>Разбери три примера</h3>
+        <details><summary>Даны уровни и время в минутах</summary>
+          <p>Моно, 16 кГц, 64 уровня, 2 мин 8 с.</p>
+          <p>2⁶ = 64, поэтому i = 6 бит. Время t = 2 · 60 + 8 = 128 с.</p>
+          <p>I = 16 000 · 6 · 128 · 1 = 12 288 000 бит.</p>
+          <p>12 288 000 / 8 / 1024 / 1024 ≈ 1,46 Мбайт.</p></details>
+        <details><summary>Как найти длительность?</summary>
+          <p>Квадро, 8 кГц, 16 бит, 12 Мбайт.</p>
+          <p>t = (12 · 1024 · 1024 · 8) / (8 000 · 16 · 4) = 196,608 с.</p>
+          <p>196,608 / 60 ≈ 3,28 мин. Ближайшее целое — 3 мин.</p></details>
+        <details><summary>Как подобрать режим по размеру файла?</summary>
+          <p>Стерео, 2 мин, 16 бит. Размер около 10 Мбайт с округлением до десятков. Частота 16 или 48 кГц?</p>
+          <p>16 000 · 16 · 120 · 2 / 8 / 1024 / 1024 ≈ 7,32 Мбайт.</p>
+          <p>Для 48 кГц объём втрое больше, около 21,97 Мбайт. До 10 Мбайт округляется только первый результат.</p></details>
       </section>
       <section hidden>
         <h2>Одна мелодия, два тембра</h2>
@@ -63,8 +97,10 @@ const soundLesson = (() => {
           <div class="sl-score">${['До','Ми','Соль','Си','Ля','Соль','Ми','До'].map((n,i)=>`<span style="margin-bottom:${[0,2,4,6,5,4,2,0][i]*12}px">${n}</span>`).join('')}</div>
           <div class="sl-row">${play('Флейта')}${play('Синтезатор')}</div>
         </div>
-        ${note(`<p><b>WAV</b> часто хранит несжатые отсчёты. <b>MP3</b> и <b>AAC</b> сжимают звук с потерями.</p>
-        <p><b>MIDI</b> хранит команды для синтезатора. Они задают ноты, длительность, громкость и инструмент.</p>`)}
+        ${note(`<p>Инструментальную мелодию можно <b>оцифровать</b> или записать <b>командами MIDI</b>.</p>
+        <p><b>WAV</b> часто хранит несжатые отсчёты. <b>MP3</b> и <b>AAC</b> сжимают звук с потерями. BMP и PCX хранят изображения.</p>
+        <p><b>Инструментальное кодирование (MIDI, .mid)</b> сохраняет ноты, длительность, громкость и номер инструмента. Файл мал, нотная запись сохраняется точно. Голос и шум так не записать.</p>
+        <p>Синтезатор должен знать тембр инструмента. В аппаратном синтезаторе образцы звуков хранятся в памяти звуковой карты. Поэтому одни ноты на разных устройствах могут звучать по-разному.</p>`)}
         <details><summary>Можно ли записать голос в MIDI?</summary>Можно передать мелодию пения. Для сохранения голоса и слов нужна аудиозапись.</details>
       </section>
       <section hidden>
@@ -78,19 +114,38 @@ const soundLesson = (() => {
           <p>Стерео, 48 кГц, 16 бит</p><div id="total" aria-live="polite"></div>
         </div>
         ${note(`<p><b>Видео</b> — последовательность кадров, с которой синхронизируют звук.</p>
+        <p><b>Высокая чёткость</b> — HD 1280 × 720 и Full HD 1920 × 1080 пикселей. 768 × 576 — стандартная чёткость.</p>
+        <p><b>Форматы видео</b> — WMV, MPG (MPEG), MP4, AVI, MOV, WebM.</p>
         <p>Число кадров = частота кадров · время в секундах.</p>
         <p>Объём кадра в битах = ширина · высота · глубина цвета.</p>
         <p>Объём без сжатия = объём кадра · число кадров + объём звука.</p>`)}
         <details><summary>Почему фильм помещается на телефоне?</summary>Кодек H.264 сжимает видео, сохраняя опорные кадры и изменения между кадрами. Контейнер MP4 объединяет видео, звук и субтитры.</details>
       </section>
-      <section hidden><h2>Проверь себя</h2><p>Все данные без сжатия и служебной информации.</p>
+      <section hidden><h2>Проверь себя</h2><p>Сначала проверь понятия, затем реши задачи. В расчётах не учитывай сжатие и служебные данные.</p>
         <div id="exercise" class="sl-lab"></div>
       </section>
       <p role="status" id="sound-status"></p>
       <div class="sl-row sl-end"><small>Поляков, Ерёмин, § 17</small><button id="forward"></button></div>
     </div>`;
   }
+  const theory = [
+    ['Что происходит при оцифровке шума дождя?', ['Измеряют амплитуду через равные интервалы','Определяют названия инструментов','Кодируют уровни двоичными числами'],[0,2],'Любой звук можно представить кодами измеренных значений. Удержание значений даёт ступеньки.'],
+    ['Какие файлы могут содержать запись голоса?', ['MID','MP3','PCX','WAV'],[1,3],'MP3 и WAV хранят звук. MID задаёт команды, PCX хранит изображение.'],
+    ['Что изменится при переходе с 44,1 на 88,2 кГц при прочих равных?', ['Объём удвоится','Высота ноты удвоится','Для слуха улучшение может быть незаметным'],[0,2],'Частота измерений удвоилась. Для звука до 20 кГц уже хватает 44,1 кГц.'],
+    ['Почему файл MIDI обычно невелик?', ['В нём команды исполнения','В нём все звуковые волны инструментов','Готовые тембры предоставляет синтезатор'],[0,2],'Ноты и параметры занимают мало места. Синтезатор создаёт звучание.'],
+    ['Как сохранить мелодию фортепиано?', ['Записать звучание микрофоном и оцифровать','Сохранить ноты и параметры исполнения в MIDI','Сохранить фотографию клавиатуры'],[0,1],'Первый способ сохраняет звучание, второй — команды исполнения.'],
+    ['Как называется число бит на один отсчёт канала?', ['Частота','Разрядность','Интервал'],[1],'Разрядность, или глубина кодирования, определяет число доступных уровней.'],
+    ['Выбери размеры кадра высокой чёткости.', ['1920 × 1080','768 × 576','1280 × 720','320 × 240'],[0,2],'HD — 1280 × 720, Full HD — 1920 × 1080.'],
+    ['Какие расширения относятся к видео?', ['MPG','MP3','WMV','WAV','MP4'],[0,2,4],'MPG, WMV и MP4 используют для видео. WAV и MP3 предназначены для звука.'],
+    ['Где аппаратный синтезатор звуковой карты хранит образцы инструментов?', ['В нотах файла MID','В памяти звуковой карты','В названии файла'],[1],'Файл задаёт инструмент, а образцы для воспроизведения находятся в памяти карты.']
+  ];
   const tasks = [
+    ['Моно, 8 кГц, 16 бит, 24 с. Определи объём.',375,'Кбайт','Биты раздели на 8 и на 1024.','8 000 · 16 · 24 / 8 / 1024 = 375'],
+    ['Моно, 16 кГц, 24 бита, 2 мин. Округли объём до целых Мбайт.',5,'Мбайт','В двух минутах 120 секунд. Округли только итог.','16 000 · 24 · 120 / 8 / 1024² ≈ 5,49, после округления 5'],
+    ['Моно, 32 кГц, 32 уровня, 2 мин 8 с. Минимальное число бит на отсчёт. Округли до целых Мбайт.',2,'Мбайт','32 уровня — это 2⁵. Переведи время в секунды.','32 000 · 5 · 128 / 8 / 1024² ≈ 2,44, после округления 2'],
+    ['Квадро, 16 кГц, 24 бита. Объём 36 Мбайт. Округли время до целых минут.',3,'мин','Переведи объём в биты. Учти четыре канала.','36 · 1024² · 8 / (16 000 · 24 · 4) / 60 ≈ 3,28, после округления 3'],
+    ['Стерео, 3 мин. Объём после округления до десятков — 30 Мбайт. Выбери режим. 1) 16 кГц, 16 бит. 2) 32 кГц, 16 бит. 3) 32 кГц, 24 бита. 4) 48 кГц, 24 бита.',3,'номер режима','Подставь каждую пару в формулу при t = 180 с и k = 2.','Объёмы в Мбайтах ≈ 10,99, 21,97, 32,96 и 49,44. Подходит 3-й'],
+
     ['Сколько уровней даёт кодирование тремя битами?',8,'уровней','Возведи 2 в степень, равную разрядности.','2³ = 8'],
     ['Моно, 8 кГц, 8 бит, 16 с. Найди объём записи.',125,'Кбайт','Переведи частоту в герцы, биты в байты, байты в Кбайты.','8 000 · 8 · 16 · 1 / 8 / 1024 = 125'],
     ['Стерео, 48 кГц, 16 бит. Сколько секунд звучит запись объёмом 375 Кбайт?',2,'с','Переведи объём в биты и раздели на объём одной секунды.','375 · 1024 · 8 / (48 000 · 16 · 2) = 2'],
@@ -120,10 +175,49 @@ const soundLesson = (() => {
       tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
       el('forward').innerHTML=n===4?'К материалам класса':names[n+1]+icon('arrow');
       el('forward').onclick=()=>{if(n===4) location.hash='/class/10';else step(n+1);};
-      if(scroll){tabs[n].focus({preventScroll:true});root.scrollIntoView({block:'start'});}
+      if(scroll){root.querySelector('.sl-notes').open=false;tabs[n].focus({preventScroll:true});root.scrollIntoView({block:'start'});}
     }
     tabs.forEach((b,i)=>b.onclick=()=>step(i));
     step(0,false);
+    root.querySelectorAll('section aside').forEach(aside=>{
+      const copy=aside.cloneNode(true);
+      copy.querySelector('strong').remove();
+      el('all-notes').append(copy);
+    });
+    let mode=0;
+    const modes=[...root.querySelectorAll('[data-mode]')];
+    function changeMode(n){
+      stop();
+      el('sound-status').textContent='';
+      mode=n;
+      modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
+      el('rate').disabled=n===1;
+      el('depth').disabled=n===0;
+      el('encoded').hidden=n!==2;
+      el('guide').textContent=[
+        'Увеличь f с 4 до 8 кГц. Смотри по горизонтали. За те же 4 мс измерений станет вдвое больше.',
+        'Поменяй i с 3 на 2 бита. Смотри по вертикали. Уровней станет 4 вместо 8. Моменты измерений останутся прежними.',
+        'Ступенька держится до следующего измерения. Меняй оба параметра и сравни звучание.'
+      ][n];
+      el('legend').textContent=['Отсчёты на волне','Ближайшие уровни','Ступенчатый сигнал'][n];
+      el('mode-next').textContent=['К квантованию','Посмотреть коды','Повторить опыт'][n];
+      draw();
+    }
+    modes.forEach((b,i)=>b.onclick=()=>changeMode(i));
+    el('mode-next').onclick=()=>{
+      if(mode===2){el('rate').value=4;el('depth').value=3;}
+      changeMode((mode+1)%3);
+    };
+    el('contrast').innerHTML=`<h3>Проверь разницу</h3>`+[
+      ['Нужно вдвое больше измерений за секунду. Что увеличить?',0,'Частота f задаёт число измерений за секунду.'],
+      ['Нужно вдвое больше уровней без изменения числа отсчётов. Что увеличить на единицу?',1,'С каждым дополнительным битом число уровней удваивается.']
+    ].map(([q,answer,why])=>`<div class="sl-check"><p>${q}</p><div class="sl-row"><button>Частоту f</button><button>Разрядность i</button></div><p role="status" data-correct="${answer}" data-reason="${why}"></p></div>`).join('');
+    root.querySelectorAll('.sl-check').forEach(check=>{
+      const msg=check.querySelector('[role=status]');
+      check.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+        msg.textContent=(i===Number(msg.dataset.correct)?'Верно! ':'Попробуй ещё раз. ')+msg.dataset.reason;
+      });
+    });
 
     function wave(t,pitch=440,bright=false){
       const x=2*Math.PI*t*pitch;
@@ -134,23 +228,25 @@ const soundLesson = (() => {
       const rate=val('rate'), bits=val('depth'), count=rate*4, levels=2**bits;
       el('freq').value=rate+' кГц';
       el('bits').value=bits+' бит';
-      el('samples').textContent=`Отсчётов за 4 мс — ${count}. Уровней — ${fmt(levels)}.`;
+      el('samples').textContent=`Отсчётов за 4 мс — ${count}. Интервал — ${fmt(1/rate)} мс.${mode?' Уровней — '+fmt(levels)+'.':''}`;
       const y=x=>90-80*x;
       el('binary').textContent=Array.from({length:4},(_,j)=>{
         const level=Math.round((wave(j/(rate*1000))+1)*(levels-1)/2);
         return level.toString(2).padStart(bits,'0');
       }).join(' ');
       let grid='',path='',stairs='',points='';
-      for(let j=0;j<=8;j++)grid+=`M${100*j} 0v180`;
-      const rows=Math.min(15,levels-1);
-      for(let j=0;j<=rows;j++)grid+=`M0 ${10+j*160/rows}h800`;
+      if(mode && bits<=5)for(let j=0;j<levels;j++)grid+=`M0 ${10+j*160/(levels-1)}h800`;
+      if(mode===0)grid='M0 90h800';
       for(let j=0;j<=800;j++)path+=(j?'L':'M')+j+' '+y(wave(j/200000));
       for(let j=0;j<count;j++){
         const x=j*800/count, h=y(quant(wave(j/(rate*1000)),levels-1));
         stairs+=(j?'V'+h:'M0 '+h)+'H'+(j+1)*800/count;
-        points+=`<circle cx="${x}" cy="${h}" r="${count>60?2.5:4}"/>`;
+        const measured=y(wave(j/(rate*1000)));
+        if(!mode)grid+=`M${x} 180V${measured}`;
+        if(mode===1)points+=`<path d="M${x} ${measured}V${h}" stroke="#f7be87" stroke-width="2"/><circle cx="${x}" cy="${measured}" fill="#cab5ff" r="3"/>`;
+        points+=`<circle cx="${x}" cy="${mode?h:measured}" r="${count>60?2.5:4}"/>`;
       }
-      el('signal').innerHTML=`<g fill="none"><path d="${grid}" stroke="#3b3b48"/><path d="${path}" stroke="#cab5ff" stroke-width="3"/><path d="${stairs}" stroke="#8ce1ca" stroke-width="2"/></g><g fill="#8ce1ca">${points}</g>`;
+      el('signal').innerHTML=`<g fill="none"><path d="${grid}" stroke="#565966"/><path d="${path}" stroke="#cab5ff" stroke-width="3"/><path d="${mode===2?stairs:''}" stroke="#8ce1ca" stroke-width="2"/></g><g fill="#8ce1ca">${points}</g>`;
     }
     function volume(){
       const f=val('hz')*1000,i=val('size'),t=val('seconds'),k=val('channels'),bits=f*i*t*k;
@@ -168,7 +264,7 @@ const soundLesson = (() => {
       else if(['fps','resolution'].includes(input.id))video();
       else volume();
     };
-    draw();volume();video();
+    changeMode(0);volume();video();
     el('motion').onclick=()=>{
       if(el('motion').textContent==='Остановить'){stop();el('motion').textContent='Запустить';return;}
       const start=performance.now();
@@ -205,28 +301,53 @@ const soundLesson = (() => {
       }catch{el('sound-status').textContent='Не удалось включить звук. Проверь разрешения браузера.';}
     });
     let index=0,score=0;
+    const total=theory.length+tasks.length;
+    function next(){index++;question();}
+    function concepts(){
+      const [q,options,correct,reason]=theory[index];
+      const many=correct.length>1;
+      box.innerHTML=`<small>Теория, ${index+1} из ${theory.length}</small><h3>${q}</h3>
+        <p>${many?'Выбери все верные ответы.':'Выбери один ответ.'}</p>
+        <form>${options.map((option,i)=>`<label class="sl-option"><input type="${many?'checkbox':'radio'}" name="answer" value="${i}">${option}</label>`).join('')}
+        <p role="status"></p><button>Проверить</button></form>`;
+      const form=box.querySelector('form'), msg=form.querySelector('p');
+      let first=true,done=false;
+      form.onsubmit=e=>{
+        e.preventDefault();
+        if(done){next();return;}
+        const answers=[...form.querySelectorAll(':checked')].map(input=>Number(input.value));
+        if(!answers.length){msg.textContent='Выбери ответ.';return;}
+        done=answers.length===correct.length && answers.every(i=>correct.includes(i));
+        msg.textContent=(done?'Верно! ':'Попробуй ещё раз. ')+reason;
+        if(!done){first=false;return;}
+        if(first)score++;
+        form.querySelectorAll('input').forEach(input=>input.disabled=true);
+        form.querySelector('button').textContent=index===theory.length-1?'К задачам':'Дальше';
+      };
+    }
     const box=el('exercise');
     function question(){
-      if(index===tasks.length){
-        box.innerHTML=`<h3>С первой попытки — ${score} из ${tasks.length}</h3><button>Пройти ещё раз</button>`;
+      if(index<theory.length){concepts();return;}
+      if(index===total){
+        box.innerHTML=`<h3>С первой попытки — ${score} из ${total}</h3><button>Пройти ещё раз</button>`;
         box.querySelector('button').onclick=()=>{score=index=0;question();};return;
       }
-      const [q,answer,unit,hint,solution]=tasks[index];
+      const [q,answer,unit,hint,solution]=tasks[index-theory.length];
       let first=true;
-      box.innerHTML=`<small>Задание ${index+1} из ${tasks.length}</small><h3>${q}</h3>
+      box.innerHTML=`<small>Практика, ${index+1-theory.length} из ${tasks.length}</small><h3>${q}</h3>
         <form class="sl-row"><label><input aria-label="Ответ в единицах ${unit}" inputmode="numeric" required autocomplete="off"> ${unit}</label><button>Проверить</button></form>
         <p role="status"></p>`;
       const form=box.querySelector('form'), field=form.querySelector('input'), msg=box.querySelector('p');
       form.onsubmit=e=>{
         e.preventDefault();
-        if(field.disabled){index++;question();return;}
+        if(field.disabled){next();return;}
         const value=field.value.replace(/\s/g,'');
         if(!/^\d+$/.test(value)){msg.textContent='Введи целое число.';return;}
         if(Number(value)!==answer){first=false;msg.textContent='Попробуй ещё раз. '+hint;field.select();return;}
         if(first)score++;
         field.disabled=true;
-        msg.textContent='Верно! '+solution+' '+unit;
-        form.querySelector('button').textContent=index===tasks.length-1?'Итог':'Дальше';
+        msg.textContent='Верно! '+solution+(unit==='номер режима'?' режим':' '+unit);
+        form.querySelector('button').textContent=index===total-1?'Итог':'Дальше';
         form.querySelector('button').focus();
       };
     }
