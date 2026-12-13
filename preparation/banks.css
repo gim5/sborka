@@ -122,3 +122,47 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.preparation-card { --accent: #ff996c; }
+.preparation-card[data-grade="9"] { --accent: #80bdf5; }
+.preparation-card[data-grade="7"] { --accent: #65d6b1; }
+.preparation-card[data-grade="8"] { --accent: #b69aff; }
+
+.grade-block {
+  width: clamp(42px, 5vw, 56px);
+  flex: none;
+  color: var(--accent);
+}
+
+.preparation-card > .icon {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.preparation-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .preparation-card:hover {
+    border-color: var(--accent);
+  }
+}
+
+.preparation-card:active {
+  background: var(--line);
+}
+
+@media (max-width: 410px) {
+  .portal.preparation-card {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal.preparation-card {
+    transition: none;
+  }
+}
