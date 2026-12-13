@@ -74,3 +74,15 @@
 .sl .sl-option input:not([type=range]){width:19px;height:19px;min-height:0;flex:none;accent-color:var(--lilac);padding:0;margin:0}
 .sl aside,.sl details,.sl-lab{overflow-wrap:anywhere}
 @media(max-width:600px){.sl-modes button{font-size:.87rem;padding:8px}.sl .sl-modes button:last-child{flex-basis:100%}}
+.sl-picker{display:grid;gap:12px;margin:18px 0}
+.sl-set{display:grid;grid-template-columns:106px 1fr;align-items:center;gap:8px}
+.sl-set b{font-size:.96rem}
+.sl-numbers{display:flex;flex-wrap:wrap;gap:7px}
+.sl .sl-numbers button{position:relative;width:42px;height:42px;min-height:0;padding:0;border-radius:9px;font-variant-numeric:tabular-nums}
+.sl .sl-numbers .sl-done{background:#203d39;border-color:#589889;color:var(--mint)}
+.sl .sl-numbers button[aria-current]{background:var(--lilac);border-color:var(--lilac);color:#281c3b}
+.sl .sl-numbers .sl-done:after{content:'';position:absolute;right:4px;top:3px;width:4px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sl .sl-paper{display:flex;align-items:center;gap:10px;font-size:.95rem;color:var(--mint)}
+.sl-paper .icon{flex:none}
+.sl #exercise h3{margin-top:0}
+@media(max-width:760px){.sl-set{grid-template-columns:1fr}.sl-numbers{gap:6px;max-width:282px}.sl .sl-numbers button{width:clamp(36px,12vw,42px);height:clamp(36px,12vw,42px)}}

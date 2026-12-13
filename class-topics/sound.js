@@ -123,7 +123,16 @@ const soundLesson = (() => {
         <p>Объём без сжатия = объём кадра · число кадров + объём звука.</p>`)}
         <details><summary>Почему фильм помещается на телефоне?</summary>Кодек H.264 сжимает видео, сохраняя опорные кадры и изменения между кадрами. Контейнер MP4 объединяет видео, звук и субтитры.</details>
       </section>
-      <section hidden><h2>Проверь себя</h2><p>Сначала проверь понятия, затем реши задачи. В расчётах не учитывай сжатие и служебные данные.</p>
+      <section hidden><h2>Проверь себя</h2>
+        <div class="sl-picker" role="group" aria-label="Выбор задания">
+          ${[theory,tasks].map((items,part)=>{
+            const label=part?'Практика':'Теория';
+            return `<div class="sl-set"><b>${label}</b><div class="sl-numbers">
+              ${items.map((_,i)=>`<button type="button" aria-label="${label}, задание ${i+1}">${i+1}</button>`).join('')}
+            </div></div>`;
+          }).join('')}
+        </div>
+        <p class="sl-paper">${icon('book')}<span>Задачи из практики решай в тетради. На сайте введи только ответ.</span></p>
         <div id="exercise" class="sl-lab"></div>
       </section>
       <p role="status" id="sound-status"></p>
@@ -302,58 +311,97 @@ const soundLesson = (() => {
         if(source===playing)playing.start();
       }catch{el('sound-status').textContent='Не удалось включить звук. Проверь разрешения браузера.';}
     });
-    let index=0,score=0;
-    const total=theory.length+tasks.length;
-    function next(){index++;question();}
-    function concepts(){
-      const [q,options,correct,reason]=theory[index];
-      const many=correct.length>1;
-      box.innerHTML=`<small>Теория, ${index+1} из ${theory.length}</small><h3>${q}</h3>
-        <p>${many?'Выбери все верные ответы.':'Выбери один ответ.'}</p>
-        <form>${options.map((option,i)=>`<label class="sl-option"><input type="${many?'checkbox':'radio'}" name="answer" value="${i}">${option}</label>`).join('')}
-        <p role="status"></p><button>Проверить</button></form>`;
-      const form=box.querySelector('form'), msg=form.querySelector('p');
-      let first=true,done=false;
-      form.onsubmit=e=>{
-        e.preventDefault();
-        if(done){next();return;}
-        const answers=[...form.querySelectorAll(':checked')].map(input=>Number(input.value));
-        if(!answers.length){msg.textContent='Выбери ответ.';return;}
-        done=answers.length===correct.length && answers.every(i=>correct.includes(i));
-        msg.textContent=(done?'Верно! ':'Попробуй ещё раз. ')+reason;
-        if(!done){first=false;return;}
-        if(first)score++;
-        form.querySelectorAll('input').forEach(input=>input.disabled=true);
-        form.querySelector('button').textContent=index===theory.length-1?'К задачам':'Дальше';
-      };
-    }
     const box=el('exercise');
-    function question(){
-      if(index<theory.length){concepts();return;}
+    const buttons=[...root.querySelectorAll('.sl-numbers button')];
+    const total=buttons.length;
+    const cards=new Map();
+    const solved=new Set();
+    let score=0;
+
+    function show(index){
+      buttons.forEach((button,i)=>{
+        if(i===index)button.setAttribute('aria-current','step');
+        else button.removeAttribute('aria-current');
+      });
       if(index===total){
         box.innerHTML=`<h3>С первой попытки — ${score} из ${total}</h3><button>Пройти ещё раз</button>`;
-        box.querySelector('button').onclick=()=>{score=index=0;question();};return;
+        box.querySelector('button').onclick=()=>{
+          cards.clear();
+          solved.clear();
+          score=0;
+          buttons.forEach(b=>{b.classList.remove('sl-done');b.removeAttribute('aria-description');});
+          show(0);
+        };
+        return;
       }
-      const [q,answer,unit,hint,solution]=tasks[index-theory.length];
+      // Keep each form intact so drafts, hints and first attempts survive navigation.
+      if(!cards.has(index))cards.set(index,makeCard(index));
+      const card=cards.get(index);
+      box.replaceChildren(card);
+      if(solved.has(index))card.querySelector('button').textContent=solved.size===total?'Итог':'Дальше';
+    }
+
+    function next(index){
+      if(solved.size===total)return show(total);
+      let i=(index+1)%total;
+      while(solved.has(i))i=(i+1)%total;
+      show(i);
+    }
+
+    function makeCard(index){
+      const card=document.createElement('div');
+      const isTheory=index<theory.length;
+      const [q,options,correctOptions,reason]=isTheory?theory[index]:[];
+      const [problem,answer,unit,tip,solution]=isTheory?[]:tasks[index-theory.length];
+      const hint=isTheory?reason:tip;
+      if(isTheory){
+        const many=correctOptions.length>1;
+        card.innerHTML=`<h3>${q}</h3>
+          <p>${many?'Выбери все верные ответы.':'Выбери один ответ.'}</p>
+          <form>${options.map((option,i)=>`<label class="sl-option"><input type="${many?'checkbox':'radio'}" name="answer" value="${i}">${option}</label>`).join('')}
+          <p role="status"></p><button>Проверить</button></form>`;
+      }else{
+        card.innerHTML=`<h3>${problem}</h3>
+          <p>Не учитывай сжатие и служебные данные.</p>
+          <form class="sl-row"><label><input aria-label="Ответ в единицах ${unit}" inputmode="numeric" required autocomplete="off"> ${unit}</label><button>Проверить</button></form>
+          <p role="status"></p>`;
+      }
+      const form=card.querySelector('form'), msg=card.querySelector('[role=status]');
+      const submit=form.querySelector('button');
       let first=true;
-      box.innerHTML=`<small>Практика, ${index+1-theory.length} из ${tasks.length}</small><h3>${q}</h3>
-        <form class="sl-row"><label><input aria-label="Ответ в единицах ${unit}" inputmode="numeric" required autocomplete="off"> ${unit}</label><button>Проверить</button></form>
-        <p role="status"></p>`;
-      const form=box.querySelector('form'), field=form.querySelector('input'), msg=box.querySelector('p');
       form.onsubmit=e=>{
         e.preventDefault();
-        if(field.disabled){next();return;}
-        const value=field.value.replace(/\s/g,'');
-        if(!/^\d+$/.test(value)){msg.textContent='Введи целое число.';return;}
-        if(Number(value)!==answer){first=false;msg.textContent='Попробуй ещё раз. '+hint;field.select();return;}
+        if(solved.has(index))return next(index);
+        let correct;
+        if(isTheory){
+          const selected=[...form.querySelectorAll(':checked')].map(input=>Number(input.value));
+          if(!selected.length){msg.textContent='Выбери ответ.';return;}
+          correct=selected.length===correctOptions.length && selected.every(i=>correctOptions.includes(i));
+        }else{
+          const field=form.querySelector('input');
+          const value=field.value.replace(/\s/g,'');
+          if(!/^\d+$/.test(value)){msg.textContent='Введи целое число.';return;}
+          correct=Number(value)===answer;
+          if(!correct)field.select();
+        }
+        if(!correct){
+          first=false;
+          msg.textContent='Попробуй ещё раз. '+hint;
+          return;
+        }
+        solved.add(index);
         if(first)score++;
-        field.disabled=true;
-        msg.textContent='Верно! '+solution+(unit==='номер режима'?' режим':' '+unit);
-        form.querySelector('button').textContent=index===total-1?'Итог':'Дальше';
-        form.querySelector('button').focus();
+        buttons[index].classList.add('sl-done');
+        buttons[index].setAttribute('aria-description','Решено');
+        form.querySelectorAll('input').forEach(input=>input.disabled=true);
+        msg.textContent='Верно! '+(isTheory?hint:solution+(unit==='номер режима'?' режим':' '+unit));
+        submit.textContent=solved.size===total?'Итог':'Дальше';
+        submit.focus();
       };
+      return card;
     }
-    question();
+    buttons.forEach((button,i)=>button.onclick=()=>show(i));
+    show(0);
   }
   return {title,route,card,page,mount};
 })();
