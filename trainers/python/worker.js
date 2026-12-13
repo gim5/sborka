@@ -1,0 +1,44 @@
+// Runs in a disposable blob worker owned by an opaque-origin sandbox.
+self.onmessage = async ({ data: { assets, code, inputs } }) => {
+  try {
+    self.fetch = async (url) => {
+      const file = String(url).split('/').pop();
+      if (!Object.hasOwn(assets, file)) throw Error('Нет доступа к сети');
+      return new Response(assets[file], {
+        headers: { 'Content-Type': file.endsWith('wasm') ? 'application/wasm' : 'application/octet-stream' },
+      });
+    };
+    const py = await loadPyodide({ indexURL: 'https://local.invalid/', jsglobals: Object.create(null) });
+    py.globals.set('source', code);
+    py.globals.set('cases', JSON.stringify(inputs));
+    postMessage({ ready: true });
+    const result = py.runPython(`
+import sys, io, json, traceback, builtins
+class Limit(Exception): pass
+class Output(io.StringIO):
+    size = 0
+    def write(self, text):
+        self.size += len(text.encode())
+        if self.size > 16384:
+            raise Limit()
+        return super().write(text)
+def run(data):
+    out = Output()
+    sys.stdin = io.StringIO(data)
+    sys.stdout = sys.stderr = out
+    error = {}
+    try:
+        exec(compile(source,'main.py','exec'), {'__builtins__':vars(builtins).copy(), '__name__':'__main__'})
+    except BaseException as e:
+        lines = [t.lineno for t in traceback.extract_tb(e.__traceback__) if t.filename=='main.py']
+        error = dict(kind=type(e).__name__, line=getattr(e,'lineno',None) or (lines or [1])[-1], detail=str(e)[:500])
+    finally:
+        sys.stdout, sys.stderr, sys.stdin = sys.__stdout__, sys.__stderr__, sys.__stdin__
+    return dict(output=out.getvalue(), **error)
+json.dumps([run(data) for data in json.loads(cases)])
+`);
+    postMessage({ results: JSON.parse(result) });
+  } catch (e) {
+    postMessage({ failure: String(e) });
+  }
+};

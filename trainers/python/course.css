@@ -1,0 +1,304 @@
+#python-course {
+  --mint: #91e2ba;
+  max-width: 1100px;
+  margin: auto;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  & h1 {
+    margin: 20px 0 12px;
+    font-size: clamp(1.9rem, 4vw, 3rem);
+  }
+  & h2 {
+    margin: 28px 0 14px;
+    font-size: clamp(1.25rem, 2.4vw, 1.65rem);
+    line-height: 1.35;
+  }
+  & h3 {
+    margin: 16px 0 6px;
+  }
+  & p {
+    margin: 12px 0;
+    max-width: 75ch;
+  }
+  & .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    align-items: center;
+    margin: 14px 0;
+  }
+  & .foot {
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+    margin-top: 32px;
+  }
+  & .portal {
+    margin-bottom: 10px;
+    min-height: 90px;
+  }
+  & .portal b,
+  & .next,
+  & .error {
+    color: var(--orange);
+  }
+  & .portal span {
+    flex: 1;
+  }
+  & .portal em {
+    font-style: normal;
+    font-size: 0.92rem;
+    color: var(--mint);
+  }
+  & section,
+  & dialog {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(14px, 3vw, 32px);
+    color: var(--text);
+  }
+  & section > :first-child {
+    margin-top: 0;
+  }
+  & dialog {
+    width: min(740px, 94%);
+    max-height: 85dvh;
+  }
+  & dialog::backdrop {
+    background: #0009;
+  }
+  & dialog form {
+    position: sticky;
+    top: 0;
+    text-align: right;
+  }
+  & :is(button, a:not(.portal), summary) {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 550;
+    color: var(--text);
+    white-space: pre-line;
+    touch-action: manipulation;
+  }
+  & :is(button, .tabs a, .primary) {
+    justify-content: center;
+    background: var(--panel);
+    padding: 8px 14px;
+    border: 1px solid #565c63;
+    border-radius: 10px;
+  }
+  & :is(summary, a:not(.portal):not(.primary):not(.active)) {
+    color: var(--orange);
+  }
+  & summary::before {
+    content: '+';
+  }
+  & details[open] > summary::before {
+    content: '−';
+  }
+  & details {
+    margin: 12px 0;
+    border-top: 1px solid var(--line);
+    padding: 6px 0;
+  }
+  & :is(button, a):hover {
+    border-color: var(--orange);
+  }
+  & button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  & :is(button, a).primary {
+    background: var(--orange);
+    color: var(--bg);
+    border-color: transparent;
+  }
+  & :is(button, a).active {
+    background: #44342f;
+    color: var(--orange);
+    border-color: var(--orange);
+  }
+  & .grid,
+  & .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 20px;
+    margin: 16px 0;
+    align-items: start;
+  }
+  & .pair {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+    gap: 10px;
+  }
+  & :is(input, textarea, select, pre, code) {
+    display: block;
+    font:
+      1rem/1.6 ui-monospace,
+      Consolas,
+      monospace;
+    background: var(--bg);
+    color: var(--text);
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: auto;
+    max-width: 100%;
+    margin: 6px 0 10px;
+    max-height: 25rem;
+  }
+  & :is(textarea, input, select) {
+    width: 100%;
+    resize: vertical;
+    border-color: #686f78;
+  }
+  & label {
+    display: block;
+  }
+  & .row pre {
+    flex: 1;
+    min-width: 130px;
+  }
+  & code {
+    padding: 5px 10px;
+    margin: 0;
+  }
+  & .source {
+    margin: 0;
+    min-height: 130px;
+  }
+  & .source i {
+    color: var(--muted);
+    display: inline-block;
+    width: 3ch;
+    user-select: none;
+    font-style: normal;
+  }
+  & .current,
+  & .changed,
+  & .note {
+    background: #213c34;
+    color: var(--mint);
+  }
+  & .note {
+    padding: 14px 18px;
+    border-radius: 12px;
+    margin-top: 20px;
+  }
+  & .note h3 {
+    margin: 0;
+  }
+  & .note p {
+    color: var(--text);
+  }
+  & .ok {
+    color: var(--mint);
+  }
+  & progress {
+    accent-color: var(--mint);
+  }
+  & .error {
+    white-space: pre-wrap;
+  }
+  & :focus-visible {
+    outline: 3px solid var(--orange);
+    outline-offset: 3px;
+  }
+  @media (max-width: 720px) {
+    & .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    & .portal {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 14px;
+    }
+    & .portal em {
+      grid-column: 2;
+    }
+    & .portal .icon {
+      display: none;
+    }
+    & :is(button, .tabs a) {
+      padding: 8px 10px;
+    }
+    & .row pre {
+      flex-basis: 100%;
+    }
+  }
+}
+#python-course .axis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 2px solid var(--muted);
+}
+#python-course .axis button {
+  border-radius: 50%;
+  padding: 6px;
+}
+#python-course .axis button:nth-child(n + 2):nth-child(-n + 6) {
+  border-color: var(--mint);
+}
+#python-course code.active {
+  background: var(--orange);
+  color: var(--bg);
+}
+#python-course .digits {
+  overflow: auto;
+}
+#python-course :is(td, th) {
+  text-align: center;
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+}
+#python-course .note + button,
+#python-course section > button {
+  margin: 4px 8px 4px 0;
+}
+#python-course .trace > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+}
+#python-course .trace > div > * {
+  margin: 0;
+}
+#python-course .trace > div > pre {
+  min-height: 44px;
+  padding: 8px;
+}
+#python-course .trace [class='row'] {
+  gap: 5px;
+}
+#python-course .trace code {
+  padding: 4px 6px;
+}
+#python-course .trace strong {
+  font-size: 0.94rem;
+}
+#python-course .trace {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+@media (max-width: 850px) {
+  #python-course .trace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #python-course .trace > div {
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  }
+  #python-course .trace > div > pre {
+    max-height: 105px;
+  }
+}
