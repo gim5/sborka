@@ -28,7 +28,7 @@ body:has(.ll-dialog[open]){overflow:hidden}
 .ll .ll-primary,.ll button[aria-pressed=true]{color:#19342c;background:var(--green);border-color:var(--green)}
 .ll-tabs{gap:5px;border-bottom:1px solid var(--line);padding-bottom:1em;margin-bottom:1em}
 .ll-tabs button{flex:auto;background:none;color:#d4d7da;border-color:transparent;font-size:1em}
-.ll-sub,.ll-numbers{margin-bottom:1em;gap:7px}
+.ll-sub,.ll-numbers{margin-bottom:1em;gap:8px}
 .ll-sub button{flex:auto;padding-inline:.72em}
 .ll-sub button[aria-pressed=true],.ll-numbers button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#322617}
 .ll-numbers button{width:max(44px,2.55em);padding:.4em;font-variant-numeric:tabular-nums}
@@ -84,8 +84,8 @@ body:has(.ll-dialog[open]){overflow:hidden}
   .ll-tabs button,.ll-sub button{font-size:.87rem}
   .ll-tabs button{padding:.45em}
   .ll-row{gap:6px}
-  .ll-numbers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-  .ll-numbers button{width:auto;min-height:40px;padding:0;white-space:nowrap}
+  .ll-numbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:8px}
+  .ll-numbers button{width:auto;min-height:44px;padding:0;white-space:nowrap}
   .ll-example,.ll-lab,.ll-count{grid-template-columns:minmax(0,1fr)}
   .ll-example svg{max-width:190px;margin:auto}
   .ll-example button{min-width:4em;font-size:.92em}
@@ -162,3 +162,11 @@ body:has(.ll-dialog[open]){overflow:hidden}
  .ll-steps{gap:.5em}
  .ll-steps>div{font-size:1.05em;padding:.55em}
 }
+.ll-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ll-progress{display:flex;align-items:center;gap:1em;font-size:.88em;color:var(--muted);margin-bottom:.8em}
+.ll-progress progress{flex:1;min-width:0;width:0;height:.55em;accent-color:var(--green)}
+.ll mark{background:var(--gold);color:#322617;border-radius:.2em;padding:0 .15em}
+.ll h2[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.ll-numbers .ll-solved{position:relative}
+.ll-numbers .ll-solved::after{content:"✓";position:absolute;top:0;right:2px;font-size:.75em}
+.ll-numbers button[aria-current=step]{background:#d6c6ff;border-color:#d6c6ff;color:#302446}
