@@ -15,9 +15,23 @@ const preparation = (() => {
     return banks.find(bank => bank.file && (route === bank.path || route.startsWith(`${bank.path}/`)));
   }
 
-  function portal(path, title, description, color = 'blue') {
-    return `<a class="portal" href="#${safe(path)}"><span class="tile ${color}">${icon('book')}</span>
+  function portal(path, title, description) {
+    return `<a class="portal" href="#${safe(path)}"><span class="tile blue">${icon('book')}</span>
       <span><strong>${safe(title)}</strong>${description ? `<small>${safe(description)}</small>` : ''}</span></a>`;
+  }
+
+  function examCard({ path, grade, title, description }) {
+    return `<a class="portal preparation-card tone-${grade}" href="#${safe(path)}">
+      <svg class="grade-key" viewBox="0 0 72 72" aria-hidden="true">
+        <rect x="3" y="9" width="66" height="60" rx="14" fill="currentColor"/>
+        <rect x="5" y="4" width="62" height="55" rx="12" fill="white" fill-opacity=".92" stroke="currentColor" stroke-width="4"/>
+        <text x="36" y="43" text-anchor="middle" fill="currentColor" font-size="33" font-weight="800">${grade}</text>
+      </svg>
+      <span><strong>${safe(title)}</strong><small>${safe(description)}</small></span>
+      <svg class="exam-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 12h16m-7-7 7 7-7 7"/>
+      </svg>
+    </a>`;
   }
 
   function gradeLink(grade) {
@@ -31,7 +45,7 @@ const preparation = (() => {
       return {
         title: 'Подготовка',
         html: `${crumb([['Подготовка']])}<h1>Подготовка по информатике</h1>
-          <div class="portals">${banks.map(item => portal(item.path, item.title, item.description, item.file ? 'blue' : 'peach')).join('')}</div>`
+          <div class="portals">${banks.map(examCard).join('')}</div>`
       };
     }
     return {

@@ -122,3 +122,65 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.portal.preparation-card {
+  background: var(--grade-bg);
+  border-color: transparent;
+  transition: filter .16s;
+}
+
+.preparation-card small {
+  color: inherit;
+}
+
+.grade-key {
+  width: clamp(48px, 6vw, 72px);
+  flex: none;
+}
+
+.exam-arrow {
+  width: 26px;
+  flex: none;
+  margin-left: auto;
+  transition: transform .16s;
+}
+
+.preparation-card:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .preparation-card:hover {
+    filter: brightness(1.08);
+  }
+
+  .preparation-card:hover .exam-arrow {
+    transform: translateX(4px);
+  }
+}
+
+.preparation-card:active {
+  filter: brightness(.92);
+}
+
+@media (max-width: 410px) {
+  .portal.preparation-card {
+    padding: 14px 12px;
+    gap: 10px;
+  }
+
+  .exam-arrow {
+    width: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal.preparation-card, .exam-arrow {
+    transition: none;
+  }
+
+  .preparation-card:hover .exam-arrow {
+    transform: none;
+  }
+}
