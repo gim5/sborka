@@ -86,3 +86,21 @@
 .sl-paper .icon{flex:none}
 .sl #exercise h3{margin-top:0}
 @media(max-width:760px){.sl-set{grid-template-columns:1fr}.sl-numbers{gap:6px;max-width:282px}.sl .sl-numbers button{width:clamp(36px,12vw,42px);height:clamp(36px,12vw,42px)}}
+.sl .sl-frac{
+  display:inline-grid;
+  grid-template-rows:auto auto;
+  vertical-align:middle;
+  text-align:center;
+  white-space:nowrap;
+  line-height:1.28;
+  margin:.16em .1em;
+  font-variant-numeric:tabular-nums;
+}
+.sl-frac>span{padding:.12em .26em}
+.sl-frac>span:first-child{border-bottom:1.5px solid currentColor}
+.sl-nowrap{white-space:nowrap}
+.sl-conversions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:14px 28px;margin-top:12px}
+.sl-conversion{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sl-conversions>:last-child{color:var(--mint);font-weight:600}
+.sl #total .sl-conversion{margin-top:5px}
+@media(max-width:420px){.sl .sl-frac{font-size:.94rem}.sl-conversions{gap:10px}}
