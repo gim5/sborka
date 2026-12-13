@@ -45,6 +45,15 @@
   color: var(--link-accent);
 }
 .topic-icon .icon { width: 22px; height: 22px; }
+.topic-locked { position: relative; }
+.topic-locked > .icon {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 14px;
+  height: 14px;
+  color: var(--link-accent);
+}
 .topic-link--slides { --link-accent: #cebce8; }
 .topic-link--practice { --link-accent: #bdd8ad; }
 .topic-link--questions { --link-accent: #a9d2ee; }

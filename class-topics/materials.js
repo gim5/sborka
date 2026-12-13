@@ -54,8 +54,7 @@ const classMaterials = {
     {
       id: 'data-encoding',
       title: 'Кодирование данных',
-      slides: 'files/class-10/05c-data-encoding.ppt',
-      slidesPdf: 'files/class-10/05c-data-encoding.pdf',
+      slidesLocked: true,
       practice: '#/class/10/practice/data-encoding',
       groups: dataEncodingTopicGroups,
       letteredReports: true
@@ -63,8 +62,7 @@ const classMaterials = {
     {
       id: 'logic',
       title: 'Логика',
-      slides: 'files/class-10/06-logic.ppt',
-      slidesPdf: 'files/class-10/06-logic.pdf',
+      slidesLocked: true,
       practice: '#/class/10/practice/logic',
       groups: logicTopicGroups
     }

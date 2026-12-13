@@ -14,17 +14,17 @@ const classTopics = (() => {
     const items = Object.entries(sections).map(([id, {label, iconName = id}]) => ({
       id, label, iconName, href: sectionHref(grade, topic, id)
     }));
-    if (topic.slides) {
+    if (topic.slidesLocked || topic.slides) {
       items.unshift({
         id: 'slides', label: 'Презентация', iconName: 'presentation',
-        href: topic.slidesPdf ? sectionHref(grade, topic, 'slides') : topic.slides,
-        external: !topic.slidesPdf
+        href: topic.slidesLocked || topic.slidesPdf ? sectionHref(grade, topic, 'slides') : topic.slides,
+        locked: topic.slidesLocked, external: !topic.slidesLocked && !topic.slidesPdf
       });
     }
-    return items.map(({id, label, iconName, href, external}) =>
-      `<a class="topic-link topic-link--${id}" href="${safe(href)}"
-        aria-label="${safe(`${label} — ${topic.title}`)}"${id === current ? ` aria-current="${currentValue}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
-        <span class="topic-icon">${icon(iconName)}</span><span>${label}</span>
+    return items.map(({id, label, iconName, href, external, locked}) =>
+      `<a class="topic-link topic-link--${id}${locked ? ' topic-locked' : ''}" href="${safe(href)}"
+        aria-label="${safe(`${label} — ${topic.title}${locked ? ', тема ещё не изучена' : ''}`)}"${id === current ? ` aria-current="${currentValue}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+        <span class="topic-icon">${icon(iconName)}</span><span>${label}</span>${locked ? icon('lock') : ''}
       </a>`
     ).join('');
   }
@@ -61,6 +61,17 @@ const classTopics = (() => {
     const [, grade, section, topicId] = match;
     const topic = classMaterials[grade].find(({id}) => id === topicId);
     if (!topic) return null;
+    if (section === 'slides' && topic.slidesLocked) {
+      return {
+        title: `Презентация — ${topic.title}, ${grade} класс`,
+        html: `${crumb([[`${grade} класс`, `#/class/${grade}`], ['Презентация']])}
+          <div class="topic-page">
+            <h1>${safe(topic.title)}</h1>
+            ${navigation(grade, topic, section)}
+            <section class="shelf"><h2>${icon('lock')} Тема ещё не изучена</h2></section>
+          </div>`
+      };
+    }
     if (section === 'slides') return topic.slidesPdf ? slidesPage(grade, topic) : null;
 
     const {label, empty, iconName = section, field = section} = sections[section];

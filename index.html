@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191c20">
-  <meta name="description" content="Презентации, домашние задания, подготовка к ЕГЭ, ОГЭ и ВПР, тренажёры.">
+  <meta name="description" content="Презентации, уроки, подготовка к ЕГЭ, ОГЭ и ВПР, тренажёры.">
   <title>Сборка</title>
   <script>
     // МАТЕРИАЛЫ САЙТА
@@ -13,11 +13,11 @@
     // Темы классов и презентации к ним находятся в class-topics/materials.js.
     // Следующий материал добавляется через запятую внутри тех же квадратных скобок.
     const materials = {
-      "class-7-homework": [],
-      "class-8-homework": [],
-      "class-9-homework": [],
-      "class-10-homework": [],
-      "class-11-homework": [],
+      "class-7-lessons": [],
+      "class-8-lessons": [],
+      "class-9-lessons": [],
+      "class-10-lessons": [],
+      "class-11-lessons": [],
       "train": [],
       "ege-demo": [["Демоверсия ЕГЭ 2027", "ege-assets/ege-2027-demo-informatics.pdf"]],
       "ege-1": [],
@@ -225,7 +225,7 @@ main{padding-block:52px 72px}h1,h2,p{margin:0}h1{font-size:clamp(2.35rem,4.35vw,
 }
   </style>
   <link rel="stylesheet" href="practice/bank.css">
-  <link rel="stylesheet" href="class-topics/topics.css">
+  <link rel="stylesheet" href="class-topics/topics.css?v=2">
   <link rel="stylesheet" href="class-topics/slides.css">
   <link rel="stylesheet" href="trainers/turtle.css">
   <link rel="stylesheet" href="trainers/powers.css">
@@ -241,8 +241,8 @@ main{padding-block:52px 72px}h1,h2,p{margin:0}h1{font-size:clamp(2.35rem,4.35vw,
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js"></script>
-<script src="class-topics/topics.js"></script>
+<script src="class-topics/materials.js?v=2"></script>
+<script src="class-topics/topics.js?v=2"></script>
 <script src="practice/bank.js"></script>
 <script src="practice/data-encoding.js"></script>
 <script src="practice/information.js"></script>
@@ -388,6 +388,7 @@ const icons = {
   pad:'<path d="M7.1 6h9.8c2.5 0 3.5 2.1 4.1 4.7l1.2 5.5c.6 2.7-1.8 4.3-3.8 2.6l-3.2-2.7H8.8l-3.2 2.7c-2 1.7-4.4.1-3.8-2.6L3 10.7C3.6 8.1 4.6 6 7.1 6Z"/><path d="M7.7 9v5M5.2 11.5h5"/><circle cx="16.5" cy="10" r=".7"/><circle cx="18.5" cy="12.5" r=".7"/>',
   file:'<path d="M5 3h9l5 5v13H5z"/><path d="M14 3v6h5M8 13h8M8 16h6"/>',
   download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
   presentation:'<rect x="3" y="4" width="18" height="13" rx="1.5"/><path d="M12 17v4m-4 0 4-3 4 3"/>',
   questions:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 1 1 4.2 2.4c-1 .6-1.5 1-1.5 2.6m0 2.8h.01"/>',
   reports:'<path d="m3 10 9-7 9 7M5 8.5V20h14V8.5M10 20v-6h4v6"/>',
@@ -425,10 +426,10 @@ function shelf(section, heading) {
     const action = file ? file[1].toUpperCase() : 'Открыть';
     return `<a class="file" href="${safe(target.href)}" target="_blank" rel="noopener noreferrer"><span class="file-icon">${icon(file ? 'file' : 'folder')}</span><span class="file-title">${safe(title)}</span><span class="download">${safe(action)}</span></a>`;
   }).join('');
-  const empty = section === 'train' ? 'Тренажёров пока нет.' : 'Материалов пока нет.';
+  const empty = section.endsWith('-lessons') ? 'Уроки пока не добавлены.' : section === 'train' ? 'Тренажёров пока нет.' : 'Материалов пока нет.';
   return `<section class="shelf">${heading ? '<h2>' + heading + '</h2>' : ''}<div class="entries">${links || '<p class="empty">' + empty + '</p>'}</div></section>`;
 }
-function classPage(n){return `${crumb([[`${n} класс`]])}<h1>${n} класс</h1><div class="subjects grade-${n}">${preparation.gradeLink(n)}${classTopics.catalog(n)}${shelf('class-'+n+'-homework','Домашние задания')}</div>`;}
+function classPage(n){return `${crumb([[`${n} класс`]])}<h1>${n} класс</h1><div class="subjects grade-${n}">${preparation.gradeLink(n)}${classTopics.catalog(n)}${shelf('class-'+n+'-lessons','Уроки')}</div>`;}
 const examExercises = {
   ...JSON.parse(document.querySelector('#practice-exercises').textContent),
   ...JSON.parse(document.querySelector('#exam-exercises').textContent)
