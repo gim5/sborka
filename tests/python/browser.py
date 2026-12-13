@@ -93,7 +93,8 @@ for width in [1280, 360]:
     p.set_viewport_size(dict(width=width, height=820))
     p.goto(url)
     p.locator('header a[href="#/train"]').click()
-    p.locator('.portal[href="#/train/python"]').press("Enter")
+    assert not p.locator('.portal[href="#/train/python"]').count()
+    p.locator('header a[data-nav="python"]').press("Enter")
     p.wait_for_selector("#python-course progress")
     assert p.locator("#python-course .portal").count() == 14
     p.locator("#python-course a.portal").nth(7).press("Enter")

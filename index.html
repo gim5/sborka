@@ -242,13 +242,13 @@ main:has(.logic-frame){padding-block:16px}
   <link rel="stylesheet" href="trainers/turtle.css">
   <link rel="stylesheet" href="trainers/powers.css">
   <link rel="stylesheet" href="trainers/ege-variant.css">
-  <link rel="stylesheet" href="preparation/banks.css?v=4">
+  <link rel="stylesheet" href="preparation/banks.css?v=5">
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
   <header><div class="shell header">
     <a class="brand" href="#/" aria-label="Сборка, главная"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MiA1NCI+PHBhdGggZmlsbD0iI2ZmYzE5YiIgZD0iTTMgMTQgMjUgMWwyMyAxMy0xMSA2LTEyLTctMTEgN3oiLz48cGF0aCBmaWxsPSIjZDg3OTViIiBkPSJtMyAxNCAxMSA2djE0bDExIDd2MTJMMyA0MHoiLz48cGF0aCBmaWxsPSIjZmZiMzhiIiBkPSJtMTQgMzQgMTEtNyAxMiA3LTEyIDd6Ii8+PHBhdGggZmlsbD0iI2VlOTI3MCIgZD0ibTI1IDQxIDIzLTE0djEzTDI1IDUzeiIvPjxwYXRoIGZpbGw9IiNhZjYwNGEiIGQ9Im0xNCAyMCAxMS03djlsLTExIDd6Ii8+PC9zdmc+Cg==" width="38" height="40" alt=""><span>сборка</span></a>
-    <nav aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a></nav>
+    <nav aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/train/python" data-nav="python">Python</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
 <script src="class-topics/sound.js?v=6"></script>
@@ -563,8 +563,7 @@ function task(number, index = 1) {
 function trainerPage(){return `${crumb([['Тренажёры']])}<h1>Тренажёры</h1>
   <div class="portals"><a href="#/train/turtle" class="portal"><span class="tile blue">${icon('grid')}</span><span><strong>Черепашка</strong><small>Постройте рисунок командами Python и проверьте ответ</small></span></a>
   <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени · 9–11 классы</small></span></a>
-  <a href="#/train/logic" class="portal"><span class="tile logic-tile">${icon('circuit')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a>
-  <a href="#/train/python" class="portal"><span class="tile blue pow-icon" aria-hidden="true">Py</span><span><strong>Python с нуля</strong><small>14 занятий. От первой команды до самостоятельного решения задач</small></span></a></div>
+  <a href="#/train/logic" class="portal"><span class="tile logic-tile">${icon('circuit')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a></div>
   ${materials.train.length ? `<div class="subjects">${shelf('train','')}</div>` : ''}`;}
 function logicTrainerPage(){
   const url='https://педобраз.рф/apps/logic/game.html';
@@ -595,8 +594,8 @@ function render(focus=false){
   else if(egeVariant.matches(route)){({html,title}=egeVariant.page(route));tab='preparation';}
   else if(route==='/train'){html=trainerPage();tab='train';title='Тренажёры';}
   else if(/^\/train\/python(?:\/|$)/.test(route)){
-    tab='train'; title='Python с нуля';
-    html=crumb([['Тренажёры','#/train'],[title,'#/train/python']])+'<div id="python-course">Загрузка курса…</div>';
+    tab='python'; title='Python с нуля';
+    html=crumb([[title,'#/train/python']])+'<div id="python-course">Загрузка курса…</div>';
     import('./trainers/python/course.js').then(({mount})=>{
       if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#python-course'),route,icon('arrow'));
     }).catch(error=>{console.error(error);const box=main.querySelector('#python-course');if(box)box.textContent='Не удалось открыть курс. Обнови страницу.'});
