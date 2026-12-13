@@ -563,7 +563,8 @@ function task(number, index = 1) {
 function trainerPage(){return `${crumb([['Тренажёры']])}<h1>Тренажёры</h1>
   <div class="portals"><a href="#/train/turtle" class="portal"><span class="tile blue">${icon('grid')}</span><span><strong>Черепашка</strong><small>Постройте рисунок командами Python и проверьте ответ</small></span></a>
   <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени · 9–11 классы</small></span></a>
-  <a href="#/train/logic" class="portal"><span class="tile logic-tile">${icon('circuit')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a></div>
+  <a href="#/train/logic" class="portal"><span class="tile logic-tile">${icon('circuit')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a>
+  <a href="#/train/python" class="portal"><span class="tile blue pow-icon" aria-hidden="true">Py</span><span><strong>Python с нуля</strong><small>14 занятий. От первой команды до самостоятельного решения задач</small></span></a></div>
   ${materials.train.length ? `<div class="subjects">${shelf('train','')}</div>` : ''}`;}
 function logicTrainerPage(){
   const url='https://педобраз.рф/apps/logic/game.html';
@@ -577,6 +578,7 @@ function logicTrainerPage(){
 const practiceBanks = [dataEncodingBank, informationBank, numberSystemsBank, logicBank];
 function render(focus=false){
   egeVariant.unmount();
+  window.pythonUnmount?.();
   const route=location.hash.slice(1)||'/';let html,tab='home',title='Главная';
   const grade = /^\/class\/(\d+)$/.exec(route)?.[1];
   const practiceBank = practiceBanks.find(bank => bank.matches(route));
@@ -592,6 +594,13 @@ function render(focus=false){
   else if(/^\/ege\/([1-9]|1\d|2[0-7])(?:\/[1-9]\d?)?$/.test(route)){const [, , topic, index]=route.split('/');const n=Number(topic);html=task(n,index ? Number(index) : 1);tab='preparation';title='Задание '+n+' — '+topics[n-1];}
   else if(egeVariant.matches(route)){({html,title}=egeVariant.page(route));tab='preparation';}
   else if(route==='/train'){html=trainerPage();tab='train';title='Тренажёры';}
+  else if(/^\/train\/python(?:\/|$)/.test(route)){
+    tab='train'; title='Python с нуля';
+    html=crumb([['Тренажёры','#/train'],[title,'#/train/python']])+'<div id="python-course">Загрузка курса…</div>';
+    import('./trainers/python/course.js').then(({mount})=>{
+      if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#python-course'),route,icon('arrow'));
+    }).catch(error=>{console.error(error);const box=main.querySelector('#python-course');if(box)box.textContent='Не удалось открыть курс. Обнови страницу.'});
+  }
   else if(route==='/train/turtle'){html=crumb([['Тренажёры','#/train'],['Черепашка']])+turtleTrainer.page();tab='train';title='Черепашка';}
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
   else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
