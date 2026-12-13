@@ -1,0 +1,134 @@
+.ll-card{background:linear-gradient(115deg,#273e38,#21292d);border-color:#405e56}
+.ll-card:hover{border-color:#99dac6}
+.ll-card span{display:grid;place-items:center;flex:none;width:clamp(52px,8vw,82px);aspect-ratio:1;border-radius:26%;background:#345750;color:#ffe197}
+.ll-card span svg{width:75%}
+.ll-card>.icon{color:#99dac6}
+.ll{
+  --green:#9ee3c9;--gold:#ffda92;
+  font-size:clamp(1rem,1.55vw,1.3rem);line-height:1.45;
+  max-width:1100px;margin-inline:auto;overflow-wrap:anywhere;
+}
+.ll-dialog{width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--text);border:0;padding:clamp(14px,3vw,54px);overscroll-behavior:contain}
+body:has(.ll-dialog[open]){overflow:hidden}
+.ll-dialog .ll{max-width:1340px;font-size:clamp(1.05rem,1.75vw,1.65rem)}
+.ll-head,.ll-row,.ll button,.ll-note summary,.ll label{display:flex;align-items:center;gap:10px}
+.ll-head{justify-content:space-between;margin-bottom:1em}
+.ll h1{font-size:clamp(1.75rem,4vw,3rem);letter-spacing:-.05em;margin:0}
+.ll h2{font-size:1.44em;letter-spacing:-.035em;line-height:1.22}
+.ll p{margin:.65em 0}
+.ll .ll-muted,.ll small{color:var(--muted);font-size:.87em}
+.ll-row{flex-wrap:wrap}
+.ll button,.ll input[name=number]{
+  font:inherit;font-weight:560;font-size:.88em;color:var(--text);cursor:pointer;line-height:1.2;
+  background:#30353b;border:1px solid #484f55;min-height:44px;border-radius:11px;
+  padding:.62em 1em;justify-content:center;transition:border-color .15s;
+}
+.ll button:hover:not(:disabled){border-color:var(--green)}
+.ll button:disabled{opacity:.55;cursor:default}
+.ll .ll-primary,.ll button[aria-pressed=true]{color:#19342c;background:var(--green);border-color:var(--green)}
+.ll-tabs{gap:5px;border-bottom:1px solid var(--line);padding-bottom:1em;margin-bottom:1em}
+.ll-tabs button{flex:auto;background:none;color:#d4d7da;border-color:transparent;font-size:1em}
+.ll-sub,.ll-numbers{margin-bottom:1em;gap:7px}
+.ll-sub button{flex:auto;padding-inline:.72em}
+.ll-sub button[aria-pressed=true],.ll-numbers button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#322617}
+.ll-numbers button{width:max(44px,2.55em);padding:.4em;font-variant-numeric:tabular-nums}
+.ll-numbers button.ll-solved{box-shadow:inset 0 -4px #72c4a4;border-color:#72c4a4}
+.ll-panel{
+  border-radius:20px;border:1px solid #41494c;background:var(--panel);
+  padding:clamp(18px,2.6vw,42px);margin:.8em 0;
+}
+.ll-example,.ll-lab,.ll-count{display:grid;grid-template-columns:30% 1fr;align-items:center;gap:clamp(18px,3vw,54px)}
+.ll-example{background:linear-gradient(110deg,#253934,#23272c 70%);min-height:16em}
+.ll-example svg{width:100%;border-radius:16px;background:#b9daca;fill:#283e4a;font-weight:650;text-anchor:middle}
+.ll-example h2{font-size:clamp(1.6rem,2.9vw,2.85rem)}
+.ll-example .ll-row{display:inline-flex;margin:0 .5em .4em 0}
+.ll-example button{min-width:5em;font-size:1em}
+.ll [role=status]:not(:empty){margin:.6em 0;color:var(--gold)}
+.ll summary{cursor:pointer;color:var(--green);font-weight:550;padding:.55em 0}
+.ll-note{padding:0 1em;border-left:4px solid var(--green);background:#223531;border-radius:10px;margin:1em 0}
+.ll-note[open]{padding-bottom:.6em}
+.ll-note small{font-weight:450;margin-left:auto}
+.ll-note summary::-webkit-details-marker{display:none}
+.ll-note summary:after{content:'+';font-size:1.3em}
+.ll-note[open] summary:after{content:'−'}
+.ll-lab{grid-template-columns:minmax(0,1fr) 27%}
+.ll-machine{display:grid;grid-template-columns:49% 35% 16%;align-items:center;margin-bottom:1em}
+.ll-machine>div{display:grid;gap:1em;grid-area:1/1}
+.ll button[data-bit]{justify-content:space-between;text-align:left;padding:.6em .7em;min-height:3.3em}
+.ll [data-bit] b{display:grid;place-items:center;flex:none;border-radius:50%;width:1.9em;height:1.9em;background:#1f2429;color:white;font-variant-numeric:tabular-nums}
+.ll [data-bit][aria-pressed=true] b{background:#225547;color:var(--green)}
+.ll-machine>svg{grid-area:1/2;width:100%;height:100%;contain:size;align-self:stretch}
+.ll-machine path{transition:stroke .2s}
+.ll-machine>svg path{stroke:#646d72;stroke-width:3;fill:none;vector-effect:non-scaling-stroke}
+.ll-machine>svg path.ll-on{stroke:var(--green)}
+.ll-machine strong{grid-area:1/2;justify-self:center;display:grid;place-items:center;width:2em;height:2em;background:#394543;border:2px solid #81978f;color:white;font-size:1.6em;border-radius:25%;z-index:1}
+.ll-machine span{grid-area:1/3;color:#687076;display:flex}
+.ll-machine span svg{width:100%}
+.ll-machine .ll-lit{color:var(--gold);filter:drop-shadow(0 0 16px #f3bb5659)}
+.ll-equation,.ll-identity{color:var(--gold);font-size:1.15em;font-weight:570;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.ll-equation{font-size:1.4em;margin:.65em 0}
+.ll table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ll th,.ll td{padding:.32em .45em;border-bottom:1px solid #444d54}
+.ll th{font-weight:580;color:var(--muted)}
+.ll tr.ll-active{background:#315247;color:#c1ffe8;font-weight:680}
+.ll tbody td:last-child{font-weight:640;color:var(--gold)}
+.ll [data-predict] button{min-width:44px}
+.ll .ll-operation [data-reason]{color:var(--text)}
+.ll-table button{width:100%;margin-top:.7em}
+.ll-count{margin-block:1em}
+.ll-count button{margin:auto;min-width:44px}
+.ll-reverse,.ll-tasks table{margin-block:1em;overflow:auto}
+.ll-tasks{padding-left:1.5em}
+.ll-tasks li{padding:.8em .4em;border-bottom:1px solid var(--line)}
+.ll-tasks li::marker{font-weight:620;color:var(--gold)}
+.ll-tasks details{font-size:.93em}
+.ll form label{width:fit-content;padding:.36em 0;cursor:pointer;min-height:44px}
+.ll input{accent-color:var(--green);width:1.15em;height:1.15em;margin:0;flex:none}
+.ll input[name=number]{cursor:text;width:7em;margin-left:.5em}
+.ll form button{margin-top:.9em}
+@media(max-width:850px){
+  .ll-lab{grid-template-columns:minmax(0,1fr) 30%;gap:16px}
+  .ll-example{grid-template-columns:28% 1fr}
+  .ll button{padding-inline:.7em}
+}
+@media(max-width:720px){
+  .ll-head{align-items:flex-start}
+  .ll-head button{font-size:.8rem;flex:none;max-width:7.8em}
+  .ll-tabs button,.ll-sub button{font-size:.87rem}
+  .ll-tabs button{padding:.45em}
+  .ll-row{gap:6px}
+  .ll-numbers{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .ll-numbers button{width:auto;min-height:40px;padding:0;white-space:nowrap}
+  .ll-example,.ll-lab,.ll-count{grid-template-columns:minmax(0,1fr)}
+  .ll-example svg{max-width:190px;margin:auto}
+  .ll-example button{min-width:4em;font-size:.92em}
+  .ll-machine{grid-template-columns:54% 30% 16%}
+  .ll-machine strong{font-size:1.3em}
+  .ll-machine button[data-bit]{font-size:.8rem;padding:.45em;gap:4px;min-height:4em}
+  .ll-lab>div:first-child{min-width:0}
+  .ll-reverse table{font-size:.85em}
+  .ll th,.ll td{padding:.35em .2em}
+  .ll-count{grid-template-columns:1fr}
+  .ll-equation{font-size:1.18em}
+  .ll h2{font-size:1.28em}
+  .ll-identity{font-size:1em}
+  .ll-note{padding-inline:.65em}
+}
+@media(max-width:390px){
+  .ll-panel{padding:14px}
+  .ll-head h1{font-size:1.45rem}
+  .ll-head button{max-width:6em}
+  .ll-example button{padding:.5em}
+  .ll-machine strong{font-size:1.1em}
+}
+
+@media(min-width:900px) and (max-height:920px){
+  .ll-dialog{padding:1.6vh 3vw}
+  .ll-dialog .ll{font-size:clamp(1.05rem,2.52vh,1.35rem)}
+  .ll-dialog .ll-head,.ll-dialog .ll-sub,.ll-dialog .ll-tabs{margin-bottom:.55em}
+  .ll-dialog .ll-tabs{padding-bottom:.55em}
+  .ll-dialog h1{font-size:1.7em}
+  .ll-dialog .ll-panel{padding:.8em 1.2em;margin:.55em 0}
+  .ll-dialog .ll-note{margin:.5em 0}
+  .ll-dialog .ll-operation p{margin:.4em 0}
+}
