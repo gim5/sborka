@@ -163,9 +163,23 @@ for trainer, selector in [
 # Extended course, independent drafts and trace predictions.
 p.goto(url + "#/train/python")
 p.wait_for_selector("#python-course progress")
-click("path:short")
-assert p.locator("#python-course .portal").count() == 14
-click("path:full")
+# Existing browsers may still have the former short route selected.
+p.evaluate("""() => {
+    const key = 'sborka.python.v1';
+    const data = JSON.parse(localStorage.getItem(key) || '{}');
+    data.short = true;
+    data['01-practice-3-v2'] = {code: 'print(42)'};
+    localStorage.setItem(key, JSON.stringify(data));
+}""")
+p.reload()
+p.wait_for_selector("#python-course progress")
+assert p.locator("#python-course .portal").count() == 24
+assert not p.locator('[data-action^="path:"]').count()
+goto("01/practice")
+click("task:2")
+assert p.input_value("#code") == "print(42)"
+assert "Занятие 03" in p.inner_text("#python-course")
+p.locator("#python-course a", has_text="Карта курса").first.click()
 click("notes")
 assert p.locator("dialog article").count() == 24
 p.keyboard.press("Escape")

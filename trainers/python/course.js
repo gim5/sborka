@@ -20,7 +20,7 @@ const tabs = {
   check: 'Проверка',
 };
 const finalTabs = { learn: 'Выбор алгоритма', notes: 'План решения', practice: 'Практикум', check: 'Итоги' };
-const full = routeIds.map((id) => ({ ...lessons[id], title: titles[id] || lessons[id].title }));
+const all = routeIds.map((id) => ({ ...lessons[id], title: titles[id] || lessons[id].title }));
 const pad = (n) => String(n).padStart(2, '0');
 const url = (id, tab = 'learn') => base + '/' + id + '/' + tab;
 const esc = (x) =>
@@ -84,23 +84,9 @@ function summary(l) {
 }
 export function mount(root, route, arrow) {
   const [, , , id, part] = route.split('/');
-  const l = full.find((x) => x.id === id);
-  let all, number, groups, play;
-  function routePlan() {
-    all = db.short ? full.filter((x) => +x.id <= 14) : full;
-    if (l && !all.includes(l)) all = full;
-    number = (id) => pad(all.findIndex((x) => x.id === id) + 1);
-    groups =
-      all === full
-        ? modules
-        : {
-            '01': 'Алгоритмы и данные',
-            '02': 'Вычисления',
-            '04': 'Ветвление',
-            '07': 'Повторение',
-            10: 'Обработка данных',
-          };
-  }
+  const l = all.find((x) => x.id === id);
+  let play;
+  const number = (id) => pad(routeIds.indexOf(id) + 1);
   const final = id === '14';
   const workshop = l?.workshop;
   const intro = id === '15' || id === '16' || !!workshop;
@@ -133,8 +119,7 @@ export function mount(root, route, arrow) {
     const last = all.find((x) => x.id === db.last);
     const total = all.filter(x => complete(x) || previouslyCompleted(x.id)).length;
     return `<h1>Python. От алгоритма к программе</h1>
-      <div class="row">${btn('path:full', 'Полный курс (24)', selected(!db.short))}${btn('path:short', 'Краткий курс (14)', selected(db.short))}</div>
-      <p>${db.short ? 'Для тех, кто уже знаком с алгоритмами.' : 'Начни с команд робота и дойди до самостоятельной обработки данных.'} На каждое занятие отведено 45 минут.</p>
+      <p>Начни с команд робота и дойди до самостоятельной обработки данных. На каждое занятие отведено 45 минут.</p>
       <div class="row">${link(last ? url(last.id, db[last.id].tab) : url(all[0].id), (last ? 'Продолжить — ' + last.title : 'Начать') + arrow, 'primary')}
       <strong>Завершено ${total} из ${all.length}</strong><progress value="${total}" max="${all.length}" aria-label="Прогресс курса"></progress>${btn('notes', 'Весь конспект')}</div>
       <div class="row">${btn('guest', guest ? 'Выйти из гостевого режима' : 'Гостевой режим')}<span>${guest ? 'Черновики исчезнут при обновлении страницы.' : 'На общем компьютере включи перед началом.'}</span></div>
@@ -146,7 +131,7 @@ export function mount(root, route, arrow) {
       }</details>
       ${all
         .map(
-          (x) => `${groups[x.id] ? '<h2>' + groups[x.id] + '</h2>' : ''}
+          (x) => `${modules[x.id] ? '<h2>' + modules[x.id] + '</h2>' : ''}
       <a class="portal" href="${url(x.id, db[x.id]?.tab)}"><b>${number(x.id)}</b><span><strong>${x.title}</strong><small>${x.goal}</small>${db[x.id] ? '<small>' + [db[x.id].seen ? 'Разбор открыт' : '', db[x.id].conceptOK ? 'Понятие усвоено' : '', x.practice?.[2] && solved(x.practice[2]) ? 'Самостоятельная задача решена' : '', x.check?.every(solved) ? 'Проверка пройдена' : ''].filter(Boolean).join(' / ') + '</small>' : ''}</span><em>${complete(x) ? 'Завершено' : previouslyCompleted(x.id) ? 'Пройдено ранее' : db[x.id] ? 'Начато' : 'Не начато'}</em>${arrow}</a>`,
         )
         .join('')}`;
@@ -433,7 +418,6 @@ export function mount(root, route, arrow) {
   }
   function render(focus) {
     db = load();
-    routePlan();
     root.classList.toggle('board', !!db.board);
     const content = l ? lesson() : map();
     const settings = `${l ? btn('guest', guest ? 'Выйти из гостевого режима' : 'Гостевой режим') : ''}${btn('clear', 'Сбросить курс')}`;
@@ -615,9 +599,6 @@ export function mount(root, route, arrow) {
     switch (a) {
       case 'trace':
         local.tested = v;
-        break;
-      case 'path':
-        db.short = v === 'short';
         break;
       case 'move': {
         const to = (local.robot ?? 2) + i;
