@@ -102,7 +102,8 @@ export function mount(root, route, arrow) {
           };
   }
   const final = id === '14';
-  const intro = id === '15' || id === '16';
+  const workshop = l?.workshop;
+  const intro = id === '15' || id === '16' || !!workshop;
   const labels = final ? finalTabs : intro ? { ...tabs, learn: 'Теория' } : tabs;
   const tab = Object.hasOwn(labels, part) ? part : 'learn';
   let db, local, variant, list, t, d, ex, states, stop;
@@ -113,8 +114,9 @@ export function mount(root, route, arrow) {
     l.id === '14'
       ? [l.A, l.B].some((set) => set.slice(0, 3).every(solved))
       : solved(l.practice[2]) && l.check.every(solved);
-  const previouslyCompleted = (id) => ['15', '16'].includes(id) &&
-    ['practice-3', 'check-1', 'check-2', 'check-3'].every(suffix => db[id + '-' + suffix]?.accepted !== undefined);
+  const previouslyCompleted = (id) => ['15', '16', '01', '17', '18', '19'].includes(id) &&
+    ['practice-3', id === '01' ? 'predict' : 'check-1', 'check-2', 'check-3']
+      .every(suffix => db[id + '-' + suffix]?.accepted !== undefined);
   const status = (t) =>
     solved(t) ? (state(t).accepted === state(t).code ? 'Верно' : 'Ранее решено') : state(t).status || '';
   const review = (n) => link(url(pad(n)), number(pad(n)) + '  ' + (titles[pad(n)] || lessons[pad(n)].title));
@@ -167,7 +169,12 @@ export function mount(root, route, arrow) {
     else if (final && tab !== 'practice') body = finalPage() + (tab === 'check' ? concept() : '');
     else if (intro && tab === 'learn') {
       local.seen = true;
-      body = theory(id, diagram, esc) + '<details class="experiment"><summary>Опыт для самопроверки</summary>' + experiment(id, local) + '</details>';
+      body = (workshop ? `<h2>${esc(workshop.problem)}</h2>
+        <p>${esc(workshop.steps[0])}</p>${pre(l.sample)}
+        <ol>${workshop.steps.slice(1).map(step => '<li>' + esc(step) + '</li>').join('')}</ol>
+        <p><strong>Где можно ошибиться</strong><br>${esc(workshop.error)}</p>
+        <div class="note"><h3>В тетрадь</h3>${esc(l.note)}</div>
+        ${concept()}` : theory(id, diagram, esc)) + '<details class="experiment"><summary>Опыт для самопроверки</summary>' + experiment(id, local) + '</details>';
     }
     else if (tab === 'learn' || tab === 'steps') body = example();
     else body = exercise();
@@ -199,7 +206,7 @@ export function mount(root, route, arrow) {
         ${previousEdition && !complete(l) ? '<p>Предыдущая версия пройдена. Новые задачи можно решить отдельно.</p>' : ''}
         ${tab === 'learn' ? '<p>' + esc(l.goal) + '</p>' : ''}
         <div class="row tabs">${keys.map(k => link(url(id, k), labels[k], selected(tab === k))).join('')}</div>
-        <section>${body}</section><div class="row">${destination}</div>
+        <section>${workshop && keys.includes(tab) ? '<small>' + labels[tab] + ' · ' + ({ learn: 12, practice: 23, check: 10 })[tab] + ' мин</small>' : ''}${body}</section><div class="row">${destination}</div>
         <details><summary>Конспект и дополнительные материалы</summary><div class="row">
         ${link(url(id, 'notes'), labels.notes)}${link(url(id, 'steps'), labels.steps)}
         ${btn('sheet', 'Рабочий лист')}${btn('notes', 'Весь конспект')}
@@ -219,7 +226,7 @@ export function mount(root, route, arrow) {
     return `<div class="concept"><h3>${esc(prompt)}</h3><div class="row">${[a, b].map((x, i) => btn('concept:' + i, esc(x), selected(local.choice === i))).join('')}</div><div role="status">${local.choice === undefined ? '' : (local.choice === correct ? 'Верно! ' : 'Проверь ещё раз. ') + esc(why)}</div></div>`;
   }
   function worksheet() {
-    const sample = final ? lessons['08'].examples[0] : l.examples[0];
+    const sample = final ? lessons['08'].examples[0] : workshop ? l.examples.find(e => e.code === l.sample) : l.examples[0];
     const tasks = final ? l[variant].slice(0, 3) : [l.practice[2], l.check[2]];
     const [terms, , question, a, b] = guide[id];
     return `<dialog><form method="dialog"><button>Закрыть</button> ${btn('print', 'Печать или PDF', '', 'type="button"')}</form>
@@ -371,12 +378,12 @@ export function mount(root, route, arrow) {
     return `${!intro && tab === 'check' ? '<h2>Теория</h2>' + concept() + '<h2>Практика</h2>' : ''}
       ${final ? '<p>Три программы — 32 минуты. Работай в своём темпе.</p>' : ''}
       <div class="row numbers">${list.map((x, j) => btn('task:' + j, taskLabel(x, j), selected(j === i) + (solved(x) ? ' passed' : ''), `aria-label="Задание ${j + 1} ${status(x)}" ${j === i ? 'aria-current="step"' : ''}`)).join('')}</div>
-      ${practice ? `<p>Для завершения занятия реши третье задание и пройди проверку. Звёздочкой отмечены дополнительные задачи.</p>` : ''}${practice && list.length > 4 ? btn('task:4', esc(list[4].text.split('. ')[0]), selected(i === 4)) : ''}
+      ${practice ? `<p>Для завершения занятия реши третье задание и пройди проверку. Звёздочкой отмечены дополнительные задачи.</p>` : ''}${practice && !workshop && list.length > 4 ? btn('task:4', esc(list[4].text.split('. ')[0]), selected(i === 4)) : ''}
       ${local.plan ? '<details><summary>Мой план</summary>' + pre(local.plan) + '</details>' : ''}
       ${intro ? '<p><strong>' + esc(t.text) + '</strong></p>' : '<h2>' + esc(t.text) + '</h2>'}
-      ${id === '01' && i === 0 && practice ? '<p>Перемещай строки кнопками. Код в редакторе меняется вместе с ними. «Запустить» покажет результат для твоего ввода. «Проверить» испытает программу на нескольких примерах.</p>' : ''}
+      ${t.snippet ? pre(t.snippet) : ''}
       ${predict ? `<label>Твой ответ<input id="code" value="${esc(d.code)}" autocomplete="off"></label>` : editor()}
-      <div class="row">${predict ? '' : btn('start', 'Запустить')}${btn('test', 'Проверить', 'primary')}${intro ? '' : btn('skip', 'Пропустить')}</div>
+      <div class="row">${predict ? '' : btn('start', workshop ? 'Запустить на своём вводе' : 'Запустить')}${btn('test', workshop && !predict ? 'Проверить на тестах' : 'Проверить', 'primary')}${intro ? '' : btn('skip', 'Пропустить')}</div>
       <div id="result" role="status">${result()}</div>
       <div class="row">${intro ? (!solved(t) && practice ? '<details><summary>Подсказка</summary>' + esc(t.hints[0]) + '</details>' : '') : (d.hints || 0) < 2 ? btn('hint', 'Подсказка ' + ((d.hints || 0) + 1)) : ''}${nextTask !== undefined && (!intro || (solved(t) && (!practice || nextTask < 3))) ? btn('task:' + nextTask, 'Следующее задание') : ''}</div>
       ${t.hints
@@ -404,8 +411,8 @@ export function mount(root, route, arrow) {
   }
   function editor() {
     const [input, output] = t.tests[0];
-    return `<p>${esc(t.limits)} ${t.start?.includes('?') ? 'Замени знак вопроса подходящим выражением.' : ''} Вводи по одному числу в строке.</p>
-      <details open><summary>Пример</summary><div class="pair"><div>Ввод${pre(input)}</div><div>Вывод${pre(output)}</div></div>${esc(t.feedback)}</details>
+    return `<p>${esc(t.limits)} ${t.start?.includes('?') ? 'Замени знак вопроса подходящим выражением.' : ''} ${workshop ? 'Каждое входное значение вводи с новой строки.' : 'Вводи по одному числу в строке.'}</p>
+      <details open><summary>Пример</summary><div class="pair"><div>Ввод${pre(input)}</div><div>Вывод${pre(output)}</div></div>${workshop && tab === 'check' && !solved(t) ? '' : esc(t.feedback)}</details>
       ${
         t.type === 'order'
           ? `<details open><summary>Собери программу</summary><div id="order">${orderRows()}</div></details>`
@@ -488,6 +495,7 @@ export function mount(root, route, arrow) {
       }
       const answer = judge(r.results, test ? t.tests : null, d.code);
       if (answer.test && !answer.detail) {
+        if (workshop) answer.message = t.hints[0];
         const actual = answer.output.trim();
         if (!actual)
           answer.message = 'Вывод пуст. Проверь, выполняется ли print и на каком уровне отступа он стоит.';
@@ -509,7 +517,7 @@ export function mount(root, route, arrow) {
           expected.split('\n').length === got.split('\n').length + 1 &&
           expected.startsWith(got + '\n')
         )
-          answer.message = 'Не хватает последней строки. Проверь предел диапазона и условие выхода.';
+          answer.message = workshop ? 'Не хватает последней строки. Проверь второй вызов print.' : 'Не хватает последней строки. Проверь предел диапазона и условие выхода.';
       }
       finish(answer);
     });

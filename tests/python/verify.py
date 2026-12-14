@@ -40,7 +40,11 @@ for id, l in lessons.items():
             assert t["limits"]
             programs[k] = dict(t["tests"])
             for data, expected in t["tests"]:
-                assert all(str(int(s)) == s for s in data.splitlines())
+                if k == "18-practice-3-v2":
+                    assert len(data.splitlines()) == 2
+                    assert all(s.isdigit() and 1 <= len(s) <= 2 for s in data.splitlines())
+                else:
+                    assert all(str(int(s)) == s for s in data.splitlines())
                 assert run(refs[k], data) == expected
                 cases += 1
             assert any(y != "42" for x, y in t["tests"])
@@ -108,6 +112,10 @@ print(
 
 # Independent expected values for the extended route and optional projects.
 for key, data, expected in [
+    ("01-practice-3-v2", "999", "998\n1000"),
+    ("17-practice-3-v2", "3\n5", "8 -2"),
+    ("18-practice-3-v2", "04\n7", "7-04\n11"),
+    ("19-practice-3-v2", "0\n7", "0 6"),
     ("17-check-3", "3\n5", "6 11"),
     ("18-check-3", "0\n7", "07\n7"),
     ("19-check-3", "3\n5", "25"),
@@ -124,3 +132,35 @@ for key, data, expected in [
     ("13-practice-4", "391", "9"),
 ]:
     assert programs[key][data] == expected, key
+
+
+for lesson in lessons.values():
+    if "workshop" not in lesson:
+        continue
+    forecast, fix, independent = lesson["practice"][:3]
+    assert run(forecast["snippet"], {"01": "9", "18": "03"}.get(lesson["id"], "")) == forecast["answer"]
+    assert fix["start"] and not independent["start"]
+    for item in lesson["practice"] + lesson["check"]:
+        if "tests" in item:
+            assert len({y for x, y in item["tests"]}) > 1, item["id"]
+    assert any(e["code"] == lesson["sample"] for e in lesson["examples"])
+    for data, expected in fix["tests"]:
+        try:
+            if run(fix["start"], data) != expected:
+                break
+        except NameError:
+            break
+    else:
+        raise AssertionError(fix["id"] + " already solved")
+
+
+# Equivalent solutions may use other names or a different calculation order.
+for key, alternative in {
+    "01": "x = int(input())\nprint(x - 1)\nx = x + 1\nprint(x)",
+    "17": "x = int(input())\ny = int(input())\nprint(x + y, x - y)",
+    "18": "x = input()\ny = input()\ns = int(x) + int(y)\nprint(y + '-' + x)\nprint(s)",
+    "19": "x = int(input())\ny = int(input())\nprint(y * x, y * x + 6)",
+    "02": "x = int(input())\ny = int(input())\nz = int(input())\nprint(z - y * x)",
+}.items():
+    for data, expected in lessons[key]["practice"][2]["tests"]:
+        assert run(alternative, data) == expected

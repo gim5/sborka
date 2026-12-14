@@ -39,8 +39,12 @@ for number, id in enumerate(["01", "08", "12", "14"], 1):
     goto(id + "/learn")
     fit()
     if id != "14":
-        p.get_by_role("button", name="Запустить", exact=True).click()
-        p.locator(".tabs a").nth(1).click()
+        if lessons[id].get("workshop"):
+            p.locator("#python-course details > summary", has_text="Конспект и дополнительные").click()
+            p.locator('a[href$="/steps"]').first.click()
+        else:
+            p.get_by_role("button", name="Запустить", exact=True).click()
+            p.locator(".tabs a").nth(1).click()
         p.get_by_role("button", name="Следующий шаг").click()
         p.get_by_role("button", name="К концу").click()
         fit()
@@ -84,7 +88,7 @@ p.fill("#code", "print(100)")
 assert "Ранее решено" in p.inner_text("#result")
 p.goto(url + "#/train/python/01/check")
 click("task:0")
-click("skip")
+click("task:1")
 p.goto(url + "#/train/python/08/practice")
 click("task:2")
 
@@ -190,6 +194,7 @@ goto("19/notes")
 p.fill("#plan", "План решения")
 p.reload()
 assert p.input_value("#plan") == "План решения"
+p.locator("#python-course details > summary", has_text="Конспект и дополнительные").click()
 click("sheet")
 assert p.locator("dialog article").count() == 1
 p.keyboard.press("Escape")
