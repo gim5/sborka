@@ -249,7 +249,7 @@ const turtleTrainer = (() => {
         const gridStep = paint(canvas, frames, step);
         const number = value => new Intl.NumberFormat('ru', { maximumFractionDigits: 2 }).format(Math.abs(value) < 0.005 ? 0 : value);
         const { x, y } = frames[step];
-        status.textContent = `Шаг ${step} из ${end} · (${number(x)}; ${number(y)}) · клетка ${gridStep} ед.`;
+        status.textContent = `Шаг ${step} из ${end}, (${number(x)}; ${number(y)}), клетка ${gridStep} ед.`;
         delete status.dataset.tone;
       } catch (error) {
         paint(canvas, trace(''), 0);

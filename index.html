@@ -562,7 +562,7 @@ function task(number, index = 1) {
 
 function trainerPage(){return `${crumb([['Тренажёры']])}<h1>Тренажёры</h1>
   <div class="portals"><a href="#/train/turtle" class="portal"><span class="tile blue">${icon('grid')}</span><span><strong>Черепашка</strong><small>Постройте рисунок командами Python и проверьте ответ</small></span></a>
-  <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени · 9–11 классы</small></span></a>
+  <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени (9–11 классы)</small></span></a>
   <a href="#/train/logic" class="portal"><span class="tile logic-tile">${icon('circuit')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a></div>
   ${materials.train.length ? `<div class="subjects">${shelf('train','')}</div>` : ''}`;}
 function logicTrainerPage(){
