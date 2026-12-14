@@ -185,19 +185,19 @@ export function mount(root, route, arrow) {
     if (intro) {
       const destination = tab === 'check' ? (complete(l) ? link(url(following.id), following.title + arrow, 'next') : '')
         : tab === 'practice' && !solved(l.practice[2]) ? '' : link(url(id, next), labels[next] + arrow, 'next');
-      return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${number(id)} · 45 минут</span>
+      return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${number(id)}</span><small>45 минут</small>
         ${complete(l) ? '<strong>Завершено</strong>' : ''}</div>
         <h1>${l.title}</h1>
         ${previousEdition && !complete(l) ? '<p>Предыдущая версия пройдена. Новые задачи можно решить отдельно.</p>' : ''}
         ${tab === 'learn' ? '<p>' + esc(l.goal) + '</p>' : ''}
         <div class="row tabs">${keys.map(k => link(url(id, k), labels[k], selected(tab === k))).join('')}</div>
-        <section>${workshop && keys.includes(tab) ? '<small>' + labels[tab] + ' · ' + ({ learn: 12, practice: 23, check: 10 })[tab] + ' мин</small>' : ''}${body}</section><div class="row">${destination}</div>
+        <section>${workshop && keys.includes(tab) ? '<small>' + labels[tab] + ' (' + ({ learn: 12, practice: 23, check: 10 })[tab] + ' мин)</small>' : ''}${body}</section><div class="row">${destination}</div>
         <details><summary>Конспект и дополнительные материалы</summary><div class="row">
         ${link(url(id, 'notes'), labels.notes)}${link(url(id, 'steps'), labels.steps)}
         ${btn('sheet', 'Рабочий лист')}${btn('notes', 'Весь конспект')}
         ${btn('board', db.board ? 'Обычный вид' : 'Для проектора')}</div></details>`;
     }
-    return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${number(id)} / 45 минут</span><strong>${complete(l) ? 'Завершено' : ''}</strong>
+    return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${number(id)}</span><small>45 минут</small><strong>${complete(l) ? 'Завершено' : ''}</strong>
       ${btn('notes', 'Весь конспект')}${btn('sheet', 'Рабочий лист')}${btn('board', db.board ? 'Обычный вид' : 'Для проектора', selected(db.board))}</div><h1>${l.title}</h1>
       <p>${l.goal}</p>${tab === 'learn' ? `<details><summary>Весь конспект для тетради</summary>${summary(l)}</details>` : ''}
       <div class="row tabs">${keys.map((k) => link(url(id, k), labels[k], selected(tab === k))).join('')}</div>
