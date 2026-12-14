@@ -1,3 +1,4 @@
+import { theory, machineError } from './introduction.js';
 import { routeIds, modules, titles, guide, templates } from './guide.js';
 import { experiment, diagram, traceTable } from './lab.js';
 import { lessons } from './lessons.js';
@@ -101,7 +102,8 @@ export function mount(root, route, arrow) {
           };
   }
   const final = id === '14';
-  const labels = final ? finalTabs : tabs;
+  const intro = id === '15' || id === '16';
+  const labels = final ? finalTabs : intro ? { ...tabs, learn: 'Теория' } : tabs;
   const tab = Object.hasOwn(labels, part) ? part : 'learn';
   let db, local, variant, list, t, d, ex, states, stop;
   const $ = (s) => root.querySelector(s);
@@ -111,6 +113,8 @@ export function mount(root, route, arrow) {
     l.id === '14'
       ? [l.A, l.B].some((set) => set.slice(0, 3).every(solved))
       : solved(l.practice[2]) && l.check.every(solved);
+  const previouslyCompleted = (id) => ['15', '16'].includes(id) &&
+    ['practice-3', 'check-1', 'check-2', 'check-3'].every(suffix => db[id + '-' + suffix]?.accepted !== undefined);
   const status = (t) =>
     solved(t) ? (state(t).accepted === state(t).code ? 'Верно' : 'Ранее решено') : state(t).status || '';
   const review = (n) => link(url(pad(n)), number(pad(n)) + '  ' + (titles[pad(n)] || lessons[pad(n)].title));
@@ -125,7 +129,7 @@ export function mount(root, route, arrow) {
     : null;
   function map() {
     const last = all.find((x) => x.id === db.last);
-    const total = all.filter(complete).length;
+    const total = all.filter(x => complete(x) || previouslyCompleted(x.id)).length;
     return `<h1>Python. От алгоритма к программе</h1>
       <div class="row">${btn('path:full', 'Полный курс (24)', selected(!db.short))}${btn('path:short', 'Краткий курс (14)', selected(db.short))}</div>
       <p>${db.short ? 'Для тех, кто уже знаком с алгоритмами.' : 'Начни с команд робота и дойди до самостоятельной обработки данных.'} На каждое занятие отведено 45 минут.</p>
@@ -141,7 +145,7 @@ export function mount(root, route, arrow) {
       ${all
         .map(
           (x) => `${groups[x.id] ? '<h2>' + groups[x.id] + '</h2>' : ''}
-      <a class="portal" href="${url(x.id, db[x.id]?.tab)}"><b>${number(x.id)}</b><span><strong>${x.title}</strong><small>${x.goal}</small>${db[x.id] ? '<small>' + [db[x.id].seen ? 'Разбор открыт' : '', db[x.id].conceptOK ? 'Понятие усвоено' : '', x.practice?.[2] && solved(x.practice[2]) ? 'Самостоятельная задача решена' : '', x.check?.every(solved) ? 'Проверка пройдена' : ''].filter(Boolean).join(' / ') + '</small>' : ''}</span><em>${complete(x) ? 'Завершено' : db[x.id] ? 'Начато' : 'Не начато'}</em>${arrow}</a>`,
+      <a class="portal" href="${url(x.id, db[x.id]?.tab)}"><b>${number(x.id)}</b><span><strong>${x.title}</strong><small>${x.goal}</small>${db[x.id] ? '<small>' + [db[x.id].seen ? 'Разбор открыт' : '', db[x.id].conceptOK ? 'Понятие усвоено' : '', x.practice?.[2] && solved(x.practice[2]) ? 'Самостоятельная задача решена' : '', x.check?.every(solved) ? 'Проверка пройдена' : ''].filter(Boolean).join(' / ') + '</small>' : ''}</span><em>${complete(x) ? 'Завершено' : previouslyCompleted(x.id) ? 'Пройдено ранее' : db[x.id] ? 'Начато' : 'Не начато'}</em>${arrow}</a>`,
         )
         .join('')}`;
   }
@@ -151,7 +155,8 @@ export function mount(root, route, arrow) {
     local.tab = tab;
     if (final) local.started ??= Date.now();
     variant = local.variant || 'A';
-    const keys = Object.keys(labels),
+    const previousEdition = previouslyCompleted(id);
+    const keys = intro ? ['learn', 'practice', 'check'] : Object.keys(labels),
       next = keys[keys.indexOf(tab) + 1];
     let body;
     if (tab === 'notes')
@@ -160,6 +165,10 @@ export function mount(root, route, arrow) {
         btn('print', 'Распечатать запись') +
         `<h2>Закрой запись и проверь себя</h2>${concept()}<label>Свой пример и план решения<textarea id="plan" rows="4" placeholder="Что дано? Что нужно получить? Как проверить ответ?">${esc(local.plan)}</textarea></label>`;
     else if (final && tab !== 'practice') body = finalPage() + (tab === 'check' ? concept() : '');
+    else if (intro && tab === 'learn') {
+      local.seen = true;
+      body = theory(id, diagram, esc) + '<details class="experiment"><summary>Опыт для самопроверки</summary>' + experiment(id, local) + '</details>';
+    }
     else if (tab === 'learn' || tab === 'steps') body = example();
     else body = exercise();
     const exam = {
@@ -181,6 +190,21 @@ export function mount(root, route, arrow) {
       body += `<div class="row">${link('#/oge/sections/' + exam, 'Попробовать задание ОГЭ № ' + exam + arrow)}</div>`;
     const prev = all[+number(id) - 2],
       following = all[+number(id)];
+    if (intro) {
+      const destination = tab === 'check' ? (complete(l) ? link(url(following.id), following.title + arrow, 'next') : '')
+        : tab === 'practice' && !solved(l.practice[2]) ? '' : link(url(id, next), labels[next] + arrow, 'next');
+      return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${number(id)} · 45 минут</span>
+        ${complete(l) ? '<strong>Завершено</strong>' : ''}</div>
+        <h1>${l.title}</h1>
+        ${previousEdition && !complete(l) ? '<p>Предыдущая версия пройдена. Новые задачи можно решить отдельно.</p>' : ''}
+        ${tab === 'learn' ? '<p>' + esc(l.goal) + '</p>' : ''}
+        <div class="row tabs">${keys.map(k => link(url(id, k), labels[k], selected(tab === k))).join('')}</div>
+        <section>${body}</section><div class="row">${destination}</div>
+        <details><summary>Конспект и дополнительные материалы</summary><div class="row">
+        ${link(url(id, 'notes'), labels.notes)}${link(url(id, 'steps'), labels.steps)}
+        ${btn('sheet', 'Рабочий лист')}${btn('notes', 'Весь конспект')}
+        ${btn('board', db.board ? 'Обычный вид' : 'Для проектора')}</div></details>`;
+    }
     return `<div class="row">${link(base, 'Карта курса')}<span>Занятие ${number(id)} / 45 минут</span><strong>${complete(l) ? 'Завершено' : ''}</strong>
       ${btn('notes', 'Весь конспект')}${btn('sheet', 'Рабочий лист')}${btn('board', db.board ? 'Обычный вид' : 'Для проектора', selected(db.board))}</div><h1>${l.title}</h1>
       <p>${l.goal}</p>${tab === 'learn' ? `<details><summary>Весь конспект для тетради</summary>${summary(l)}</details>` : ''}
@@ -344,22 +368,22 @@ export function mount(root, route, arrow) {
     const predict = t.type === 'predict',
       practice = !final && tab === 'practice';
     const nextTask = list.map((_, j) => (i + 1 + j) % list.length).find((j) => j !== i && !solved(list[j]));
-    return `${tab === 'check' ? '<h2>Теория</h2>' + concept() + '<h2>Практика</h2>' : ''}
+    return `${!intro && tab === 'check' ? '<h2>Теория</h2>' + concept() + '<h2>Практика</h2>' : ''}
       ${final ? '<p>Три программы — 32 минуты. Работай в своём темпе.</p>' : ''}
       <div class="row numbers">${list.map((x, j) => btn('task:' + j, taskLabel(x, j), selected(j === i) + (solved(x) ? ' passed' : ''), `aria-label="Задание ${j + 1} ${status(x)}" ${j === i ? 'aria-current="step"' : ''}`)).join('')}</div>
       ${practice ? `<p>Для завершения занятия реши третье задание и пройди проверку. Звёздочкой отмечены дополнительные задачи.</p>` : ''}${practice && list.length > 4 ? btn('task:4', esc(list[4].text.split('. ')[0]), selected(i === 4)) : ''}
       ${local.plan ? '<details><summary>Мой план</summary>' + pre(local.plan) + '</details>' : ''}
-      <h2>${esc(t.text)}</h2>
+      ${intro ? '<p><strong>' + esc(t.text) + '</strong></p>' : '<h2>' + esc(t.text) + '</h2>'}
       ${id === '01' && i === 0 && practice ? '<p>Перемещай строки кнопками. Код в редакторе меняется вместе с ними. «Запустить» покажет результат для твоего ввода. «Проверить» испытает программу на нескольких примерах.</p>' : ''}
       ${predict ? `<label>Твой ответ<input id="code" value="${esc(d.code)}" autocomplete="off"></label>` : editor()}
-      <div class="row">${predict ? '' : btn('start', 'Запустить')}${btn('test', 'Проверить', 'primary')}${btn('skip', 'Пропустить')}</div>
+      <div class="row">${predict ? '' : btn('start', 'Запустить')}${btn('test', 'Проверить', 'primary')}${intro ? '' : btn('skip', 'Пропустить')}</div>
       <div id="result" role="status">${result()}</div>
-      <div class="row">${(d.hints || 0) < 2 ? btn('hint', 'Подсказка ' + ((d.hints || 0) + 1)) : ''}${nextTask !== undefined ? btn('task:' + nextTask, 'Следующее задание') : ''}</div>
+      <div class="row">${intro ? (!solved(t) && practice ? '<details><summary>Подсказка</summary>' + esc(t.hints[0]) + '</details>' : '') : (d.hints || 0) < 2 ? btn('hint', 'Подсказка ' + ((d.hints || 0) + 1)) : ''}${nextTask !== undefined && (!intro || (solved(t) && (!practice || nextTask < 3))) ? btn('task:' + nextTask, 'Следующее задание') : ''}</div>
       ${t.hints
         .slice(0, d.hints || 0)
         .map((x) => '<p>' + esc(x) + '</p>')
         .join('')}
-      ${practice && d.attempt && t.solution ? `<details><summary>Разбор решения</summary>${esc(t.feedback)}${pre(t.solution)}</details>` : ''}
+      ${practice && (intro ? solved(t) : d.attempt) && t.solution ? `<details><summary>Разбор решения</summary>${esc(t.feedback)}${pre(t.solution)}</details>` : ''}
       ${practice && !predict ? '<p>В тетрадь запиши ключевую строку и пример, на котором ты её проверил.</p>' : ''}
       ${!practice && d.attempt && !solved(t) ? (final ? references(i) : review(id)) : ''}
       ${tab === 'check' ? '<details><summary>Самое главное</summary><p>' + esc(guide[id][1]) + '</p><p>' + esc(l.note) + '</p></details>' : ''}
@@ -388,12 +412,12 @@ export function mount(root, route, arrow) {
           : ''
       }
       <div class="grid"><div><label>Код Python<textarea id="code" wrap="off" rows="${Math.max(8, d.code.split('\n').length + 1)}" autocapitalize="off" spellcheck="false" autocomplete="off" autocorrect="off">${esc(d.code)}</textarea></label>
-      <div class="row">${btn('less', '− Отступ')}${btn('more', '+ Отступ')}${btn('undo', 'Отменить')}${btn('reset', 'Вернуть заготовку')}${btn('download', 'Скачать .py')}</div></div>
-      <div><label>Ввод<textarea rows="4" id="input" spellcheck="false">${esc(d.input)}</textarea></label>${btn('sample', 'Вставить пример')}<h3>Вывод</h3><div id="output">${pre(d.result?.output ?? '—')}</div></div></div>`;
+      ${intro ? '' : `<div class="row">${btn('less', '− Отступ')}${btn('more', '+ Отступ')}${btn('undo', 'Отменить')}${btn('reset', 'Вернуть заготовку')}${btn('download', 'Скачать .py')}</div>`}</div>
+      <div><label>Ввод<textarea rows="4" id="input" spellcheck="false">${esc(d.input)}</textarea></label>${intro ? '' : btn('sample', 'Вставить пример')}<h3>Вывод</h3><div id="output">${pre(d.result?.output ?? '—')}</div></div></div>`;
   }
   function result() {
     const r = d.result;
-    return `${solved(t) && d.code !== d.accepted ? 'Ранее решено. ' : ''}${d.dirty ? 'Текущий код не проверен. ' : ''}
+    return `${solved(t) && d.code !== d.accepted ? 'Ранее решено. ' : ''}${d.dirty ? 'Ответ ещё не проверен. ' : ''}
       ${r?.passed ? '<strong class="ok">Верно</strong> ' + esc(t.feedback) : ''}
       ${r?.test ? `<div class="pair"><div>Ввод${pre(r.test[0])}</div><div>Ожидалось${pre(r.test[1])}</div><div>Получено${pre(r.output || 'Нет вывода')}</div></div>` : ''}
       ${r?.message ? '<p class="error">Попробуй ещё. ' + esc(r.message) + '</p>' : ''}
@@ -404,9 +428,11 @@ export function mount(root, route, arrow) {
     db = load();
     routePlan();
     root.classList.toggle('board', !!db.board);
+    const content = l ? lesson() : map();
+    const settings = `${l ? btn('guest', guest ? 'Выйти из гостевого режима' : 'Гостевой режим') : ''}${btn('clear', 'Сбросить курс')}`;
     root.innerHTML =
-      (l ? lesson() : map()) +
-      `<div class="row foot"><span id="py-storage"></span>${l ? btn('guest', guest ? 'Выйти из гостевого режима' : 'Гостевой режим') : ''}${btn('clear', 'Сбросить курс')}</div>`;
+      content +
+      `<div class="row foot"><span id="py-storage"></span>${intro ? '<details><summary>Настройки курса</summary>' + settings + '</details>' : settings}</div>`;
     if (tab === 'steps' && l) {
       const h = $('.history');
       if (h) h.scrollTop = h.scrollHeight;
@@ -439,10 +465,14 @@ export function mount(root, route, arrow) {
       $('#result').scrollIntoView({ block: 'nearest' });
     }
     if (!d.code.trim())
-      return finish({ message: t.type === 'predict' ? 'Введи прогноз.' : 'Напиши код в редакторе.' });
+      return finish({ message: t.type === 'predict' ? 'Введи ответ.' : 'Напиши код в редакторе.' });
+    if (t.machine) {
+      const message = machineError(d.code.trim(), t.machine);
+      return finish(message ? { message } : { passed: true });
+    }
     if (t.type === 'predict')
       return finish(
-        d.code.trim().toLowerCase().replace(/[, ]+/g, ' ') === t.answer.toLowerCase()
+        d.code.trim().toLowerCase().replace(/[,\s]+/g, ' ') === t.answer.toLowerCase()
           ? { passed: true }
           : { message: t.hints[0] },
       );
@@ -748,6 +778,7 @@ export function mount(root, route, arrow) {
       }
     }
     render(action);
+    if (intro && ['move', 'restore'].includes(a) && $('.experiment')) $('.experiment').open = true;
     if (a === 'trace') $('.study input')?.focus({ preventScroll: true });
     if (a === 'step' || a === 'replay') $('.trace')?.scrollIntoView({ block: 'nearest' });
     if (['task', 'skip', 'example'].includes(a)) $('section').scrollIntoView({ block: 'start' });
