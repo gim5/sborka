@@ -1,0 +1,19 @@
+.lesson-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:1em}
+[data-lesson] .lesson-head h1{margin:0;max-width:none;overflow-wrap:anywhere}
+.lesson-head button{flex:none}
+.lesson-view{
+  width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;
+  background:var(--bg);color:var(--text);border:0;padding:clamp(14px,2.5vw,48px);
+  overscroll-behavior:contain
+}
+body:has(.lesson-view[open]){overflow:hidden}
+.lesson-view [data-lesson]{max-width:none;width:100%;font-size:clamp(1.05rem,1.65vw,1.65rem)}
+.lesson-view .sl :is(button,label,summary,small,.sl-paper,.sl-set b){font-size:max(.94rem,.87em)}
+.lesson-view .sl .sl-numbers button{font-size:1rem}
+[data-lesson] .lesson-notes{margin:12px 0 18px;border-radius:12px;background:#223531;padding:0 1em;border-left:4px solid #97e3ce}
+[data-lesson] .lesson-notes>summary{cursor:pointer;color:#97e3ce;font-weight:600;padding:12px 0}
+[data-lesson] .lesson-notes[open]{padding-bottom:1px}
+@media(max-width:680px){
+  .lesson-head{align-items:flex-start;flex-direction:column}
+  .lesson-head h1{font-size:1.55rem}
+}
