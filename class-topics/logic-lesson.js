@@ -471,7 +471,17 @@ const logicLesson = (() => {
       [`Вычисли (A + C) · (B + C) + A · ${negate('B')} при A = 1, B = 0, C = 0. Запиши промежуточные значения.`,
         `(1 + 0) · (0 + 0) + 1 · ${negate('0')} = 1 · 0 + 1 · 1 = 0 + 1 = 1.`]
     ];
-    return `<h2>Самостоятельно в тетради</h2><ol class="ll-tasks">${tasks.map(([task,solution])=>
+    return `<details class="lesson-notes"><summary>Весь конспект для тетради</summary>
+      <div data-statements-note></div>
+      <h3>Логические операции</h3>
+      <p>0 — ложь, 1 — истина. Для каждой операции указаны наборы значений, при которых результат равен 1.</p>
+      ${operations.map(op=>{
+        const rows = op.switches?.length===1 ? [[0],[1]] : pairs;
+        const inputs = rows.filter(row=>op.calc(...row)).map(row=>row.join('')).join(', ');
+        return `<p><b>${op.name}</b> &nbsp; ${op.formula}<br>Результат 1 при ${rows.length===2?'A':'AB'} = ${inputs}.</p>`;
+      }).join('')}
+      <div data-laws-note></div>
+    </details><h2>Самостоятельно в тетради</h2><ol class="ll-tasks">${tasks.map(([task,solution])=>
       `<li>${task}<details><summary>Сверить</summary>${solution}</details></li>`).join('')}</ol>`;
   }
 
@@ -643,18 +653,23 @@ const logicLesson = (() => {
 
   function page() {
     return crumb([['10 класс','#/class/10'],['Логика','#/class/10/lessons/logic'],['Урок']])+
-      `<div class="ll">
-        <div class="ll-head"><h1>${title}</h1><button data-expand>На весь экран</button></div>
+      `<div class="ll" data-lesson>
+        <h1>${title}</h1>
         <p data-goal>Ты научишься отличать высказывания от других фраз, строить таблицы истинности и вычислять логические выражения.</p>
         <div class="ll-progress"><span></span><progress aria-label="Раздел урока" max="${sections.length}"></progress></div>
         <div class="ll-row ll-tabs">${choices('section',sections)}</div>
         ${[examples,lab,expressions,practice,checkup].map(content=>`<section hidden>${content()}</section>`).join('')}
-      </div><dialog class="ll-dialog" aria-label="Логические операции"></dialog>`;
+      </div>`;
   }
   function mount(main) {
     const lesson = main.querySelector('.ll');
     const panels = lesson.querySelectorAll('section');
     const tabs = lesson.querySelectorAll('[data-section]');
+    for (const [i,slot] of [[0,'statements'],[2,'laws']]) {
+      const source = panels[i].querySelector('.ll-note');
+      panels[3].querySelector('[data-'+slot+'-note]').append(...Array.from(source.children)
+        .filter(el=>el.tagName!=='SUMMARY').map(el=>el.cloneNode(true)));
+    }
     const progress = lesson.querySelector('.ll-progress');
     function openSection(i) {
       lesson.querySelector('[data-goal]').hidden = i !== 0;
@@ -675,19 +690,6 @@ const logicLesson = (() => {
     mountExpressions(panels[2]);
     mountQuiz(panels[4]);
 
-    const dialog = main.querySelector('.ll-dialog');
-    const expand = lesson.querySelector('[data-expand]');
-    expand.onclick=()=>{
-      if (dialog.open) return dialog.close();
-      dialog.append(lesson);
-      expand.textContent = 'Свернуть';
-      dialog.showModal();
-    };
-    dialog.onclose=()=>{
-      dialog.before(lesson);
-      expand.textContent = 'На весь экран';
-      expand.focus({preventScroll:true});
-    };
   }
   return {title, route, card, page, mount};
 })();

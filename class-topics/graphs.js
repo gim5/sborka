@@ -73,9 +73,8 @@ const graphLesson = (() => {
   }
   function page() {
     return crumb([['9 класс','#/class/9'],['Моделирование как метод познания',back],['Урок']])+`
-      <div class="sl gr"><h1>${title}</h1>
+      <div class="sl gr" data-lesson><h1>${title}</h1>
       <div class="sl-tabs">${tabs.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join('')}</div>
-      ${example('Весь конспект для тетради',notes.map((n,i)=>`<h3>${tabs[i]}</h3>${note(i)}`).join(''))}
       <section>
         <h2>Всегда ли короткая дорога быстрее?</h2>
         <p>Построй путь от дома до школы через библиотеку. Дом уже выбран. Нажми Б, затем Ш. Сколько дорог ты прошёл? Переключись на «Км», затем на «Мин».</p>
@@ -128,7 +127,9 @@ const graphLesson = (() => {
         ${[theory,practice].map((group,g)=>{
           const name = g?'Практика':'Теория';
           return `<div class="sl-set"><b>${name}</b><div class="sl-numbers">${group.map((_,i)=>`<button aria-label="${name}, задание ${i+1}">${i+1}</button>`).join('')}</div></div>`;
-        }).join('')}</div><div data-quiz class="sl-lab"></div>
+        }).join('')}</div>
+      <details class="lesson-notes"><summary>Весь конспект для тетради</summary>${notes.map((n,i)=>`<h3>${tabs[i]}</h3>${note(i)}`).join('')}</details>
+      <div data-quiz class="sl-lab"></div>
       </section>
       <button id="forward"></button></div>`;
   }
@@ -362,7 +363,7 @@ const graphLesson = (() => {
       forward.innerHTML = (tabs[i+1]||'К урокам темы')+icon('arrow');
       forward.onclick = ()=>tabs[i+1]?open(i+1):location.hash=back;
       if(scroll) {
-        root.querySelector('details').open=false;
+        root.querySelector('.lesson-notes').open=false;
         buttons[i].focus({preventScroll:true});
         root.scrollIntoView();
       }

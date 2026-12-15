@@ -32,10 +32,9 @@ const soundLesson = (() => {
   const fmt = n => n.toLocaleString('ru-RU',{maximumFractionDigits:4});
   const play = label => `<button data-play="${label}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1L13 7 2 13Z"/></svg>${label}</button>`;
   function page() {
-    return crumb([['10 класс','#/class/10'],['Кодирование данных',topicUrl],['Урок']])+`<div class="sl" data-sound-lesson>
+    return crumb([['10 класс','#/class/10'],['Кодирование данных',topicUrl],['Урок']])+`<div class="sl" data-lesson data-sound-lesson>
       <h1>${safe(title)}</h1>
       <div class="sl-tabs">${names.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('')}</div>
-      <details class="sl-notes"><summary>Весь конспект для тетради</summary><div id="all-notes"></div></details>
       <section>
         <h2>Как записать волну числами?</h2>
         <p>Сначала выбери, <b>когда</b> измерять сигнал. Затем реши, <b>какое значение</b> записать.</p>
@@ -146,6 +145,7 @@ const soundLesson = (() => {
             </div></div>`;
           }).join('')}
         </div>
+      <details class="lesson-notes"><summary>Весь конспект для тетради</summary><div id="all-notes"></div></details>
         <p class="sl-paper">${icon('book')}<span>Задачи из практики решай в тетради. На сайте введи только ответ.</span></p>
         <div id="exercise" class="sl-lab"></div>
       </section>
@@ -200,7 +200,7 @@ const soundLesson = (() => {
       tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)));
       el('forward').innerHTML=n===4?'К урокам темы':names[n+1]+icon('arrow');
       el('forward').onclick=()=>{if(n===4) location.hash=topicUrl;else step(n+1);};
-      if(scroll){root.querySelector('.sl-notes').open=false;tabs[n].focus({preventScroll:true});root.scrollIntoView({block:'start'});}
+      if(scroll){root.querySelector('.lesson-notes').open=false;tabs[n].focus({preventScroll:true});root.scrollIntoView({block:'start'});}
     }
     tabs.forEach((b,i)=>b.onclick=()=>step(i));
     step(0,false);
