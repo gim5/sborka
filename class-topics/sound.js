@@ -204,11 +204,47 @@ const soundLesson = (() => {
     }
     tabs.forEach((b,i)=>b.onclick=()=>step(i));
     step(0,false);
-    root.querySelectorAll('section aside').forEach(aside=>{
-      const copy=aside.cloneNode(true);
-      copy.querySelector('strong').remove();
-      el('all-notes').append(copy);
+    // On a projector each part of the notebook has its own page.
+    const notebook=el('all-notes');
+    const picker=document.createElement('div');
+    picker.className='notebook-tabs';
+    notebook.before(picker);
+    panels.slice(0,4).forEach((panel,index)=>{
+      const part=document.createElement('div');
+      panel.querySelectorAll('aside').forEach(aside=>{
+        const copy=aside.cloneNode(true);
+        copy.querySelector('strong').remove();
+        part.append(copy);
+      });
+      notebook.append(part);
+      const tab=document.createElement('button');
+      tab.textContent=names[index];
+      tab.onclick=()=>{
+        [...picker.children].forEach(b=>b.setAttribute('aria-pressed',b===tab));
+        [...notebook.children].forEach(page=>page.classList.toggle('current',page===part));
+      };
+      picker.append(tab);
+
+      // The first tab also has a worked example following its definitions.
+      const first=panel.querySelector('aside');
+      first.classList.add('note-part');
+      if(index===0){
+        for(let child=first.nextElementSibling;child;child=child.nextElementSibling)
+          child.classList.add('note-part');
+      }
+      const button=document.createElement('button');
+      button.className='view-notes';
+      button.type='button';
+      function showNotes(open){
+        panel.classList.toggle('show-notes',open);
+        button.setAttribute('aria-expanded',open);
+        button.textContent=open?'К опыту':'В тетрадь';
+      }
+      showNotes(false);
+      button.onclick=()=>showNotes(button.getAttribute('aria-expanded')==='false');
+      panel.querySelector('h2').after(button);
     });
+    picker.firstElementChild.click();
     let mode=0;
     const modes=[...root.querySelectorAll('[data-mode]')];
     function changeMode(n){

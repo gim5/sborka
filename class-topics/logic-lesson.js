@@ -656,7 +656,6 @@ const logicLesson = (() => {
       `<div class="ll" data-lesson>
         <h1>${title}</h1>
         <p data-goal>Ты научишься отличать высказывания от других фраз, строить таблицы истинности и вычислять логические выражения.</p>
-        <div class="ll-progress"><span></span><progress aria-label="Раздел урока" max="${sections.length}"></progress></div>
         <div class="ll-row ll-tabs">${choices('section',sections)}</div>
         ${[examples,lab,expressions,practice,checkup].map(content=>`<section hidden>${content()}</section>`).join('')}
       </div>`;
@@ -670,11 +669,8 @@ const logicLesson = (() => {
       panels[3].querySelector('[data-'+slot+'-note]').append(...Array.from(source.children)
         .filter(el=>el.tagName!=='SUMMARY').map(el=>el.cloneNode(true)));
     }
-    const progress = lesson.querySelector('.ll-progress');
     function openSection(i) {
       lesson.querySelector('[data-goal]').hidden = i !== 0;
-      progress.querySelector('span').textContent = `Раздел ${i+1} из ${sections.length}`;
-      progress.querySelector('progress').value = i+1;
       remember('section',i);
       select(lesson,'section',i);
       panels.forEach((panel,j)=>panel.hidden=i!==j);

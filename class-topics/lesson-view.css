@@ -17,3 +17,109 @@ body:has(.lesson-view[open]){overflow:hidden}
   .lesson-head{align-items:flex-start;flex-direction:column}
   .lesson-head h1{font-size:1.55rem}
 }
+
+.sl :is(button.view-notes,.notebook-tabs){display:none}
+/* На широком экране оставляем место для схемы рядом с текстом. */
+@media(min-width:900px){
+  .lesson-view{padding:1.5vh 2vw}
+  .lesson-view [data-lesson]{font-size:clamp(16px,2.3vh,21px);line-height:1.32}
+  .lesson-view .lesson-head,.lesson-view .sl-tabs{margin-bottom:1vh}
+  .lesson-view [data-lesson] .lesson-head h1{font-size:1.6em}
+  .lesson-view .sl :is(h2,h3,p,.sl-check,.sl-end,.lesson-notes,.sl-lab,aside){margin-block:.5em}
+  .lesson-view .sl h2{font-size:1.3em}
+  .lesson-view .sl h3{font-size:1.06em}
+  .lesson-view .sl :is(.sl-lab,aside){padding:.7em 1em}
+  .lesson-view .sl button:not([data-node],.sl-numbers button){min-height:34px;padding:6px 12px}
+  .lesson-view .sl summary,.lesson-view .sl-end{padding-block:.3em}
+  .lesson-view .sl section:not([hidden]){display:flow-root}
+  .lesson-view .gr section:has([data-lab]):not([hidden]){
+    display:grid;grid-template-columns:42fr 58fr;column-gap:1.3em;align-content:start;align-items:start
+  }
+  .lesson-view .gr section:has([data-lab])>*{grid-column:1;min-width:0}
+  .lesson-view .gr section>[data-lab]{grid-column:2;grid-row:1 / span 6}
+  .lesson-view .gr .gr-pair{gap:1em}
+  .lesson-view .gr .gr-map{max-width:min(420px,46vh);margin-block:.6em}
+  .lesson-view .gr .gr-map button{width:clamp(32px,4.8vh,46px)}
+  .lesson-view .gr .gr-total,.lesson-view .gr [data-path]{font-size:1em}
+  .lesson-view .gr [data-found] p{margin-block:.25em}
+  .lesson-view .gr [data-fill] input:not([type=range]){padding:4px;width:3em;min-height:30px}
+  .lesson-view .gr [data-fill] button{margin-top:.4em}
+  .lesson-view .gr aside svg{width:20vh}
+  .lesson-view .gr table{margin-block:0}
+  .lesson-view .gr td button{padding:0}
+  .lesson-view .gr :is(td,th){height:5vh}
+  .lesson-view .gr [data-table] .gr-map{max-width:45vh}
+  .lesson-view .gr section:has([data-fill])>[data-lab]{grid-row:1 / span 3}
+  .lesson-view .gr section:has([data-fill])>.gr-pair{grid-column:2;grid-row:4 / span 2;margin:0}
+  .lesson-view .gr section:has([data-fill])>.gr-pair .gr-map{max-width:25vh;margin:0 auto}
+  .lesson-view .gr section:has([data-fill])>h3{grid-row:4;margin-bottom:0}
+  .lesson-view .gr section:has([data-fill])>h3+p{grid-row:5;margin-top:0}
+  .lesson-view .gr section:has([data-fill]){grid-template-rows:auto auto auto auto 1fr}
+  .lesson-view .gr [data-fill] .sl-row{gap:.4em}
+  .lesson-view .gr [data-fill] label{font-size:.84em}
+  .lesson-view .gr section:has([data-fill])>.gr-pair{grid-template-columns:35% 1fr}
+  .lesson-view .sl .sl-end{margin:0}
+  .lesson-view .sl section:has(.sl-picker) .lesson-notes[open]{grid-column:1 / -1}
+  .lesson-view section:has(>.lesson-notes[open])>:not(.lesson-notes){display:none}
+  .lesson-view .ll .lesson-notes[open]{columns:2;column-gap:2em}
+  .lesson-view .ll .lesson-notes[open] summary{column-span:all}
+  .lesson-view .ll .lesson-notes p{break-inside:avoid}
+  .lesson-view .ll .ll-tasks{display:grid;grid-template-columns:1fr 1fr;gap:0 2em}
+  .lesson-view .ll .ll-panel{margin:.4em 0}
+  .lesson-view .gr section:has([data-table]):not([hidden]){
+    display:grid;grid-template-columns:34% 1fr;column-gap:1em;align-items:start
+  }
+  .lesson-view .gr section:has([data-table])>*{grid-column:1}
+  .lesson-view .gr section>[data-table]{grid-column:2;grid-row:1 / span 5}
+  .lesson-view .gr section:has([data-fill]) :is(p,h3){margin-block:.3em}
+  .lesson-view .gr section:has([data-fill]) .sl-check{margin-block:0}
+
+  /* Звук. Опыт и конспект используют одну область показа. */
+  .lesson-view .sl .notebook-tabs{display:flex;gap:.5em}
+  .lesson-view #all-notes>div:not(.current){display:none}
+  .lesson-view [data-sound-lesson] section:has(.view-notes):not([hidden]){
+    display:grid;grid-template-columns:60% 1fr;column-gap:1em;align-items:start
+  }
+  .lesson-view [data-sound-lesson] section:has(.view-notes)>*:not(h2,.view-notes){grid-column:1 / -1}
+  .lesson-view .sl button.view-notes{display:block;grid-column:2;grid-row:1;justify-self:end;color:var(--mint)}
+  .lesson-view .sl section:not(.show-notes)>.note-part,
+  .lesson-view .sl section.show-notes>:not(h2,.view-notes,.note-part){display:none}
+  .lesson-view .sl section:has(#signal)>.sl-lab:not([hidden]){grid-column:1;grid-row:3}
+  .lesson-view #contrast{grid-column:2;grid-row:3}
+  .lesson-view .sl #signal{height:13vh}
+  .lesson-view .sl #mode-next{margin-top:4px}
+  .lesson-view .sl #encoded .sl-row{margin-top:0}
+  .lesson-view .sl #encoded p{margin:0}
+  .lesson-view .sl .sl-lab:has(#signal) :is(p,.sl-time){margin-block:.2em}
+  .lesson-view .sl .sl-lab:has(#signal) input{margin:0}
+  .lesson-view .sl .sl-lab:has(#volume) .sl-grid{grid-template-columns:repeat(4,1fr)}
+  .lesson-view [data-sound-lesson] aside{columns:2;column-gap:2em}
+  .lesson-view [data-sound-lesson] aside strong{column-span:all}
+  .lesson-view [data-sound-lesson] :is(aside p,section.show-notes h3){margin-block:.25em}
+  .lesson-view [data-sound-lesson] section:has(#volume) p{margin-block:.25em}
+
+  .lesson-view .sl section:has(.sl-picker):not([hidden]){
+    display:grid;grid-template-columns:35% minmax(0,1fr);column-gap:2em;align-items:start
+  }
+  .lesson-view .sl section:has(.sl-picker)>*{grid-column:1}
+  .lesson-view .sl section:has(.sl-picker)>.sl-lab{grid-column:2;grid-row:1 / span 5}
+  .lesson-view .sl-set{grid-template-columns:1fr}
+  .lesson-view .sl-picker{margin-block:.5em}
+  .lesson-view .gr [data-quiz] .gr-map{float:right;width:46%;margin:0 0 1em 1em}
+  .lesson-view .gr [data-quiz] form{display:flow-root}
+  .lesson-view .sl .sl-option{padding:.45em}
+}
+@media(min-width:900px) and (max-height:800px){
+  .lesson-view .sl .sl-end{border:0;padding:0}
+  .lesson-view .sl #signal{height:11vh}
+  .lesson-view .sl .sl-axes{margin-top:4px}
+  .lesson-view [data-sound-lesson] :is(.sl-lab,aside,h2,h3,p){margin-block:.25em}
+  .lesson-view [data-sound-lesson] section.show-notes{font-size:1rem}
+  .lesson-view .ll .ll-panel{padding-block:.6em}
+}
+@media(min-width:900px) and (max-height:700px){
+  .lesson-view [data-lesson]{zoom:.91}
+}
+@media(min-width:900px) and (max-width:1100px) and (min-height:701px){
+  .lesson-view .ll{zoom:.96}
+}
