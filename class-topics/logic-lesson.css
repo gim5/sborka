@@ -155,8 +155,6 @@
  .ll-steps>div{font-size:1.05em;padding:.55em}
 }
 .ll-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ll-progress{display:flex;align-items:center;gap:1em;font-size:.88em;color:var(--muted);margin-bottom:.8em}
-.ll-progress progress{flex:1;min-width:0;width:0;height:.55em;accent-color:var(--green)}
 .ll mark{background:var(--gold);color:#322617;border-radius:.2em;padding:0 .15em}
 .ll h2[tabindex]:focus-visible{outline:2px solid var(--green);outline-offset:4px}
 .ll-numbers .ll-solved{position:relative}
