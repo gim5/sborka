@@ -13,7 +13,10 @@
 .gr [data-fill] input:not([type=range]){display:block;width:4em}
 .gr .sl-grid{align-items:center;max-width:1180px;margin-inline:auto}
 .gr .sl-grid>.gr-map{width:100%}
-.gr [data-table] table{max-width:480px}
+.gr [data-grid]{container-type:inline-size;width:100%;max-width:clamp(320px,50vh,420px);justify-self:center}
+.gr [data-grid] table{max-width:none}
+.gr [data-grid] table :is(td,th){height:calc(100cqw / 6)}
+.gr [data-table] td button{height:100%}
 .gr [data-fill] button{margin-top:16px}
 .gr [role=status]{color:var(--mint)}
 .gr [data-quiz] input:not([type=range]):not([type=radio]):not([type=checkbox]){width:6em}
