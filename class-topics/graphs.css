@@ -1,5 +1,4 @@
 .gr h2{margin-top:20px}
-.gr .gr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:20px}
 .gr .gr-map{position:relative;max-width:420px;margin:16px auto;background:#191d23;border-radius:16px}
 .gr .gr-map svg{display:block;width:100%;font:bold 20px system-ui;text-anchor:middle;dominant-baseline:central}
 .gr .gr-map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(38px,12vw,52px);min-height:0;aspect-ratio:1;padding:0;border:2px solid var(--lilac);font-size:1.15rem}
@@ -18,8 +17,21 @@
 .gr .sl-picker{scroll-margin:20px}
 .gr button:focus-visible{outline:3px solid white;outline-offset:2px}
 @media(max-width:760px){
-  .gr .gr-pair{grid-template-columns:minmax(0,1fr);gap:10px}
   .gr .sl-row{gap:6px}
   .gr button{padding:9px}
   .gr .sl-lab{padding:12px}
 }
+
+.gr .gr-note{margin:12px 0;padding:0 1em;border-left:4px solid var(--mint);border-radius:12px;background:#223531}
+.gr .gr-note>summary{color:var(--mint);font-weight:600;padding:10px 0}
+.gr .gr-note[open]{padding-bottom:1px}
+.gr .gr-task>summary{font-weight:600}
+.gr :is([data-lab],[data-table],[data-fill]){text-align:center}
+.gr :is([data-lab],[data-table],[data-fill]) .sl-row{justify-content:center}
+.gr [data-fill] button{margin-inline:auto}
+.gr [data-found] button{display:inline-flex;margin-right:.6em}
+.gr [data-found] .gr-total{display:inline;margin-left:.5em}
+.gr .gr-status{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2em 1em;margin-block:.4em}
+.gr .gr-status p{margin:0}
+.gr .sl-set{display:flex;flex-wrap:wrap}
+.gr .sl-set b{min-width:6em}
