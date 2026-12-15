@@ -64,8 +64,8 @@ const graphLesson = (() => {
     '<b>Кратчайший путь</b> — путь наименьшей длины между двумя вершинами.'
   ];
   function note(start,end) {
-    return `<aside><strong>В тетрадь</strong><ol start="${start}" style="padding-left:1.5em;margin:0">
-      ${notes.slice(start-1,end).map(text=>`<li>${text}</li>`).join('')}</ol></aside>`;
+    return `<aside><strong>В тетрадь</strong>
+      ${notes.slice(start-1,end).map(text=>`<p>${text}</p>`).join('')}</aside>`;
   }
   const legend = 'Д — дом, Б — библиотека, К — кафе, М — музей, Ш — школа.';
   const example = (name,body)=>`<details><summary>${name}</summary>${body}</details>`;
