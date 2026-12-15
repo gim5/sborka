@@ -65,10 +65,10 @@ const graphLesson = (() => {
   ];
   const entries = (start,end)=>notes.slice(start-1,end).map(text=>`<p>${text}</p>`).join('');
   function note(start,end) {
-    return `<details class="gr-note" name="graph-help"><summary>В тетрадь</summary>${entries(start,end)}</details>`;
+    return `<details class="gr-note"><summary>В тетрадь</summary>${entries(start,end)}</details>`;
   }
   const legend = 'Д — дом, Б — библиотека, К — кафе, М — музей, Ш — школа.';
-  const example = (name,body)=>`<details name="graph-help"><summary>${name}</summary>${body}</details>`;
+  const example = (name,body)=>`<details><summary>${name}</summary>${body}</details>`;
   function lab(i) {
     return `<div class="sl-lab" data-lab="${i}">
       <div class="sl-row">${['Без весов','Км','Мин'].map((s,j)=>`<button data-mode="${j}">${s}</button>`).join('')}
@@ -113,7 +113,7 @@ const graphLesson = (() => {
         <p>Открой «В тетрадь» и зарисуй граф. Затем попробуй пройти Д → Б → К.</p>
         ${lab(1)}
         ${prediction('Какой путь разрешён при включённых стрелках?', ['Д → К → Б → Ш','Д → Б → К → М → Ш'],0,'Проверь направление между Б и К.','Из К в Б проехать можно. Обратно — нельзя.')}
-        <details class="gr-task" name="graph-help"><summary>Заполни строку Б</summary>
+        <details class="gr-task"><summary>Заполни строку Б</summary>
         <p>Впиши веса дорог из Б. Нет прямой стрелки — оставь поле пустым.</p>
         <div class="sl-lab">${diagram(1,true)}
           <form data-fill><div class="sl-row">${[0,2,3,4].map(b=>`<label>Б → ${letters[b]}<input inputmode="numeric" name="v${b}"></label>`).join('')}</div>
