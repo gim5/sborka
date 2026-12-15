@@ -65,7 +65,7 @@ body:has(.lesson-view[open]){overflow:hidden}
   .lesson-view .gr [data-fill] label{font-size:.84em}
   .lesson-view .sl .sl-end{margin:0}
   .lesson-view [data-sound-lesson] section:has(.sl-picker) .lesson-notes[open]{grid-column:1 / -1}
-  .lesson-view section:has(>.lesson-notes[open])>:not(.lesson-notes){display:none}
+  .lesson-view [data-lesson]:not(.gr) section:has(>.lesson-notes[open])>:not(.lesson-notes){display:none}
   .lesson-view .ll .lesson-notes[open]{columns:2;column-gap:2em}
   .lesson-view .ll .lesson-notes[open] summary{column-span:all}
   .lesson-view .ll .lesson-notes p{break-inside:avoid}
@@ -156,7 +156,6 @@ body:has(.lesson-view[open]){overflow:hidden}
 }
 @media(min-width:900px){
   .lesson-view .gr section>details>summary{padding-block:.18em}
-  .lesson-view .gr section:has(>details[name="graph-help"][open])>:not(details){display:none}
   .lesson-view .gr [data-lab="3"] .gr-map{max-width:36vh;margin-block:.1em}
   .lesson-view .gr [data-found] p{display:inline-block;margin:.15em .5em}
   .lesson-view .gr [data-found] span::after{content:"";display:block}
