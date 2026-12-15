@@ -1,7 +1,7 @@
 .gr h2{margin-top:20px}
-.gr .gr-map{position:relative;max-width:420px;margin:16px auto;background:#191d23;border-radius:16px}
+.gr .gr-map{position:relative;max-width:580px;margin:16px auto;background:#191d23;border-radius:16px}
 .gr .gr-map svg{display:block;width:100%;font:bold 20px system-ui;text-anchor:middle;dominant-baseline:central}
-.gr .gr-map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(38px,12vw,52px);min-height:0;aspect-ratio:1;padding:0;border:2px solid var(--lilac);font-size:1.15rem}
+.gr .gr-map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(38px,14%,80px);min-height:0;aspect-ratio:1;padding:0;border:2px solid var(--lilac);font-size:1.15rem}
 .gr button.gr-used{background:#214740;border-color:var(--mint);color:var(--mint)}
 .gr button:disabled{opacity:.55}
 .gr .gr-total,.gr [data-path]{color:var(--mint);font-size:1.17rem;font-weight:650}
@@ -11,6 +11,9 @@
 .gr th{color:var(--lilac);background:#292736}
 .gr td button{width:100%;padding:0;border-radius:6px;border-color:transparent}
 .gr [data-fill] input:not([type=range]){display:block;width:4em}
+.gr .sl-grid{align-items:center;max-width:1180px;margin-inline:auto}
+.gr .sl-grid>.gr-map{width:100%}
+.gr [data-table] table{max-width:480px}
 .gr [data-fill] button{margin-top:16px}
 .gr [role=status]{color:var(--mint)}
 .gr [data-quiz] input:not([type=range]):not([type=radio]):not([type=checkbox]){width:6em}
@@ -29,6 +32,7 @@
 .gr :is([data-lab],[data-table],[data-fill]){text-align:center}
 .gr :is([data-lab],[data-table],[data-fill]) .sl-row{justify-content:center}
 .gr [data-fill] button{margin-inline:auto}
+.gr [data-found] span{display:inline-block}
 .gr [data-found] button{display:inline-flex;margin-right:.6em}
 .gr [data-found] .gr-total{display:inline;margin-left:.5em}
 .gr .gr-status{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2em 1em;margin-block:.4em}

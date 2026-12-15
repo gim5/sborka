@@ -50,8 +50,8 @@ body:has(.lesson-view[open]){overflow:hidden}
   .lesson-view .sl button:not([data-node],.sl-numbers button){min-height:34px;padding:6px 12px}
   .lesson-view .sl summary,.lesson-view .sl-end{padding-block:.3em}
   .lesson-view .sl section:not([hidden]){display:flow-root}
-  .lesson-view .gr .gr-map{max-width:min(420px,46vh);margin-block:.6em}
-  .lesson-view .gr .gr-map button{width:clamp(32px,4.8vh,46px)}
+  .lesson-view .gr .gr-map{max-width:min(580px,66vh);margin-block:.6em}
+  .lesson-view .gr .gr-map button{width:clamp(38px,14%,80px)}
   .lesson-view .gr .gr-total,.lesson-view .gr [data-path]{font-size:1em}
   .lesson-view .gr [data-found] p{margin-block:.25em}
   .lesson-view .gr [data-fill] input:not([type=range]){padding:4px;width:3em;min-height:30px}
@@ -60,7 +60,6 @@ body:has(.lesson-view[open]){overflow:hidden}
   .lesson-view .gr table{margin:0 auto}
   .lesson-view .gr td button{padding:0}
   .lesson-view .gr :is(td,th){height:5vh}
-  .lesson-view .gr [data-table] .gr-map{max-width:45vh}
   .lesson-view .gr [data-fill] .sl-row{gap:.4em}
   .lesson-view .gr [data-fill] label{font-size:.84em}
   .lesson-view .sl .sl-end{margin:0}
@@ -144,7 +143,6 @@ body:has(.lesson-view[open]){overflow:hidden}
   .lesson-view .gr .sl-check h3{margin:0}
   .lesson-view .gr .sl-check p{flex-basis:100%}
   .lesson-view .gr [data-found]{margin-top:.2em}
-  .lesson-view .gr :is([data-table],[data-quiz]) .gr-map{max-width:min(360px,35vh)}
   .lesson-view .gr :is(td,th){height:4.2vh;padding:0}
   .lesson-view .gr td button[data-cell]:not([data-node],.sl-numbers button){min-height:0;padding:0}
   .lesson-view .gr [data-table] p{display:inline;margin-left:.5em}
@@ -156,8 +154,6 @@ body:has(.lesson-view[open]){overflow:hidden}
 }
 @media(min-width:900px){
   .lesson-view .gr section>details>summary{padding-block:.18em}
-  .lesson-view .gr [data-lab="3"] .gr-map{max-width:36vh;margin-block:.1em}
   .lesson-view .gr [data-found] p{display:inline-block;margin:.15em .5em}
   .lesson-view .gr [data-found] span::after{content:"";display:block}
-  .lesson-view .gr [data-table] .gr-map{margin-block:.15em}
 }
