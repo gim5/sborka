@@ -74,9 +74,10 @@ const graphLesson = (() => {
       <div class="sl-row">${['Без весов','Км','Мин'].map((s,j)=>`<button data-mode="${j}">${s}</button>`).join('')}
       ${i?'<button data-direction>Стрелки</button>':''}
       <button data-undo>Шаг назад</button><button data-reset>Сначала</button></div>
-      <div data-map></div><small>${legend}</small>
+      <div class="sl-grid"><div data-map></div>
+      <div><small>${legend}</small>
       <div class="gr-status" aria-live="polite"><b data-path></b><p class="gr-total"></p><p data-info></p></div>
-      ${i===3?'<div data-found></div>':''}</div>`;
+      ${i===3?'<div data-found></div>':''}</div></div></div>`;
   }
   function matrix(mode,directed,edit=false,weights=null) {
     return `<table aria-label="Матрица смежности"><thead><tr><th>→</th>${labels.map((_,i)=>`<th>${letters[i]}</th>`).join('')}</tr></thead><tbody>
@@ -102,7 +103,7 @@ const graphLesson = (() => {
         <p>Нажми К → Б и Б → К в таблице. Включи стрелки. Что изменилось?</p>
         <div class="sl-lab" data-table>
           <div class="sl-row"><button data-arrows>Стрелки</button><button data-weights>Веса в км</button><button data-clear>Сначала</button></div>
-          <div data-picture></div><div data-grid></div>
+          <div class="sl-grid"><div data-picture></div><div data-grid></div></div>
           <small>Строка — откуда, столбец — куда. ${legend}</small><p role="status"></p>
         </div>
         ${example('Как читать таблицу?', '<p>С весами пишем длину дороги, без весов — 1. Если прямой дороги нет, ставим прочерк или 0 соответственно.</p><p>Без стрелок таблица симметрична. Со стрелками читай каждое направление отдельно.</p>')}
@@ -115,7 +116,7 @@ const graphLesson = (() => {
         ${prediction('Какой путь разрешён при включённых стрелках?', ['Д → К → Б → Ш','Д → Б → К → М → Ш'],0,'Проверь направление между Б и К.','Из К в Б проехать можно. Обратно — нельзя.')}
         <details class="gr-task"><summary>Заполни строку Б</summary>
         <p>Впиши веса дорог из Б. Нет прямой стрелки — оставь поле пустым.</p>
-        <div class="sl-lab">${diagram(1,true)}
+        <div class="sl-lab sl-grid">${diagram(1,true)}
           <form data-fill><div class="sl-row">${[0,2,3,4].map(b=>`<label>Б → ${letters[b]}<input inputmode="numeric" name="v${b}"></label>`).join('')}</div>
           <p role="status"></p><button>Проверить строку</button></form>
         </div></details>
@@ -298,11 +299,13 @@ const graphLesson = (() => {
       const many = isTheory && key.length>1;
       const form = document.createElement('form');
       form.innerHTML = `${isTheory?'':'<p class="sl-paper">Задачи из практики решай в тетради. На сайте введи только ответ.</p>'}
-        <h3>${q}</h3>${figure}
+        <h3>${q}</h3>
+        ${figure ? `<div class="sl-grid">${figure}<div>` : ''}
         ${isTheory?`<p>${many?'Выбери все верные ответы.':'Выбери один ответ.'}</p>
           ${data.map((opt,j)=>`<label class="sl-option"><input type="${many?'checkbox':'radio'}" name="answer" value="${j}">${opt}</label>`).join('')}`:
           `<p><label>Ответ <input inputmode="decimal" autocomplete="off"> ${key}</label></p>`}
-        <p role="status"></p><button>Проверить</button>`;
+        <p role="status"></p><button>Проверить</button>
+        ${figure ? '</div></div>' : ''}`;
       const msg = form.querySelector('p[role]');
       let first = true;
       form.onsubmit = e=>{
