@@ -63,20 +63,20 @@ const graphLesson = (() => {
     '<b>Длина пути</b> во взвешенном графе — сумма весов пройденных рёбер.',
     '<b>Кратчайший путь</b> — путь наименьшей длины между двумя вершинами.'
   ];
+  const entries = (start,end)=>notes.slice(start-1,end).map(text=>`<p>${text}</p>`).join('');
   function note(start,end) {
-    return `<aside><strong>В тетрадь</strong>
-      ${notes.slice(start-1,end).map(text=>`<p>${text}</p>`).join('')}</aside>`;
+    return `<details class="gr-note" name="graph-help"><summary>В тетрадь</summary>${entries(start,end)}</details>`;
   }
   const legend = 'Д — дом, Б — библиотека, К — кафе, М — музей, Ш — школа.';
-  const example = (name,body)=>`<details><summary>${name}</summary>${body}</details>`;
+  const example = (name,body)=>`<details name="graph-help"><summary>${name}</summary>${body}</details>`;
   function lab(i) {
     return `<div class="sl-lab" data-lab="${i}">
       <div class="sl-row">${['Без весов','Км','Мин'].map((s,j)=>`<button data-mode="${j}">${s}</button>`).join('')}
-      ${i?'<button data-direction>Стрелки</button>':''}</div>
-      <div class="gr-pair"><div><div data-map></div><small>${legend}</small></div>
-      <div><div aria-live="polite"><b data-path></b><p class="gr-total"></p><p data-info></p></div>
-      <div class="sl-row"><button data-undo>Шаг назад</button><button data-reset>Сначала</button></div>
-      ${i===3?'<h3>Найденные пути</h3><div data-found></div>':''}</div></div></div>`;
+      ${i?'<button data-direction>Стрелки</button>':''}
+      <button data-undo>Шаг назад</button><button data-reset>Сначала</button></div>
+      <div data-map></div><small>${legend}</small>
+      <div class="gr-status" aria-live="polite"><b data-path></b><p class="gr-total"></p><p data-info></p></div>
+      ${i===3?'<div data-found></div>':''}</div>`;
   }
   function matrix(mode,directed,edit=false,weights=null) {
     return `<table aria-label="Матрица смежности"><thead><tr><th>→</th>${labels.map((_,i)=>`<th>${letters[i]}</th>`).join('')}</tr></thead><tbody>
@@ -102,7 +102,7 @@ const graphLesson = (() => {
         <p>Нажми К → Б и Б → К в таблице. Включи стрелки. Что изменилось?</p>
         <div class="sl-lab" data-table>
           <div class="sl-row"><button data-arrows>Стрелки</button><button data-weights>Веса в км</button><button data-clear>Сначала</button></div>
-          <div class="gr-pair"><div data-picture></div><div data-grid></div></div>
+          <div data-picture></div><div data-grid></div>
           <small>Строка — откуда, столбец — куда. ${legend}</small><p role="status"></p>
         </div>
         ${example('Как читать таблицу?', '<p>С весами пишем длину дороги, без весов — 1. Если прямой дороги нет, ставим прочерк или 0 соответственно.</p><p>Без стрелок таблица симметрична. Со стрелками читай каждое направление отдельно.</p>')}
@@ -110,15 +110,15 @@ const graphLesson = (() => {
       </section>
       <section hidden>
         ${note(4,5)}
-        <p>Зарисуй граф со стрелками. На схеме дорог попробуй пройти Д → Б → К.</p>
+        <p>Открой «В тетрадь» и зарисуй граф. Затем попробуй пройти Д → Б → К.</p>
         ${lab(1)}
         ${prediction('Какой путь разрешён при включённых стрелках?', ['Д → К → Б → Ш','Д → Б → К → М → Ш'],0,'Проверь направление между Б и К.','Из К в Б проехать можно. Обратно — нельзя.')}
-        <h3>Заполни строку Б</h3>
+        <details class="gr-task" name="graph-help"><summary>Заполни строку Б</summary>
         <p>Впиши веса дорог из Б. Нет прямой стрелки — оставь поле пустым.</p>
-        <div class="sl-lab gr-pair">${diagram(1,true)}
+        <div class="sl-lab">${diagram(1,true)}
           <form data-fill><div class="sl-row">${[0,2,3,4].map(b=>`<label>Б → ${letters[b]}<input inputmode="numeric" name="v${b}"></label>`).join('')}</div>
           <p role="status"></p><button>Проверить строку</button></form>
-        </div>
+        </div></details>
       </section>
       <section hidden>
         ${note(6,7)}
@@ -136,7 +136,7 @@ const graphLesson = (() => {
           const name = g?'Практика':'Теория';
           return `<div class="sl-set"><b>${name}</b><div class="sl-numbers">${group.map((_,i)=>`<button aria-label="${name}, задание ${i+1}">${i+1}</button>`).join('')}</div></div>`;
         }).join('')}</div>
-      <details class="lesson-notes"><summary>Весь конспект для тетради</summary>${note(1,notes.length)}</details>
+      <details class="lesson-notes"><summary>Весь конспект для тетради</summary>${entries(1,notes.length)}</details>
       <div data-quiz class="sl-lab"></div>
       </section>
       <button id="forward"></button></div>`;
@@ -172,8 +172,8 @@ const graphLesson = (() => {
         const paths = found.filter(p=>segments(p,directed).every(Boolean));
         const count = directed?3:4;
         const totals = paths.map(p=>segments(p,directed).reduce((s,e)=>s+weight(e,mode),0));
-        get('[data-found]').innerHTML = `<button data-new>Новый путь</button><p>${paths.length} из ${count}</p>`+
-          paths.map((p,i)=>`<p>${pathName(p)}<br>${sum(p,mode,directed)}
+        get('[data-found]').innerHTML = `<button data-new>Новый путь</button><span>Найдено путей — ${paths.length} из ${count}</span>`+
+          paths.map((p,i)=>`<p>${pathName(p)} &nbsp; ${sum(p,mode,directed)}
             ${paths.length===count && totals[i]===Math.min(...totals)?'<b class="gr-total">Минимум</b>':''}</p>`).join('');
       }
     }
@@ -222,7 +222,7 @@ const graphLesson = (() => {
       get('[data-arrows]').setAttribute('aria-pressed',directed);
       get('[data-weights]').setAttribute('aria-pressed',!!mode);
       get('[data-grid]').innerHTML = matrix(mode,directed,true);
-      let edge, text = 'Выбери клетку таблицы.';
+      let edge, text = '';
       if(pair) {
         const [a,b] = [...pair].map(Number);
         edge = edgeAt(a,b,directed);
