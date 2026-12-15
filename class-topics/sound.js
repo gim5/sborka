@@ -32,7 +32,7 @@ const soundLesson = (() => {
   const fmt = n => n.toLocaleString('ru-RU',{maximumFractionDigits:4});
   const play = label => `<button data-play="${label}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1L13 7 2 13Z"/></svg>${label}</button>`;
   function page() {
-    return crumb([['10 класс','#/class/10'],['Кодирование данных',topicUrl],['Урок']])+`<div class="sl">
+    return crumb([['10 класс','#/class/10'],['Кодирование данных',topicUrl],['Урок']])+`<div class="sl" data-sound-lesson>
       <h1>${safe(title)}</h1>
       <div class="sl-tabs">${names.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('')}</div>
       <details class="sl-notes"><summary>Весь конспект для тетради</summary><div id="all-notes"></div></details>
@@ -185,7 +185,7 @@ const soundLesson = (() => {
   }
   function mount(main){
     stop();
-    const root=main.querySelector('.sl');
+    const root=main.querySelector('[data-sound-lesson]');
     if(!root)return;
     const el=id=>root.querySelector('#'+id);
     const val=id=>Number(el(id).value);
