@@ -1,7 +1,64 @@
 const classMaterials = {
   7: [],
   8: [],
-  9: [],
+  9: [
+    {
+      id: 'internet-safety',
+      title: 'Глобальная сеть Интернет и стратегии безопасного поведения в ней',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'information-space',
+      title: 'Работа в информационном пространстве',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'modeling',
+      title: 'Моделирование как метод познания',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'algorithms-and-programs',
+      title: 'Разработка алгоритмов и программ',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'control',
+      title: 'Управление',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'spreadsheets',
+      title: 'Электронные таблицы',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'it-in-society',
+      title: 'Информационные технологии в современном обществе',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    }
+  ],
   10: [
     {
       id: 'computer-hardware',
