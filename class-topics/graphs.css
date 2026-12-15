@@ -1,0 +1,25 @@
+.gr h2{margin-top:20px}
+.gr .gr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:20px}
+.gr .gr-map{position:relative;max-width:420px;margin:16px auto;background:#191d23;border-radius:16px}
+.gr .gr-map svg{display:block;width:100%;font:bold 20px system-ui;text-anchor:middle;dominant-baseline:central}
+.gr .gr-map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(38px,12vw,52px);min-height:0;aspect-ratio:1;padding:0;border:2px solid var(--lilac);font-size:1.15rem}
+.gr button.gr-used{background:#214740;border-color:var(--mint);color:var(--mint)}
+.gr button:disabled{opacity:.55}
+.gr .gr-total,.gr [data-path]{color:var(--mint);font-size:1.17rem;font-weight:650}
+.gr .gr-total{display:block}
+.gr table{width:100%;max-width:390px;margin:16px auto;table-layout:fixed;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.gr td,.gr th{padding:1px;border:1px solid #49515d;height:44px}
+.gr th{color:var(--lilac);background:#292736}
+.gr td button{width:100%;padding:0;border-radius:6px;border-color:transparent}
+.gr [data-fill] input:not([type=range]){display:block;width:4em}
+.gr [data-fill] button{margin-top:16px}
+.gr [role=status]{color:var(--mint)}
+.gr [data-quiz] input:not([type=range]):not([type=radio]):not([type=checkbox]){width:6em}
+.gr .sl-picker{scroll-margin:20px}
+.gr button:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:760px){
+  .gr .gr-pair{grid-template-columns:minmax(0,1fr);gap:10px}
+  .gr .sl-row{gap:6px}
+  .gr button{padding:9px}
+  .gr .sl-lab{padding:12px}
+}
