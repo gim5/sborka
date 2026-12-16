@@ -98,9 +98,20 @@ for width in [1280, 360]:
     p.goto(url)
     p.locator('header a[href="#/train"]').click()
     assert not p.locator('.portal[href="#/train/python"]').count()
-    p.locator('header a[data-nav="python"]').press("Enter")
+    python_tab = p.locator('header a[data-nav="python"]')
+    python_tab.press("Enter")
+    p.wait_for_selector("#python-catalog-title")
+    assert python_tab.get_attribute("aria-current") == "page"
+    assert p.locator(".python-catalog-card").count() == 2
+    fit()
+    p.get_by_role("link", name="Практикум по Python").press("Enter")
+    p.wait_for_selector("#python-stepik-heading")
+    fit()
+    p.go_back()
+    p.get_by_role("link", name="От алгоритма к программе").press("Enter")
     p.wait_for_selector("#python-course progress")
     assert p.locator("#python-course .portal").count() == 24
+    assert p.locator("#python-course progress").get_attribute("value") == "4"
     p.locator("#python-course a.portal").nth(7).press("Enter")
     p.wait_for_selector("section")
     p.go_back()
