@@ -44,6 +44,9 @@ const classTopics = (() => {
   }
 
   const topicIcons = {
+    'information-processes': 'graph', 'information-representation': 'binary', computer: 'chip',
+    'programs-and-data': 'folder', 'text-documents': 'file', 'computer-graphics': 'grid',
+    'multimedia-presentations': 'presentation',
     'internet-safety': 'shield', 'information-space': 'folder', modeling: 'graph',
     'algorithms-and-programs': 'code', control: 'sliders', spreadsheets: 'sheet',
     'it-in-society': 'globe', 'computer-hardware': 'chip', software: 'terminal',
