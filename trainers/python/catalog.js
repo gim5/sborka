@@ -29,14 +29,14 @@ const pythonCatalog = {
   },
 
   stepik() {
-    return `
-      <section class="python-catalog python-catalog-course" aria-labelledby="python-stepik-heading">
-        <div class="python-catalog-course-copy">
-          <p class="python-catalog-grade">10–11 классы</p>
-          <h1 id="python-stepik-heading">${this.stepikTitle}</h1>
-          <p>Задания из курса Stepik появятся здесь позже.</p>
-        </div>
-        <img class="python-catalog-art" src="trainers/python/stepik.webp" alt="">
-      </section>`;
+    import('./workshop.js').then(({ mount }) => {
+      const root = document.querySelector('#py-workshop');
+      if (root && !root.dataset.ready) window.pythonUnmount = mount(root);
+    }).catch(error => {
+      console.error(error);
+      const root = document.querySelector('#py-workshop');
+      if (root) root.textContent = 'Не удалось открыть практикум. Обнови страницу.';
+    });
+    return '<section id="py-workshop">Загрузка практикума…</section>';
   },
 };
