@@ -1,4 +1,4 @@
-import { cards, reading, topics } from './first-lesson.js';
+import { cards as lesson, reserve, reading, topics } from './first-lesson.js';
 import { execute } from './runner.js';
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -149,6 +149,7 @@ export function mount(root) {
   } catch {}
   const get = (s) => root.querySelector(s);
   const done = (c) => data[c.id]?.done;
+  let cards = lesson;
   const count = () => cards.filter(done).length;
   const save = () => {
     try {
@@ -196,6 +197,7 @@ export function mount(root) {
       '</div></dialog><div class="panel"></div>';
     const panel = get('.panel');
     if (i < 0) {
+      cards = lesson;
       panel.innerHTML =
         '<h1>Практикум по Python</h1><details open><summary>Основы программирования</summary><div class="row lesson"><b>01　Знакомство с Python</b><span>' +
         count() +
@@ -203,18 +205,22 @@ export function mount(root) {
         cards.length +
         '</span>' +
         btn('resume', 'Урок', true) +
+        btn('reserve', 'Резерв (' + reserve.filter(done).length + ' из ' + reserve.length + ')') +
         notes +
         '</div></details>';
       return;
     }
     card = cards[i];
     d = data[card.id] ??= {};
-    data.last = i;
+    if (cards === reserve) data.lastReserve = i;
+    else data.last = i;
     save();
     panel.innerHTML =
       '<div class="row bar">' +
       btn('back', '← К курсу') +
-      '<b>01　Знакомство с Python</b>' +
+      (cards === reserve
+        ? '<b>Резерв</b>' + btn('resume', 'К уроку')
+        : '<b>01　Знакомство с Python</b>' + btn('reserve', 'Резерв')) +
       notes +
       '<button data-do="full" aria-label="Полный экран" title="Полный экран">' +
       icon('full') +
@@ -343,7 +349,12 @@ export function mount(root) {
     const action = e.target.closest('button')?.dataset.do;
     if (!action) return;
     switch (action) {
+      case 'reserve':
+        cards = reserve;
+        move(data.lastReserve ?? 0);
+        break;
       case 'resume':
+        cards = lesson;
         move(data.last ?? 0);
         break;
       case 'back':
@@ -380,7 +391,7 @@ export function mount(root) {
         if (!dialog.querySelector('h3'))
           dialog.insertAdjacentHTML(
             'beforeend',
-            cards
+            lesson
               .filter((c) => !c.questions && !c.cases)
               .map(
                 (c) =>
