@@ -4,7 +4,7 @@ const preparation = (() => {
   const banks = [
     { title: 'ЕГЭ', grade: '11', path: '/ege', description: 'Задания по номерам и тренировочный вариант' },
     { title: 'ОГЭ', grade: '9', path: '/oge', file: 'oge', description: 'Задания по номерам, тренировка и пробник' },
-    { title: 'ВПР за 7 класс', grade: '7', path: '/vpr/7', file: 'vpr-7', description: 'Задания по темам и тренировочные работы' },
+    { title: 'ВПР за 7 класс', grade: '7', path: '/vpr/7', file: 'vpr-7', description: 'Задания по 15 темам' },
     { title: 'ВПР за 8 класс', grade: '8', path: '/vpr/8', file: 'vpr-8', description: 'Задания по темам и тренировочные работы' }
   ];
   const landing = '/preparation';
@@ -49,7 +49,7 @@ const preparation = (() => {
     }
     return {
       title: bank.title,
-      html: `<div data-preparation-bank aria-busy="true">${crumb([catalogCrumb, [bank.title]])}
+      html: `<div data-preparation-bank${bank.file === 'vpr-7' ? ' class="vpr-seven"' : ''} aria-busy="true">${crumb([catalogCrumb, [bank.title]])}
         <h1>${bank.title}</h1><p class="empty" role="status">Загружаем банк заданий…</p></div>`
     };
   }
@@ -74,6 +74,14 @@ const preparation = (() => {
 
   function bankPage(bank, data, showVariants) {
     const { path, title, file } = bank;
+    if (file === 'vpr-7' && (!showVariants || !data.variants.length)) {
+      const topics = data.sections.map(section => `<a class="exam" href="#${path}/sections/${section.id}">
+        <b>${safe(section.number)}</b><span class="exam-label"><span class="exam-name">${safe(section.title)}</span>
+        <small class="exam-count">${exerciseCountLabel(section.taskIds.length, false)}</small></span>${icon('arrow')}</a>`).join('');
+      return `${crumb([catalogCrumb, [title]])}<div class="exam-heading">
+        <p class="exam-subject">Информатика</p><h1>${title}</h1>
+        </div><div class="exam-grid preparation-number-grid">${topics}</div>`;
+    }
     if (file === 'oge' && !showVariants && data.sections.length) {
       const numbers = data.sections.map(section => `<a class="exam" href="#${path}/sections/${section.id}">
         <b>${safe(section.number.padStart(2, '0'))}</b><span class="exam-label"><span class="exam-name">${safe(section.title)}</span>
@@ -134,18 +142,19 @@ const preparation = (() => {
       ${answerField}${bank.file === 'oge' ? '' : answerDetails(answer, inVariant)}</article>`;
   }
 
-  function ogeNavigation(bank, data, section, id) {
+  function exerciseNavigation(bank, data, section, id) {
     const index = section.taskIds.indexOf(id);
     const url = taskId => `#${bank.path}/tasks/${taskId}`;
     const step = (taskId, direction, label) => taskId ?
       `<a class="exercise-step ${direction}" href="${url(taskId)}" aria-label="${label}">${icon('arrow')}</a>` : '';
+    const currentNumber = data.tasks[id].number ?? index + 1;
     const choices = section.taskIds.map((taskId, position) => {
-      const { source } = data.tasks[taskId];
-      const label = safe(source ? `Задача ${position + 1} – ${source}` : `Задача ${position + 1}`);
-      return `<a href="${url(taskId)}" aria-label="${label}"${source ? ` title="${safe(source)}"` : ''}${position === index ? ' aria-current="page"' : ''}>${position + 1}</a>`;
+      const { source, number = position + 1 } = data.tasks[taskId];
+      const label = safe(source ? `Задача ${number} – ${source}` : `Задача ${number}`);
+      return `<a href="${url(taskId)}" aria-label="${label}"${source ? ` title="${safe(source)}"` : ''}${position === index ? ' aria-current="page"' : ''}>${number}</a>`;
     }).join('');
     const controls = `<div class="exercise-controls">
-      <details class="exercise-selector"><summary>Задача ${index + 1} из ${section.taskIds.length}</summary>
+      <details class="exercise-selector"><summary>${bank.file === 'vpr-7' ? `Задача ${currentNumber}` : `Задача ${currentNumber} из ${section.taskIds.length}`}</summary>
       <div class="exercise-index" aria-label="Выбор задачи">${choices}</div></details>
       <div class="exercise-steps" aria-label="Соседние задачи">
         ${step(section.taskIds[index - 1], 'previous', 'Предыдущая задача')}
@@ -158,7 +167,7 @@ const preparation = (() => {
       return `<a class="${direction}" href="#${bank.path}/sections/${neighbor.id}">
         ${direction === 'previous' ? `${icon('arrow')} ${label}` : `${label} ${icon('arrow')}`}</a>`;
     };
-    const pager = `<nav class="exam-pager" aria-label="Соседние номера ОГЭ">
+    const pager = `<nav class="exam-pager" aria-label="Соседние номера заданий">
       ${numberLink(data.sections[sectionIndex - 1], 'previous')}${numberLink(data.sections[sectionIndex + 1], 'next')}</nav>`;
     return { controls, pager };
   }
@@ -167,15 +176,15 @@ const preparation = (() => {
     const task = data.tasks[id];
     const section = data.sections.find(item => item.taskIds.includes(id));
     const trail = [catalogCrumb, [bank.title, `#${bank.path}`]];
-    const isOgeTask = bank.file === 'oge' && section;
-    if (section && !isOgeTask) trail.push([safe(section.title), `#${bank.path}/sections/${section.id}`]);
+    const numberedTask = section && (bank.file === 'oge' || bank.file === 'vpr-7');
+    if (section && !numberedTask) trail.push([safe(section.title), `#${bank.path}/sections/${section.id}`]);
     const card = taskCard(bank, task, { inputId: 'practice-answer', label: 'Условие' });
     const content = task.answer.type === 'short' ? `<form data-task="${id}">${card}
       <button class="preparation-button" type="submit">Проверить ответ</button></form>` : card;
-    if (isOgeTask) {
+    if (numberedTask) {
       const label = `Задание № ${safe(section.number)}`;
       const mark = task.starred ? '*' : '';
-      const { controls, pager } = ogeNavigation(bank, data, section, id);
+      const { controls, pager } = exerciseNavigation(bank, data, section, id);
       return `${crumb([...trail, [label]])}<div class="exam-task">
         <div class="exam-task-heading"><p class="exam-subject">${label}${mark}</p><h1>${safe(section.title)}</h1></div>
         ${controls}${content}${pager}</div>`;
@@ -203,7 +212,7 @@ const preparation = (() => {
       if (collection === 'sections') {
         const section = data.sections.find(item => item.id === id);
         if (section) {
-          if (bank.file === 'oge' && section.taskIds.length) return taskPage(bank, data, section.taskIds[0]);
+          if ((bank.file === 'oge' || bank.file === 'vpr-7') && section.taskIds.length) return taskPage(bank, data, section.taskIds[0]);
           return sectionPage(bank, data, section);
         }
       }
