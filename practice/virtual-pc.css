@@ -98,8 +98,8 @@ p+p{margin-top:8px}
 :host(:fullscreen){padding:14px;background:#191c20;overflow:auto}
 .top,.tools,.guide-actions,.step-dots{display:flex;align-items:center;gap:8px}
 .top{justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:14px}
-.eyebrow,.guidehead{font-size:14px;font-weight:600;color:var(--pink)}
-h1{font-size:clamp(29px,3vw,45px);font-weight:640;letter-spacing:-.055em;line-height:1.1;margin-top:5px}
+.guidehead{font-size:14px;font-weight:600;color:var(--pink)}
+h1{font-size:clamp(29px,3vw,45px);font-weight:640;letter-spacing:-.055em;line-height:1.1}
 .tools{font-size:15px;font-weight:600;gap:10px}
 .tools progress{width:clamp(84px,10vw,160px);height:8px;appearance:none;border:0;border-radius:8px;background:#41454c;overflow:hidden}
 progress::-webkit-progress-bar{background:#41454c}
@@ -109,8 +109,8 @@ progress::-moz-progress-bar{background:var(--pink)}
 .tools button{padding:10px}
 .tools svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tools button:hover,.guide button:hover:not(:disabled){background:#454953}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,31vw,392px);gap:16px;height:clamp(530px,calc(100dvh - 244px),850px)}
-:host(:fullscreen) .layout{height:calc(100dvh - 122px);min-height:540px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,31vw,392px);gap:16px;height:clamp(530px,calc(100dvh - 220px),850px)}
+:host(:fullscreen) .layout{height:calc(100dvh - 98px);min-height:540px}
 .desktop,.guide{border-radius:24px;overflow:hidden;min-width:0}
 .desktop{
   position:relative;isolation:isolate;color:var(--ink);
@@ -138,7 +138,6 @@ progress::-moz-progress-bar{background:var(--pink)}
 .step-dots button.done,.finish{background:#24473e;color:var(--mint);border-color:#447565}
 .step-dots button.current,.guide .primary{background:var(--pink);color:#39232e;border-color:transparent}
 .step-dots button.current:hover:not(:disabled),.guide .primary:hover:not(:disabled){background:#ffd2dc}
-.step-time{float:right;color:#c5c6cf;font-size:13px;margin:6px 0 5px 9px}
 .guide h2{font-size:24px;line-height:1.16;letter-spacing:-.04em;font-weight:640}
 .theory{clear:both;color:#e5e0fa;background:#353344;border-radius:14px;padding:13px 15px;margin:14px 0;font-size:15px}
 .checklist{display:grid;gap:12px;margin:16px 0}
@@ -150,7 +149,6 @@ progress::-moz-progress-bar{background:var(--pink)}
 .guidehint b{color:#ffd39e;margin-right:3px}
 .guide-actions{margin-top:auto;padding-top:16px}
 .guide-actions button{flex:1}
-.guidefoot{font-size:12px;color:#b5b8c2;margin-top:12px}
 .guide button:focus-visible,.tools button:focus-visible{outline-color:#a9d8ff}
 @media(max-width:1150px){
  .window{left:10px;width:calc(100% - 20px)}
@@ -162,7 +160,6 @@ progress::-moz-progress-bar{background:var(--pink)}
  .desktop{height:clamp(535px,75dvh,680px)}
  .window{left:6px!important;top:7px!important;width:calc(100% - 12px)!important;max-height:calc(100% - 67px)}
  .titlebar{cursor:default}
- .guidefoot{display:none}
  .step-dots{margin-bottom:14px}
  .step-dots button{min-height:40px}
  .winbody{padding:12px}
@@ -178,7 +175,6 @@ progress::-moz-progress-bar{background:var(--pink)}
  .tools progress{flex:1}
  .guide{padding:14px}
  .step-dots{gap:5px}
- .step-time{float:none;margin:0 0 4px}
  .guide h2{font-size:22px}
  .sys-table{font-size:14px;table-layout:fixed}
  .win-controls button{padding:4px;min-width:30px}
@@ -196,7 +192,7 @@ progress::-moz-progress-bar{background:var(--pink)}
 @media(min-width:901px) and (max-height:850px){
  .top{margin-bottom:12px}
  .guide{padding:14px 16px}
- .guidehead,.guidefoot{display:none}
+ .guidehead{display:none}
  .step-dots{margin-bottom:12px}
  .checklist{margin:12px 0;gap:8px}
  .theory{margin:10px 0;padding:10px 12px}
