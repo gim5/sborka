@@ -13,7 +13,7 @@ const classTopics = (() => {
 
   function materialLinks(grade, topic) {
     const items = Object.entries(sections).map(([id, {label, iconName = id}]) => ({
-      id, label, iconName, href: sectionHref(grade, topic, id)
+      id, label: id === 'practice' && topic.practiceTitle ? topic.practiceTitle : label, iconName, href: sectionHref(grade, topic, id)
     }));
     if (topic.slidesLocked || topic.slides) {
       items.unshift({
@@ -104,6 +104,13 @@ const classTopics = (() => {
     const [, grade, section, topicId] = match;
     const topic = classMaterials[grade].find(({id}) => id === topicId);
     if (!topic) return null;
+    if (route === '/class/7/practice/programs-and-data') {
+      return {
+        title: topic.practiceTitle,
+        html: crumb([[`${grade} класс`, `#/class/${grade}`], [topic.title]]) +
+          '<div data-virtual-pc>Загрузка практической работы…</div>'
+      };
+    }
     if (section === 'slides' && topic.slidesLocked) {
       return {
         title: `Презентация – ${topic.title}, ${grade} класс`,
@@ -184,6 +191,16 @@ const classTopics = (() => {
   }
 
   function mount(root) {
+    const computer = root.querySelector('[data-virtual-pc]');
+    if (computer) {
+      import('../practice/virtual-pc.js').then(({mount}) => {
+        if (computer.isConnected) mount(computer);
+      }).catch(error => {
+        console.error(error);
+        computer.textContent = 'Не удалось загрузить практическую работу. Обновите страницу.';
+      });
+    }
+
     const brand = document.querySelector('.brand');
     brand.classList.toggle('grade-seven', /^#\/class\/7(?:\/|$)/.test(location.hash));
     brand.classList.toggle('grade-ten', /^#\/class\/10(?:\/|$)/.test(location.hash));

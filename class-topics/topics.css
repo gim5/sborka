@@ -216,3 +216,6 @@
 .topic-entries--lettered { list-style-type: exercise-letters; }
 .topic-entry-groups { display: grid; gap: 20px; }
 .topic-entry-groups h3 { margin: 0 0 10px; font-size: 1.05rem; }
+
+main:has([data-virtual-pc]) { padding-block: 16px; }
+main:has([data-virtual-pc]) .crumb { margin-bottom: 12px; }
