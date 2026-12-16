@@ -1,0 +1,112 @@
+.python-catalog h1 {
+  margin-bottom: clamp(20px, 3vw, 36px);
+  text-wrap: initial;
+}
+
+.python-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2.2vw, 26px);
+}
+
+.python-catalog-card,
+.python-catalog-course {
+  background: #222529;
+  border: 1px solid #444045;
+  border-radius: 20px;
+}
+
+.python-catalog-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.python-catalog-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.85;
+  object-fit: cover;
+  background: #1d2023;
+}
+
+.python-catalog-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 9px;
+  padding: clamp(18px, 2.4vw, 30px);
+  border-top: 1px solid #444045;
+}
+
+.python-catalog-card-body > p,
+.python-catalog-course-copy > p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.python-catalog p.python-catalog-grade {
+  color: var(--orange);
+  font-size: .92rem;
+  font-weight: 640;
+}
+
+.python-catalog-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 15px;
+  color: #ffd2be;
+  font-weight: 610;
+}
+
+.python-catalog-action .icon {
+  width: 23px;
+  height: 23px;
+  flex: none;
+  transition: transform .2s;
+}
+
+@media (hover: hover) {
+  .python-catalog-card:hover {
+    border-color: #ba8069;
+    box-shadow: 0 12px 32px #10111485;
+  }
+
+  .python-catalog-card:hover .python-catalog-action .icon {
+    transform: translateX(4px);
+  }
+}
+
+.python-catalog-course {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  overflow: hidden;
+}
+
+.python-catalog-course-copy {
+  padding: clamp(22px, 4vw, 54px);
+}
+
+.python-catalog-course h1 {
+  margin: 8px 0 14px;
+}
+
+.python-catalog-course .python-catalog-art {
+  min-height: 100%;
+}
+
+@media (max-width: 720px) {
+  .python-catalog-grid,
+  .python-catalog-course {
+    grid-template-columns: 1fr;
+  }
+
+  .python-catalog-art {
+    aspect-ratio: 2;
+  }
+}
