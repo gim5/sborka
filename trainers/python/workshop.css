@@ -278,3 +278,37 @@
     }
   }
 }
+
+#py-workshop .reading {
+  margin: 16px 0;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--bg);
+  summary {
+    padding: 12px 16px;
+    color: var(--orange);
+    font-size: 1em;
+  }
+  details {
+    border: 0;
+    border-radius: 0;
+    border-top: 1px solid var(--line);
+    background: transparent;
+    padding: 0 16px;
+  }
+  details summary {
+    padding-inline: 0;
+    color: var(--text);
+  }
+  .sample {
+    margin: 0 0 16px;
+    font-size: 0.95em;
+  }
+  .sample b {
+    color: var(--muted);
+    font-size: 0.9em;
+  }
+  .sample pre {
+    margin: 4px 0 8px;
+  }
+}

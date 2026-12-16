@@ -1,4 +1,4 @@
-import { cards } from './first-lesson.js';
+import { cards as lesson, reserve, reading, topics } from './first-lesson.js';
 import { execute } from './runner.js';
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -37,6 +37,39 @@ const paragraphs = (c) =>
     .split('\n')
     .map((s) => '<p>' + esc(s) + '</p>')
     .join('');
+function explanation(part) {
+  if (typeof part === 'string') return '<p>' + esc(part) + '</p>';
+  const input = part.input ? '<b>Ввод</b><pre>' + esc(part.input) + '</pre>' : '';
+  return (
+    '<div class="sample">' +
+    input +
+    '<b>Программа</b><pre>' +
+    highlight(part.code) +
+    '</pre><b>Вывод</b><pre>' +
+    esc(part.out) +
+    '</pre></div>'
+  );
+}
+
+function supplement(c) {
+  const ids = topics[c.id] ?? [c.id];
+  const sections = ids.flatMap((id) => reading[id] ?? []);
+  if (!sections.length) return '';
+  const label = topics[c.id] ? 'Теория к заданию' : 'Подробнее о теме';
+  return (
+    '<details class="reading"><summary>' +
+    label +
+    '</summary>' +
+    sections
+      .map(
+        ([title, ...parts]) =>
+          '<details><summary>' + esc(title) + '</summary>' + parts.map(explanation).join('') + '</details>',
+      )
+      .join('') +
+    '</details>'
+  );
+}
+
 function editor(c, d) {
   return (
     '<section class="bench"><div class="row"><b>Python</b>' +
@@ -116,6 +149,7 @@ export function mount(root) {
   } catch {}
   const get = (s) => root.querySelector(s);
   const done = (c) => data[c.id]?.done;
+  let cards = lesson;
   const count = () => cards.filter(done).length;
   const save = () => {
     try {
@@ -163,6 +197,7 @@ export function mount(root) {
       '</div></dialog><div class="panel"></div>';
     const panel = get('.panel');
     if (i < 0) {
+      cards = lesson;
       panel.innerHTML =
         '<h1>Практикум по Python</h1><details open><summary>Основы программирования</summary><div class="row lesson"><b>01　Знакомство с Python</b><span>' +
         count() +
@@ -170,18 +205,22 @@ export function mount(root) {
         cards.length +
         '</span>' +
         btn('resume', 'Урок', true) +
+        btn('reserve', 'Резерв (' + reserve.filter(done).length + ' из ' + reserve.length + ')') +
         notes +
         '</div></details>';
       return;
     }
     card = cards[i];
     d = data[card.id] ??= {};
-    data.last = i;
+    if (cards === reserve) data.lastReserve = i;
+    else data.last = i;
     save();
     panel.innerHTML =
       '<div class="row bar">' +
       btn('back', '← К курсу') +
-      '<b>01　Знакомство с Python</b>' +
+      (cards === reserve
+        ? '<b>Резерв</b>' + btn('resume', 'К уроку')
+        : '<b>01　Знакомство с Python</b>' + btn('reserve', 'Резерв')) +
       notes +
       '<button data-do="full" aria-label="Полный экран" title="Полный экран">' +
       icon('full') +
@@ -192,11 +231,12 @@ export function mount(root) {
       '</span><span class="progress"></span></div><article><section><h2>' +
       card.title +
       '</h2>' +
+      (card.questions || card.cases ? supplement(card) : '') +
       (card.questions
         ? card.questions.map((q, n) => question(q, n, d)).join('') + btn('grade', 'Проверить', true)
         : card.cases
           ? task(card)
-          : paragraphs(card)) +
+          : paragraphs(card) + supplement(card)) +
       '</section>' +
       (card.cases || card.code ? editor(card, d) : '') +
       '</article><div class="row foot">' +
@@ -309,7 +349,12 @@ export function mount(root) {
     const action = e.target.closest('button')?.dataset.do;
     if (!action) return;
     switch (action) {
+      case 'reserve':
+        cards = reserve;
+        move(data.lastReserve ?? 0);
+        break;
       case 'resume':
+        cards = lesson;
         move(data.last ?? 0);
         break;
       case 'back':
@@ -346,7 +391,7 @@ export function mount(root) {
         if (!dialog.querySelector('h3'))
           dialog.insertAdjacentHTML(
             'beforeend',
-            cards
+            lesson
               .filter((c) => !c.questions && !c.cases)
               .map(
                 (c) =>
@@ -354,7 +399,8 @@ export function mount(root) {
                   c.title +
                   '</h3>' +
                   paragraphs(c) +
-                  (c.code ? '<pre>' + highlight(c.code) + '</pre>' : ''),
+                  (c.code ? '<pre>' + highlight(c.code) + '</pre>' : '') +
+                  supplement(c),
               )
               .join(''),
           );
