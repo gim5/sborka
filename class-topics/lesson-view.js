@@ -1,5 +1,5 @@
 // Keep the mounted lesson and its form state when changing presentation mode.
-function mountLessonView(main) {
+function mountLessonView(main, browserFullscreen = false) {
   const lesson = main.querySelector('[data-lesson]');
   if (!lesson) return;
   const title = lesson.querySelector('h1');
@@ -44,14 +44,39 @@ function mountLessonView(main) {
   dialog.className = 'lesson-view';
   dialog.setAttribute('aria-label',title.textContent);
   lesson.after(dialog);
-  toggle.onclick = () => {
+  let fullscreenRoot;
+  if (browserFullscreen && document.fullscreenEnabled) {
+    fullscreenRoot = document.createElement('div');
+    lesson.before(fullscreenRoot);
+    fullscreenRoot.append(lesson,dialog);
+    fullscreenRoot.addEventListener('fullscreenchange', () => {
+      if (dialog.open && document.fullscreenElement !== fullscreenRoot) dialog.close();
+    });
+  }
+  toggle.onclick = async () => {
     if (dialog.open) return dialog.close();
+    if (fullscreenRoot?.requestFullscreen) {
+      toggle.disabled = true;
+      try {
+        await fullscreenRoot.requestFullscreen();
+      } catch {
+        // Keep the presentation dialog available when fullscreen is denied.
+      } finally {
+        toggle.disabled = false;
+      }
+      if (!fullscreenRoot.isConnected) return;
+    }
     dialog.append(lesson);
-    toggle.textContent = 'Свернуть';
+    toggle.textContent = document.fullscreenElement === fullscreenRoot
+      ? 'Выйти из полноэкранного режима'
+      : 'Свернуть';
     dialog.showModal();
     dialog.scrollTop = 0;
   };
   dialog.onclose = () => {
+    if (fullscreenRoot && document.fullscreenElement === fullscreenRoot) {
+      document.exitFullscreen().catch(() => {});
+    }
     dialog.before(lesson);
     toggle.textContent = 'На весь экран';
     toggle.focus({preventScroll:true});

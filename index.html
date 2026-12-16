@@ -256,7 +256,7 @@ main:has(.logic-frame){padding-block:16px}
 <script src="class-topics/sound.js?v=9"></script>
 <script src="class-topics/logic-lesson.js?v=6"></script>
 <script src="class-topics/graphs.js?v=7"></script>
-<script src="class-topics/lesson-view.js?v=2"></script>
+<script src="class-topics/lesson-view.js?v=3"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
 <script src="class-topics/materials.js?v=7"></script>
@@ -614,7 +614,7 @@ function render(focus=false){
   soundLesson.mount(main);
   if(route===logicLesson.route) logicLesson.mount(main);
   if(route===graphLesson.route) graphLesson.mount(main);
-  mountLessonView(main);
+  mountLessonView(main, route===graphLesson.route);
   if(preparation.matches(route)) preparation.mount(main, route);
   if(route==='/train/turtle') turtleTrainer.mount(main);
   if(route==='/train/powers') powersTrainer.mount(main);
