@@ -192,3 +192,9 @@
   .variant-row summary, .variant-mark { gap: 7px; padding: 12px 9px; }
   .variant-state { font-size: .76rem; }
 }
+
+.variant-library { margin-block: 22px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.variant-library a { display: flex; align-items: center; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; color: var(--orange); }
+.variant-library small { margin-left: auto; white-space: nowrap; }
+.variant-library label { margin-top: 12px; flex-wrap: wrap; max-width: 100%; }
+.variant-library input { min-width: 0; max-width: 100%; }
