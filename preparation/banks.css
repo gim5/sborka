@@ -189,11 +189,6 @@
   .oge .variant-state { grid-column: 2; justify-self: start; }
 }
 .oge .variant-group-link + .variant-group-link { margin-left: 18px; }
-.oge .variant-library { margin-block: 22px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.oge .variant-library a { display: flex; align-items: center; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; color: var(--orange); }
-.oge .variant-library small { margin-left: auto; white-space: nowrap; }
-.oge .variant-library label { margin-top: 12px; flex-wrap: wrap; max-width: 100%; }
-.oge .variant-library input { min-width: 0; max-width: 100%; }
 .oge .variant-form, .oge .variant-form label { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .oge .variant-form input[name=name] { width: min(100%, 360px); }
 .oge .variant-wrap h2 { overflow-wrap: anywhere; }

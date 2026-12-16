@@ -26,6 +26,8 @@ function createExamVariant(oge = null) {
   const normalize = value => value.trim().replace(/\s+/gu, ' ').toLowerCase();
   const url = ({ group, training }, part) =>
     '#' + base + (group ? '/group/' + group.code : training ? '/training' : '') + (part ? '/' + part : '');
+  const archiveRoute = base + '/saved';
+  const archiveUrl = '#' + archiveRoute;
   const setupUrl = code => '#' + base + '/setup' + (code ? '/' + code : '');
   const taskNumbers = () => names().map((_, i) => i + 1);
   const numberOfTasks = () => names().length;
@@ -167,7 +169,7 @@ function createExamVariant(oge = null) {
       ${card(trainingMode, 'Генератор вариантов', 'grid', 'Тренировка без таймера', 'Продолжить тренировку')}
       ${card(soloMode, 'Пробник ' + exam, 'file', 'Экзамен с таймером', 'Продолжить пробник')}
     </div><a class="variant-group-link" href="${setupUrl()}">Провести пробник для группы</a>
-      ${oge ? '<a class="variant-group-link" href="#/oge/variant/saved">Мои пробники</a>' : ''}`;
+      <a class="variant-group-link" href="${archiveUrl}">Мои пробники</a>`;
   }
 
   function answeredCount(attempt) {
@@ -295,6 +297,15 @@ function createExamVariant(oge = null) {
   }
 
   const libraryKey = storagePrefix + 'groups';
+  const publishedGroups = oge ? [] : [{
+    name: 'Декабрьский пробник ЕГЭ',
+    code: '1.235.9fa0f3a36748.8yascs.1cyv24q.143a1y.gwub1v.575z12.1jye99g.8b3o8m.mo8mjz.16x3ire.1h133tu.1fxtblj.pctykj.3ha7zp.144ukde.a1wxfz.bhtp88.ywuzrn.1m3otw4.jo6sbj.jo6sbj.jo6sbj.1qz4mkg.1hdmqcb.14fqyan.1rghbyp.15me7j9.1e3wp8e'
+  }];
+
+  function groupName(code) {
+    return savedGroups().find(item => item.code === code)?.name ??
+      publishedGroups.find(item => item.code === code)?.name;
+  }
   function savedGroups() {
     const items = readLocal(libraryKey);
     return Array.isArray(items) ? items.filter(item => typeof item?.name === 'string' &&
@@ -308,9 +319,15 @@ function createExamVariant(oge = null) {
   }
 
   function library() {
+    const personal = savedGroups();
+    const published = publishedGroups.filter(({ code }) =>
+      readGroup(code) && !personal.some(item => item.code === code));
+    const links = items => items.map(({ name, code }) =>
+      `<a href="${setupUrl(code)}">${safe(name)} <small>${readGroup(code).minutes} мин</small>${icon('arrow')}</a>`).join('');
     return `<section class="variant-library">
-      <p class="variant-note">Список хранится в этом браузере. Для переноса на другой компьютер скачайте вариант без результатов учеников.</p>
-      ${savedGroups().map(({ name, code }) => `<a href="${setupUrl(code)}">${safe(name)} <small>${readGroup(code).minutes} мин</small>${icon('arrow')}</a>`).join('')}
+      <p class="variant-note">Мои варианты хранятся в этом браузере. Для переноса на другой компьютер скачайте вариант без результатов учеников.</p>
+      ${published.length ? `<h2>Проведённые пробники</h2>${links(published)}` : ''}
+      ${links(personal)}
       <label class="variant-secondary">Загрузить вариант<input type="file" accept=".json,application/json" data-restore></label>
       <p role="status" data-restore-status></p></section>`;
   }
@@ -343,10 +360,10 @@ function createExamVariant(oge = null) {
       <p class="exam-subject">Для преподавателя</p><h1>Пробник для группы</h1>
       <p class="variant-note">Все участники по одной ссылке получат одинаковый вариант из банка «Сборки».</p>
       <form class="variant-form" data-setup>
-        ${oge ? '<label>Название пробника<input name="name" maxlength="80" placeholder="Например, 9А – декабрь"></label>' : ''}
+        <label>Название пробника<input name="name" maxlength="80" placeholder="Например, ${oge ? '9А' : '11А'} – декабрь"></label>
         <label>Длительность, минут <input type="number" name="minutes" min="1" max="999" value="${duration}" required></label>
         <details class="variant-config"><summary>Выбрать задания варианта</summary><div>${options}</div></details>
-        <button class="variant-primary" type="submit">${oge ? 'Сохранить и создать ссылку' : 'Создать ссылку'} ${icon('arrow')}</button>
+        <button class="variant-primary" type="submit">Сохранить и создать ссылку ${icon('arrow')}</button>
       </form></section>`;
   }
 
@@ -360,21 +377,25 @@ function createExamVariant(oge = null) {
       const { primary, test } = grade(group.picks, report.answers);
       return `<tr><th scope="row">${safe(report.participant)}</th><td>${primary} / ${maxPrimaryScore}</td><td>${test} / 100</td></tr>`;
     }).join('');
-    const entry = oge && savedGroups().find(item => item.code === group.code);
+    const name = groupName(group.code);
     const link = new URL(url({ group }), location.href).href;
     return `<section class="variant-wrap variant-intro">
       <p class="exam-subject">Для преподавателя</p><h1>Пробник для группы</h1>
       <div class="variant-facts"><span><strong>${numberOfTasks()}</strong> заданий</span><span><strong>${group.minutes}</strong> минут</span></div>
-      ${oge ? `<h2>${safe(entry?.name || 'Вариант ОГЭ')}</h2>
-        ${volatileStorage.has(libraryKey) ? '<p>Хранилище недоступно. Скачайте вариант до закрытия страницы.</p>' : ''}
-        <div class="variant-actions"><button class="variant-secondary" data-backup>Скачать вариант</button>
-        <a class="variant-secondary" href="#/oge/variant/saved">Мои пробники</a></div>` : ''}
+      <h2>${safe(name || 'Вариант ' + exam)}</h2>
+      ${volatileStorage.has(libraryKey) ? '<p>Хранилище недоступно. Скачайте вариант до закрытия страницы.</p>' : ''}
+      <div class="variant-actions"><button class="variant-secondary" data-backup>Скачать вариант</button>
+      <a class="variant-secondary" href="${archiveUrl}">Мои пробники</a></div>
+      ${!oge && !name ? `<form class="variant-form" data-save-group>
+        <label>Название пробника<input name="name" maxlength="80"></label>
+        <button class="variant-secondary" type="submit">Сохранить в «Мои пробники»</button>
+      </form>` : ''}
       <div class="variant-share">
         <label for="variant-link">Ссылка для учеников</label>
         <input id="variant-link" value="${safe(link)}" readonly>
         <button class="variant-primary" type="button" data-copy>Скопировать ссылку</button>
         <p data-copy-status class="variant-note" role="status"></p>
-        <p class="variant-note">${oge && entry ? 'Вариант доступен в разделе «Мои пробники».' : 'Сохраните адрес этой страницы, чтобы позже открыть результаты группы.'}</p>
+        <p class="variant-note">${name ? 'Вариант доступен в разделе «Мои пробники».' : 'Сохраните адрес этой страницы, чтобы позже открыть результаты группы.'}</p>
       </div>
       <div class="variant-review-head"><h2>Результаты группы</h2>
         ${rows ? '<button class="variant-secondary" type="button" data-csv>Скачать таблицу CSV</button>' : ''}
@@ -440,9 +461,9 @@ function createExamVariant(oge = null) {
   }
 
   function page(route) {
-    if (oge && route === base + '/saved') {
+    if (route === archiveRoute) {
       const title = 'Мои пробники';
-      return { title, html: crumb([['ОГЭ', '#/oge'], [title]]) +
+      return { title, html: crumb([oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]) +
         `<section class="variant-wrap"><h1>${title}</h1>${library()}
         <a class="variant-primary" href="${setupUrl()}">Создать пробник</a></section>` };
     }
@@ -473,9 +494,13 @@ function createExamVariant(oge = null) {
 
   function bindGroupPanel(root, group, rerender) {
     root.querySelector('[data-backup]')?.addEventListener('click', () => {
-      const entry = savedGroups().find(item => item.code === group.code);
-      download('oge-' + group.code.split('.')[2] + '.json', 'application/json',
-        JSON.stringify({ subject: exam, code: group.code, name: entry?.name || 'Пробник ОГЭ' }));
+      download(`${oge ? 'oge' : 'kege'}-${group.code.split('.')[2]}.json`, 'application/json',
+        JSON.stringify({ subject: exam, code: group.code, name: groupName(group.code) || 'Пробник ' + exam }));
+    });
+    root.querySelector('[data-save-group]')?.addEventListener('submit', event => {
+      event.preventDefault();
+      remember(group.code, new FormData(event.currentTarget).get('name'));
+      rerender();
     });
     const link = root.querySelector('#variant-link');
     root.querySelector('[data-copy]').addEventListener('click', async () => {
@@ -597,7 +622,7 @@ function createExamVariant(oge = null) {
   }
 
   function mount(root, rerender) {
-    if (oge && location.hash === '#' + base + '/saved') return bindLibrary(root);
+    if (location.hash === archiveUrl) return bindLibrary(root);
     const mode = routeData(location.hash.slice(1));
     const { organizer, group, training, invalid } = mode;
     if (invalid) return;
@@ -610,8 +635,7 @@ function createExamVariant(oge = null) {
           const fields = new FormData(event.currentTarget);
           const picks = taskNumbers().map(n => Number(fields.get('task-' + (isGame(n) ? 19 : n))));
           const code = groupCode(Number(fields.get('minutes')), picks);
-          if (oge) remember(code, fields.get('name'));
-          else location.hash = setupUrl(code);
+          remember(code, fields.get('name'));
         });
       }
       return;
@@ -653,5 +677,5 @@ function createExamVariant(oge = null) {
     activeTimer = undefined;
   }
 
-  return { matches: route => routePattern.test(route) || Boolean(oge && route === base + '/saved'), launcher, page, mount, unmount };
+  return { matches: route => routePattern.test(route) || route === archiveRoute, launcher, page, mount, unmount };
 }
