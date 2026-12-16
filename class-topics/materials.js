@@ -113,7 +113,8 @@ const classMaterials = {
       id: 'data-encoding',
       title: 'Кодирование данных',
       lessons: [soundLesson],
-      slidesLocked: true,
+      slides: 'files/class-10/05c-data-encoding.ppt',
+      slidesPdf: 'files/class-10/05c-data-encoding.pdf',
       practice: '#/class/10/practice/data-encoding',
       groups: dataEncodingTopicGroups,
       letteredReports: true
