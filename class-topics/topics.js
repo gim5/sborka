@@ -52,7 +52,7 @@ const classTopics = (() => {
     'it-in-society': 'globe', 'computer-hardware': 'chip', software: 'terminal',
     'computer-networks': 'globe', 'information-security': 'shield', information: 'file',
     'number-systems': 'binary', 'data-encoding': 'music', logic: 'circuit',
-    'algorithm-theory': 'graph', python: 'snake'
+    'algorithm-theory': 'code', python: 'snake'
   };
 
   function vprLinks(grade, topic) {
