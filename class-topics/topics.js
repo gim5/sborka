@@ -54,25 +54,31 @@ const classTopics = (() => {
 
   function catalogCard(grade, topic) {
     const items = materialLinks(grade, topic);
-    const available = items.filter(({id, locked}) => {
-      if (id === 'slides') return !locked;
+    const slides = items.find(({id}) => id === 'slides');
+    const available = items.filter(({id}) => {
+      if (id === 'slides') return false;
       if (id === 'practice' && topic.practice) return true;
       return topic[sections[id].field || id]?.length || topic.groups?.[id]?.some(group => group.items.length);
     });
-    const primary = available.find(item => item.id === 'lessons') || available[0];
-    const extra = available.filter(item => item !== primary);
-    const action = ({label, href, iconName, external}, position = '') => `
-      <a class="topic-action${position}" href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
-        ${icon(iconName)}${label}
+    const lessons = available.find(({id}) => id === 'lessons');
+    const extra = available.filter(({id}) => id !== 'lessons');
+    const action = ({label, href, iconName, external}, modifier = '', content = icon(iconName) + label, hint = '') => `
+      <a class="topic-action${modifier}" href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${hint ? ` title="${safe(hint)}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+        ${content}
       </a>`;
+    const powerpoint = '<img src="class-topics/powerpoint.svg" width="24" height="23" alt="">';
+    const slidesHint = slides?.locked ? 'Презентация пока закрыта' : 'Презентация пока не добавлена';
     return `<article class="topic-card">
       <span class="topic-symbol">${icon(topicIcons[topic.id] || 'grid')}</span>
       <h3>${safe(topic.title)}</h3>
-      ${primary ? action(primary, ' topic-primary') : `<button class="topic-action topic-primary" type="button" disabled>${icon('lock')}Недоступно</button>`}
-      ${extra.length === 1 ? action(extra[0], ' topic-secondary') : extra.length ? `<details class="topic-extra">
-        <summary class="topic-action topic-secondary">${icon('arrow')}Ещё</summary>
+      ${slides && !slides.locked ? action(slides, ' topic-presentation', powerpoint, 'Презентация') : `
+        <button class="topic-action topic-presentation" type="button" aria-label="${slidesHint}" title="${slidesHint}" disabled>${powerpoint}</button>`}
+      ${lessons ? action(lessons, ' topic-lessons') : `
+        <button class="topic-action topic-lessons" type="button" title="Уроки пока не добавлены" disabled>${icon('lessons')}Уроки</button>`}
+      ${extra.length ? `<details class="topic-extra">
+        <summary class="topic-action topic-more">${icon('arrow')}Ещё</summary>
         <div>${extra.map(item => action(item)).join('')}</div>
-      </details>` : `<button class="topic-action topic-secondary" type="button" disabled>${icon('arrow')}Ещё</button>`}
+      </details>` : `<button class="topic-action topic-more" type="button" title="Дополнительных материалов пока нет" disabled>${icon('arrow')}Ещё</button>`}
     </article>`;
   }
 
