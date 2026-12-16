@@ -2,7 +2,7 @@ const graphLesson = (() => {
   const title = 'Ориентированный и взвешенный граф';
   const route = '/class/9/lessons/directed-weighted-graph';
   const back = '#/class/9/lessons/modeling';
-  const tabs = ['Вес ребра', 'Матрица', 'Направление', 'Кратчайший путь', 'Проверка'];
+  const tabs = ['Вес ребра', 'Матрица', 'Направление', 'Кратчайший путь', 'Домашнее задание', 'Проверка'];
   const labels = ['Дом', 'Библиотека', 'Кафе', 'Музей', 'Школа'];
   const letters = 'ДБКМШ';
   const positions = [[31,102],[145,36],[145,168],[289,168],[289,36]];
@@ -87,6 +87,67 @@ const graphLesson = (() => {
         return `<td>${edit && a!==b?`<button data-cell="${a}${b}" aria-label="${labels[a]} → ${labels[b]}, ${value}">${value}</button>`:value}</td>`;
       }).join('')}</tr>`).join('')}</tbody></table>`;
   }
+  function homeworkMatrix(names, rows) {
+    return `<table aria-label="Матрица смежности, расстояния в километрах">
+      <thead><tr><th>→</th>${[...names].map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row,i)=>`<tr><th scope="row">${names[i]}</th>${row.map(km=>`<td>${km ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table>`;
+  }
+
+  function homework() {
+    return `<section hidden>
+      <h2>Домашнее задание</h2>
+      <p>Выполни все три задания в тетради. Для каждого пути запиши маршрут и вычисления. В одном маршруте не посещай одну и ту же вершину дважды.</p>
+      <details class="gr-task sl-lab" open>
+        <summary>№ 1. Построение графа</summary>
+        <p>Движение одностороннее. В таблице указаны расстояния в километрах. Строка показывает, откуда едем, столбец – куда. Прочерк означает, что прямой дороги нет.</p>
+        ${homeworkMatrix('АБВГД',[
+          [null,4,7,null,null],
+          [null,null,1,6,null],
+          [null,null,null,2,6],
+          [null,null,null,null,2],
+          [null,3,null,null,null]
+        ])}
+        <ol>
+          <li>Построй ориентированный взвешенный граф по матрице смежности.</li>
+          <li>Запиши все возможные пути из А в Д.</li>
+          <li>Найди длину каждого пути и выбери кратчайший.</li>
+        </ol>
+      </details>
+      <details class="gr-task sl-lab">
+        <summary>№ 2. Обязательная остановка</summary>
+        <p>Движение двустороннее. Расстояния указаны в километрах.</p>
+        ${homeworkMatrix('АБВГДЕ',[
+          [null,3,6,null,null,null],
+          [3,null,2,7,null,null],
+          [6,2,null,2,7,null],
+          [null,7,2,null,3,9],
+          [null,null,7,3,null,2],
+          [null,null,null,9,2,null]
+        ])}
+        <p>Построй граф. Найди кратчайший путь из А в Е и его длину для каждого случая отдельно.</p>
+        <p>а) Все дороги открыты.</p>
+        <p>б) Нужно посетить пункт Г. Проезжать через пункт В нельзя.</p>
+        <p>в) Закрыта только дорога между Г и Д. Других ограничений нет.</p>
+      </details>
+      <details class="gr-task sl-lab">
+        <summary>№ 3. Неизвестный вес</summary>
+        <p>Движение одностороннее. Длина дороги из В в Г равна <var>x</var> км, где <var>x</var> – натуральное число.</p>
+        <table>
+          <thead><tr><th>Дорога</th><th>Длина, км</th></tr></thead>
+          <tbody>${[['А → Б',4],['А → В',7],['Б → В',1],['Б → Г',6],['В → Г','<var>x</var>'],['В → Д',6],['Г → Д',2]]
+            .map(([road,km])=>`<tr><td>${road}</td><td>${km}</td></tr>`).join('')}</tbody>
+        </table>
+        <ol>
+          <li>Построй граф.</li>
+          <li>При каком значении <var>x</var> длина кратчайшего пути из А в Д равна 10 км?</li>
+          <li>При каком значении <var>x</var> из А в Д ведут ровно два разных кратчайших пути?</li>
+          <li>Найди все натуральные значения <var>x</var>, при которых А → Б → В → Г → Д – единственный кратчайший путь из А в Д.</li>
+        </ol>
+      </details>
+    </section>`;
+  }
+
   function page() {
     return crumb([['9 класс','#/class/9'],['Моделирование как метод познания',back],['Урок']])+`
       <div class="sl gr" data-lesson><h1>${title}</h1>
@@ -132,6 +193,7 @@ const graphLesson = (() => {
         ${prediction('Включи стрелки. Как изменится кратчайшее расстояние?', ['Не изменится','Увеличится','Уменьшится'],1,'Проверь переход Б → К.','Участок Б → К закрыт. Теперь кратчайший путь — Д → Б → Ш, 11 км.')}
         ${example('Как найти неизвестный вес?', 'Весь путь Д → К → М → Ш занимает 13 мин. На К → М остаётся 13 − 5 − 2 = 6 мин.')}
       </section>
+      ${homework()}
       <section hidden><h2>Проверка</h2><div class="sl-picker">
         ${[theory,practice].map((group,g)=>{
           const name = g?'Практика':'Теория';
