@@ -1,8 +1,8 @@
 .grade-catalog { --accent: #b8d2a6; }
 .grade-7 { --accent: #e6b5b8; }
-.grade-8 { --accent: #eed199; }
+.grade-8 { --accent: #c7b5df; }
 .grade-9 { --accent: #a6d1f8; }
-.grade-11 { --accent: #c7b5df; }
+.grade-11 { --accent: var(--orange); }
 .grade-banner {
   position: relative;
   isolation: isolate;
@@ -105,6 +105,7 @@
 }
 @media (max-width: 540px) {
   .grade-banner img { height: 55%; top: 26%; }
+  .grade-banner.tone-11 img { top: 50%; height: 90%; width: 38%; }
   .grade-banner h1 { font-size: 2.1rem; }
   .grade-exam { width: 100%; }
 }
