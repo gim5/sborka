@@ -59,9 +59,11 @@ const classTopics = (() => {
     if (!topic.vpr?.length) return '';
     const links = topic.vpr.map(([number, label, taskId]) => {
       const path = taskId ? `tasks/${taskId}` : `sections/topic-${number}`;
-      return `<a href="#/vpr/${grade}/${path}"><strong>ВПР № ${number}</strong> ${safe(label)}</a>`;
+      const name = `ВПР № ${number}`;
+      return `<a class="topic-action topic-vpr" href="#/vpr/${grade}/${path}" title="${safe(label)}"
+        aria-label="${safe(name + ' – ' + label)}">${name}</a>`;
     });
-    return `<div class="topic-vpr">${links.join('')}</div>`;
+    return links.join('');
   }
 
   function catalogCard(grade, topic) {
@@ -73,6 +75,7 @@ const classTopics = (() => {
       return topic[sections[id].field || id]?.length || topic.groups?.[id]?.some(group => group.items.length);
     });
     const lessons = available.find(({id}) => id === 'lessons');
+    const vpr = vprLinks(grade, topic);
     const extra = available.filter(({id}) => id !== 'lessons');
     const action = ({label, href, iconName, external}, modifier = '', content = icon(iconName) + label, hint = '') => `
       <a class="topic-action${modifier}" href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${hint ? ` title="${safe(hint)}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
@@ -87,11 +90,10 @@ const classTopics = (() => {
         <button class="topic-action topic-presentation" type="button" aria-label="${slidesHint}" title="${slidesHint}" disabled>${powerpoint}</button>`}
       ${lessons ? action(lessons, ' topic-lessons') : `
         <button class="topic-action topic-lessons" type="button" title="Уроки пока не добавлены" disabled>${icon('lessons')}Уроки</button>`}
-      ${extra.length ? `<details class="topic-extra">
+      ${extra.length || vpr ? `<details class="topic-extra">
         <summary class="topic-action topic-more">${icon('arrow')}Ещё</summary>
-        <div>${extra.map(item => action(item)).join('')}</div>
+        <div>${extra.map(item => action(item)).join('')}${vpr}</div>
       </details>` : `<button class="topic-action topic-more" type="button" title="Дополнительных материалов пока нет" disabled>${icon('arrow')}Ещё</button>`}
-      ${vprLinks(grade, topic)}
     </article>`;
   }
 
