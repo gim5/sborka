@@ -26,6 +26,8 @@ const classMaterials = {
     },
     {
       id: 'programs-and-data',
+      practice: '#/class/7/practice/programs-and-data',
+      practiceTitle: 'Виртуальный компьютер',
       title: 'Программы и данные',
       slidesLocked: true,
       practiceTasks: [],

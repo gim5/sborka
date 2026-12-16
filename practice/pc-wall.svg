@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" fill="none">
+ <defs>
+  <linearGradient id="wave" x2=".8" y2="1">
+   <stop stop-color="#fff5ed"/><stop offset=".5" stop-color="#ffbfd7"/><stop offset="1" stop-color="#b48fdb"/>
+  </linearGradient>
+  <linearGradient id="iris" x2=".3" y2=".9">
+   <stop stop-color="#ffefe4"/><stop offset=".55" stop-color="#d8b5f6"/><stop offset="1" stop-color="#908be3"/>
+  </linearGradient>
+  <linearGradient id="face" x2=".6" y2="1">
+   <stop stop-color="white"/><stop offset="1" stop-color="#fff1ee" stop-opacity=".45"/>
+  </linearGradient>
+  <filter id="shade" x="-50%" y="-50%" width="200%" height="200%">
+   <feDropShadow dx="3" dy="14" stdDeviation="13" flood-color="#a44d86" flood-opacity=".35"/>
+  </filter>
+ </defs>
+ <g stroke="white" stroke-opacity=".46" stroke-width="2">
+  <path fill="url(#wave)" d="M-20 440C300 740 390 120 840 120V680H-20Z"/>
+  <path fill="url(#iris)" d="M-20 555C260 380 520 750 850 165V680H-20Z"/>
+  <path fill="url(#wave)" d="M175 680C290 450 620 607 850 326V680Z"/>
+ </g>
+ <g transform="translate(430 164) scale(4.1)" filter="url(#shade)" stroke="#fff" stroke-opacity=".76" stroke-width=".35" stroke-linejoin="round">
+  <path fill="url(#face)" d="M3 14 25 1l23 13-11 6-12-7-11 7z"/>
+  <path fill="url(#iris)" d="m3 14 11 6v14l11 7v12L3 40z"/>
+  <path fill="url(#face)" d="m14 34 11-7 12 7-12 7z"/>
+  <path fill="url(#wave)" d="m25 41 23-14v13L25 53z"/>
+  <path fill="#bc8dcc" d="m14 20 11-7v9l-11 7z"/>
+ </g>
+</svg>
