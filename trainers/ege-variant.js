@@ -27,7 +27,8 @@ function createExamVariant(oge = null) {
   const url = ({ group, training }, part) =>
     '#' + base + (group ? '/group/' + group.code : training ? '/training' : '') + (part ? '/' + part : '');
   const archiveRoute = base + '/saved';
-  const libraryRoute = oge ? archiveRoute : base + '/manage';
+  const isArchive = route => !oge && (route === archiveRoute || route === base + '/manage');
+  const libraryRoute = oge ? archiveRoute : base + '/personal';
   const libraryUrl = '#' + libraryRoute;
   const setupUrl = code => '#' + base + '/setup' + (code ? '/' + code : '');
   const taskNumbers = () => names().map((_, i) => i + 1);
@@ -170,7 +171,7 @@ function createExamVariant(oge = null) {
       ${card(trainingMode, 'Генератор вариантов', 'grid', 'Тренировка без таймера', 'Продолжить тренировку')}
       ${card(soloMode, 'Пробник ' + exam, 'file', 'Экзамен с таймером', 'Продолжить пробник')}
     </div><a class="variant-group-link" href="${setupUrl()}">Провести пробник для группы</a>
-      <a class="variant-group-link" href="${libraryUrl}">Мои пробники</a>`;
+      <a class="variant-group-link" href="#${archiveRoute}">${oge ? 'Мои пробники' : 'Прошедшие пробники'}</a>`;
   }
 
   function answeredCount(attempt) {
@@ -363,7 +364,8 @@ function createExamVariant(oge = null) {
         <label>Длительность, минут <input type="number" name="minutes" min="1" max="999" value="${duration}" required></label>
         <details class="variant-config"><summary>Выбрать задания варианта</summary><div>${options}</div></details>
         <button class="variant-primary" type="submit">Сохранить и создать ссылку ${icon('arrow')}</button>
-      </form></section>`;
+      </form>
+      ${oge ? '' : `<a class="variant-group-link" href="${libraryUrl}">Личные варианты</a>`}</section>`;
   }
 
   function collected(group) {
@@ -384,7 +386,7 @@ function createExamVariant(oge = null) {
       <h2>${safe(name || 'Вариант ' + exam)}</h2>
       ${volatileStorage.has(libraryKey) ? '<p>Хранилище недоступно. Скачайте вариант до закрытия страницы.</p>' : ''}
       <div class="variant-actions"><button class="variant-secondary" data-backup>Скачать вариант</button>
-      <a class="variant-secondary" href="${libraryUrl}">Мои пробники</a></div>
+      <a class="variant-secondary" href="${libraryUrl}">${oge ? 'Мои пробники' : 'Личные варианты'}</a></div>
       ${!oge && !name ? `<form class="variant-form" data-save-group>
         <label>Название пробника<input name="name" maxlength="80"></label>
         <button class="variant-secondary" type="submit">Сохранить в «Мои пробники»</button>
@@ -460,7 +462,7 @@ function createExamVariant(oge = null) {
   }
 
   function page(route) {
-    if (!oge && route === archiveRoute) {
+    if (isArchive(route)) {
       const title = 'Прошедшие пробники ЕГЭ';
       const links = publishedGroups.map(item =>
         `<a class="variant-secondary" href="#${item.route}">${safe(item.name)}${icon('arrow')}</a>`).join('');
@@ -484,7 +486,7 @@ function createExamVariant(oge = null) {
         `<section class="variant-wrap"><h1>${safe(title)}</h1><div style="display:grid;gap:16px">${tasks}</div></section>` };
     }
     if (route === libraryRoute) {
-      const title = 'Мои пробники';
+      const title = oge ? 'Мои пробники' : 'Личные варианты';
       return { title, html: crumb([oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]) +
         `<section class="variant-wrap"><h1>${title}</h1>${library()}
         <a class="variant-primary" href="${setupUrl()}">Создать пробник</a></section>` };
@@ -645,7 +647,7 @@ function createExamVariant(oge = null) {
 
   function mount(root, rerender) {
     const route = location.hash.slice(1);
-    if (!oge && (route === archiveRoute || publishedGroups.some(item => item.route === route))) return;
+    if (isArchive(route) || publishedGroups.some(item => item.route === route)) return;
     if (location.hash === libraryUrl) return bindLibrary(root);
     const mode = routeData(location.hash.slice(1));
     const { organizer, group, training, invalid } = mode;
@@ -701,6 +703,6 @@ function createExamVariant(oge = null) {
     activeTimer = undefined;
   }
 
-  return { matches: route => routePattern.test(route) || route === archiveRoute || route === libraryRoute ||
+  return { matches: route => routePattern.test(route) || isArchive(route) || route === libraryRoute ||
     publishedGroups.some(item => item.route === route), launcher, page, mount, unmount };
 }
