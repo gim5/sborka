@@ -1,8 +1,8 @@
 const classTopics = (() => {
   const sections = {
-    practice: {label: 'Практика', empty: 'Задачи для практики пока не добавлены.', iconName: 'book', field: 'practiceTasks'},
+    practice: {label: 'Практика', empty: 'Задачи для практики пока не добавлены.', iconName: 'terminal', field: 'practiceTasks'},
     questions: {label: 'Вопросы и задания', empty: 'Вопросы и задания пока не добавлены.'},
-    reports: {label: 'Сообщения', empty: 'Темы для коротких сообщений пока не добавлены.'},
+    reports: {iconName: 'talk', label: 'Сообщения', empty: 'Темы для коротких сообщений пока не добавлены.'},
     lessons: {label: 'Уроки', empty: 'Уроки по этой теме пока не добавлены.'}
   };
   let slideSession;
@@ -11,7 +11,7 @@ const classTopics = (() => {
     return (section === 'practice' && topic.practice) || `#/class/${grade}/${section}/${topic.id}`;
   }
 
-  function links(grade, topic, current, currentValue) {
+  function materialLinks(grade, topic) {
     const items = Object.entries(sections).map(([id, {label, iconName = id}]) => ({
       id, label, iconName, href: sectionHref(grade, topic, id)
     }));
@@ -22,7 +22,11 @@ const classTopics = (() => {
         locked: topic.slidesLocked, external: !topic.slidesLocked && !topic.slidesPdf
       });
     }
-    return items.map(({id, label, iconName, href, external, locked}) =>
+    return items;
+  }
+
+  function links(grade, topic, current, currentValue) {
+    return materialLinks(grade, topic).map(({id, label, iconName, href, external, locked}) =>
       `<a class="topic-link topic-link--${id}${locked ? ' topic-locked' : ''}" href="${safe(href)}"
         aria-label="${safe(`${label} – ${topic.title}${locked ? ', тема ещё не изучена' : ''}`)}"${id === current ? ` aria-current="${currentValue}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
         <span class="topic-icon">${icon(iconName)}</span><span>${label}</span>${locked ? icon('lock') : ''}
@@ -39,12 +43,41 @@ const classTopics = (() => {
     return topic ? navigation(grade, topic, 'practice', currentValue) : '';
   }
 
+  const topicIcons = {
+    'internet-safety': 'shield', 'information-space': 'folder', modeling: 'graph',
+    'algorithms-and-programs': 'code', control: 'sliders', spreadsheets: 'sheet',
+    'it-in-society': 'globe', 'computer-hardware': 'chip', software: 'terminal',
+    'computer-networks': 'globe', 'information-security': 'shield', information: 'file',
+    'number-systems': 'binary', 'data-encoding': 'music', logic: 'circuit',
+    'algorithm-theory': 'graph', python: 'code'
+  };
+
+  function catalogCard(grade, topic) {
+    const items = materialLinks(grade, topic);
+    const available = items.filter(({id, locked}) => {
+      if (id === 'slides') return !locked;
+      if (id === 'practice' && topic.practice) return true;
+      return topic[sections[id].field || id]?.length || topic.groups?.[id]?.some(group => group.items.length);
+    });
+    const primary = available.find(item => item.id === 'lessons') || available[0];
+    const extra = available.filter(item => item !== primary);
+    const action = ({label, href, iconName, external}) => `
+      <a href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+        ${icon(iconName)}${label}
+      </a>`;
+    return `<article class="topic-card">
+      <span class="topic-symbol">${icon(topicIcons[topic.id] || 'grid')}</span>
+      <h3>${safe(topic.title)}</h3>
+      ${primary ? action(primary) : '<span class="topic-status">' + icon('lock') + 'Пока недоступно</span>'}
+      ${extra.length === 1 ? action(extra[0]) : extra.length ? `<details class="topic-extra">
+        <summary>Ещё ${icon('arrow')}</summary>
+        <div>${extra.map(action).join('')}</div>
+      </details>` : ''}
+    </article>`;
+  }
+
   function catalog(grade) {
-    const cards = classMaterials[grade].map(topic => `
-      <article class="topic-card">
-        <h3>${safe(topic.title)}</h3>
-        <div class="topic-links">${links(grade, topic)}</div>
-      </article>`).join('');
+    const cards = classMaterials[grade].map(topic => catalogCard(grade, topic)).join('');
     return `<section class="shelf">
       <h2>Темы</h2>
       <div class="topic-list">${cards || '<p class="empty">Темы пока не добавлены.</p>'}</div>

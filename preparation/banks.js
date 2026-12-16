@@ -35,7 +35,7 @@ const preparation = (() => {
 
   function gradeLink(grade) {
     const bank = banks.find(entry => entry.file && entry.grade === grade);
-    return bank ? `<div class="preparation-class-link">${portal(bank.path, `Подготовка к ${bank.title}`)}</div>` : '';
+    return bank ? `<a class="grade-exam" href="#${safe(bank.path)}">${icon('target')}Подготовка к ${safe(bank.title)}${icon('arrow')}</a>` : '';
   }
 
   function page(route) {
