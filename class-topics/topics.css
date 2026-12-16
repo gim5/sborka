@@ -1,3 +1,18 @@
+.brand.grade-seven {
+  --logo-top: #e6b5b8;
+  --logo-left: #b77c87;
+  --logo-center: #dfa6ad;
+  --logo-right: #cf919c;
+  --logo-shadow: #935964;
+}
+.brand.grade-ten {
+  --logo-top: #b8d2a6;
+  --logo-left: #799568;
+  --logo-center: #adc99b;
+  --logo-right: #93b280;
+  --logo-shadow: #5e7850;
+}
+
 .grade-catalog { --accent: #b8d2a6; }
 .grade-7 { --accent: #e6b5b8; }
 .grade-8 { --accent: #c7b5df; }
@@ -30,7 +45,7 @@
   object-fit: contain;
   filter: drop-shadow(4px 10px 8px #11182730);
 }
-.grade-exam, .topic-card a, .topic-extra summary, .topic-status {
+.grade-exam, .topic-action {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -48,17 +63,13 @@
 .topic-list { display: grid; gap: 10px; }
 .topic-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) 11rem 8rem;
   align-items: center;
   gap: 12px 18px;
   padding: 15px 20px;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--panel));
   border-radius: 16px;
-  background: var(--panel);
-}
-.topic-card:has(> a) {
   background: linear-gradient(105deg, color-mix(in srgb, var(--accent) 10%, var(--panel)), var(--panel) 70%);
-  border-color: color-mix(in srgb, var(--accent) 38%, var(--panel));
 }
 .topic-symbol {
   display: grid;
@@ -71,34 +82,34 @@
 }
 .topic-symbol .icon { width: 30px; height: 30px; }
 .topic-card h3 { margin: 0; font-size: 1.15rem; font-weight: 620; line-height: 1.35; overflow-wrap: anywhere; }
-.topic-status { padding: 0; font-size: .9rem; font-weight: 480; color: var(--muted); }
-.topic-status .icon { width: 17px; height: 17px; }
-.topic-card > a { background: var(--accent); color: var(--bg); }
-.topic-extra { grid-column: 2 / -1; }
-.topic-card > a + a, .topic-extra summary, .topic-extra a { cursor: pointer; color: var(--accent); background: #ffffff0a; }
-.topic-extra summary { list-style: none; }
+.topic-action { border: 0; color: var(--accent); background: #ffffff0a; }
+.topic-primary, .topic-secondary { width: 100%; }
+.topic-primary { grid-row: 1; grid-column: 3; background: var(--accent); color: var(--bg); }
+.topic-card > .topic-secondary, .topic-extra summary { grid-row: 1; grid-column: 4; }
+.topic-action:disabled { background: #ffffff0a; color: var(--muted); }
+.topic-extra { display: contents; }
+.topic-extra summary { cursor: pointer; list-style: none; }
 .topic-extra summary::-webkit-details-marker { display: none; }
-.topic-extra summary .icon { transform: rotate(90deg); }
+.topic-extra summary .icon, .topic-secondary:disabled .icon { transform: rotate(90deg); }
 .topic-extra[open] summary .icon { transform: rotate(-90deg); }
-.topic-extra div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.topic-extra div { grid-row: 2; grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.topic-extra::details-content { grid-row: 2; grid-column: 2 / -1; }
+.topic-extra:not([open])::details-content { display: none; }
 .grade-catalog a:hover, .topic-extra summary:hover { filter: brightness(1.13); }
 .grade-catalog :where(a, summary):focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-.topic-card > a:focus-visible { outline-color: var(--accent); }
+.topic-primary:focus-visible { outline-color: var(--accent); }
 .grade-exam:focus-visible { outline-color: var(--bg); }
-@media (min-width: 760px) {
-  .topic-card:has(> a + *) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
-  .topic-extra { display: contents; }
-  .topic-extra::details-content { grid-column: 2 / -1; }
-  .topic-extra div { grid-column: 2 / -1; margin: 0; }
-}
 @media (max-width: 759px) {
-  .topic-card { grid-template-columns: auto 1fr; gap: 10px 12px; padding: 14px; }
+  .topic-card { grid-template-columns: 42px minmax(0, 1fr) minmax(0, .9fr); gap: 10px 12px; padding: 14px; }
   .topic-symbol { width: 42px; height: 42px; border-radius: 11px; }
   .topic-symbol .icon { width: 25px; height: 25px; }
-  .topic-card h3 { font-size: 1.04rem; }
-  .topic-card > a, .topic-extra { grid-column: 1 / -1; }
-  .topic-status { grid-column: 2; justify-self: start; min-height: 0; }
-  .topic-extra :is(summary, a) { width: 100%; }
+  .topic-card h3 { grid-column: 2 / -1; font-size: 1.04rem; }
+  .topic-action { gap: 7px; padding-inline: 8px; font-size: .9rem; }
+  .topic-action .icon { width: 18px; height: 18px; }
+  .topic-primary { grid-row: 2; grid-column: 1 / 3; }
+  .topic-card > .topic-secondary, .topic-extra summary { grid-row: 2; grid-column: 3; }
+  .topic-extra::details-content { grid-row: 3; grid-column: 1 / -1; }
+  .topic-extra div { grid-row: 3; grid-column: 1 / -1; }
   .grade-banner { padding: 16px; min-height: 140px; }
   .grade-banner img { right: 2%; width: 29%; height: 95%; }
   .grade-exam { font-size: .89rem; padding-inline: 12px; }
