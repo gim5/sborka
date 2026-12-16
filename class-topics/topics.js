@@ -61,18 +61,18 @@ const classTopics = (() => {
     });
     const primary = available.find(item => item.id === 'lessons') || available[0];
     const extra = available.filter(item => item !== primary);
-    const action = ({label, href, iconName, external}) => `
-      <a href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+    const action = ({label, href, iconName, external}, position = '') => `
+      <a class="topic-action${position}" href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
         ${icon(iconName)}${label}
       </a>`;
     return `<article class="topic-card">
       <span class="topic-symbol">${icon(topicIcons[topic.id] || 'grid')}</span>
       <h3>${safe(topic.title)}</h3>
-      ${primary ? action(primary) : '<span class="topic-status">' + icon('lock') + 'Пока недоступно</span>'}
-      ${extra.length === 1 ? action(extra[0]) : extra.length ? `<details class="topic-extra">
-        <summary>Ещё ${icon('arrow')}</summary>
-        <div>${extra.map(action).join('')}</div>
-      </details>` : ''}
+      ${primary ? action(primary, ' topic-primary') : `<button class="topic-action topic-primary" type="button" disabled>${icon('lock')}Недоступно</button>`}
+      ${extra.length === 1 ? action(extra[0], ' topic-secondary') : extra.length ? `<details class="topic-extra">
+        <summary class="topic-action topic-secondary">${icon('arrow')}Ещё</summary>
+        <div>${extra.map(item => action(item)).join('')}</div>
+      </details>` : `<button class="topic-action topic-secondary" type="button" disabled>${icon('arrow')}Ещё</button>`}
     </article>`;
   }
 
@@ -175,6 +175,10 @@ const classTopics = (() => {
   }
 
   function mount(root) {
+    const brand = document.querySelector('.brand');
+    brand.classList.toggle('grade-seven', /^#\/class\/7(?:\/|$)/.test(location.hash));
+    brand.classList.toggle('grade-ten', /^#\/class\/10(?:\/|$)/.test(location.hash));
+
     slideSession?.abort();
     slideSession = undefined;
     const viewer = root.querySelector('[data-slides-pdf]');
