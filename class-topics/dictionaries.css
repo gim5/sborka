@@ -1,0 +1,13 @@
+.dict {overflow-wrap:anywhere}
+.dict code,.dict pre,.dict textarea {font:1em/1.55 monospace;color:var(--mint)}
+.dict pre,.dict textarea {white-space:pre-wrap;overflow-wrap:anywhere;background:#191c24;padding:.8em;border-radius:12px}
+.dict textarea {display:block;width:100%;margin:1em 0;border:1px solid var(--line);resize:vertical;tab-size:4}
+.dict .sl-lab button {max-width:100%;white-space:normal}
+.dict input {max-width:100%;min-width:0}
+.dict b,.dict summary {color:var(--lilac)}
+.dict summary {cursor:pointer}
+.dict [data-letters] {display:flex;flex-wrap:wrap;gap:5px;margin:1em 0}
+.dict [data-letters] span {padding:.25em .55em;background:#343741;border-radius:7px}
+.dict [data-letters] .read {color:var(--mint);background:#203d39}
+.dict [data-letters] .current {background:var(--lilac);color:#201e26}
+.dict [role=status] {white-space:pre-wrap}
