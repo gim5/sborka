@@ -1,0 +1,390 @@
+import { cards } from './first-lesson.js';
+import { execute } from './runner.js';
+const css = document.createElement('link');
+css.rel = 'stylesheet';
+css.href = new URL('./workshop.css', import.meta.url);
+document.head.append(css);
+const key = 'sborka.python.senior.01.v1';
+const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const paths = {
+  theory: 'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
+  quiz: 'M3 6l1 1 2-3M10 6h11M3 12l1 1 2-3M10 12h11M3 18l1 1 2-3M10 18h11',
+  code: 'M4 5l7 7-7 7M13 19h8',
+  full: 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
+};
+function icon(type) {
+  return (
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="' +
+    paths[type] +
+    '"/></svg>'
+  );
+}
+const btn = (action, label, primary = false) =>
+  '<button data-do="' + action + '" class="' + (primary ? 'hot' : '') + '">' + label + '</button>';
+function highlight(code) {
+  return esc(code).replace(
+    /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|\d+)\b)/g,
+    (t) =>
+      '<span class="' +
+      (/^['"]/.test(t) ? 'literal' : t.startsWith('#') ? 'comment' : 'token') +
+      '">' +
+      t +
+      '</span>',
+  );
+}
+const paragraphs = (c) =>
+  c.text
+    .split('\n')
+    .map((s) => '<p>' + esc(s) + '</p>')
+    .join('');
+function editor(c, d) {
+  return (
+    '<section class="bench"><div class="row"><b>Python</b>' +
+    (c.code ? btn('reset', 'Сбросить') : '') +
+    '</div><div class="source"><pre aria-hidden="true"></pre><textarea aria-label="Код Python" wrap="off" spellcheck="false" autocapitalize="off">' +
+    esc(d.code ?? c.code ?? '') +
+    '</textarea></div>' +
+    (c.input || c.cases?.[0][0]
+      ? '<label>Ввод<textarea class="stdin" rows="3">' +
+        esc(d.input ?? c.input ?? c.cases[0][0]) +
+        '</textarea></label>'
+      : '') +
+    '<div class="row">' +
+    btn('run', '▷ Запустить', !c.cases) +
+    (c.cases ? btn('check', 'Проверить', true) : '') +
+    '</div><b>Вывод</b><pre role="status">' +
+    esc(d.code === undefined ? (c.output ?? '') : '') +
+    '</pre></section>'
+  );
+}
+function question(q, i, d) {
+  const answer = d.answers?.[i],
+    checked = d.checked?.[i],
+    right = checked && answer === q[2];
+  return (
+    '<fieldset><legend>' +
+    (i + 1) +
+    ') ' +
+    esc(q[0]) +
+    '</legend>' +
+    q[1]
+      .map(
+        (s, j) =>
+          '<label><input type="radio" name="' +
+          i +
+          '" value="' +
+          j +
+          '" ' +
+          (answer === j ? 'checked ' : '') +
+          (right ? 'disabled' : '') +
+          '>' +
+          esc(s) +
+          '</label>',
+      )
+      .join('') +
+    '<strong class="' +
+    (right ? 'yes' : 'no') +
+    '">' +
+    (checked ? (right ? 'Верно' : answer === undefined ? 'Выбери ответ' : 'Неверно') : '') +
+    '</strong></fieldset>'
+  );
+}
+function task(c) {
+  const [input, output] = c.cases[0];
+  return (
+    paragraphs(c) +
+    '<h3>Входные данные</h3>' +
+    c.format +
+    '<h3>Выходные данные</h3>' +
+    c.result +
+    '<h3>Пример</h3><div class="example">' +
+    (input ? '<div>Ввод<pre>' + esc(input) + '</pre></div>' : '') +
+    '<div>Вывод<pre>' +
+    esc(output) +
+    '</pre></div></div>'
+  );
+}
+export function mount(root) {
+  root.dataset.ready = 'true';
+  let data = {},
+    index = -1,
+    stop,
+    card,
+    d;
+  try {
+    data = JSON.parse(localStorage.getItem(key)) || {};
+  } catch {}
+  const get = (s) => root.querySelector(s);
+  const done = (c) => data[c.id]?.done;
+  const count = () => cards.filter(done).length;
+  const save = () => {
+    try {
+      localStorage.setItem(key, JSON.stringify(data));
+    } catch {
+      get('.warning').textContent = 'Браузер не сохраняет прогресс.';
+    }
+  };
+  const notes = btn('notes', 'Конспект');
+  function navigation() {
+    get('.steps').innerHTML = cards
+      .map(
+        (c, i) =>
+          '<button data-do="' +
+          i +
+          '" title="' +
+          (i + 1) +
+          '. ' +
+          c.title +
+          '" aria-label="' +
+          (i + 1) +
+          '. ' +
+          c.title +
+          (done(c) ? ', выполнено' : '') +
+          '" class="' +
+          (done(c) ? 'done' : data[c.id] ? 'seen' : '') +
+          '" ' +
+          (i === index ? 'aria-current="step"' : '') +
+          '>' +
+          icon(c.questions ? 'quiz' : c.cases ? 'code' : 'theory') +
+          '</button>',
+      )
+      .join('');
+    const current = get('[aria-current]');
+    const strip = get('.steps');
+    strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + 20;
+    get('.progress').textContent = 'Выполнено ' + count() + ' из ' + cards.length;
+  }
+  function draw(i) {
+    stop?.();
+    index = i;
+    root.innerHTML =
+      '<div class="warning"></div><dialog><div class="row"><b>Конспект</b>' +
+      btn('close', 'Закрыть') +
+      '</div></dialog><div class="panel"></div>';
+    const panel = get('.panel');
+    if (i < 0) {
+      panel.innerHTML =
+        '<h1>Практикум по Python</h1><details open><summary>Основы программирования</summary><div class="row lesson"><b>01　Знакомство с Python</b><span>' +
+        count() +
+        ' из ' +
+        cards.length +
+        '</span>' +
+        btn('resume', 'Урок', true) +
+        notes +
+        '</div></details>';
+      return;
+    }
+    card = cards[i];
+    d = data[card.id] ??= {};
+    data.last = i;
+    save();
+    panel.innerHTML =
+      '<div class="row bar">' +
+      btn('back', '← К курсу') +
+      '<b>01　Знакомство с Python</b>' +
+      notes +
+      '<button data-do="full" aria-label="Полный экран" title="Полный экран">' +
+      icon('full') +
+      '</button></div><div class="steps"></div><div class="row meta"><span>Карточка ' +
+      (i + 1) +
+      ' из ' +
+      cards.length +
+      '</span><span class="progress"></span></div><article><section><h2>' +
+      card.title +
+      '</h2>' +
+      (card.questions
+        ? card.questions.map((q, n) => question(q, n, d)).join('') + btn('grade', 'Проверить', true)
+        : card.cases
+          ? task(card)
+          : paragraphs(card)) +
+      '</section>' +
+      (card.cases || card.code ? editor(card, d) : '') +
+      '</article><div class="row foot">' +
+      (i ? btn('prev', '← Назад') : '') +
+      btn('next', i === cards.length - 1 ? 'К курсу →' : 'Далее →', !card.questions && !card.cases) +
+      '</div>';
+    navigation();
+    const area = get('.source textarea');
+    if (area) {
+      const pre = get('.source pre');
+      const sync = () => {
+        pre.scrollTop = area.scrollTop;
+        pre.scrollLeft = area.scrollLeft;
+      };
+      const paint = () => {
+        pre.innerHTML =
+          area.value
+            .split('\n')
+            .map((line, i) => '<i>' + (i + 1) + '</i>' + highlight(line))
+            .join('\n') + ' ';
+        sync();
+      };
+      area.onscroll = sync;
+      area.oninput = () => {
+        d.code = area.value;
+        paint();
+        clearOutput();
+        save();
+      };
+      paint();
+      if (get('.stdin'))
+        get('.stdin').oninput = (e) => {
+          d.input = e.target.value;
+          clearOutput();
+          save();
+        };
+    }
+  }
+  function clearOutput() {
+    stop?.();
+    get('[role=status]').textContent = '';
+  }
+  function run(check) {
+    clearOutput();
+    const out = get('[role=status]'),
+      source = get('.source textarea').value;
+    out.className = '';
+    if (!source.trim()) {
+      out.textContent = 'Введи программу.';
+      return;
+    }
+    out.textContent = 'Загрузка Python…';
+    const inputs = check ? card.cases.map(([s]) => s) : [get('.stdin')?.value ?? ''];
+    stop = execute(
+      source,
+      inputs.map((s) => (s ? s + '\n' : '')),
+      (r) => {
+        if (r.loading || r.running) return;
+        if (r.error) {
+          out.textContent = r.error;
+          return;
+        }
+        out.className = 'no';
+        for (const [n, res] of r.results.entries()) {
+          if (res.kind) {
+            out.textContent = 'Ошибка в строке ' + res.line + ' (' + res.kind + ')\n' + res.detail;
+            return;
+          }
+          if (!check) {
+            out.className = '';
+            out.textContent = res.output || 'Нет вывода';
+            return;
+          }
+          if (res.output.replace(/\n$/, '') !== card.cases[n][1]) {
+            out.textContent = 'Неверный вывод на тесте ' + (n + 1);
+            return;
+          }
+        }
+        out.className = 'yes';
+        out.textContent = 'Верно! Пройдены все тесты.';
+        d.done = true;
+        save();
+        navigation();
+      },
+    );
+  }
+  function move(i) {
+    if (i >= cards.length) i = -1;
+    if (i < 0 && document.fullscreenElement === root) document.exitFullscreen();
+    draw(i);
+    root.scrollTop = 0;
+    if (!document.fullscreenElement) window.scrollTo(0, 0);
+  }
+  function advance() {
+    if (!card.questions && !card.cases) {
+      d.done = true;
+      save();
+    }
+    move(index + 1);
+  }
+  root.onchange = (e) => {
+    if (e.target.type !== 'radio') return;
+    const n = e.target.name;
+    (d.answers ??= {})[n] = Number(e.target.value);
+    (d.checked ??= {})[n] = false;
+    e.target.closest('fieldset').querySelector('strong').textContent = '';
+    save();
+  };
+  root.onclick = (e) => {
+    const action = e.target.closest('button')?.dataset.do;
+    if (!action) return;
+    switch (action) {
+      case 'resume':
+        move(data.last ?? 0);
+        break;
+      case 'back':
+        move(-1);
+        break;
+      case 'prev':
+        move(index - 1);
+        break;
+      case 'next':
+        advance();
+        break;
+      case 'grade':
+        d.checked = card.questions.map(() => true);
+        d.done = card.questions.every((q, n) => d.answers?.[n] === q[2]);
+        save();
+        draw(index);
+        break;
+      case 'run':
+      case 'check':
+        run(action === 'check');
+        break;
+      case 'reset':
+        delete d.code;
+        delete d.input;
+        draw(index);
+        break;
+      case 'full':
+        if (document.fullscreenElement) document.exitFullscreen();
+        else
+          root.requestFullscreen?.().catch(() => (get('.warning').textContent = 'Полный экран недоступен.'));
+        break;
+      case 'notes': {
+        const dialog = get('dialog');
+        if (!dialog.querySelector('h3'))
+          dialog.insertAdjacentHTML(
+            'beforeend',
+            cards
+              .filter((c) => !c.questions && !c.cases)
+              .map(
+                (c) =>
+                  '<h3>' +
+                  c.title +
+                  '</h3>' +
+                  paragraphs(c) +
+                  (c.code ? '<pre>' + highlight(c.code) + '</pre>' : ''),
+              )
+              .join(''),
+          );
+        dialog.showModal();
+        break;
+      }
+      case 'close':
+        get('dialog').close();
+        break;
+      default:
+        if (/^\d+$/.test(action)) move(Number(action));
+    }
+  };
+  function keys(e) {
+    if (
+      index < 0 ||
+      get('dialog').open ||
+      e.target.closest('input,textarea,[contenteditable]') ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey
+    )
+      return;
+    if (e.key === 'ArrowRight' && index < cards.length - 1) advance();
+    if (e.key === 'ArrowLeft' && index > 0) move(index - 1);
+  }
+  draw(-1);
+  document.addEventListener('keydown', keys);
+  return () => {
+    stop?.();
+    document.removeEventListener('keydown', keys);
+  };
+}
