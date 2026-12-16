@@ -170,3 +170,45 @@
     transition: none;
   }
 }
+
+.oge { --orange: #89c5fa; }
+.oge .exam-heading, .oge .variant-score {
+  border-color: #3e586d;
+  background: linear-gradient(110deg, #202c38 4%, #243749 58%, #2e4c67);
+}
+.oge .exam-heading::before {
+  background-image: linear-gradient(#89c5fa26 1px, transparent 1px), linear-gradient(90deg, #89c5fa26 1px, transparent 1px);
+}
+.oge .exam-intro, .oge .variant-score p { color: #d3e6f8; }
+.oge :is(.exam-subject, .variant-group-link, .exercise-download, .exam b, .exam .icon) { color: #a4d3ff; }
+.oge .exam b { background: #2a3d50; }
+.oge .exam:hover { border-color: var(--orange); }
+.oge .variant-launch {
+  color: #102538;
+  border-color: #b7deff;
+  background: linear-gradient(115deg, #b6dfff, #7bb9f3);
+}
+.oge .variant-launch-icon { border-color: #5783a8; background: #e0f1ff; }
+.oge .variant-primary, .oge .exercise-index a[aria-current] {
+  border-color: #a2d0fc;
+  color: #102538;
+  background: var(--orange);
+}
+.oge .variant-launch:hover, .oge .variant-primary:hover { background: #b4ddff; }
+.oge :is(input, select):focus-visible { outline-color: var(--orange); }
+.oge .variant-config { width: 100%; margin-top: 12px; }
+.oge .variant-row { overflow-wrap: anywhere; }
+.oge .variant-review, .oge .variant-task { min-width: 0; overflow-x: auto; }
+@media (max-width: 540px) {
+  .oge .variant-row summary, .oge .variant-mark { grid-template-columns: 2ch minmax(0, 1fr); }
+  .oge .variant-state { grid-column: 2; justify-self: start; }
+}
+.oge .variant-group-link + .variant-group-link { margin-left: 18px; }
+.oge .variant-library { margin-block: 22px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.oge .variant-library a { display: flex; align-items: center; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; color: var(--orange); }
+.oge .variant-library small { margin-left: auto; white-space: nowrap; }
+.oge .variant-library label { margin-top: 12px; flex-wrap: wrap; max-width: 100%; }
+.oge .variant-library input { min-width: 0; max-width: 100%; }
+.oge .variant-form, .oge .variant-form label { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.oge .variant-form input[name=name] { width: min(100%, 360px); }
+.oge .variant-wrap h2 { overflow-wrap: anywhere; }
