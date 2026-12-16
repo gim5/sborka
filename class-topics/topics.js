@@ -55,6 +55,15 @@ const classTopics = (() => {
     'algorithm-theory': 'graph', python: 'code'
   };
 
+  function vprLinks(grade, topic) {
+    if (!topic.vpr?.length) return '';
+    const links = topic.vpr.map(([number, label, taskId]) => {
+      const path = taskId ? `tasks/${taskId}` : `sections/topic-${number}`;
+      return `<a href="#/vpr/${grade}/${path}"><strong>ВПР № ${number}</strong> ${safe(label)}</a>`;
+    });
+    return `<div class="topic-vpr">${links.join('')}</div>`;
+  }
+
   function catalogCard(grade, topic) {
     const items = materialLinks(grade, topic);
     const slides = items.find(({id}) => id === 'slides');
@@ -82,6 +91,7 @@ const classTopics = (() => {
         <summary class="topic-action topic-more">${icon('arrow')}Ещё</summary>
         <div>${extra.map(item => action(item)).join('')}</div>
       </details>` : `<button class="topic-action topic-more" type="button" title="Дополнительных материалов пока нет" disabled>${icon('arrow')}Ещё</button>`}
+      ${vprLinks(grade, topic)}
     </article>`;
   }
 

@@ -2,6 +2,7 @@ const classMaterials = {
   7: [
     {
       id: 'information-processes',
+      vpr: [[5, 'Логические задачи'], [9, 'Передача информации']],
       title: 'Информация и информационные процессы',
       slidesLocked: true,
       practiceTasks: [],
@@ -10,6 +11,7 @@ const classMaterials = {
     },
     {
       id: 'information-representation',
+      vpr: [[6, 'Кодирование'], [7, 'Единицы измерения'], [8, 'Объём информации']],
       title: 'Представление информации',
       slidesLocked: true,
       practiceTasks: [],
@@ -18,6 +20,7 @@ const classMaterials = {
     },
     {
       id: 'computer',
+      vpr: [[1, 'Устройства компьютера']],
       title: 'Компьютер – универсальное устройство обработки данных',
       slidesLocked: true,
       practiceTasks: [],
@@ -26,6 +29,7 @@ const classMaterials = {
     },
     {
       id: 'programs-and-data',
+      vpr: [[2, 'Файлы и папки'], [3, 'Расширения файлов'], [13, 'Поиск файлов и текста']],
       practice: '#/class/7/practice/programs-and-data',
       practiceTitle: 'Виртуальный компьютер',
       title: 'Программы и данные',
@@ -36,6 +40,7 @@ const classMaterials = {
     },
     {
       id: 'computer-networks',
+      vpr: [[4, 'Адрес файла в сети'], [9, 'Скорость передачи']],
       title: 'Компьютерные сети',
       slidesLocked: true,
       practiceTasks: [],
@@ -44,6 +49,7 @@ const classMaterials = {
     },
     {
       id: 'text-documents',
+      vpr: [[10, 'Объём текста'], [12, 'Форматирование'], [13, 'Поиск в тексте'], [14, 'Создание документа']],
       title: 'Текстовые документы',
       slidesLocked: true,
       practiceTasks: [],
@@ -52,6 +58,7 @@ const classMaterials = {
     },
     {
       id: 'computer-graphics',
+      vpr: [[11, 'Кодирование цвета'], [15, 'Графический редактор']],
       title: 'Компьютерная графика',
       slidesLocked: true,
       practiceTasks: [],
@@ -60,6 +67,7 @@ const classMaterials = {
     },
     {
       id: 'multimedia-presentations',
+      vpr: [[14, 'Презентация «Рябина»', 'vpr7-14-24']],
       title: 'Мультимедийные презентации',
       slidesLocked: true,
       practiceTasks: [],
