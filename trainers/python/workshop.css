@@ -141,6 +141,9 @@
     font-weight: 600;
     margin-bottom: 6px;
   }
+  fieldset label {
+    white-space: pre-wrap;
+  }
   label {
     display: block;
     padding: 4px 0;
@@ -311,4 +314,17 @@
   .sample pre {
     margin: 4px 0 8px;
   }
+}
+
+#py-workshop input.short {
+  display: block;
+  width: min(100%, 36em);
+  height: auto;
+  padding: 8px;
+  margin: 4px 0;
+  background: var(--bg, #141720);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font: 1em/1.5 monospace;
 }

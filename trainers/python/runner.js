@@ -27,7 +27,7 @@ async function resources(progress) {
 
 // The parent only accepts messages on its private port. No same-origin access,
 // network, nested imports from the site or navigation permissions for Python.
-export function execute(code, inputs, report) {
+export function execute(code, inputs, report, parameter = null) {
   const frame = document.createElement('iframe');
   frame.hidden = true;
   frame.sandbox = 'allow-scripts';
@@ -75,7 +75,7 @@ export function execute(code, inputs, report) {
         if (active) report({ loading });
       });
       const resourcesLoaded = await cache;
-      if (active) frame.contentWindow.postMessage({ ...resourcesLoaded, code, inputs }, '*', [port2]);
+      if (active) frame.contentWindow.postMessage({ ...resourcesLoaded, code, inputs, parameter }, '*', [port2]);
     } catch {
       cache = null;
       finish({ error: fail });

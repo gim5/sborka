@@ -1,10 +1,25 @@
-import { cards as lesson, reserve, reading, topics } from './first-lesson.js';
+import * as first from './first-lesson.js';
+import * as second from './second-lesson.js';
+
+const lessons = [
+  { ...first, number: '01', title: 'Знакомство с Python' },
+  { ...second, number: '02', title: 'Параметры вывода и переменные' },
+];
 import { execute } from './runner.js';
 const css = document.createElement('link');
 css.rel = 'stylesheet';
 css.href = new URL('./workshop.css', import.meta.url);
 document.head.append(css);
-const key = 'sborka.python.senior.01.v1';
+function progressKey(item) {
+  return 'sborka.python.senior.' + item.number + '.v1';
+}
+function load(item) {
+  try {
+    return JSON.parse(localStorage.getItem(progressKey(item))) || {};
+  } catch {
+    return {};
+  }
+}
 const esc = (s) => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const paths = {
   theory: 'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
@@ -52,7 +67,7 @@ function explanation(part) {
   );
 }
 
-function supplement(c) {
+function supplement(c, { topics, reading }) {
   const ids = topics[c.id] ?? [c.id];
   const sections = ids.flatMap((id) => reading[id] ?? []);
   if (!sections.length) return '';
@@ -101,7 +116,11 @@ function question(q, i, d) {
     ') ' +
     esc(q[0]) +
     '</legend>' +
-    q[1]
+    (q[1] === null
+      ? '<input class="short" aria-label="Ответ ' + (i + 1) + '" name="' + i +
+        '" autocomplete="off" spellcheck="false" value="' + esc(answer ?? '').replaceAll('"', '&quot;') +
+        '"' + (right ? ' disabled' : '') + '>'
+      : q[1]
       .map(
         (s, j) =>
           '<label><input type="radio" name="' +
@@ -115,11 +134,11 @@ function question(q, i, d) {
           esc(s) +
           '</label>',
       )
-      .join('') +
+      .join('')) +
     '<strong class="' +
     (right ? 'yes' : 'no') +
     '">' +
-    (checked ? (right ? 'Верно' : answer === undefined ? 'Выбери ответ' : 'Неверно') : '') +
+    (checked ? (right ? 'Верно' : answer == null ? (q[1] ? 'Выбери ответ' : 'Введи ответ') : 'Неверно') : '') +
     '</strong></fieldset>'
   );
 }
@@ -128,9 +147,9 @@ function task(c) {
   return (
     paragraphs(c) +
     '<h3>Входные данные</h3>' +
-    c.format +
+    esc(c.format) +
     '<h3>Выходные данные</h3>' +
-    c.result +
+    esc(c.result) +
     '<h3>Пример</h3><div class="example">' +
     (input ? '<div>Ввод<pre>' + esc(input) + '</pre></div>' : '') +
     '<div>Вывод<pre>' +
@@ -145,26 +164,30 @@ export function mount(root) {
     stop,
     card,
     d;
-  try {
-    data = JSON.parse(localStorage.getItem(key)) || {};
-  } catch {}
+  let active, lesson, reserve, cards;
+  function select(item) {
+    active = item;
+    lesson = item.cards;
+    reserve = item.reserve;
+    cards = lesson;
+    data = load(item);
+  }
   const get = (s) => root.querySelector(s);
   const done = (c) => data[c.id]?.done;
-  let cards = lesson;
   const count = () => cards.filter(done).length;
   const save = () => {
     try {
-      localStorage.setItem(key, JSON.stringify(data));
+      localStorage.setItem(progressKey(active), JSON.stringify(data));
     } catch {
       get('.warning').textContent = 'Браузер не сохраняет прогресс.';
     }
   };
   const notes = btn('notes', 'Конспект');
-  function extraControls(showCount = false) {
-    const label = showCount ? 'Доп (' + reserve.filter(done).length + ' из ' + reserve.length + ')' : 'Доп';
+  function extraControls(item, progress) {
+    const label = item ? 'Доп (' + item.reserve.filter((c) => progress[c.id]?.done).length + ' из ' + item.reserve.length + ')' : 'Доп';
     return (
       '<div class="row">' +
-      (cards === reserve ? btn('resume', 'К уроку') : btn('reserve', label)) +
+      (!item && cards === reserve ? btn('resume', 'К уроку') : btn('reserve', label)) +
       '<button data-do="restart" aria-label="Сбросить прогресс урока" title="Сбросить прогресс урока">' +
       icon('restart') +
       '</button></div>'
@@ -205,20 +228,20 @@ export function mount(root) {
     root.innerHTML =
       '<div class="warning"></div><dialog><div class="row"><b>Конспект</b>' +
       btn('close', 'Закрыть') +
-      '</div></dialog><div class="panel"></div>';
+      '</div><div class="notes-body"></div></dialog><div class="panel"></div>';
     const panel = get('.panel');
     if (i < 0) {
-      cards = lesson;
       panel.innerHTML =
-        '<h1>Практикум по Python</h1><details open><summary>Основы программирования</summary><div class="row lesson"><b>01　Знакомство с Python</b><span>' +
-        count() +
-        ' из ' +
-        cards.length +
-        '</span>' +
-        btn('resume', 'Урок', true) +
-        extraControls(true) +
-        notes +
-        '</div></details>';
+        '<h1>Практикум по Python</h1><details open><summary>Основы программирования</summary>' +
+        lessons.map((item, n) => {
+          const progress = load(item);
+          const completed = item.cards.filter((c) => progress[c.id]?.done).length;
+          return (
+            '<div class="row lesson" data-lesson="' + n + '"><b>' + item.number + '　' + item.title +
+            '</b><span>' + completed + ' из ' + item.cards.length + '</span>' +
+            btn('resume', 'Урок', true) + extraControls(item, progress) + notes + '</div>'
+          );
+        }).join('') + '</details>';
       return;
     }
     card = cards[i];
@@ -229,7 +252,7 @@ export function mount(root) {
     panel.innerHTML =
       '<div class="row bar">' +
       btn('back', '← К курсу') +
-      (cards === reserve ? '<b>Доп</b>' : '<b>01　Знакомство с Python</b>') +
+      (cards === reserve ? '<b>Доп</b>' : '<b>' + active.number + '　' + active.title + '</b>') +
       extraControls() +
       notes +
       '<button data-do="full" aria-label="Полный экран" title="Полный экран">' +
@@ -241,12 +264,12 @@ export function mount(root) {
       '</span><span class="progress"></span></div><article><section><h2>' +
       card.title +
       '</h2>' +
-      (card.questions || card.cases ? supplement(card) : '') +
+      (card.questions || card.cases ? supplement(card, active) : '') +
       (card.questions
         ? card.questions.map((q, n) => question(q, n, d)).join('') + btn('grade', 'Проверить', true)
         : card.cases
           ? task(card)
-          : paragraphs(card) + supplement(card)) +
+          : paragraphs(card) + supplement(card, active)) +
       '</section>' +
       (card.cases || card.code ? editor(card, d) : '') +
       '</article><div class="row foot">' +
@@ -325,12 +348,17 @@ export function mount(root) {
             return;
           }
         }
+        if (r.results.some((res) => res.missingParameter)) {
+          out.textContent = 'Вывод верный. Используй параметр ' + card.parameter + ' в print().';
+          return;
+        }
         out.className = 'yes';
         out.textContent = 'Верно! Пройдены все тесты.';
         d.done = true;
         save();
         navigation();
       },
+      check ? card.parameter : null,
     );
   }
   function move(i) {
@@ -347,10 +375,10 @@ export function mount(root) {
     }
     move(index + 1);
   }
-  root.onchange = (e) => {
-    if (e.target.type !== 'radio') return;
+  root.oninput = (e) => {
+    if (!e.target.matches('fieldset input')) return;
     const n = e.target.name;
-    (d.answers ??= {})[n] = Number(e.target.value);
+    (d.answers ??= {})[n] = e.target.type === 'radio' ? Number(e.target.value) : e.target.value || undefined;
     (d.checked ??= {})[n] = false;
     e.target.closest('fieldset').querySelector('strong').textContent = '';
     save();
@@ -358,16 +386,18 @@ export function mount(root) {
   root.onclick = (e) => {
     const action = e.target.closest('button')?.dataset.do;
     if (!action) return;
+    const row = e.target.closest('[data-lesson]');
+    if (row) select(lessons[row.dataset.lesson]);
     switch (action) {
       case 'restart':
         if (
           !confirm(
-            'Сбросить прогресс урока «Знакомство с Python»? Ответы, код и результаты урока и раздела «Доп» удалятся из этого браузера. Отменить сброс нельзя.',
+            'Сбросить прогресс урока «' + active.title + '»? Ответы, код и результаты урока и раздела «Доп» удалятся из этого браузера. Отменить сброс нельзя.',
           )
         )
           return;
         try {
-          localStorage.removeItem(key);
+          localStorage.removeItem(progressKey(active));
         } catch {
           get('.warning').textContent = 'Не удалось удалить сохранённые данные. Проверь настройки браузера.';
           return;
@@ -414,22 +444,19 @@ export function mount(root) {
         break;
       case 'notes': {
         const dialog = get('dialog');
-        if (!dialog.querySelector('h3'))
-          dialog.insertAdjacentHTML(
-            'beforeend',
-            lesson
-              .filter((c) => !c.questions && !c.cases)
-              .map(
-                (c) =>
-                  '<h3>' +
-                  c.title +
-                  '</h3>' +
-                  paragraphs(c) +
-                  (c.code ? '<pre>' + highlight(c.code) + '</pre>' : '') +
-                  supplement(c),
-              )
-              .join(''),
-          );
+        if (dialog.dataset.notesFor !== active.number) {
+          dialog.dataset.notesFor = active.number;
+          dialog.querySelector('.notes-body').innerHTML = lesson
+            .filter((c) => !c.questions && !c.cases)
+            .map(
+              (c) =>
+                '<h3>' + c.title + '</h3>' + paragraphs(c) +
+                (c.code ? '<pre>' + highlight(c.code) + '</pre>' : '') +
+                supplement(c, active),
+            )
+            .join('');
+          dialog.scrollTop = 0;
+        }
         dialog.showModal();
         break;
       }
