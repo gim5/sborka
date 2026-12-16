@@ -134,7 +134,7 @@ const preparation = (() => {
       `<a class="exercise-step ${direction}" href="${url(taskId)}" aria-label="${label}">${icon('arrow')}</a>` : '';
     const choices = section.taskIds.map((taskId, position) => {
       const { source } = data.tasks[taskId];
-      const label = safe(source ? `Задача ${position + 1} — ${source}` : `Задача ${position + 1}`);
+      const label = safe(source ? `Задача ${position + 1} – ${source}` : `Задача ${position + 1}`);
       return `<a href="${url(taskId)}" aria-label="${label}"${source ? ` title="${safe(source)}"` : ''}${position === index ? ' aria-current="page"' : ''}>${position + 1}</a>`;
     }).join('');
     const controls = `<div class="exercise-controls">
@@ -279,7 +279,7 @@ const preparation = (() => {
       target.innerHTML = view(bank, data, route);
       bind(bank, target, data);
       const title = target.querySelector('h1').textContent;
-      document.title = `${title} — Сборка`;
+      document.title = `${title} – Сборка`;
     } catch (error) {
       if (!root.contains(target)) return;
       target.innerHTML = `${crumb([catalogCrumb, [bank.title]])}<h1>${bank.title}</h1>

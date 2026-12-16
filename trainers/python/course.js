@@ -120,7 +120,7 @@ export function mount(root, route, arrow) {
     const total = all.filter(x => complete(x) || previouslyCompleted(x.id)).length;
     return `<h1>Python. От алгоритма к программе</h1>
       <p>Начни с команд робота и дойди до самостоятельной обработки данных. На каждое занятие отведено 45 минут.</p>
-      <div class="row">${link(last ? url(last.id, db[last.id].tab) : url(all[0].id), (last ? 'Продолжить — ' + last.title : 'Начать') + arrow, 'primary')}
+      <div class="row">${link(last ? url(last.id, db[last.id].tab) : url(all[0].id), (last ? 'Продолжить – ' + last.title : 'Начать') + arrow, 'primary')}
       <strong>Завершено ${total} из ${all.length}</strong><progress value="${total}" max="${all.length}" aria-label="Прогресс курса"></progress>${btn('notes', 'Весь конспект')}</div>
       <div class="row">${btn('guest', guest ? 'Выйти из гостевого режима' : 'Гостевой режим')}<span>${guest ? 'Черновики исчезнут при обновлении страницы.' : 'На общем компьютере включи перед началом.'}</span></div>
       <details><summary>Шпаргалка</summary>${
@@ -203,7 +203,7 @@ export function mount(root, route, arrow) {
       <div class="row tabs">${keys.map((k) => link(url(id, k), labels[k], selected(tab === k))).join('')}</div>
       ${final ? `<div class="row">${sets()}<span>Прошло <time id="elapsed">${elapsed()}</time></span>${btn('clock', 'Обнулить время')}</div>` : ''}
       ${prev && tab === 'learn' && !final ? `<details><summary>Вспомни занятие ${number(prev.id)}</summary>Предскажи вывод для ввода${pre(prev.examples[0].runs[0][0].rest || 'Без ввода')}${pre(prev.examples[0].code)}<details><summary>Сверить</summary>${pre(prev.examples[0].runs[0].at(-1).output || 'Нет вывода')}${review(prev.id)}</details></details>` : ''}
-      <section>${body}</section><div class="row">${next ? link(url(id, next), labels[next] + arrow, 'next') : final ? link(base, 'Карта курса') : link(url(following.id), 'Далее — ' + following.title + arrow, 'next')}</div>
+      <section>${body}</section><div class="row">${next ? link(url(id, next), labels[next] + arrow, 'next') : final ? link(base, 'Карта курса') : link(url(following.id), 'Далее – ' + following.title + arrow, 'next')}</div>
       `;
   }
   function concept() {
@@ -219,7 +219,7 @@ export function mount(root, route, arrow) {
       <p>Имя _______________________ Дата __________</p>
       <h3>Сформулируй своими словами</h3><p>${esc(terms)}</p><div class="ruled"></div>
       <h3>Выбери вариант и обоснуй</h3><p>${esc(question)}<br>А) ${esc(a)}<br>Б) ${esc(b)}</p>
-      <h3>Проследи выполнение</h3><p>${sample.runs[0][0].rest ? 'Входные данные по строкам — ' + esc(sample.runs[0][0].rest.split('\n').join(', ')) : 'Ввод не требуется'}. Запиши значения переменных и вывод.</p>${pre(sample.code)}<div class="ruled"></div>
+      <h3>Проследи выполнение</h3><p>${sample.runs[0][0].rest ? 'Входные данные по строкам – ' + esc(sample.runs[0][0].rest.split('\n').join(', ')) : 'Ввод не требуется'}. Запиши значения переменных и вывод.</p>${pre(sample.code)}<div class="ruled"></div>
       <h3>Реши самостоятельно</h3>${tasks.map((t, i) => `<p>${i + 1}) ${esc(t.text)} ${esc(t.limits)}</p>`).join('')}
       <p>Запиши план, проверь решение на двух примерах. Для одного из них выбери граничное значение.</p></article></dialog>`;
   }
@@ -299,7 +299,7 @@ export function mount(root, route, arrow) {
       <p>${ex.intro}</p>${visual}<div class="row">Ввод ${id === '05' ? input : ex.runs.map((r, i) => btn('run:' + i, esc(r[0].rest || 'Не нужен'), selected(states === r))).join('')}</div>
       ${tab === 'learn' ? `<label>Что появится в выводе? Можно записать догадку<textarea id="guess" rows="2">${esc(local['guess' + ex.title + input])}</textarea></label><div class="row">${choices}</div>${choices && index === end ? '<p>' + (Array.from({ length: +input }, (_, i) => marked.includes(i) === ((i + 1) % (id === '08' ? 3 : 2) === 0)).every(Boolean) ? 'Верно, отмечены все подходящие числа.' : 'Сверь отмеченные числа с теми, на которых меняется k.') + '</p>' : ''}` : ''}
       <div class="grid trace"><pre class="source">${lines}</pre><div>
-      <strong>Осталось прочитать</strong>${pre(s.rest || '—')}
+      <strong>Осталось прочитать</strong>${pre(s.rest || '–')}
       <strong>Переменные</strong><div class="row">${
         Object.entries(s.variables)
           .map(
@@ -308,9 +308,9 @@ export function mount(root, route, arrow) {
           )
           .join('') || 'Пока не заданы'
       }</div>
-      <strong>Вывод</strong>${pre(s.output || '—')}</div></div>
+      <strong>Вывод</strong>${pre(s.output || '–')}</div></div>
       <div class="row">${tab === 'learn' ? btn('step:' + end, 'Запустить', 'primary') + link(url(id, 'steps'), 'По шагам') : btn('first', 'Сначала') + btn('prev', 'Шаг назад', '', disabled(!index)) + btn('next', 'Следующий шаг', 'primary', disabled(index === end)) + btn('end', 'К концу') + btn('auto', play ? 'Пауза' : 'Автопоказ', '', disabled(index === end))}</div>
-      <div role="status">${s.line ? 'Строка ' + s.line + (s.lap ? ' — Проход ' + s.lap : '') + ' — ' + esc(s.msg) : 'Начало. Ни одна строка ещё не выполнена.'}</div>
+      <div role="status">${s.line ? 'Строка ' + s.line + (s.lap ? ' – Проход ' + s.lap : '') + ' – ' + esc(s.msg) : 'Начало. Ни одна строка ещё не выполнена.'}</div>
       ${index === end ? '<p>' + ex.why + '</p>' + btn('replay', 'Разобрать с начала') + (l.examples[(local.example || 0) + 1] ? btn('example:' + ((local.example || 0) + 1), 'Следующий опыт') : '') : ''}
       ${tab === 'steps' ? `<div class="study"><div><h3>Схема алгоритма</h3>${diagram(ex.code, s, esc)}</div><div>${traceTable(states, index, esc)}${traceQuiz(index)}</div></div>${table}${summary(l)}` : ''}`;
   }
@@ -321,9 +321,9 @@ export function mount(root, route, arrow) {
   }
   function finalPage() {
     if (tab === 'learn')
-      return `<h2>Подбери способ — 5 минут</h2>${['Числа от 1 до N', 'Сначала длина, затем температуры', 'Измерения до нуля', 'Сумма цифр'].map((text, i) => `<label>${text}<select data-match="${i}"><option value="">Выбери действие</option>${[2, 0, 3, 1].map((j) => `<option value="${j}" ${local['m' + i] === String(j) ? 'selected' : ''}>${['Перебрать диапазон', 'Прочитать N значений', 'Читать до признака окончания', 'Удалять цифры по одной'][j]}</option>`).join('')}</select>${local['m' + i] ? (local['m' + i] === String(i) ? 'Верно' : 'Попробуй ещё') : ''}</label>`).join('')}`;
+      return `<h2>Подбери способ – 5 минут</h2>${['Числа от 1 до N', 'Сначала длина, затем температуры', 'Измерения до нуля', 'Сумма цифр'].map((text, i) => `<label>${text}<select data-match="${i}"><option value="">Выбери действие</option>${[2, 0, 3, 1].map((j) => `<option value="${j}" ${local['m' + i] === String(j) ? 'selected' : ''}>${['Перебрать диапазон', 'Прочитать N значений', 'Читать до признака окончания', 'Удалять цифры по одной'][j]}</option>`).join('')}</select>${local['m' + i] ? (local['m' + i] === String(i) ? 'Верно' : 'Попробуй ещё') : ''}</label>`).join('')}`;
     return (
-      '<h2>Исправление и повторение — 8 минут</h2>' +
+      '<h2>Исправление и повторение – 8 минут</h2>' +
       l[variant]
         .map(
           (x, i) =>
@@ -361,7 +361,7 @@ export function mount(root, route, arrow) {
       practice = !final && tab === 'practice';
     const nextTask = list.map((_, j) => (i + 1 + j) % list.length).find((j) => j !== i && !solved(list[j]));
     return `${!intro && tab === 'check' ? '<h2>Теория</h2>' + concept() + '<h2>Практика</h2>' : ''}
-      ${final ? '<p>Три программы — 32 минуты. Работай в своём темпе.</p>' : ''}
+      ${final ? '<p>Три программы – 32 минуты. Работай в своём темпе.</p>' : ''}
       <div class="row numbers">${list.map((x, j) => btn('task:' + j, taskLabel(x, j), selected(j === i) + (solved(x) ? ' passed' : ''), `aria-label="Задание ${j + 1} ${status(x)}" ${j === i ? 'aria-current="step"' : ''}`)).join('')}</div>
       ${practice ? `<p>Для завершения занятия реши третье задание и пройди проверку. Звёздочкой отмечены дополнительные задачи.</p>` : ''}${practice && !workshop && list.length > 4 ? btn('task:4', esc(list[4].text.split('. ')[0]), selected(i === 4)) : ''}
       ${local.plan ? '<details><summary>Мой план</summary>' + pre(local.plan) + '</details>' : ''}
@@ -405,7 +405,7 @@ export function mount(root, route, arrow) {
       }
       <div class="grid"><div><label>Код Python<textarea id="code" wrap="off" rows="${Math.max(8, d.code.split('\n').length + 1)}" autocapitalize="off" spellcheck="false" autocomplete="off" autocorrect="off">${esc(d.code)}</textarea></label>
       ${intro ? '' : `<div class="row">${btn('less', '− Отступ')}${btn('more', '+ Отступ')}${btn('undo', 'Отменить')}${btn('reset', 'Вернуть заготовку')}${btn('download', 'Скачать .py')}</div>`}</div>
-      <div><label>Ввод<textarea rows="4" id="input" spellcheck="false">${esc(d.input)}</textarea></label>${intro ? '' : btn('sample', 'Вставить пример')}<h3>Вывод</h3><div id="output">${pre(d.result?.output ?? '—')}</div></div></div>`;
+      <div><label>Ввод<textarea rows="4" id="input" spellcheck="false">${esc(d.input)}</textarea></label>${intro ? '' : btn('sample', 'Вставить пример')}<h3>Вывод</h3><div id="output">${pre(d.result?.output ?? '–')}</div></div></div>`;
   }
   function result() {
     const r = d.result;
@@ -471,7 +471,7 @@ export function mount(root, route, arrow) {
     const busy = (text) => ($('#result').innerHTML = text + ' ' + btn('stop', 'Остановить'));
     busy('Загрузка Python…');
     stop = execute(d.code, test ? t.tests.map((x) => x[0]) : [d.input], (r) => {
-      if (r.loading) return busy('Загрузка Python — ' + r.loading);
+      if (r.loading) return busy('Загрузка Python – ' + r.loading);
       if (r.running) return busy('Программа выполняется…');
       if (r.error) {
         if (r.error.includes('3 секунды')) d.attempt = true;
@@ -518,7 +518,7 @@ export function mount(root, route, arrow) {
     const pos = list.indexOf(t);
     $('.numbers').children[pos].textContent = taskLabel(t, pos);
     $('#result').innerHTML = result();
-    if ($('#output')) $('#output').innerHTML = pre('—');
+    if ($('#output')) $('#output').innerHTML = pre('–');
     save();
   }
   function insert(mode) {

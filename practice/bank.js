@@ -15,7 +15,7 @@ function createPracticeBank({route, topic, grade, sections}) {
           <span><strong>${safe(title)}</strong><small>${exerciseCountLabel(Object.keys(tasks).length, false)}</small></span></a>`
       ).join('');
       return {
-        title: `Практика — ${topic}`,
+        title: `Практика – ${topic}`,
         html: `${crumb([...trail, ['Практика']])}
           <div class="bank-page bank-overview"><h1>${safe(topic)}</h1>
             ${navigation}<div class="portals bank-sections">${cards}</div>
@@ -29,7 +29,7 @@ function createPracticeBank({route, topic, grade, sections}) {
       `<a href="#${route}/${key}/${id}" aria-label="Задача № ${id}"${number === id ? ' aria-current="page"' : ''}>${id}</a>`
     ).join('');
     const label = `Задача № ${number}`;
-    return {title: `${title} — ${label}`, html: `
+    return {title: `${title} – ${label}`, html: `
       ${crumb([...trail, [safe(topic), '#' + route], [safe(title)]])}
       <div class="bank-page"><h1>${safe(title)}</h1>
         ${navigation}

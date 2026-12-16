@@ -24,7 +24,7 @@ const classTopics = (() => {
     }
     return items.map(({id, label, iconName, href, external, locked}) =>
       `<a class="topic-link topic-link--${id}${locked ? ' topic-locked' : ''}" href="${safe(href)}"
-        aria-label="${safe(`${label} — ${topic.title}${locked ? ', тема ещё не изучена' : ''}`)}"${id === current ? ` aria-current="${currentValue}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
+        aria-label="${safe(`${label} – ${topic.title}${locked ? ', тема ещё не изучена' : ''}`)}"${id === current ? ` aria-current="${currentValue}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
         <span class="topic-icon">${icon(iconName)}</span><span>${label}</span>${locked ? icon('lock') : ''}
       </a>`
     ).join('');
@@ -64,7 +64,7 @@ const classTopics = (() => {
     if (!topic) return null;
     if (section === 'slides' && topic.slidesLocked) {
       return {
-        title: `Презентация — ${topic.title}, ${grade} класс`,
+        title: `Презентация – ${topic.title}, ${grade} класс`,
         html: `${crumb([[`${grade} класс`, `#/class/${grade}`], ['Презентация']])}
           <div class="topic-page">
             <h1>${safe(topic.title)}</h1>
@@ -92,7 +92,7 @@ const classTopics = (() => {
       ).join('')}</div>`;
     }
     return {
-      title: `${label} — ${topic.title}, ${grade} класс`,
+      title: `${label} – ${topic.title}, ${grade} класс`,
       html: `${crumb([[`${grade} класс`, `#/class/${grade}`], [label]])}
         <div class="topic-page">
           <h1>${safe(topic.title)}</h1>
@@ -105,12 +105,12 @@ const classTopics = (() => {
   function slidesPage(grade, topic) {
     const title = `${topic.title}, ${grade} класс`;
     return {
-      title: `Презентация — ${title}`,
+      title: `Презентация – ${title}`,
       html: `${crumb([[`${grade} класс`, `#/class/${grade}`], ['Презентация']])}
         <div class="slides-page">
           <h1>${safe(topic.title)}</h1>
           ${navigation(grade, topic, 'slides')}
-          <section class="slides-viewer" data-slides-pdf="${safe(topic.slidesPdf)}" aria-label="${safe(`Слайды — ${title}`)}">
+          <section class="slides-viewer" data-slides-pdf="${safe(topic.slidesPdf)}" aria-label="${safe(`Слайды – ${title}`)}">
             <div class="slides-toolbar">
               <form class="slides-tools" aria-label="Номер слайда">
                 <button type="button" data-action="previous" aria-label="Предыдущий слайд" disabled>←</button>

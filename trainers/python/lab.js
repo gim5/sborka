@@ -52,7 +52,7 @@ const models = {
               ['b = temp', 5, 3, 3],
             ]
       )[s];
-      return label('Команда', cmd) + label('a', a) + label('b', b) + label('temp', t ?? '—');
+      return label('Команда', cmd) + label('a', a) + label('b', b) + label('temp', t ?? '–');
     },
   ],
   18: [
@@ -212,7 +212,7 @@ const models = {
       return (
         label('N', 5) +
         tape(xs, (_, i) => i < n) +
-        label('Текущее x', xs[n - 1] ?? '—') +
+        label('Текущее x', xs[n - 1] ?? '–') +
         label('Чётных', xs.slice(0, n).filter((x) => x % 2 === 0).length)
       );
     },
@@ -312,7 +312,7 @@ export function traceTable(states, index, esc) {
     .slice(1, index + 1)
     .map(
       (s, i) =>
-        `<tr><th>${i + 1}</th><td>${s.line}</td>${keys.map((k) => `<td class="${states[i].variables[k] !== s.variables[k] ? 'changed' : ''}">${esc(JSON.stringify(s.variables[k]) ?? '—')}</td>`).join('')}<td>${/истинно/.test(s.msg) ? 'Да' : /ложно/.test(s.msg) ? 'Нет' : '—'}</td><td>${esc(s.output.slice(states[i].output.length).trimEnd() || '—')}</td></tr>`,
+        `<tr><th>${i + 1}</th><td>${s.line}</td>${keys.map((k) => `<td class="${states[i].variables[k] !== s.variables[k] ? 'changed' : ''}">${esc(JSON.stringify(s.variables[k]) ?? '–')}</td>`).join('')}<td>${/истинно/.test(s.msg) ? 'Да' : /ложно/.test(s.msg) ? 'Нет' : '–'}</td><td>${esc(s.output.slice(states[i].output.length).trimEnd() || '–')}</td></tr>`,
     )
     .join('');
   return `<div class="digits history" tabindex="0"><table><caption>Таблица исполнения</caption><thead><tr>${['Шаг', 'Строка', ...keys, 'Условие', 'Добавлено в вывод'].map((k) => '<th>' + esc(k) + '</th>').join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
