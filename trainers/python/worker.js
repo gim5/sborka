@@ -1,5 +1,5 @@
 // Runs in a disposable blob worker owned by an opaque-origin sandbox.
-self.onmessage = async ({ data: { assets, code, inputs } }) => {
+self.onmessage = async ({ data: { assets, code, inputs, parameter } }) => {
   try {
     self.fetch = async (url) => {
       const file = String(url).split('/').pop();
@@ -10,6 +10,7 @@ self.onmessage = async ({ data: { assets, code, inputs } }) => {
     };
     const py = await loadPyodide({ indexURL: 'https://local.invalid/', jsglobals: Object.create(null) });
     py.globals.set('source', code);
+    py.globals.set('parameter', parameter || '');
     py.globals.set('cases', JSON.stringify(inputs));
     postMessage({ ready: true });
     const result = py.runPython(`
@@ -27,13 +28,24 @@ def run(data):
     sys.stdin = io.StringIO(data)
     sys.stdout = sys.stderr = out
     error = {}
+    namespace = {'__builtins__':vars(builtins).copy(), '__name__':'__main__'}
+    used = False
+    if parameter:
+        def tracked_print(*args, **kwargs):
+            nonlocal used
+            if parameter in kwargs:
+                used = True
+            return builtins.print(*args, **kwargs)
+        namespace['__builtins__']['print'] = tracked_print
     try:
-        exec(compile(source,'main.py','exec'), {'__builtins__':vars(builtins).copy(), '__name__':'__main__'})
+        exec(compile(source,'main.py','exec'), namespace)
     except BaseException as e:
         lines = [t.lineno for t in traceback.extract_tb(e.__traceback__) if t.filename=='main.py']
         error = dict(kind=type(e).__name__, line=getattr(e,'lineno',None) or (lines or [1])[-1], detail=str(e)[:500])
     finally:
         sys.stdout, sys.stderr, sys.stdin = sys.__stdout__, sys.__stderr__, sys.__stdin__
+    if parameter and not used:
+        error['missingParameter'] = True
     return dict(output=out.getvalue(), **error)
 json.dumps([run(data) for data in json.loads(cases)])
 `);
