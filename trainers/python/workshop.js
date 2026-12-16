@@ -10,6 +10,7 @@ const paths = {
   theory: 'M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20',
   quiz: 'M3 6l1 1 2-3M10 6h11M3 12l1 1 2-3M10 12h11M3 18l1 1 2-3M10 18h11',
   code: 'M4 5l7 7-7 7M13 19h8',
+  restart: 'M3 11a9 9 0 1 1 2 7M3 4v7h7',
   full: 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
 };
 function icon(type) {
@@ -159,6 +160,16 @@ export function mount(root) {
     }
   };
   const notes = btn('notes', 'Конспект');
+  function extraControls(showCount = false) {
+    const label = showCount ? 'Доп (' + reserve.filter(done).length + ' из ' + reserve.length + ')' : 'Доп';
+    return (
+      '<div class="row">' +
+      (cards === reserve ? btn('resume', 'К уроку') : btn('reserve', label)) +
+      '<button data-do="restart" aria-label="Сбросить прогресс урока" title="Сбросить прогресс урока">' +
+      icon('restart') +
+      '</button></div>'
+    );
+  }
   function navigation() {
     get('.steps').innerHTML = cards
       .map(
@@ -205,7 +216,7 @@ export function mount(root) {
         cards.length +
         '</span>' +
         btn('resume', 'Урок', true) +
-        btn('reserve', 'Резерв (' + reserve.filter(done).length + ' из ' + reserve.length + ')') +
+        extraControls(true) +
         notes +
         '</div></details>';
       return;
@@ -218,9 +229,8 @@ export function mount(root) {
     panel.innerHTML =
       '<div class="row bar">' +
       btn('back', '← К курсу') +
-      (cards === reserve
-        ? '<b>Резерв</b>' + btn('resume', 'К уроку')
-        : '<b>01　Знакомство с Python</b>' + btn('reserve', 'Резерв')) +
+      (cards === reserve ? '<b>Доп</b>' : '<b>01　Знакомство с Python</b>') +
+      extraControls() +
       notes +
       '<button data-do="full" aria-label="Полный экран" title="Полный экран">' +
       icon('full') +
@@ -349,6 +359,22 @@ export function mount(root) {
     const action = e.target.closest('button')?.dataset.do;
     if (!action) return;
     switch (action) {
+      case 'restart':
+        if (
+          !confirm(
+            'Сбросить прогресс урока «Знакомство с Python»? Ответы, код и результаты урока и раздела «Доп» удалятся из этого браузера. Отменить сброс нельзя.',
+          )
+        )
+          return;
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          get('.warning').textContent = 'Не удалось удалить сохранённые данные. Проверь настройки браузера.';
+          return;
+        }
+        data = {};
+        move(-1);
+        break;
       case 'reserve':
         cards = reserve;
         move(data.lastReserve ?? 0);
