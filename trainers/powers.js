@@ -29,8 +29,8 @@ const powersTrainer = (() => {
           <label>Что найти
             <select name="mode">
               <option value="mixed">В обе стороны</option>
-              <option value="value">Значение — 2⁷ = ?</option>
-              <option value="exponent">Показатель — 128 = 2ⁿ</option>
+              <option value="value">Значение – 2⁷ = ?</option>
+              <option value="exponent">Показатель – 128 = 2ⁿ</option>
             </select>
           </label>
           <label>Диапазон
@@ -74,7 +74,7 @@ const powersTrainer = (() => {
       const formula = reverse ? `${format(2 ** n)} = ${power('?')}` : `${power(n)} = ?`;
       board.innerHTML = `<div class="pow-status">
           <span>${review ? 'Повторение' : 'Задание'} ${results.length + 1} из ${deck.length}</span>
-          <span>Подряд — <b>${streak}</b></span>
+          <span>Подряд – <b>${streak}</b></span>
         </div>${progress()}
         <form class="pow-quiz">
           <label for="pow-answer">${prompt}<span class="pow-formula${reverse && n >= 14 ? ' long' : ''}">${formula}</span></label>
@@ -131,11 +131,11 @@ const powersTrainer = (() => {
         <h2>${errors.length ? 'Раунд завершён' : 'Всё верно!'}</h2>
         ${progress()}
         <strong>${deck.length - errors.length} из ${deck.length}</strong>
-        <p>Лучшая серия — ${best}</p>
+        <p>Лучшая серия – ${best}</p>
         ${errors.length ? `<h3>Стоит повторить</h3>
           ${errors.map(({question: {n, reverse}, answer}) =>
             `<div class="pow-row"><span>${reverse ? format(2 ** n) + ' = ' + power(n) : equality(n)}</span>
-              <small>${answer === null ? 'Пропуск' : 'Ваш ответ — ' + format(answer)}</small></div>`
+              <small>${answer === null ? 'Пропуск' : 'Ваш ответ – ' + format(answer)}</small></div>`
           ).join('')}
           <button class="pow-primary" data-retry>Повторить ошибки</button>` : ''}
         <button>Ещё раунд</button></div>`;

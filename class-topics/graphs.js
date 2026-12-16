@@ -39,7 +39,7 @@ const graphLesson = (() => {
         ${mode?`<text x="${(x+u)/2}" y="${(y+v)/2}" stroke="#191d23" stroke-width="10" paint-order="stroke">${weight(edge,mode)}</text>`:''}
       </g>`;
     }).join('');
-    const description = roads.map(e=>letters[e[0]]+(directed?' → ':' — ')+letters[e[1]]+(mode?' '+weight(e,mode)+' '+units[mode]:'')).join(', ');
+    const description = roads.map(e=>letters[e[0]]+(directed?' → ':' – ')+letters[e[1]]+(mode?' '+weight(e,mode)+' '+units[mode]:'')).join(', ');
     return `<div class="gr-map"><svg viewBox="0 0 320 204" role="img" aria-label="${description}">
       ${lines}${interactive?'':positions.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="22" fill="#343040" stroke="#d3bfff"/><text x="${x}" y="${y}" fill="white">${letters[i]}</text>`).join('')}</svg>
       ${interactive?positions.map(([x,y],i)=>`<button data-node="${i}" aria-label="${labels[i]}" class="${visited.includes(i)?'gr-used':''}" style="left:${x/3.2}%;top:${y/2.04}%">${letters[i]}</button>`).join(''):''}</div>`;
@@ -55,19 +55,19 @@ const graphLesson = (() => {
       <text x="24" y="84">А</text><text x="120" y="29">Б</text><text x="216" y="84">В</text>
     </g></svg>`;
   const notes = [
-    '<b>Взвешенный граф</b> — граф, каждому ребру которого поставлено в соответствие некоторое число. Такое число называется <b>весом ребра</b>.',
+    '<b>Взвешенный граф</b> – граф, каждому ребру которого поставлено в соответствие некоторое число. Такое число называется <b>весом ребра</b>.',
     'Если граф невзвешенный, то считают, что вес каждого ребра равен 1.',
-    '<b>Матрица смежности</b> графа — таблица с одинаковым количеством строк и столбцов, в ячейках которой указаны веса рёбер, соединяющих смежные вершины.',
-    '<b>Ориентированный граф</b> — граф, рёбрам которого присвоены направления.' + sketch,
+    '<b>Матрица смежности</b> графа – таблица с одинаковым количеством строк и столбцов, в ячейках которой указаны веса рёбер, соединяющих смежные вершины.',
+    '<b>Ориентированный граф</b> – граф, рёбрам которого присвоены направления.' + sketch,
     'Если каждому ребру ориентированного графа присвоен вес, граф называют <b>взвешенным ориентированным графом</b>.',
-    '<b>Длина пути</b> во взвешенном графе — сумма весов пройденных рёбер.',
-    '<b>Кратчайший путь</b> — путь наименьшей длины между двумя вершинами.'
+    '<b>Длина пути</b> во взвешенном графе – сумма весов пройденных рёбер.',
+    '<b>Кратчайший путь</b> – путь наименьшей длины между двумя вершинами.'
   ];
   const entries = (start,end)=>notes.slice(start-1,end).map(text=>`<p>${text}</p>`).join('');
   function note(start,end) {
     return `<details class="gr-note"><summary>В тетрадь</summary>${entries(start,end)}</details>`;
   }
-  const legend = 'Д — дом, Б — библиотека, К — кафе, М — музей, Ш — школа.';
+  const legend = 'Д – дом, Б – библиотека, К – кафе, М – музей, Ш – школа.';
   const example = (name,body)=>`<details><summary>${name}</summary>${body}</details>`;
   function lab(i) {
     return `<div class="sl-lab" data-lab="${i}">
@@ -83,14 +83,14 @@ const graphLesson = (() => {
     return `<table aria-label="Матрица смежности"><thead><tr><th>→</th>${labels.map((_,i)=>`<th>${letters[i]}</th>`).join('')}</tr></thead><tbody>
       ${labels.map((_,a)=>`<tr><th>${letters[a]}</th>${labels.map((_,b)=>{
         const edge = edgeAt(a,b,directed);
-        const value = edge ? (weights?.[roads.indexOf(edge)] ?? weight(edge,mode)) : mode?'—':0;
+        const value = edge ? (weights?.[roads.indexOf(edge)] ?? weight(edge,mode)) : mode?'–':0;
         return `<td>${edit && a!==b?`<button data-cell="${a}${b}" aria-label="${labels[a]} → ${labels[b]}, ${value}">${value}</button>`:value}</td>`;
       }).join('')}</tr>`).join('')}</tbody></table>`;
   }
   function homeworkMatrix(names, rows) {
     return `<table aria-label="Матрица смежности, расстояния в километрах">
       <thead><tr><th>→</th>${[...names].map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row,i)=>`<tr><th scope="row">${names[i]}</th>${row.map(km=>`<td>${km ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody>
+      <tbody>${rows.map((row,i)=>`<tr><th scope="row">${names[i]}</th>${row.map(km=>`<td>${km ?? '–'}</td>`).join('')}</tr>`).join('')}</tbody>
     </table>`;
   }
 
@@ -156,7 +156,7 @@ const graphLesson = (() => {
         ${note(1,2)}
         <p>Нажимай на вершины. Сравни Д → Б → Ш и Д → К → М → Ш в километрах и минутах.</p>
         ${lab(0)}
-        ${prediction('Какой путь быстрее?', ['Через библиотеку','Через кафе и музей'],1,'Выбери «Мин» и сложи числа на каждом пути.','Через кафе и музей — 13 мин, через библиотеку — 18 мин.')}
+        ${prediction('Какой путь быстрее?', ['Через библиотеку','Через кафе и музей'],1,'Выбери «Мин» и сложи числа на каждом пути.','Через кафе и музей – 13 мин, через библиотеку – 18 мин.')}
         ${example('Сравнить расчёты','<p>Д → Б → Ш &nbsp; 3 + 8 = 11 км, 6 + 12 = 18 мин.</p><p>Д → К → М → Ш &nbsp; 7 + 4 + 1 = 12 км, 5 + 6 + 2 = 13 мин.</p>')}
       </section>
       <section hidden>
@@ -165,18 +165,18 @@ const graphLesson = (() => {
         <div class="sl-lab" data-table>
           <div class="sl-row"><button data-arrows>Стрелки</button><button data-weights>Веса в км</button><button data-clear>Сначала</button></div>
           <div class="sl-grid"><div data-picture></div><div data-grid></div></div>
-          <small>Строка — откуда, столбец — куда. ${legend}</small><p role="status"></p>
+          <small>Строка – откуда, столбец – куда. ${legend}</small><p role="status"></p>
         </div>
-        ${example('Как читать таблицу?', '<p>С весами пишем длину дороги, без весов — 1. Если прямой дороги нет, ставим прочерк или 0 соответственно.</p><p>Без стрелок таблица симметрична. Со стрелками читай каждое направление отдельно.</p>')}
-        ${example('Как нарисовать граф?', '<p>Включи стрелки и веса. Нарисуй пять вершин. Из строки К получатся две стрелки — к Б с весом 2 и к М с весом 4. Повтори для остальных строк.</p>')}
+        ${example('Как читать таблицу?', '<p>С весами пишем длину дороги, без весов – 1. Если прямой дороги нет, ставим прочерк или 0 соответственно.</p><p>Без стрелок таблица симметрична. Со стрелками читай каждое направление отдельно.</p>')}
+        ${example('Как нарисовать граф?', '<p>Включи стрелки и веса. Нарисуй пять вершин. Из строки К получатся две стрелки – к Б с весом 2 и к М с весом 4. Повтори для остальных строк.</p>')}
       </section>
       <section hidden>
         ${note(4,5)}
         <p>Открой «В тетрадь» и зарисуй граф. Затем попробуй пройти Д → Б → К.</p>
         ${lab(1)}
-        ${prediction('Какой путь разрешён при включённых стрелках?', ['Д → К → Б → Ш','Д → Б → К → М → Ш'],0,'Проверь направление между Б и К.','Из К в Б проехать можно. Обратно — нельзя.')}
+        ${prediction('Какой путь разрешён при включённых стрелках?', ['Д → К → Б → Ш','Д → Б → К → М → Ш'],0,'Проверь направление между Б и К.','Из К в Б проехать можно. Обратно – нельзя.')}
         <details class="gr-task"><summary>Заполни строку Б</summary>
-        <p>Впиши веса дорог из Б. Нет прямой стрелки — оставь поле пустым.</p>
+        <p>Впиши веса дорог из Б. Нет прямой стрелки – оставь поле пустым.</p>
         <div class="sl-lab sl-grid">${diagram(1,true)}
           <form data-fill><div class="sl-row">${[0,2,3,4].map(b=>`<label>Б → ${letters[b]}<input inputmode="numeric" name="v${b}"></label>`).join('')}</div>
           <p role="status"></p><button>Проверить строку</button></form>
@@ -190,7 +190,7 @@ const graphLesson = (() => {
           <p>Д → Б → Ш &nbsp; 3 + 8 = 11 км</p>
           <p>Д → К → М → Ш &nbsp; 7 + 4 + 1 = 12 км</p>
           <p>Д → К → Б → Ш &nbsp; 7 + 2 + 8 = 17 км</p>`)}
-        ${prediction('Включи стрелки. Как изменится кратчайшее расстояние?', ['Не изменится','Увеличится','Уменьшится'],1,'Проверь переход Б → К.','Участок Б → К закрыт. Теперь кратчайший путь — Д → Б → Ш, 11 км.')}
+        ${prediction('Включи стрелки. Как изменится кратчайшее расстояние?', ['Не изменится','Увеличится','Уменьшится'],1,'Проверь переход Б → К.','Участок Б → К закрыт. Теперь кратчайший путь – Д → Б → Ш, 11 км.')}
         ${example('Как найти неизвестный вес?', 'Весь путь Д → К → М → Ш занимает 13 мин. На К → М остаётся 13 − 5 − 2 = 6 мин.')}
       </section>
       ${homework()}
@@ -235,7 +235,7 @@ const graphLesson = (() => {
         const paths = found.filter(p=>segments(p,directed).every(Boolean));
         const count = directed?3:4;
         const totals = paths.map(p=>segments(p,directed).reduce((s,e)=>s+weight(e,mode),0));
-        get('[data-found]').innerHTML = `<button data-new>Новый путь</button><span>Найдено путей — ${paths.length} из ${count}</span>`+
+        get('[data-found]').innerHTML = `<button data-new>Новый путь</button><span>Найдено путей – ${paths.length} из ${count}</span>`+
           paths.map((p,i)=>`<p>${pathName(p)} &nbsp; ${sum(p,mode,directed)}
             ${paths.length===count && totals[i]===Math.min(...totals)?'<b class="gr-total">Минимум</b>':''}</p>`).join('');
       }
@@ -289,7 +289,7 @@ const graphLesson = (() => {
       if(pair) {
         const [a,b] = [...pair].map(Number);
         edge = edgeAt(a,b,directed);
-        text = pathName([a,b])+(edge ? mode?` — ${weight(edge,mode)} км.`:' — связь есть.':' — прямого перехода нет.');
+        text = pathName([a,b])+(edge ? mode?` – ${weight(edge,mode)} км.`:' – связь есть.':' – прямого перехода нет.');
         const button = get(`[data-cell="${pair}"]`);
         button.setAttribute('aria-pressed',true);
         if(!directed) get(`[data-cell="${b}${a}"]`).classList.add('gr-used');
@@ -347,7 +347,7 @@ const graphLesson = (() => {
     ['Каков вес дуги К → Б в километрах, если весь путь Д → К → Б → Ш равен 19 км?', 'Д → К весит 6 км, Б → Ш весит 9 км.',4,'км',
       'Вычти оба известных веса из общей длины.','19 − 6 − 9 = 4 км.'],
     ['Найди длину кратчайшего пути из Д в Ш. Веса даны в километрах.',matrix(1,true,false,[4,3,2,6,5,3]),10,'км',
-      'Из Д можно идти в Б или К. У пути через К два продолжения.','Через Б получается 4 + 6 = 10 км. Через К и Б выходит 3 + 2 + 6 = 11 км, через К и М — 3 + 5 + 3 = 11 км.']
+      'Из Д можно идти в Б или К. У пути через К два продолжения.','Через Б получается 4 + 6 = 10 км. Через К и Б выходит 3 + 2 + 6 = 11 км, через К и М – 3 + 5 + 3 = 11 км.']
   ];
 
   function mountQuiz(root) {
@@ -406,7 +406,7 @@ const graphLesson = (() => {
         else b.removeAttribute('aria-current');
       });
       if(i===cards.length) {
-        box.innerHTML=`<h3>Проверка завершена</h3><p>С первой попытки — ${score} из ${cards.length}</p><button>Пройти ещё раз</button>`;
+        box.innerHTML=`<h3>Проверка завершена</h3><p>С первой попытки – ${score} из ${cards.length}</p><button>Пройти ещё раз</button>`;
         box.querySelector('button').onclick=()=>{
           buttons.forEach(b=>{b.classList.remove('sl-done'); b.removeAttribute('aria-description');});
           mountQuiz(root);

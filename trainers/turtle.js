@@ -200,7 +200,7 @@ const turtleTrainer = (() => {
           <details class="turtle-help">
             <summary>Поддерживаемые команды</summary>
             <p><code>forward(6)</code> и <code>backward(6)</code> двигают Черепашку, <code>left(90)</code> и <code>right(90)</code> поворачивают её в градусах. <code>goto(2, 3)</code> перемещает её в указанную точку. <code>penup()</code> поднимает перо, <code>pendown()</code> опускает.</p>
-            <p>Команды можно повторять с помощью <code>for i in range(4):</code>. Строки внутри цикла пишутся с отступом. Стартовая точка — (0, 0), направление — вправо.</p>
+            <p>Команды можно повторять с помощью <code>for i in range(4):</code>. Строки внутри цикла пишутся с отступом. Стартовая точка – (0, 0), направление – вправо.</p>
           </details>
         </section>
         <section class="turtle-panel turtle-plot">

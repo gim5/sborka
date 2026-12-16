@@ -255,10 +255,10 @@ const egeVariant = (() => {
       const n = i + 1;
       counts[state]++;
       const content = `<span class="variant-number">${n}</span><span>${safe(topics[i])}</span>
-        <span class="variant-state ${state}">${labels[state]} — ${points}/${n < 26 ? 1 : 2}</span>`;
+        <span class="variant-state ${state}">${labels[state]} – ${points}/${n < 26 ? 1 : 2}</span>`;
       return group ? `<li class="variant-row variant-mark">${content}</li>` : `<details class="variant-row"><summary>${content}</summary>
         <div class="variant-review"><div class="variant-pair">
-          <div><small>Ваш ответ</small><p class="answer-value">${safe(attempt.answers[i].join(' ').trim() || '—')}</p></div>
+          <div><small>Ваш ответ</small><p class="answer-value">${safe(attempt.answers[i].join(' ').trim() || '–')}</p></div>
           <div><small>Правильный ответ</small><p class="answer-value">${safe(answerLayout(attempt.picks, n).map(row => row.join(' ')).join('\n'))}</p></div>
         </div>${exerciseMaterial(exercise(attempt.picks, n), n)}</div></details>`;
     }).join('');
@@ -267,10 +267,10 @@ const egeVariant = (() => {
       <h1>${training ? 'Результат варианта' : 'Результат пробника'}</h1>
       <div class="variant-score">
         <div class="variant-ring" style="--score:${test}%"><b>${test}<small>/100</small></b></div>
-        <div><h2>Тестовые баллы — ${test} из 100</h2>
-          <p>Первичные баллы — ${primary} из ${maxPrimaryScore}</p>
-          <p>${test >= passingScore ? 'Порог достигнут' : 'Порог не достигнут'} (минимум — ${passingScore} из 100)</p>
-          <p>Верно — ${counts.right}, частично — ${counts.partial}, с ошибкой — ${counts.wrong}, пропущено — ${counts.skip}</p>
+        <div><h2>Тестовые баллы – ${test} из 100</h2>
+          <p>Первичные баллы – ${primary} из ${maxPrimaryScore}</p>
+          <p>${test >= passingScore ? 'Порог достигнут' : 'Порог не достигнут'} (минимум – ${passingScore} из 100)</p>
+          <p>Верно – ${counts.right}, частично – ${counts.partial}, с ошибкой – ${counts.wrong}, пропущено – ${counts.skip}</p>
         </div>
       </div>
       <div class="variant-review-head"><h2>Проверка ответов</h2>
@@ -286,7 +286,7 @@ const egeVariant = (() => {
     const options = taskNumbers().filter(n => n !== 20 && n !== 21).map(n =>
       `<label class="variant-choice"><span>№ ${n === 19 ? '19–21' : n}</span><select name="task-${n}" aria-label="Задание № ${n === 19 ? '19–21' : n}">
         ${topicExercises(n).map((item, i) => `<option value="${i}" ${picks[n - 1] === i ? 'selected' : ''}>
-          ${i + 1}. ${safe(item.source)}${item.archiveTopic ? ' — ' + safe(item.archiveTopic) : ''}</option>`).join('')}
+          ${i + 1}. ${safe(item.source)}${item.archiveTopic ? ' – ' + safe(item.archiveTopic) : ''}</option>`).join('')}
       </select></label>`
     ).join('');
     return `<section class="variant-wrap variant-intro">
