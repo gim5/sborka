@@ -114,7 +114,7 @@
 
 .preparation-card { --accent: #ff996c; }
 .preparation-card[data-grade="9"] { --accent: #80bdf5; }
-.preparation-card[data-grade="7"] { --accent: #65d6b1; }
+.preparation-card[data-grade="7"] { --accent: #f3a5cc; }
 .preparation-card[data-grade="8"] { --accent: #b69aff; }
 
 .grade-block {
@@ -192,3 +192,50 @@
 .oge .variant-form, .oge .variant-form label { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .oge .variant-form input[name=name] { width: min(100%, 360px); }
 .oge .variant-wrap h2 { overflow-wrap: anywhere; }
+
+.vpr-seven { --orange: #f3a5cc; }
+
+.vpr-seven .exam-heading {
+  border-color: #704b61;
+  background: linear-gradient(110deg, #302431, #533047);
+}
+
+.vpr-seven .exam-heading::before {
+  background-image: linear-gradient(#f3a5cc26 1px, transparent 1px), linear-gradient(90deg, #f3a5cc26 1px, transparent 1px);
+}
+
+.vpr-seven :is(.exam-subject, .exam b, .exam .icon, .exam-pager a),
+.vpr-seven .exercise-selector summary::marker {
+  color: #ffc2df;
+}
+
+.vpr-seven .exam b { background: #482d40; }
+
+.vpr-seven :is(.exam, .exercise-step, .exercise-download):hover { border-color: var(--orange); }
+
+.vpr-seven .exercise-index a[aria-current] {
+  background: var(--orange);
+  color: #261b24;
+}
+
+.vpr-seven .exercise-download {
+  border-color: #704b61;
+  background: #392938;
+  color: #ffc2df;
+}
+
+.vpr-seven .exercise-download:hover { background: #482d40; }
+
+.vpr-paper {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: white;
+}
+
+.vpr-paper svg {
+  display: block;
+  width: 100%;
+  min-width: 32rem;
+  height: auto;
+}
