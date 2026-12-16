@@ -3,7 +3,7 @@
 const preparation = (() => {
   const banks = [
     { title: 'ЕГЭ', grade: '11', path: '/ege', description: 'Задания по номерам и тренировочный вариант' },
-    { title: 'ОГЭ', grade: '9', path: '/oge', file: 'oge', description: 'Задания по номерам' },
+    { title: 'ОГЭ', grade: '9', path: '/oge', file: 'oge', description: 'Задания по номерам, тренировка и пробник' },
     { title: 'ВПР за 7 класс', grade: '7', path: '/vpr/7', file: 'vpr-7', description: 'Задания по темам и тренировочные работы' },
     { title: 'ВПР за 8 класс', grade: '8', path: '/vpr/8', file: 'vpr-8', description: 'Задания по темам и тренировочные работы' }
   ];
@@ -78,7 +78,10 @@ const preparation = (() => {
       const numbers = data.sections.map(section => `<a class="exam" href="#${path}/sections/${section.id}">
         <b>${safe(section.number.padStart(2, '0'))}</b><span class="exam-label"><span class="exam-name">${safe(section.title)}</span>
         <small class="exam-count">${exerciseCountLabel(section.taskIds.length, false)}</small></span>${icon('arrow')}</a>`).join('');
-      return `${crumb([catalogCrumb, [title]])}<h1>Задания ОГЭ</h1><div class="exam-grid preparation-number-grid">${numbers}</div>`;
+      return `${crumb([catalogCrumb, [title]])}<div class="exam-heading">
+        <p class="exam-subject">Информатика</p><h1>Задания ОГЭ</h1>
+        <p class="exam-intro">Выберите номер, чтобы открыть задания и файлы, или решите полный вариант.</p>
+        ${station.launcher()}</div><div class="exam-grid preparation-number-grid">${numbers}</div>`;
     }
     const list = showVariants ? data.variants : data.sections;
     const mode = file === 'oge' ? 'По номерам' : 'По темам';
@@ -111,19 +114,23 @@ const preparation = (() => {
       <summary>Критерии самопроверки</summary><div class="exercise-content">${answer.criteria}</div></details>`;
   }
 
-  function taskCard(bank, task, { inputId, label, inVariant = false }) {
-    const { answer } = task;
+  function taskFiles(task) {
     const attachments = (task.files ?? []).map(({ name, path }) => {
       const attributes = path.startsWith('https://') ? 'target="_blank" rel="noopener"' : `download="${safe(name)}"`;
       return `<a class="exercise-download" href="${safe(path)}" ${attributes}>${icon('download')}<span>${safe(name)}</span></a>`;
     }).join('');
+    return attachments ? `<div class="exercise-files" aria-label="Вложения к заданию">${attachments}</div>` : '';
+  }
+
+  function taskCard(bank, task, { inputId, label, inVariant = false }) {
+    const { answer } = task;
     const answerField = answer.type === 'short' ? `<div class="preparation-answer">
       <label for="${inputId}">Ответ</label><input id="${inputId}" name="${inputId}" autocomplete="off">
       <output for="${inputId}"></output></div>` : '';
     return `<article class="exercise-card">
       <h2>${safe(label)}</h2>${task.source ? `<p class="exercise-meta">${safe(task.source)}</p>` : ''}
       <div class="exercise-content">${task.body}</div>
-      ${attachments ? `<div class="exercise-files" aria-label="Вложения к заданию">${attachments}</div>` : ''}
+      ${taskFiles(task)}
       ${answerField}${bank.file === 'oge' ? '' : answerDetails(answer, inVariant)}</article>`;
   }
 
@@ -269,6 +276,83 @@ const preparation = (() => {
     });
   }
 
+  let station;
+  function ogeStation(data) {
+    const sections = data.sections.filter(section => section.number !== '13.2');
+    const documents = data.sections.find(section => section.number === '13.2');
+    const topics = sections.map(section => section.number === '13.1' ? 'Презентация или текстовый документ' : section.title);
+    const pools = sections.map(section => section.taskIds.map((id, i) => {
+      if (section.number !== '13.1') return { ...data.tasks[id], id };
+      const other = documents.taskIds[i % documents.taskIds.length];
+      return { id: id + '-' + other, title: topics[12], choices: [data.tasks[id], data.tasks[other]] };
+    }));
+    const instructions = '<p class="variant-note">№ 1–12 проверяются автоматически. Для № 13 выберите один из двух вариантов. Работы № 13–16 сохраните на компьютере и передайте учителю отдельно.</p>';
+
+    function material(item) {
+      if (item.choices) return '<p>Выполните одно из двух заданий.</p>' + item.choices.map((task, i) =>
+        `<details class="variant-config"><summary>${i ? '13.2 Текстовый документ' : '13.1 Презентация'}</summary>${material(task)}</details>`).join('');
+      return `${item.source ? `<p class="exercise-meta">${safe(item.source)}</p>` : ''}
+        <div class="exercise-content">${item.body}</div>${taskFiles(item)}`;
+    }
+
+    function manual(n, value) {
+      const options = n === 13 ? ['13.1', '13.2'] : [String(n)];
+      return `<div class="variant-form"><label>Сохраните файл на компьютере и передайте учителю отдельно.
+        <select data-manual><option value="">Работа не отмечена</option>${options.map(number =>
+          `<option value="${number}" ${value === number ? 'selected' : ''}>№ ${number} выполнено</option>`).join('')}</select>
+        </label><small data-save-status role="status"></small></div>`;
+    }
+
+    async function evaluate(picks, answers) {
+      const states = await Promise.all(answers.map(async ([raw], i) => {
+        if (!raw.trim()) return 'Пропущено';
+        if (i >= 12) return '№ ' + raw;
+        const { id, answer } = pools[i][picks[i]];
+        return await matchesOge(normalize(raw, answer.ignoreCase), id, answer.hashes) ? 'Верно' : 'Ошибка';
+      }));
+      return { states, score: states.filter(value => value === 'Верно').length };
+    }
+
+    function result(group, training, attempt) {
+      const rows = topics.map((title, i) => {
+        const summary = `<span class="variant-number">${i + 1}</span><span>${safe(title)}</span><span class="variant-state"></span>`;
+        return group ? `<div class="variant-row variant-mark">${summary}</div>` :
+          `<details class="variant-row"><summary>${summary}</summary><div class="variant-review">
+            ${i < 12 ? `<p>Ваш ответ – ${safe(attempt.answers[i][0] || '–')}</p>` : ''}
+            ${material(pools[i][attempt.picks[i]])}</div></details>`;
+      }).join('');
+      return `<section class="variant-wrap">
+        <p class="exam-subject">${group ? safe(attempt.participant) : 'ОГЭ'}</p>
+        <h1>${training ? 'Результат варианта' : 'Результат пробника'}</h1>
+        <div class="variant-score"><div><h2 data-oge-score role="status">Проверяем ответы…</h2>
+          <p>№ 13–16 проверяет учитель. Передайте ему файлы работ отдельно.</p></div></div>
+        <div class="variant-review-head"><h2>Проверка ответов</h2>
+          ${group ? '<button class="variant-primary" data-report>Скачать результат для преподавателя</button>' :
+            `<button class="variant-secondary" data-new>${training ? 'Новый вариант' : 'Новый пробник'}</button>`}
+        </div>${rows}</section>`;
+    }
+
+    async function showScore(root, attempt) {
+      const heading = root.querySelector('[data-oge-score]');
+      try {
+        const { score, states } = await evaluate(attempt.picks, attempt.answers);
+        heading.textContent = `№ 1–12. Верно – ${score} из 12`;
+        root.querySelectorAll('.variant-state').forEach((el, i) => {
+          el.textContent = states[i];
+          el.classList.add(states[i] === 'Верно' ? 'right' : states[i] === 'Ошибка' ? 'wrong' : 'skip');
+        });
+      } catch {
+        heading.textContent = 'Не удалось проверить ответы. Откройте сайт по HTTPS и обновите страницу.';
+      }
+    }
+
+    function reportRow(report) {
+      const works = report.states.slice(12).filter(state => state.startsWith('№')).join(', ');
+      return `<tr><th scope="row">${safe(report.participant)}</th><td>${report.score} / 12</td><td>${safe(works || '–')}</td></tr>`;
+    }
+    return createExamVariant({ topics, pools, instructions, material, manual, result, evaluate, showScore, reportRow });
+  }
+
   async function mount(root, route) {
     const bank = routeBank(route);
     if (!bank) return;
@@ -276,8 +360,16 @@ const preparation = (() => {
     try {
       const data = await load(bank);
       if (!root.contains(target)) return;
-      target.innerHTML = view(bank, data, route);
-      bind(bank, target, data);
+      if (bank.file === 'oge' && !station) station = ogeStation(data);
+      if (station?.matches(route)) {
+        target.classList.add('oge');
+        target.innerHTML = station.page(route).html;
+        station.mount(target, () => mount(root, location.hash.slice(1)));
+      } else {
+        if (route === '/oge') target.classList.add('oge');
+        target.innerHTML = view(bank, data, route);
+        bind(bank, target, data);
+      }
       const title = target.querySelector('h1').textContent;
       document.title = `${title} – Сборка`;
     } catch (error) {
@@ -294,5 +386,5 @@ const preparation = (() => {
     }
   }
 
-  return { matches: route => route === landing || Boolean(routeBank(route)), page, mount, gradeLink };
+  return { unmount: () => station?.unmount(), matches: route => route === landing || Boolean(routeBank(route)), page, mount, gradeLink };
 })();

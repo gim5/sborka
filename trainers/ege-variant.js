@@ -1,13 +1,19 @@
 'use strict';
 
-const egeVariant = (() => {
-  const base = '/ege/variant';
-  const routePattern = /^\/ege\/variant(?:\/setup(?:\/(?<setupCode>[\w.-]+))?|(?:(?<training>\/training)|\/group\/(?<code>[\w.-]+))?(?:\/(?<part>result|[1-9]|1\d|2[0-7]))?)$/;
+const egeVariant = createExamVariant();
+
+function createExamVariant(oge = null) {
+  const exam = oge ? 'ОГЭ' : 'КЕГЭ';
+  const names = () => oge ? oge.topics : topics;
+  const pool = n => oge ? oge.pools[n - 1] : topicExercises(n);
+  const base = oge ? '/oge/variant' : '/ege/variant';
+  const routePattern = oge ? /^\/oge\/variant(?:\/setup(?:\/(?<setupCode>[\w.-]+))?|(?:(?<training>\/training)|\/group\/(?<code>[\w.-]+))?(?:\/(?<part>result|[1-9]|1[0-6]))?)$/ :
+    /^\/ege\/variant(?:\/setup(?:\/(?<setupCode>[\w.-]+))?|(?:(?<training>\/training)|\/group\/(?<code>[\w.-]+))?(?:\/(?<part>result|[1-9]|1\d|2[0-7]))?)$/;
   const soloMode = { group: null, training: false };
   const trainingMode = { group: null, training: true };
   const legacyKey = 'sborka.ege.variant.v1';
-  const storagePrefix = 'sborka.kege.v2.';
-  const duration = 235;
+  const storagePrefix = oge ? 'sborka.oge.variant.v1.' : 'sborka.kege.v2.';
+  const duration = oge ? 150 : 235;
   const minute = 60_000;
   const testScores = [
     0, 7, 14, 20, 27, 34, 40, 43, 46, 48,
@@ -21,8 +27,8 @@ const egeVariant = (() => {
   const url = ({ group, training }, part) =>
     '#' + base + (group ? '/group/' + group.code : training ? '/training' : '') + (part ? '/' + part : '');
   const setupUrl = code => '#' + base + '/setup' + (code ? '/' + code : '');
-  const taskNumbers = () => topics.map((_, i) => i + 1);
-  const numberOfTasks = () => topics.length;
+  const taskNumbers = () => names().map((_, i) => i + 1);
+  const numberOfTasks = () => names().length;
   const recordId = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => byte.toString(16).padStart(2, '0')).join('');
 
   const volatileStorage = new Map();
@@ -56,7 +62,7 @@ const egeVariant = (() => {
   }
 
   function references() {
-    bankReferences ??= taskNumbers().map(n => topicExercises(n).map(fingerprint));
+    if (!bankReferences) bankReferences = taskNumbers().map(n => pool(n).map(oge ? item => item.id : fingerprint));
     return bankReferences;
   }
 
@@ -64,7 +70,7 @@ const egeVariant = (() => {
     const picks = [];
     for (const n of taskNumbers()) {
       // The three game questions use one set of rules.
-      picks.push(n === 20 || n === 21 ? picks[18] : Math.floor(Math.random() * topicExercises(n).length));
+      picks.push(n === 20 || n === 21 ? picks[18] : Math.floor(Math.random() * pool(n).length));
     }
     return picks;
   }
@@ -75,6 +81,7 @@ const egeVariant = (() => {
   }
 
   function readGroup(code) {
+    if (!/^[\w.-]+$/.test(code)) return null;
     const [version, time, id, ...refs] = code.split('.');
     const minutes = Number(time);
     if (version !== '1' || !/^[1-9]\d{0,2}$/.test(time) || !/^[0-9a-f]{12}$/.test(id) || refs.length !== numberOfTasks()) return null;
@@ -84,9 +91,10 @@ const egeVariant = (() => {
 
   const attemptKey = ({ group, training }) => storagePrefix + 'attempt.' + (group?.code ?? (training ? 'training' : 'solo'));
   const reportsKey = group => storagePrefix + 'reports.' + group.code;
-  const exercise = (picks, n) => topicExercises(n)[picks[n - 1]];
+  const exercise = (picks, n) => pool(n)[picks[n - 1]];
 
   function answerLayout(picks, n) {
+    if (oge) return [[null]];
     const item = exercise(picks, n);
     const key = isGame(n) ? item.answers[n] : item.answer;
     return key.trim().split(/\r?\n/u).map(row => row.trim().split(/\s+/u));
@@ -103,12 +111,13 @@ const egeVariant = (() => {
   function validAnswers(answers, picks) {
     return Array.isArray(answers) && answers.length === numberOfTasks() &&
       answers.every((cells, i) => Array.isArray(cells) && cells.length === answerLayout(picks, i + 1).flat().length &&
-        cells.every(cell => typeof cell === 'string'));
+        cells.every(cell => typeof cell === 'string' && (!oge || i < 12 || cell === '' ||
+          (i === 12 ? ['13.1', '13.2'].includes(cell) : cell === String(i + 1)))));
   }
 
   function validPicks(picks) {
     return Array.isArray(picks) && picks.length === numberOfTasks() &&
-      picks.every((pick, i) => Number.isInteger(pick) && topicExercises(i + 1)[pick]) &&
+      picks.every((pick, i) => Number.isInteger(pick) && pool(i + 1)[pick]) &&
       picks[18] === picks[19] && picks[18] === picks[20];
   }
 
@@ -141,7 +150,7 @@ const egeVariant = (() => {
       if (validPicks(picks) && validAnswers(saved.answers, picks) && taskNumbers().includes(saved.current) &&
           (!group || picks.every((pick, i) => pick === group.picks[i]))) return { ...saved, picks };
     }
-    if (!training || saved) return null;
+    if (oge || !training || saved) return null;
     const previous = legacyAttempt();
     if (previous) saveAttempt(mode, previous);
     return previous;
@@ -156,8 +165,9 @@ const egeVariant = (() => {
     };
     return `<div class="variant-launchers">
       ${card(trainingMode, 'Генератор вариантов', 'grid', 'Тренировка без таймера', 'Продолжить тренировку')}
-      ${card(soloMode, 'Пробник КЕГЭ', 'file', 'Экзамен с таймером', 'Продолжить пробник')}
-    </div><a class="variant-group-link" href="${setupUrl()}">Провести пробник для группы</a>`;
+      ${card(soloMode, 'Пробник ' + exam, 'file', 'Экзамен с таймером', 'Продолжить пробник')}
+    </div><a class="variant-group-link" href="${setupUrl()}">Провести пробник для группы</a>
+      ${oge ? '<a class="variant-group-link" href="#/oge/variant/saved">Мои пробники</a>' : ''}`;
   }
 
   function answeredCount(attempt) {
@@ -190,9 +200,10 @@ const egeVariant = (() => {
 
   function startPage(group) {
     return `<section class="variant-wrap variant-intro">
-      <p class="exam-subject">Информатика</p><h1>${group ? 'Групповой пробник КЕГЭ' : 'Станция КЕГЭ'}</h1>
+      <p class="exam-subject">Информатика</p><h1>${group ? 'Групповой пробник ' + exam : oge ? 'Пробник ОГЭ' : 'Станция КЕГЭ'}</h1>
       <div class="variant-facts"><span><strong>${numberOfTasks()}</strong> заданий</span><span><strong>${group?.minutes ?? duration}</strong> минут</span></div>
       <p class="variant-note">Вы сможете переходить между заданиями, скачивать файлы и менять ответы до сдачи. Таймер начнётся после запуска и продолжит идти при закрытии страницы.</p>
+      ${oge ? oge.instructions : ''}
       <form class="variant-form" data-start>
         ${group ? '<label>Имя или код участника <input name="participant" autocomplete="off" maxlength="80" required></label>' : ''}
         <button class="variant-primary" type="submit">Начать пробник ${icon('arrow')}</button>
@@ -201,6 +212,7 @@ const egeVariant = (() => {
   }
 
   function answerFields(mode, picks, n, cells) {
+    if (oge && n >= 13) return oge.manual(n, cells[0]);
     let index = 0;
     const layout = answerLayout(picks, n);
     const field = (label, i) => `<input type="text" data-cell="${i}" value="${safe(cells[i])}"
@@ -222,12 +234,12 @@ const egeVariant = (() => {
     const { training } = mode;
     const n = attempt.current;
     const item = exercise(attempt.picks, n);
-    const choices = topics.map((topic, i) => `<a href="${url(mode, i + 1)}" data-number="${i + 1}"
+    const choices = names().map((topic, i) => `<a href="${url(mode, i + 1)}" data-number="${i + 1}"
       aria-label="Задание ${i + 1}. ${safe(topic)}"
       class="${attempt.answers[i].some(value => value.trim()) ? 'filled' : ''}" ${n === i + 1 ? 'aria-current="page"' : ''}>${i + 1}</a>`).join('');
     return `<section class="variant-station">
       <div class="variant-toolbar">
-        <div><h1>${training ? 'Тренировочный вариант' : 'Пробник КЕГЭ'}</h1><p data-progress aria-live="polite">Заполнено ${answeredCount(attempt)} из ${numberOfTasks()}</p></div>
+        <div><h1>${training ? 'Тренировочный вариант' : 'Пробник ' + exam}</h1><p data-progress aria-live="polite">Заполнено ${answeredCount(attempt)} из ${numberOfTasks()}</p></div>
         ${training ? '' : `<div class="variant-clock"><span>Осталось времени</span><time data-time role="timer">${timeText(attempt.deadline - Date.now())}</time></div>`}
         <button type="button" class="variant-secondary" data-finish>${training ? 'Завершить вариант' : 'Сдать работу'}</button>
       </div>
@@ -235,8 +247,8 @@ const egeVariant = (() => {
         <nav class="variant-navigator" aria-label="Задания пробника"><h2>Задания</h2><div class="exercise-index">${choices}</div></nav>
         <div class="variant-task">
           <article class="exercise-card">
-            <p class="exam-subject">Задание № ${n}</p><h2>${safe(topics[n - 1])}</h2>
-            <p class="exercise-meta">${safe(item.source)}</p>${exerciseMaterial(item, n)}
+            <p class="exam-subject">Задание № ${n}</p><h2>${safe(names()[n - 1])}</h2>
+            ${oge ? oge.material(item) : `<p class="exercise-meta">${safe(item.source)}</p>${exerciseMaterial(item, n)}`}
             ${answerFields(mode, attempt.picks, n, attempt.answers[n - 1])}
           </article>
           <div class="variant-actions">
@@ -249,12 +261,13 @@ const egeVariant = (() => {
   }
 
   function result({ group, training }, attempt) {
+    if (oge) return oge.result(group, training, attempt);
     const { marks, primary, test } = grade(attempt.picks, attempt.answers);
     const counts = { right: 0, partial: 0, wrong: 0, skip: 0 };
     const rows = marks.map(({ state, points }, i) => {
       const n = i + 1;
       counts[state]++;
-      const content = `<span class="variant-number">${n}</span><span>${safe(topics[i])}</span>
+      const content = `<span class="variant-number">${n}</span><span>${safe(names()[i])}</span>
         <span class="variant-state ${state}">${labels[state]} – ${points}/${n < 26 ? 1 : 2}</span>`;
       return group ? `<li class="variant-row variant-mark">${content}</li>` : `<details class="variant-row"><summary>${content}</summary>
         <div class="variant-review"><div class="variant-pair">
@@ -281,21 +294,59 @@ const egeVariant = (() => {
     </section>`;
   }
 
+  const libraryKey = storagePrefix + 'groups';
+  function savedGroups() {
+    const items = readLocal(libraryKey);
+    return Array.isArray(items) ? items.filter(item => typeof item?.name === 'string' &&
+      typeof item.code === 'string' && readGroup(item.code)) : [];
+  }
+
+  function remember(code, name) {
+    const entry = { code, name: name.trim() || 'Пробник ' + new Date().toLocaleDateString('ru') };
+    writeLocal(libraryKey, [entry, ...savedGroups().filter(item => item.code !== code)]);
+    location.hash = setupUrl(code);
+  }
+
+  function library() {
+    return `<section class="variant-library">
+      <p class="variant-note">Список хранится в этом браузере. Для переноса на другой компьютер скачайте вариант без результатов учеников.</p>
+      ${savedGroups().map(({ name, code }) => `<a href="${setupUrl(code)}">${safe(name)} <small>${readGroup(code).minutes} мин</small>${icon('arrow')}</a>`).join('')}
+      <label class="variant-secondary">Загрузить вариант<input type="file" accept=".json,application/json" data-restore></label>
+      <p role="status" data-restore-status></p></section>`;
+  }
+
+  function bindLibrary(root) {
+    root.querySelector('[data-restore]')?.addEventListener('change', async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        if (file.size > 16384) throw new Error();
+        const { code, name, subject } = JSON.parse(await file.text());
+        if (subject !== exam || typeof name !== 'string' || name.length > 80 ||
+            typeof code !== 'string' || !readGroup(code)) throw new Error();
+        if (root.contains(event.target)) remember(code, name);
+      } catch {
+        root.querySelector('[data-restore-status]').textContent = 'Проверьте файл варианта ' + exam + '.';
+      }
+    });
+  }
+
   function setup() {
     const picks = randomPicks();
     const options = taskNumbers().filter(n => n !== 20 && n !== 21).map(n =>
       `<label class="variant-choice"><span>№ ${n === 19 ? '19–21' : n}</span><select name="task-${n}" aria-label="Задание № ${n === 19 ? '19–21' : n}">
-        ${topicExercises(n).map((item, i) => `<option value="${i}" ${picks[n - 1] === i ? 'selected' : ''}>
-          ${i + 1}. ${safe(item.source)}${item.archiveTopic ? ' – ' + safe(item.archiveTopic) : ''}</option>`).join('')}
+        ${pool(n).map((item, i) => `<option value="${i}" ${picks[n - 1] === i ? 'selected' : ''}>
+          ${i + 1}. ${safe(item.source || item.title)}${item.archiveTopic ? ' – ' + safe(item.archiveTopic) : ''}</option>`).join('')}
       </select></label>`
     ).join('');
     return `<section class="variant-wrap variant-intro">
       <p class="exam-subject">Для преподавателя</p><h1>Пробник для группы</h1>
       <p class="variant-note">Все участники по одной ссылке получат одинаковый вариант из банка «Сборки».</p>
       <form class="variant-form" data-setup>
+        ${oge ? '<label>Название пробника<input name="name" maxlength="80" placeholder="Например, 9А – декабрь"></label>' : ''}
         <label>Длительность, минут <input type="number" name="minutes" min="1" max="999" value="${duration}" required></label>
         <details class="variant-config"><summary>Выбрать задания варианта</summary><div>${options}</div></details>
-        <button class="variant-primary" type="submit">Создать ссылку ${icon('arrow')}</button>
+        <button class="variant-primary" type="submit">${oge ? 'Сохранить и создать ссылку' : 'Создать ссылку'} ${icon('arrow')}</button>
       </form></section>`;
   }
 
@@ -305,19 +356,25 @@ const egeVariant = (() => {
 
   function groupPanel(group) {
     const rows = collected(group).map(report => {
+      if (oge) return oge.reportRow(report);
       const { primary, test } = grade(group.picks, report.answers);
       return `<tr><th scope="row">${safe(report.participant)}</th><td>${primary} / ${maxPrimaryScore}</td><td>${test} / 100</td></tr>`;
     }).join('');
+    const entry = oge && savedGroups().find(item => item.code === group.code);
     const link = new URL(url({ group }), location.href).href;
     return `<section class="variant-wrap variant-intro">
       <p class="exam-subject">Для преподавателя</p><h1>Пробник для группы</h1>
       <div class="variant-facts"><span><strong>${numberOfTasks()}</strong> заданий</span><span><strong>${group.minutes}</strong> минут</span></div>
+      ${oge ? `<h2>${safe(entry?.name || 'Вариант ОГЭ')}</h2>
+        ${volatileStorage.has(libraryKey) ? '<p>Хранилище недоступно. Скачайте вариант до закрытия страницы.</p>' : ''}
+        <div class="variant-actions"><button class="variant-secondary" data-backup>Скачать вариант</button>
+        <a class="variant-secondary" href="#/oge/variant/saved">Мои пробники</a></div>` : ''}
       <div class="variant-share">
         <label for="variant-link">Ссылка для учеников</label>
         <input id="variant-link" value="${safe(link)}" readonly>
         <button class="variant-primary" type="button" data-copy>Скопировать ссылку</button>
         <p data-copy-status class="variant-note" role="status"></p>
-        <p class="variant-note">Сохраните адрес этой страницы, чтобы позже открыть результаты группы.</p>
+        <p class="variant-note">${oge && entry ? 'Вариант доступен в разделе «Мои пробники».' : 'Сохраните адрес этой страницы, чтобы позже открыть результаты группы.'}</p>
       </div>
       <div class="variant-review-head"><h2>Результаты группы</h2>
         ${rows ? '<button class="variant-secondary" type="button" data-csv>Скачать таблицу CSV</button>' : ''}
@@ -326,7 +383,7 @@ const egeVariant = (() => {
       <form class="variant-form" data-import><label>Файлы результатов (.json) <input name="reports" type="file" accept=".json,application/json" multiple required></label>
         <button class="variant-secondary" type="submit">Импортировать</button></form>
       <p class="variant-note" data-import-status role="status"></p>
-      ${rows ? `<div class="variant-table"><table><thead><tr><th scope="col">Участник</th><th scope="col">Первичные</th><th scope="col">Тестовые</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+      ${rows ? `<div class="variant-table"><table><thead><tr><th scope="col">Участник</th><th scope="col">${oge ? 'Верно (№ 1–12)' : 'Первичные'}</th><th scope="col">${oge ? 'Отмечены работы' : 'Тестовые'}</th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
       <div class="variant-actions"><a class="variant-secondary" href="${setupUrl()}">Создать другой пробник</a></div>
     </section>`;
   }
@@ -355,12 +412,13 @@ const egeVariant = (() => {
       const escaped = /^[\s]*[=+@-]|^[\t\r\n]/u.test(text) ? "'" + text : text;
       return `"${escaped.replaceAll('"', '""')}"`;
     };
-    const header = ['Участник', 'Первичные баллы', 'Тестовые баллы', ...taskNumbers().map(n => `№ ${n}`)];
+    const header = ['Участник', ...(oge ? ['Верно (№ 1–12)'] : ['Первичные баллы', 'Тестовые баллы']), ...taskNumbers().map(n => `№ ${n}`)];
     const rows = collected(group).map(report => {
+      if (oge) return [report.participant, report.score, ...report.states];
       const { marks, primary, test } = grade(group.picks, report.answers);
       return [report.participant, primary, test, ...marks.map(mark => mark.points)];
     });
-    download('kege-group.csv', 'text/csv;charset=utf-8', '\ufeff' + [header, ...rows].map(row => row.map(cell).join(';')).join('\r\n'));
+    download(oge ? 'oge-group.csv' : 'kege-group.csv', 'text/csv;charset=utf-8', '\ufeff' + [header, ...rows].map(row => row.map(cell).join(';')).join('\r\n'));
   }
 
   function expired(attempt) {
@@ -382,10 +440,16 @@ const egeVariant = (() => {
   }
 
   function page(route) {
+    if (oge && route === base + '/saved') {
+      const title = 'Мои пробники';
+      return { title, html: crumb([['ОГЭ', '#/oge'], [title]]) +
+        `<section class="variant-wrap"><h1>${title}</h1>${library()}
+        <a class="variant-primary" href="${setupUrl()}">Создать пробник</a></section>` };
+    }
     const mode = routeData(route);
     const { organizer, group, training, invalid, part } = mode;
-    const title = organizer ? 'Пробник для группы' : training ? 'Тренировочный вариант' : 'Станция КЕГЭ';
-    const breadcrumbs = crumb([['ЕГЭ', '#/ege'], [title]]);
+    const title = organizer ? 'Пробник для группы' : training ? 'Тренировочный вариант' : oge ? 'Пробник ОГЭ' : 'Станция КЕГЭ';
+    const breadcrumbs = crumb([oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]);
     if (invalid) {
       return { title, html: breadcrumbs + '<h1>Вариант недоступен</h1><p>Проверьте ссылку или попросите преподавателя прислать новую.</p>' };
     }
@@ -408,6 +472,11 @@ const egeVariant = (() => {
   }
 
   function bindGroupPanel(root, group, rerender) {
+    root.querySelector('[data-backup]')?.addEventListener('click', () => {
+      const entry = savedGroups().find(item => item.code === group.code);
+      download('oge-' + group.code.split('.')[2] + '.json', 'application/json',
+        JSON.stringify({ subject: exam, code: group.code, name: entry?.name || 'Пробник ОГЭ' }));
+    });
     const link = root.querySelector('#variant-link');
     root.querySelector('[data-copy]').addEventListener('click', async () => {
       const status = root.querySelector('[data-copy-status]');
@@ -427,14 +496,17 @@ const egeVariant = (() => {
         try {
           if (file.size > 256_000) continue;
           const report = JSON.parse(await file.text());
-          if (validReport(report, group)) incoming.push(report);
+          if (validReport(report, group)) {
+            if (oge) Object.assign(report, await oge.evaluate(group.picks, report.answers));
+            incoming.push(report);
+          }
         } catch { /* An unreadable file is counted as rejected. */ }
       }
       const reports = new Map(collected(group).map(report => [report.id, report]));
       incoming.forEach(report => reports.set(report.id, report));
       const saved = writeLocal(reportsKey(group), Array.from(reports.values()));
       if (location.hash !== setupUrl(group.code)) return;
-      rerender();
+      await rerender();
       root.querySelector('[data-import-status]').textContent =
         `Принято файлов: ${incoming.length} из ${files.length}. Участников в таблице: ${reports.size}.` +
         (saved ? '' : ' Хранилище браузера недоступно. Скачайте таблицу перед закрытием страницы.');
@@ -462,7 +534,7 @@ const egeVariant = (() => {
       root.querySelectorAll('[data-number]').forEach((link, i) => {
         const filled = attempt.answers[i].some(value => value.trim());
         link.classList.toggle('filled', filled);
-        link.setAttribute('aria-label', `Задание ${i + 1}. ${topics[i]}${filled ? '. Есть ответ' : ''}`);
+        link.setAttribute('aria-label', `Задание ${i + 1}. ${names()[i]}${filled ? '. Есть ответ' : ''}`);
       });
     }
 
@@ -476,6 +548,9 @@ const egeVariant = (() => {
       syncProgress(attempt);
     }
 
+    root.querySelector('[data-manual]')?.addEventListener('change', event => {
+      saveFields([[0, event.target.value]]);
+    });
     inputs.forEach((input, i) => {
       input.addEventListener('input', () => saveFields([[i, input.value]]));
       input.addEventListener('paste', event => {
@@ -522,6 +597,7 @@ const egeVariant = (() => {
   }
 
   function mount(root, rerender) {
+    if (oge && location.hash === '#' + base + '/saved') return bindLibrary(root);
     const mode = routeData(location.hash.slice(1));
     const { organizer, group, training, invalid } = mode;
     if (invalid) return;
@@ -533,12 +609,15 @@ const egeVariant = (() => {
           event.preventDefault();
           const fields = new FormData(event.currentTarget);
           const picks = taskNumbers().map(n => Number(fields.get('task-' + (isGame(n) ? 19 : n))));
-          location.hash = setupUrl(groupCode(Number(fields.get('minutes')), picks));
+          const code = groupCode(Number(fields.get('minutes')), picks);
+          if (oge) remember(code, fields.get('name'));
+          else location.hash = setupUrl(code);
         });
       }
       return;
     }
 
+    if (oge && root.querySelector('[data-oge-score]')) oge.showScore(root, loadAttempt(mode));
     const start = root.querySelector('[data-start]');
     if (start) {
       start.addEventListener('submit', event => {
@@ -554,7 +633,7 @@ const egeVariant = (() => {
     } else if (group) {
       root.querySelector('[data-report]').addEventListener('click', () => {
         const attempt = loadAttempt(mode);
-        if (attempt?.endedAt) download(`kege-${attempt.id}.json`, 'application/json', JSON.stringify(resultFile(group, attempt)));
+        if (attempt?.endedAt) download(`${oge ? 'oge' : 'kege'}-${attempt.id}.json`, 'application/json', JSON.stringify(resultFile(group, attempt)));
       });
     } else {
       root.querySelector('[data-new]').addEventListener('click', () => {
@@ -574,5 +653,5 @@ const egeVariant = (() => {
     activeTimer = undefined;
   }
 
-  return { matches: route => routePattern.test(route), launcher, page, mount, unmount };
-})();
+  return { matches: route => routePattern.test(route) || Boolean(oge && route === base + '/saved'), launcher, page, mount, unmount };
+}
