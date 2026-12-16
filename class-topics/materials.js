@@ -1,5 +1,70 @@
 const classMaterials = {
-  7: [],
+  7: [
+    {
+      id: 'information-processes',
+      title: 'Информация и информационные процессы',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'information-representation',
+      title: 'Представление информации',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'computer',
+      title: 'Компьютер – универсальное устройство обработки данных',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'programs-and-data',
+      title: 'Программы и данные',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'computer-networks',
+      title: 'Компьютерные сети',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'text-documents',
+      title: 'Текстовые документы',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'computer-graphics',
+      title: 'Компьютерная графика',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'multimedia-presentations',
+      title: 'Мультимедийные презентации',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    }
+  ],
   8: [],
   9: [
     {
