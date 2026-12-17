@@ -49,7 +49,7 @@ const preparation = (() => {
     }
     return {
       title: bank.title,
-      html: `<div data-preparation-bank${bank.file === 'vpr-7' ? ' class="vpr-seven"' : ''} aria-busy="true">${crumb([catalogCrumb, [bank.title]])}
+      html: `<div data-preparation-bank class="${bank.file === 'oge' ? 'oge' : bank.grade === '7' ? 'vpr-seven' : 'vpr-eight'}" aria-busy="true">${crumb([catalogCrumb, [bank.title]])}
         <h1>${bank.title}</h1><p class="empty" role="status">Загружаем банк заданий…</p></div>`
     };
   }
@@ -371,11 +371,9 @@ const preparation = (() => {
       if (!root.contains(target)) return;
       if (bank.file === 'oge' && !station) station = ogeStation(data);
       if (station?.matches(route)) {
-        target.classList.add('oge');
         target.innerHTML = station.page(route).html;
         station.mount(target, () => mount(root, location.hash.slice(1)));
       } else {
-        if (route === '/oge') target.classList.add('oge');
         target.innerHTML = view(bank, data, route);
         bind(bank, target, data);
       }

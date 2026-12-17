@@ -11,6 +11,7 @@
   max-width: 650px;
   margin-top: 21px;
 }
+.exam-heading .variant-group-link { display: block; width: fit-content; }
 .variant-group-link {
   display: inline-block;
   margin-top: 12px;
