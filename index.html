@@ -163,7 +163,18 @@ main:has(.logic-frame){padding-block:16px}
 }
 .exam-task { max-width: 910px; }
 .exam-task-heading { margin-bottom: 28px; }
-.exam-task-heading h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 4rem); }
+.exam-training-head { display:flex; flex-wrap:wrap; align-items:center; gap:18px; }
+.exam-training-head > div { flex:1 1 420px; min-width:0; }
+.exam-training-head .variant-launch-icon { display:grid; }
+.exam-training-head .variant-launch > .icon { display:block; flex:none; }
+.exam-training-head .variant-launch { text-decoration:none; line-height:1.25; }
+.exam-training-head .variant-launch strong { font-size:1rem; }
+.exam-training-head .variant-launch small { margin:0 0 3px; font-weight:600; }
+.exam-training-head .variant-launch:focus-visible { outline:3px solid #ffbc96; outline-offset:4px; }
+@media(max-width:600px) {
+  .exam-training-head .variant-launch { width:100%; }
+}
+.exam-task-heading h1 { margin: 0; overflow-wrap: anywhere; hyphens: auto; font-size: clamp(2.2rem, 5vw, 4rem); }
 .exercise-card {
   padding: clamp(18px, 4vw, 34px);
   border: 1px solid var(--line);
@@ -592,7 +603,21 @@ function exerciseCard(exercise, number, index) {
   </article>`;
 }
 
+function examTrainerLink(number) {
+  const trainer = {
+    7: ['sound', 'Звук и каналы связи', 'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'],
+    18: ['robot', 'Робот и монеты', 'M12 3v4M10 3h4M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 12v1m8-1v1m-6 3h4']
+  }[number];
+  if (!trainer) return '';
+  const [route, label, path] = trainer;
+  return `<a class="variant-launch" href="#/ege/${route}">
+    <span class="variant-launch-icon"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${path}"/></svg></span>
+    <span><small>Тренажёр</small><strong>${label}</strong></span>${icon('arrow')}
+  </a>`;
+}
+
 function task(number, index = 1) {
+  const trainer = examTrainerLink(number);
   const exercises = topicExercises(number);
   const current = exercises[index - 1];
   const section = `ege-${number}`;
@@ -604,9 +629,10 @@ function task(number, index = 1) {
   const content = current ? exerciseCard(current, number, index) : `<div class="empty"><p>${missing}</p>${retry}</div>`;
   return `${crumb([['ЕГЭ', '#/ege'], ['Задание № ' + number]])}
     <div class="exam-task">
-      <div class="exam-task-heading"><p class="exam-subject">Задание № ${number}</p><h1>${safe(topics[number - 1])}</h1></div>
-      ${number === 7 ? '<a class="variant-group-link" href="#/ege/sound">Звук и каналы связи – открыть тренажёр →</a>' : ''}
-      ${number === 18 ? '<a class="variant-group-link" href="#/ege/robot">Робот и монеты – открыть тренажёр →</a>' : ''}
+      <div class="exam-task-heading${trainer ? ' exam-training-head' : ''}">
+        <div><p class="exam-subject">Задание № ${number}</p><h1>${safe(topics[number - 1])}</h1></div>
+        ${trainer}
+      </div>
       ${current ? exerciseControls(number, exercises, index) : ''}
       ${content}${extraMaterials}
       <nav class="exam-pager" aria-label="Соседние номера ЕГЭ">${previous}${next}</nav>
