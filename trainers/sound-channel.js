@@ -8,11 +8,24 @@ const soundChannel = (() => {
   ];
   const fmt = x => x.toLocaleString('ru-RU',{maximumFractionDigits:2});
   const fraction = (a,b) => `<span class="sc-frac"><span>${a}</span><span>${b}</span></span>`;
+  // Исходное условие https://urokru.site/ege-sound-channel.html
+  function condition([a,d,f,v]) {
+    const number = x => `<strong style="color:var(--sc-orange)">${x}</strong>`;
+    const seconds = a%100>=11 && a%100<=14 ? 'секунд' :
+      a%10===1 ? 'секунду' : [2,3,4].includes(a%10) ? 'секунды' : 'секунд';
+    const factor = x => number(x) + (Number.isInteger(x) && x>=5 ? ' раз' : ' раза');
+    const depth = d===1 ? 'с тем же разрешением' : 'с разрешением в '+factor(d)+' выше';
+    const frequency = f===1 ? 'той же частотой дискретизации' : 'частотой дискретизации в '+factor(f)+' меньше';
+    const comparison = f===1 ? '' : ', чем в первый раз';
+    const speed = v===1 ? 'такая же, как у канала связи с городом А' :
+      'в '+factor(v)+' выше, чем канала связи с городом А';
+    return `Музыкальный фрагмент был оцифрован и записан в виде файла без использования сжатия данных. Получившийся файл был передан в город А по каналу связи за ${number(a)} ${seconds}. Затем тот же музыкальный фрагмент был оцифрован повторно ${depth} и ${frequency}${comparison}. Сжатие данных не производилось. Полученный файл был передан в город Б; пропускная способность канала связи с городом Б ${speed}. Сколько секунд длилась передача файла в город Б?`;
+  }
   function page() {
     return crumb([['ЕГЭ','#/ege'],['Задание № 7','#/ege/7'],['Тренажёр']])+
       `<section class="sc" data-lesson>
       <h1>Звук и каналы связи</h1>
-      <p>Один музыкальный фрагмент записали дважды без сжатия. Длительность и число звуковых каналов одинаковы. Сколько секунд займёт передача второй записи в город Б?</p>
+      <p class="sc-condition" aria-live="polite" aria-atomic="true">${condition(initial)}</p>
       <div class="sc-grid"><div class="sc-settings">
       <h2>Две записи</h2>
       ${params.map(([title,unit,min,max,step],i)=>`<div class="sc-param">
@@ -31,6 +44,7 @@ const soundChannel = (() => {
     const inputs = [...root.querySelectorAll('input[type=number]')];
     const sliders = [...root.querySelectorAll('input[type=range]')];
     const steps = root.querySelector('.sc-steps');
+    const statement = root.querySelector('.sc-condition');
     const chart = root.querySelector('.sc-chart');
     let values, times, stage;
     function draw() {
@@ -62,11 +76,13 @@ const soundChannel = (() => {
     function update() {
       stage=0;
       if (inputs.some(el=>!el.validity.valid || el.value==='')) {
+        statement.textContent='';
         chart.innerHTML='';
         steps.textContent='Укажите время от 1 до 180 целых секунд. Для глубины и частоты выберите коэффициенты от 1 до 4, для скорости – от 1 до 8. Шаг коэффициентов – 0,5.';
         return;
       }
       values=inputs.map(el=>el.valueAsNumber);
+      statement.innerHTML=condition(values);
       const [a,d,f,v]=values;
       times=[a*d/f,a*d/f/v];
       draw();
