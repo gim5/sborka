@@ -1,0 +1,65 @@
+.rb {
+  font-size: calc(clamp(16px,1.42vw,21px) * var(--lesson-scale,1));
+  line-height: 1.45;
+  --gold: #ffc083;
+  --ice: #89e0da;
+  --wall: #ff8291;
+  --line: #444958;
+  p {margin: .65em 0}
+  h2 {font-size: 1.35em; margin:0 0 .45em}
+  h3 {font-size: 1em}
+  button,select,input,textarea {
+    color:inherit; font:inherit; background:#242730; border:1px solid #525866;
+    border-radius:.65em; padding:.45em .75em; min-width:0;
+  }
+  input,textarea {width:100%; background:#15171e}
+  button,select {cursor:pointer}
+  button:hover,select:hover {border-color:var(--gold)}
+  button.rb-primary {background:var(--gold); color:#2d1d12; font-weight:700}
+  .rb-tools,.rb-key {display:flex; gap:.55em; flex-wrap:wrap; align-items:center}
+  .rb-layout {display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:2em; margin-top:1em}
+  .rb-scroll {overflow:auto; padding:0 .4em .5em}
+  .rb-grid {
+    position:relative; display:grid; grid-template-columns:1.55em repeat(var(--n),1fr);
+    grid-template-rows:1.6em; align-items:center; text-align:center;
+    max-width:calc(1.6em + var(--n) * 5.7em); margin:auto;
+  }
+  .rb-grid>b {font-size:.82em; color:#b8bdcc}
+  .rb-cell {
+    position:relative; display:grid; place-content:center; aspect-ratio:1.2;
+    border:1px solid var(--line); background:#202430; min-height:3.3em;
+    b {font-size:1.13em; color:var(--gold)}
+    strong {font-size:.86em; color:var(--ice); line-height:1.15; overflow-wrap:anywhere}
+    i,em {position:absolute; font-style:normal; font-weight:bold}
+    i {top:0; right:5%; color:#ffda8b}
+    em {left:4%; top:1%; color:#a0f3db}
+    input {padding:.25em 0; width:80%; margin:auto; text-align:center}
+  }
+  .rb-cell.prior {background:#16413f}
+  .rb-cell.active {box-shadow:inset 0 0 0 3px var(--gold); background:#463328}
+  .rb-cell.path {background:#145346;box-shadow:inset 0 0 0 2px var(--ice)}
+  .rb-cell.right {border-right:4px solid var(--wall)}
+  .rb-cell.down {border-bottom:4px solid var(--wall)}
+  .rb-wall {padding:0; position:absolute; z-index:1; border:none; background:transparent; border-radius:0}
+  .rb-wall:hover,.rb-wall:focus-visible {background:#ff829166}
+  .w1 {right:-10px; top:12%; height:76%; width:20px; border-left:1px dashed #bbb}
+  .w2 {bottom:-10px; left:12%; width:76%; height:20px; border-top:1px dashed #bbb}
+  .rb-key {justify-content:center; font-size:.84em; color:#ced1db}
+  .rb-key span:first-child {color:var(--wall)}
+  .rb-key span:nth-child(2),.rb-sum {color:var(--gold)}
+  .rb-side {align-self:start; background:#1b1e27; padding:1.15em; border-radius:1em; border:1px solid var(--line)}
+  .rb-pair {display:grid; grid-template-columns:1fr 1fr; gap:.7em}
+  .rb-pair label {min-width:0; color:var(--ice)}
+  .rb-pair input {margin-top:.25em}
+  .rb-hint {font-size:.88em;color:#c5ccda}
+  code {color:var(--ice); overflow-wrap:anywhere; font-size:.94em}
+  [role=status] {white-space:pre-line; color:var(--gold)}
+  table {width:100%; margin-bottom:.8em; text-align:center; font-variant-numeric:tabular-nums}
+  th,td {border-bottom:1px solid var(--line)}
+  form {margin-bottom:1em}
+}
+@media(max-width:800px){
+  .rb .rb-layout {grid-template-columns:minmax(0,1fr); gap:.8em}
+  .rb .rb-side {padding:.8em}
+  .rb .rb-tools {font-size:.92em}
+}
