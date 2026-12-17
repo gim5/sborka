@@ -138,7 +138,7 @@ function question(q, i, d) {
     '<strong class="' +
     (right ? 'yes' : 'no') +
     '">' +
-    (checked ? (right ? 'Верно' : answer == null ? (q[1] ? 'Выбери ответ' : 'Введи ответ') : 'Неверно') : '') +
+    (checked ? (right ? 'Верно' : answer == null ? (q[1] ? 'Выбери ответ' : 'Введи ответ') : esc(q[3] || 'Неверно')) : '') +
     '</strong></fieldset>'
   );
 }
@@ -157,7 +157,7 @@ function task(c) {
     '</pre></div></div>'
   );
 }
-export function mount(root) {
+export function mount(root, standalone) {
   root.dataset.ready = 'true';
   let data = {},
     index = -1,
@@ -217,6 +217,15 @@ export function mount(root) {
           '</button>',
       )
       .join('');
+    if (standalone) {
+      const lights = get('.winter-lights');
+      lights.replaceChildren(...cards.map(c => {
+        const bulb = document.createElement('i');
+        bulb.classList.toggle('lit', Boolean(done(c)));
+        return bulb;
+      }));
+      if (count() === cards.length) lights.append(cards === reserve ? 'Все огни зажглись!' : 'Почта отправлена. С Новым годом!');
+    }
     const current = get('[aria-current]');
     const strip = get('.steps');
     strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + 20;
@@ -251,13 +260,13 @@ export function mount(root) {
     save();
     panel.innerHTML =
       '<div class="row bar">' +
-      btn('back', '← К курсу') +
-      (cards === reserve ? '<b>Доп</b>' : '<b>' + active.number + '　' + active.title + '</b>') +
+      btn('back', standalone ? '← К урокам' : '← К курсу') +
+      (cards === reserve ? '<b>Доп</b>' : '<b>' + (standalone ? '❄ ' : active.number + '　') + active.title + '</b>') +
       extraControls() +
       notes +
       '<button data-do="full" aria-label="Полный экран" title="Полный экран">' +
       icon('full') +
-      '</button></div><div class="steps"></div><div class="row meta"><span>Карточка ' +
+      '</button></div>' + (standalone ? '<div class="winter-lights" aria-live="polite"></div>' : '') + '<div class="steps"></div><div class="row meta"><span>Карточка ' +
       (i + 1) +
       ' из ' +
       cards.length +
@@ -274,7 +283,7 @@ export function mount(root) {
       (card.cases || card.code ? editor(card, d) : '') +
       '</article><div class="row foot">' +
       (i ? btn('prev', '← Назад') : '') +
-      btn('next', i === cards.length - 1 ? 'К курсу →' : 'Далее →', !card.questions && !card.cases) +
+      btn('next', i === cards.length - 1 ? (standalone ? 'К урокам →' : 'К курсу →') : 'Далее →', !card.questions && !card.cases) +
       '</div>';
     navigation();
     const area = get('.source textarea');
@@ -344,7 +353,7 @@ export function mount(root) {
             return;
           }
           if (res.output.replace(/\n$/, '') !== card.cases[n][1]) {
-            out.textContent = 'Неверный вывод на тесте ' + (n + 1);
+            out.textContent = 'Неверный вывод на тесте ' + (n + 1) + (card.cases[n][2] ? '\n' + card.cases[n][2] : '');
             return;
           }
         }
@@ -364,6 +373,10 @@ export function mount(root) {
   function move(i) {
     if (i >= cards.length) i = -1;
     if (i < 0 && document.fullscreenElement === root) document.exitFullscreen();
+    if (standalone && i < 0) {
+      location.hash = standalone.back;
+      return;
+    }
     draw(i);
     root.scrollTop = 0;
     if (!document.fullscreenElement) window.scrollTo(0, 0);
@@ -403,7 +416,8 @@ export function mount(root) {
           return;
         }
         data = {};
-        move(-1);
+        cards = lesson;
+        move(standalone ? 0 : -1);
         break;
       case 'reserve':
         cards = reserve;
@@ -480,7 +494,8 @@ export function mount(root) {
     if (e.key === 'ArrowRight' && index < cards.length - 1) advance();
     if (e.key === 'ArrowLeft' && index > 0) move(index - 1);
   }
-  draw(-1);
+  if (standalone) select(standalone);
+  draw(standalone ? data.last ?? 0 : -1);
   document.addEventListener('keydown', keys);
   return () => {
     stop?.();

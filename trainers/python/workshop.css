@@ -328,3 +328,35 @@
   border-radius: 8px;
   font: 1em/1.5 monospace;
 }
+
+#py-workshop.winter {
+  --accent: #ffb56e;
+  .bar {
+    padding: .6em;
+    border-radius: 16px;
+    background: linear-gradient(110deg, #173e40, #22283f 70%);
+    border-bottom: 2px solid #78cfbe;
+  }
+  .bar b, h2 { color: #ffca8e }
+  .steps button.done { box-shadow: inset 0 -3px #8df1c8 }
+  .steps button[aria-current] { border-color: #ffbd79 }
+  article section:first-child { min-width: 0 }
+}
+#py-workshop.winter .winter-lights {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1.4vw;
+  color: #ffda92;
+  i {
+    width: 10px;
+    height: 14px;
+    border-radius: 35% 35% 60% 60%;
+    background: #525960;
+    color: #ffbd60;
+  }
+  i:nth-child(3n+2) { color: #87eed2 }
+  i:nth-child(3n) { color: #ff8792 }
+  i.lit { background: currentColor; box-shadow: 0 0 12px currentColor }
+}
