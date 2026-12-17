@@ -270,11 +270,12 @@ main:has(.logic-frame){padding-block:16px}
 <script src="class-topics/logic-lesson.js?v=6"></script>
 <script src="class-topics/lesson-quiz.js"></script>
 <script src="class-topics/dictionaries.js"></script>
+<script src="class-topics/winter.js"></script>
 <script src="class-topics/graphs.js?v=8"></script>
 <script src="class-topics/lesson-view.js?v=3"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=11"></script>
+<script src="class-topics/materials.js?v=12"></script>
 <script src="class-topics/topics.js?v=11"></script>
 <script src="practice/bank.js"></script>
 <script src="practice/data-encoding.js"></script>
@@ -637,6 +638,7 @@ function render(focus=false){
   else if(route===logicLesson.route){title=logicLesson.title;html=logicLesson.page();}
   else if(route===graphLesson.route){title=graphLesson.title;html=graphLesson.page();}
   else if(route===dictionaryLesson.route){title=dictionaryLesson.title;html=dictionaryLesson.page();}
+  else if(route===winterLesson.route){title=winterLesson.title;html=winterLesson.page();}
   else if(practiceBank){({html,title}=practiceBank.page(route));}
   else if(topicPage){({html,title}=topicPage);}
   else if(preparation.matches(route)){({html,title}=preparation.page(route));tab='preparation';}
