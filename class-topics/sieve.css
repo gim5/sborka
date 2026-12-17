@@ -1,0 +1,47 @@
+.sv-entry {display:grid;gap:12px}
+.sv-link,.sv button,.sv input,.sv select,.sv textarea {
+  border:1px solid #555766;border-radius:.65em;padding:.5em .7em;
+  font:inherit;color:inherit;background:#262834;min-width:0;
+}
+.sv-link {display:inline-flex;align-items:center;width:fit-content;color:#ffca91;border-color:#97633b}
+.sv {
+  font-size:calc(clamp(16px,1.35vw,21px) * var(--lesson-scale,1));line-height:1.45;
+  h2 {font-size:1.32em;margin:.4em 0}
+  h3,p {margin:.65em 0}
+  button {cursor:pointer}
+  button:hover,.sv-link:hover {border-color:#ffbf7c}
+  .sv-tools,.sv-bar {display:flex;flex-wrap:wrap;gap:.45em;align-items:center;margin:.75em 0}
+  .sv-bar {font-size:.92em}
+  .sv-bar small {display:block;color:#ffcb98}
+  .sv-bar button:nth-child(even) small {color:#8ce4ca}
+  .sv-bar button[aria-pressed=true] {border-color:#d5b9ff;background:#493757}
+  .sv-bar button.solved::after {content:' ✓';color:#8ce4ca}
+  .sv-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em;margin:1em 0}
+  .sv-pair>section,.sv-plot {background:#20222b;border:1px solid #424557;border-radius:1em;padding:1em;min-width:0}
+  pre,textarea {display:block;width:100%;margin:.6em 0;padding:.8em;border-radius:.65em;background:#141720;color:#e3defc;font: .94em/1.48 monospace;overflow:auto;tab-size:4}
+  textarea {resize:vertical;white-space:pre}
+  textarea[aria-label^="Ответ"] {white-space:pre-wrap;font:inherit}
+  pre[role=status] {white-space:pre-wrap;overflow-wrap:anywhere;max-height:12em;color:#95e2cd}
+  aside {padding:.8em 1em;color:#b5eddb;background:#183731;border-radius:.7em}
+  .sv-board {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.22em}
+  .sv-board span,.sv-tools span {background:#333747;text-align:center;padding:.3em 0;border-radius:.36em;font-variant-numeric:tabular-nums}
+  .sv-tools span {min-width:2.1em}
+  span.off,span.fresh {text-decoration:line-through;color:#b3b7c8;background:#272937}
+  span.fresh {color:#ffd2d4;background:#673943}
+  span.hit {background:#174d41;color:#acffe1}
+  span.focus {outline:2px solid #ffbd82;color:#ffcf95}
+  button[data-action^=test],button[data-action=forward] {background:#ffc280;color:#241815;font-weight:650}
+  table {width:100%;table-layout:fixed}
+  th:first-child {width:3em}
+  td input {width:100%}
+  [aria-invalid=true] {border-color:#f98b95}
+  .sv-plot svg {width:100%;fill:currentColor;font:15px sans-serif}
+  .sv-plot .sv-tools b:first-child {color:#ffc280}
+  .sv-plot .sv-tools b:last-child {color:#8de6d1}
+}
+@media(max-width:850px) {
+  .sv .sv-pair {grid-template-columns:minmax(0,1fr)}
+  .sv .sv-pair>section {padding:.7em}
+  .sv .sv-bar button[data-tab] {flex:1 0 29%;padding:.4em .2em}
+  .sv .sv-board {font-size:.85em}
+}
