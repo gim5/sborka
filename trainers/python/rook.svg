@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 270">
+  <defs>
+    <pattern id="board" width="60" height="60" x="25" y="5" patternUnits="userSpaceOnUse">
+      <rect width="60" height="60" fill="#f3dcc3"/>
+      <path d="M30 0h30v30H30zM0 30h30v30H0z" fill="#a96c4b"/>
+    </pattern>
+    <g id="mark" fill="#392923"><circle r="4"/></g>
+  </defs>
+  <rect x="25" y="5" width="240" height="240" rx="4" fill="url(#board)"/>
+  <path d="M25 110h240M130 5v240" stroke="#ff942c" opacity=".47" stroke-width="30"/>
+  <use href="#mark" x="40" y="110"/><use href="#mark" x="70" y="110"/><use href="#mark" x="100" y="110"/>
+  <use href="#mark" x="160" y="110"/><use href="#mark" x="190" y="110"/><use href="#mark" x="220" y="110"/><use href="#mark" x="250" y="110"/>
+  <use href="#mark" x="130" y="20"/><use href="#mark" x="130" y="50"/><use href="#mark" x="130" y="80"/>
+  <use href="#mark" x="130" y="140"/><use href="#mark" x="130" y="170"/><use href="#mark" x="130" y="200"/><use href="#mark" x="130" y="230"/>
+  <path transform="translate(0 15)" d="M120 85h5v4h3v-4h4v4h3v-4h5v7l-4 3v6l4 2v3h-20v-3l4-2v-6l-4-3z" fill="#202327" stroke="#fff0da" stroke-linejoin="round"/>
+  <g fill="#edeff3" font-family="sans-serif" font-size="16" text-anchor="middle">
+    <text x="40 70 100 130 160 190 220 250" y="263">12345678</text>
+    <text x="12 12 12 12 12 12 12 12" y="26 56 86 116 146 176 206 236">87654321</text>
+  </g>
+</svg>
