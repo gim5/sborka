@@ -84,7 +84,18 @@ main:has(.logic-frame){padding-block:16px}
 .grade-label{position:absolute;z-index:2;left:6.4%;top:9%;display:flex;flex-direction:column;align-items:flex-start}.grade-label strong{font-size:clamp(5rem,8.35vw,8.25rem);font-weight:630;line-height:.96;letter-spacing:-.105em;margin-left:-.07em;font-variant-numeric:lining-nums}.grade-label>span{font-size:clamp(1.35rem,2.1vw,2.12rem);line-height:1.2;font-weight:520;letter-spacing:-.055em;margin-top:3px}
 .object{position:absolute;width:60%;height:auto;right:1%;bottom:1%;filter:drop-shadow(5px 17px 9px #19311d2e);transform:rotate(-6deg);transition:transform .28s ease}.tone-8 .object{width:64%;right:0;bottom:-1%;transform:rotate(-10deg);filter:drop-shadow(4px 17px 8px #2b1d452f)}
 .open{position:absolute;left:6.4%;bottom:10%;display:flex;align-items:center;gap:8px;background:var(--open-bg,#1f3229);color:#f5f8ee;border-radius:9px;padding:10px 16px;font-size:.92rem;font-weight:570}.icon{width:24px;height:24px;flex-shrink:0}.open .icon{width:17px;height:17px}
-.general{margin-top:42px}.general h2{margin-bottom:20px}
+.home-links{display:grid;grid-template-rows:repeat(3,1fr);gap:clamp(8px,1vw,14px);container-type:inline-size}
+.home-links a{display:flex;align-items:center;gap:4cqw;padding:6px 5cqw 6px 3.5cqw;border-radius:16px;background:linear-gradient(110deg,var(--wash),#24292f 80%);border:1px solid var(--edge);transition:border-color .18s,background-color .18s}
+.home-links .prep-link{--wash:#473047;--edge:#714968;--accent:#ffa8d0}
+.home-links .train-link{--wash:#233f55;--edge:#386584;--accent:#8bd5ff}
+.home-links .python-link{--wash:#21473e;--edge:#35715c;--accent:#81e7ba}
+.home-links a:is(:hover,:focus-visible){border-color:var(--accent);background:var(--wash)}
+.home-links .emblem{width:14cqw;flex:none;filter:drop-shadow(0 3px 2px #10141a55)}
+.home-links strong,.home-links small{display:block}
+.home-links strong{font-size:clamp(1.12rem,4.6cqw,1.65rem);letter-spacing:-.04em;line-height:1.12}
+.home-links small{margin-top:4px;color:#d7dce2;font-size:clamp(.84rem,3.3cqw,1rem);line-height:1.25}
+.home-links .icon{margin-left:auto;color:var(--accent);width:clamp(18px,5cqw,26px);height:auto;flex:none}
+@media(max-width:720px){.home-links{gap:10px}.home-links a{min-height:80px}.home-links .emblem{max-width:76px}}
 .portal{display:flex;gap:19px;align-items:center;padding:24px 26px;min-height:108px;border:1px solid var(--line);border-radius:13px;background:var(--panel);transition:background .15s,border .15s}
 .portal strong{display:block;font-size:1.42rem;letter-spacing:-.045em;line-height:1.3;font-weight:620}.portal small,.file small{display:block;color:var(--muted);font-size:.94rem;line-height:1.45;margin-top:3px}
 .tile{border-radius:14px;width:59px;height:59px;display:grid;place-items:center;flex-shrink:0}.tile .icon{width:32px;height:32px}.peach{color:#f6aa84;background:#44342f}.blue{color:#9fc5e4;background:#303e4d}
@@ -96,7 +107,7 @@ main:has(.logic-frame){padding-block:16px}
 @media(hover:hover){.poster:hover .object{transform:translateY(-5px) rotate(-3deg)}.tone-8:hover .object{transform:translateY(-5px) rotate(-6deg)}.portal:hover,.exam:hover,.file:hover{background:#2b3036;border-color:#64666a}}
 @media(min-width:1500px){.shell{width:min(1250px,86vw)}}
 @media(max-width:980px){.exam-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.posters,.portals{gap:15px}.poster{aspect-ratio:1.43}.object{width:68%;bottom:2%}.tone-8 .object{bottom:1%}.portal{padding:18px;gap:13px}}
-@media(max-width:720px){.shell{width:calc(100% - 36px)}.header{height:73px;gap:12px}.brand{gap:7px}.brand svg{width:29px;height:33px}.brand span{font-size:1.65rem}nav{gap:1px}nav a{font-size:.87rem;padding:9px 10px}main{padding:33px 0 45px}h1{margin-bottom:23px}.posters{grid-template-columns:1fr}.poster{aspect-ratio:1.95}.object{width:53%;right:3%;bottom:-2%}.tone-8 .object{width:58%;right:0;bottom:-6%}.grade-label{top:9%}.grade-label strong{font-size:clamp(5.1rem,16.3vw,7.2rem)}.grade-label>span{font-size:1.55rem}.general{margin-top:29px}.general h2{margin-bottom:15px}.portals{grid-template-columns:1fr;gap:10px}.portal{min-height:81px;padding:14px 18px}.tile{width:48px;height:48px;border-radius:10px}.tile .icon{width:27px;height:27px}.portal strong{font-size:1.18rem}.portal small{font-size:.9rem}.exam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exam{gap:9px;padding:12px}.task-title{gap:12px}.task-no{font-size:1.35rem}.open{padding:8px 12px}.download span{display:none}}
+@media(max-width:720px){.shell{width:calc(100% - 36px)}.header{height:73px;gap:12px}.brand{gap:7px}.brand svg{width:29px;height:33px}.brand span{font-size:1.65rem}nav{gap:1px}nav a{font-size:.87rem;padding:9px 10px}main{padding:33px 0 45px}h1{margin-bottom:23px}.posters{grid-template-columns:1fr}.poster{aspect-ratio:1.95}.object{width:53%;right:3%;bottom:-2%}.tone-8 .object{width:58%;right:0;bottom:-6%}.grade-label{top:9%}.grade-label strong{font-size:clamp(5.1rem,16.3vw,7.2rem)}.grade-label>span{font-size:1.55rem}.portals{grid-template-columns:1fr;gap:10px}.portal{min-height:81px;padding:14px 18px}.tile{width:48px;height:48px;border-radius:10px}.tile .icon{width:27px;height:27px}.portal strong{font-size:1.18rem}.portal small{font-size:.9rem}.exam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.exam{gap:9px;padding:12px}.task-title{gap:12px}.task-no{font-size:1.35rem}.open{padding:8px 12px}.download span{display:none}}
 @media(max-width:410px){.shell{width:calc(100% - 28px)}nav a{padding:8px 7px;font-size:.8rem}.brand span{font-size:1.48rem}.brand svg{width:25px;height:28px}.poster{aspect-ratio:1.75}.grade-label strong{font-size:4.7rem}.grade-label>span{font-size:1.28rem}.object{width:59%}.open{font-size:.8rem}.exam{flex-direction:column;align-items:flex-start}.input-group{flex-wrap:wrap}.input-group input{width:100%}.file{padding:14px;gap:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 [hidden]{display:none!important}.shelf{margin-top:24px}.shelf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.shelf-head:empty{display:none}.shelf-head h2{margin-bottom:0}.entries{display:grid;gap:8px;color:var(--muted)}.empty{border:1px dashed #464b51;border-radius:12px;padding:24px;color:var(--muted)}.row{display:flex;align-items:center;gap:10px}.row .file{flex:1;min-width:0;color:var(--text);overflow-wrap:anywhere}.file-title{overflow-wrap:anywhere;}
@@ -477,10 +488,43 @@ function gradeCard([n,src]){return `<a class="poster tone-${n}" href="#/class/${
   <span class="open">${icon('folder')}Открыть</span>
   </a>`;}
 function home(){return `<h1>Выберите класс</h1>
-  <div class="posters">${Object.entries(gradeArt).map(gradeCard).join('')}</div>
-  <section class="general"><h2>Общие разделы</h2><div class="portals">
-  <a href="#/preparation" class="portal"><span class="tile peach">${icon('book')}</span><span><strong>Подготовка</strong><small>ЕГЭ, ОГЭ и ВПР</small></span></a>
-  <a href="#/train" class="portal"><span class="tile blue">${icon('pad')}</span><span><strong>Тренажёры</strong><small>Практика по темам</small></span></a></div></section>`;}
+  <div class="posters">${Object.entries(gradeArt).map(gradeCard).join('')}
+    <section class="home-links" aria-label="Разделы сайта">
+      <a href="#/preparation" class="prep-link">
+        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+          <g transform="rotate(-10 32 32)">
+            <rect x="11" y="9" width="42" height="52" rx="7" fill="#c74f82"/>
+            <rect x="11" y="6" width="42" height="51" rx="7" fill="#ff91bf"/>
+            <rect x="16" y="12" width="32" height="40" rx="3" fill="#fff1df"/>
+            <rect x="23" y="3" width="18" height="12" rx="4" fill="#ffbe57"/>
+            <path d="M22 25l3 3 5-6m-8 17 3 3 5-6" fill="none" stroke="#ad396b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M35 26h7m-7 14h7" stroke="#664465" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <span><strong>Подготовка</strong><small>ЕГЭ, ОГЭ и ВПР</small></span>${icon('arrow')}
+      </a>
+      <a href="#/train" class="train-link">
+        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+          <g transform="rotate(-9 32 32)">
+            <path d="M6 30Q9 15 21 15h22q12 0 15 15l4 15c2 14-10 18-18 7l-4-5H24l-4 5C12 63 0 59 2 45Z" fill="#377fca"/>
+            <path d="M6 26Q9 11 21 11h22q12 0 15 15l4 15c2 14-10 18-18 7l-4-5H24l-4 5C12 59 0 55 2 41Z" fill="#93dcff"/>
+            <path d="M13 29h14m-7-7v14" stroke="#193956" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="41" cy="33" r="4" fill="#ed5587"/><circle cx="50" cy="25" r="4" fill="#ffb332"/>
+            <path d="M29 17h6" stroke="white" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <span><strong>Тренажёры</strong><small>Практика по темам</small></span>${icon('arrow')}
+      </a>
+      <a href="#/python" class="python-link">
+        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="#66e5b3" d="M18 18v-6Q18 3 32 3t14 9v10q0 8-8 8H25q-10 0-10 11v4h-3Q3 45 3 32t9-12h20v-2Z"/>
+          <path transform="rotate(180 32 32)" fill="#ffce65" d="M18 18v-6Q18 3 32 3t14 9v10q0 8-8 8H25q-10 0-10 11v4h-3Q3 45 3 32t9-12h20v-2Z"/>
+          <g fill="#193935"><circle cx="25" cy="11" r="2.6"/><circle cx="39" cy="53" r="2.6"/></g>
+        </svg>
+        <span><strong>Python</strong><small>Школьный курс и Stepik</small></span>${icon('arrow')}
+      </a>
+    </section>
+  </div>`;}
 const topics=['Графы и таблицы','Таблицы истинности','Базы данных','Кодирование сообщений','Двоичные алгоритмы','Исполнитель Черепаха','Изображение и звук','Перебор слов','Электронные таблицы','Поиск в тексте','Информационный объём','Машина Тьюринга','IP-адреса и маски','Системы счисления','Логические выражения','Рекурсия','Обработка последовательностей','Динамическое программирование','Первый ход в игре','Стратегия победы','Анализ игровых позиций','Параллельные процессы','Программы исполнителя','Обработка строк','Делители чисел','Сортировка и отбор','Анализ данных'];
 const safe=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
