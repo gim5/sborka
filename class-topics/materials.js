@@ -199,6 +199,7 @@ const classMaterials = {
     {
       id: 'logic',
       lessons: [logicLesson],
+      lab: {label: 'Исследование запросов', href: 'practice/search/index.html'},
       title: 'Логика',
       slidesLocked: true,
       practice: '#/class/10/practice/logic',
