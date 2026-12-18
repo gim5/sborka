@@ -250,25 +250,14 @@ const ogeSixCourse = (() => {
   function quiz(unit,state) {
     const {tasks,notes} = units[unit];
     const {answers,current} = state;
-    const q = tasks[current], answer = answers[current];
-    const done = answers.every(a=>a.solved);
-    const group = (title,first,end) => `<div class="sl-row"><b>${title}</b>${tasks.slice(first,end).map((_,i)=>{
-      const n = first+i;
-      return btn((i+1)+(answers[n].solved?' ✓':''),'q:'+n,selected(n===current));
-    }).join('')}</div>`;
-    const nums = unit===3 ? group('Практика',0,tasks.length) :
-      group('Теория',0,2)+group('Практика',2,tasks.length);
+    const q = tasks[current];
+    const nums = ogeSix.picker(answers,current,unit===3?0:2,true);
     const practice = Boolean(q.condition);
     const notebook = notes.length && practice ? `<details class="lesson-notes"><summary>Весь конспект для тетради</summary>${notes.map(n=>`<p>${n}</p>`).join('')}</details>`:'';
-    const disabled = answer.solved?'disabled':'';
-    const fields = q.choices ? q.choices.map(c=>`<label><input type="radio" name="value" value="${c}" ${disabled} ${answer.value===c?'checked':''}>${c}</label>`).join('') :
-      `<label>Ответ <input name="value" type="number" step="1" autocomplete="off" value="${safe(answer.value)}" ${disabled}></label>`;
-    const result = done ? `<p>С первой попытки – ${answers.filter(a=>a.tries===1).length} из ${tasks.length}.</p>`+btn('Пройти ещё раз','retry') : btn('Дальше','next');
     const form = `<div>${practice?`<p>Пары (s; t)<br>${pairList(q.pairs)}</p>`:''}
       ${q.condition?.includes('A')?'<p>Значение A одинаково для всех запусков.</p>':''}
-      <form novalidate>${row(fields)}<p role="status">${safe(answer.feedback)}</p>
-      ${row((answer.solved?'':'<button type="submit">Проверить</button>')+result)}</form></div>`;
-    return `<div class="six-numbers">${nums}</div>${notebook}`+
+      ${ogeSix.answerForm(answers,current,q.choices,btn)}</div>`;
+    return nums+notebook+
       heading('Самостоятельно',safe(q.text))+
       (practice ? grid(program(q.condition),form) + '<p>Решите в тетради. На сайте введите только целое число.</p>' : form);
   }
@@ -290,7 +279,7 @@ const ogeSixCourse = (() => {
       if (focus) panel.querySelector(focus)?.focus({preventScroll:true});
     }
     panel.oninput = e => {
-      if (e.target.name==='value') state.answers[state.current].value=e.target.value;
+      if (e.target.name==='value') ogeSix.editAnswer(e.target,state.answers[state.current]);
       if (e.target.type==='range') {
         labs[tab].A = Number(e.target.value);
         // Keep the thumb mounted during a drag.
@@ -324,7 +313,8 @@ const ogeSixCourse = (() => {
         a.solved = q.choices ? a.value===q.answer : Number(a.value)===q.answer;
         a.feedback = a.solved ? 'Верно. '+q.reason : q.hint;
       }
-      render(a.solved?'[data-six="next"]':'[name=value]');
+      render();
+      ogeSix.focusAnswer(panel);
     };
     root.onclick = e => {
       const control = e.target.closest('[data-six]');
