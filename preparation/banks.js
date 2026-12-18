@@ -5,7 +5,7 @@ const preparation = (() => {
     { title: 'ЕГЭ', grade: '11', path: '/ege', description: 'Задания по номерам и тренировочный вариант' },
     { title: 'ОГЭ', grade: '9', path: '/oge', file: 'oge', description: 'Задания по номерам, тренировка и пробник' },
     { title: 'ВПР за 7 класс', grade: '7', path: '/vpr/7', file: 'vpr-7', description: 'Задания по 15 темам' },
-    { title: 'ВПР за 8 класс', grade: '8', path: '/vpr/8', file: 'vpr-8', description: 'Задания по 6 темам' }
+    { title: 'ВПР за 8 класс', grade: '8', path: '/vpr/8', file: 'vpr-8', description: 'Задания по 12 темам' }
   ];
   const landing = '/preparation';
   const catalogCrumb = ['Подготовка', `#${landing}`];
@@ -56,7 +56,7 @@ const preparation = (() => {
 
   function load(bank) {
     if (!requests.has(bank.file)) {
-      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : bank.file === "vpr-8" ? "?v=1" : ""}`).then(response => {
+      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : bank.file === "vpr-8" ? "?v=2" : ""}`).then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       }).catch(error => {

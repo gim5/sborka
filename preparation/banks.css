@@ -368,3 +368,27 @@
   .vpr-eight .vpr-grid :is(th, td) { min-width: 0; padding: .4em .2em; }
   .vpr-eight .vpr-grid { width: 100%; font-size: .82em; }
 }
+
+.vpr-eight .vpr-code {
+  margin-block: .6em;
+  border: 1px solid #605077;
+  border-radius: .65em;
+  overflow: hidden;
+}
+.vpr-eight .vpr-code summary {
+  padding: .65em 1em;
+  background: var(--bank-hover);
+  color: #dac9ff;
+  cursor: pointer;
+}
+.vpr-eight .vpr-code pre {
+  margin: 0;
+  padding: 1em;
+  overflow-x: auto;
+  white-space: pre;
+  font-size: .9em;
+  line-height: 1.55;
+}
+.vpr-eight .robot-field { display: block; width: min(100%, 620px); height: auto; margin: 1em auto; }
+.vpr-eight .truth-scroll { max-width: 100%; overflow-x: auto; }
+.vpr-eight .truth-scroll .vpr-grid { table-layout: fixed; width: min(100%, 540px); }
