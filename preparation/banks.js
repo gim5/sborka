@@ -183,10 +183,11 @@ const preparation = (() => {
       <button class="preparation-button" type="submit">Проверить ответ</button></form>` : card;
     if (numberedTask) {
       const label = `Задание № ${safe(section.number)}`;
+      const lesson = bank.file === 'oge' && section.id === '6' ? ogeSix.launch() : '';
       const mark = task.starred ? '*' : '';
       const { controls, pager } = exerciseNavigation(bank, data, section, id);
       return `${crumb([...trail, [label]])}<div class="exam-task">
-        <div class="exam-task-heading"><p class="exam-subject">${label}${mark}</p><h1>${safe(section.title)}</h1></div>
+        <div class="exam-task-heading${lesson ? ' exam-training-head' : ''}"><div><p class="exam-subject">${label}${mark}</p><h1>${safe(section.title)}</h1></div>${lesson}</div>
         ${controls}${content}${pager}</div>`;
     }
     return `${crumb([...trail, [safe(task.title)]])}<div class="exam-task"><h1>${safe(task.title)}</h1>${content}</div>`;
