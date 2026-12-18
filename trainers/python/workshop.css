@@ -360,3 +360,63 @@
   i:nth-child(3n) { color: #ff8792 }
   i.lit { background: currentColor; box-shadow: 0 0 12px currentColor }
 }
+
+#py-workshop .team-profiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4em;
+  margin-bottom: 1em;
+  figure {
+    margin: 0;
+    line-height: 1.4;
+  }
+  .portrait {
+    width: min(100%, 9em, 22vh);
+    aspect-ratio: 1;
+    margin: 0 auto;
+    background: url('./team.webp') left center / 300% 100% no-repeat;
+    border-radius: 20%;
+  }
+  figure:nth-child(2) .portrait { background-position: center; }
+  figure:nth-child(3) .portrait { background-position: right center; }
+  b {
+    display: block;
+    margin: 0.4em 0 0.25em;
+    color: var(--orange);
+    text-align: center;
+    font-size: 1.12em;
+  }
+}
+
+#py-workshop :is(section, .notes-body):has(> .team-profiles) {
+  container-type: inline-size;
+}
+@container (max-width: 700px) {
+  #py-workshop .team-profiles {
+    grid-template-columns: 1fr;
+    gap: 1em;
+    figure {
+      display: grid;
+      grid-template-columns: 24% 1fr;
+      align-items: center;
+      gap: 0.8em;
+    }
+    b {
+      margin-top: 0;
+      text-align: left;
+    }
+  }
+}
+
+#py-workshop section:has(> .team-profiles) > p {
+  max-width: none;
+}
+
+@media (min-width: 900px) and (max-height: 820px) {
+  #py-workshop:fullscreen section:has(> .team-profiles) {
+    padding-block: 0.65em;
+    .portrait { width: min(100%, 16vh); }
+    .team-profiles { margin-bottom: 0.65em; }
+    h2 { margin-bottom: 0.35em; }
+  }
+}

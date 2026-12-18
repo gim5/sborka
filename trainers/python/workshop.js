@@ -50,7 +50,16 @@ function highlight(code) {
       '</span>',
   );
 }
+function profiles(items) {
+  if (!items) return '';
+  return '<div class="team-profiles">' + items.map(([name, description]) =>
+    '<figure><div class="portrait" aria-hidden="true"></div><figcaption><b>' +
+    esc(name) + '</b>' + esc(description) + '</figcaption></figure>'
+  ).join('') + '</div>';
+}
+
 const paragraphs = (c) =>
+  profiles(c.profiles) +
   c.text
     .split('\n')
     .map((s) => '<p>' + esc(s) + '</p>')
