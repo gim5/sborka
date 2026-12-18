@@ -481,7 +481,11 @@
       display: flex;
       gap: 0.45em;
       margin-bottom: 0.35em;
-      b { color: var(--orange); }
+      b {
+        flex: none;
+        white-space: nowrap;
+        color: var(--orange);
+      }
     }
     .instruction + p:not(.instruction) { margin-top: 0.8em; }
   }
