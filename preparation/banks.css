@@ -350,3 +350,21 @@
   .vpr-grid :is(th,td) { padding-inline: .35em; }
   .vpr-answer :is(td,th) { min-width: 1.85em; }
 }
+
+.vpr-eight .exam-heading {
+  border-color: #605077;
+  background: linear-gradient(110deg, #292439, #46375f);
+}
+.vpr-eight .exam-heading::before {
+  background-image: linear-gradient(#c5aff526 1px, transparent 1px), linear-gradient(90deg, #c5aff526 1px, transparent 1px);
+}
+.vpr-eight :is(.exam-subject, .exam b, .exam .icon, .exam-pager a),
+.vpr-eight .exercise-selector summary::marker { color: #dac9ff; }
+.vpr-eight .exam b, .vpr-eight .vpr-grid th { background: var(--bank-hover); color: #dac9ff; }
+.vpr-eight .exercise-index a[aria-current] { background: var(--orange); color: #231c30; }
+.vpr-eight .conversion-table summary { cursor: pointer; color: var(--orange); margin-bottom: .8em; }
+.vpr-eight .vpr-grid { font-variant-numeric: tabular-nums; }
+@media (max-width: 540px) {
+  .vpr-eight .vpr-grid :is(th, td) { min-width: 0; padding: .4em .2em; }
+  .vpr-eight .vpr-grid { width: 100%; font-size: .82em; }
+}

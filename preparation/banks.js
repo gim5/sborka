@@ -5,7 +5,7 @@ const preparation = (() => {
     { title: 'ЕГЭ', grade: '11', path: '/ege', description: 'Задания по номерам и тренировочный вариант' },
     { title: 'ОГЭ', grade: '9', path: '/oge', file: 'oge', description: 'Задания по номерам, тренировка и пробник' },
     { title: 'ВПР за 7 класс', grade: '7', path: '/vpr/7', file: 'vpr-7', description: 'Задания по 15 темам' },
-    { title: 'ВПР за 8 класс', grade: '8', path: '/vpr/8', file: 'vpr-8', description: 'Задания по темам и тренировочные работы' }
+    { title: 'ВПР за 8 класс', grade: '8', path: '/vpr/8', file: 'vpr-8', description: 'Задания по 6 темам' }
   ];
   const landing = '/preparation';
   const catalogCrumb = ['Подготовка', `#${landing}`];
@@ -56,7 +56,7 @@ const preparation = (() => {
 
   function load(bank) {
     if (!requests.has(bank.file)) {
-      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : ""}`).then(response => {
+      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : bank.file === "vpr-8" ? "?v=1" : ""}`).then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       }).catch(error => {
@@ -74,7 +74,7 @@ const preparation = (() => {
 
   function bankPage(bank, data, showVariants) {
     const { path, title, file } = bank;
-    if (file === 'vpr-7' && (!showVariants || !data.variants.length)) {
+    if (file.startsWith('vpr-') && (!showVariants || !data.variants.length)) {
       const topics = data.sections.map(section => `<a class="exam" href="#${path}/sections/${section.id}">
         <b>${safe(section.number)}</b><span class="exam-label"><span class="exam-name">${safe(section.title)}</span>
         <small class="exam-count">${exerciseCountLabel(section.taskIds.length, false)}</small></span>${icon('arrow')}</a>`).join('');
@@ -130,6 +130,16 @@ const preparation = (() => {
     return attachments ? `<div class="exercise-files" aria-label="Вложения к заданию">${attachments}</div>` : '';
   }
 
+  function conversionTable() {
+    const rows = Array.from({ length: 16 }, (_, i) => {
+      const octal = i % 2 ? '' : `<td rowspan="2">${i / 2}</td><td rowspan="2">${(i / 2).toString(2).padStart(3, '0')}</td>`;
+      return `<tr>${octal}<td>${i.toString(16).toUpperCase()}</td><td>${i.toString(2).padStart(4, '0')}</td></tr>`;
+    });
+    return `<details class="conversion-table"><summary>Таблица перевода чисел</summary>
+      <table class="vpr-grid"><thead><tr><th>Цифра₈</th><th>Триада₂</th><th>Цифра₁₆</th><th>Тетрада₂</th></tr></thead>
+      <tbody>${rows.join('')}</tbody></table></details>`;
+  }
+
   function taskCard(bank, task, { inputId, label, inVariant = false }) {
     const { answer } = task;
     const answerField = answer.type === 'short' ? `<div class="preparation-answer">
@@ -137,7 +147,7 @@ const preparation = (() => {
       <output for="${inputId}"></output></div>` : '';
     return `<article class="exercise-card">
       <h2>${safe(label)}</h2>${task.source ? `<p class="exercise-meta">${safe(task.source)}</p>` : ''}
-      <div class="exercise-content">${task.body}</div>
+      <div class="exercise-content">${task.body}${task.reference === 'conversion' ? conversionTable() : ''}</div>
       ${taskFiles(task)}
       ${answerField}${bank.file === 'oge' ? '' : answerDetails(answer, inVariant)}</article>`;
   }
@@ -154,7 +164,7 @@ const preparation = (() => {
       return `<a href="${url(taskId)}" aria-label="${label}"${source ? ` title="${safe(source)}"` : ''}${position === index ? ' aria-current="page"' : ''}>${number}</a>`;
     }).join('');
     const controls = `<div class="exercise-controls">
-      <details class="exercise-selector"><summary>${bank.file === 'vpr-7' ? `Задача ${currentNumber}` : `Задача ${currentNumber} из ${section.taskIds.length}`}</summary>
+      <details class="exercise-selector"><summary>${bank.file.startsWith('vpr-') ? `Задача ${currentNumber}` : `Задача ${currentNumber} из ${section.taskIds.length}`}</summary>
       <div class="exercise-index" aria-label="Выбор задачи">${choices}</div></details>
       <div class="exercise-steps" aria-label="Соседние задачи">
         ${step(section.taskIds[index - 1], 'previous', 'Предыдущая задача')}
@@ -176,7 +186,7 @@ const preparation = (() => {
     const task = data.tasks[id];
     const section = data.sections.find(item => item.taskIds.includes(id));
     const trail = [catalogCrumb, [bank.title, `#${bank.path}`]];
-    const numberedTask = section && (bank.file === 'oge' || bank.file === 'vpr-7');
+    const numberedTask = section && (bank.file === 'oge' || bank.file.startsWith('vpr-'));
     if (section && !numberedTask) trail.push([safe(section.title), `#${bank.path}/sections/${section.id}`]);
     const card = taskCard(bank, task, { inputId: 'practice-answer', label: 'Условие' });
     const content = task.answer.type === 'short' ? `<form data-task="${id}">${card}
@@ -213,7 +223,7 @@ const preparation = (() => {
       if (collection === 'sections') {
         const section = data.sections.find(item => item.id === id);
         if (section) {
-          if ((bank.file === 'oge' || bank.file === 'vpr-7') && section.taskIds.length) return taskPage(bank, data, section.taskIds[0]);
+          if ((bank.file === 'oge' || bank.file.startsWith('vpr-')) && section.taskIds.length) return taskPage(bank, data, section.taskIds[0]);
           return sectionPage(bank, data, section);
         }
       }
