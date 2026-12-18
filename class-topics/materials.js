@@ -105,7 +105,7 @@ const classMaterials = {
     },
     {
       id: 'algorithms-and-programs',
-      lessons: [ogeSix],
+      lessons: ogeSixCourse.lessons,
       title: 'Разработка алгоритмов и программ',
       slidesLocked: true,
       practiceTasks: [],
