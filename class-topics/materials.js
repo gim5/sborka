@@ -76,7 +76,48 @@ const classMaterials = {
       reports: []
     }
   ],
-  8: [],
+  8: [
+    {
+      id: 'number-systems',
+      title: 'Системы счисления',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'logic',
+      title: 'Элементы математической логики',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'algorithms-and-programs',
+      title: 'Исполнители и алгоритмы. Алгоритмические конструкции',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'programming-language',
+      title: 'Язык программирования',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    },
+    {
+      id: 'algorithm-analysis',
+      title: 'Анализ алгоритмов',
+      slidesLocked: true,
+      practiceTasks: [],
+      questions: [],
+      reports: []
+    }
+  ],
   9: [
     {
       id: 'internet-safety',
