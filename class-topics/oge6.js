@@ -20,8 +20,8 @@ const ogeSix = (() => {
     <path d="M37 33H16V55M43 33H64V55" fill="none" stroke="#203c60" stroke-width="5"/>
     <path d="M40 11 61 32 40 53 19 32Z" fill="#ffda91" stroke="#203c60" stroke-width="4"/>
     <path d="M7 54h19v13H7zM54 54h19v13H54z" fill="#f3f5ef" stroke="#203c60" stroke-width="4"/></svg>`;
-  const card = () => `<a class="sl-card o6-card" href="#${route}">${logo}<strong>ОГЭ № 6 – ${title}</strong>${icon('arrow')}</a>`;
-  const launch = () => `<a class="variant-launch o6-launch" href="#${route}">${logo}<span><small>Урок 1</small><strong>${title}</strong></span>${icon('arrow')}</a>`;
+  const card = () => `<a class="sl-card o6-card" href="#${route}">${logo}<strong>Урок 1 – ${title}</strong>${icon('arrow')}</a>`;
+  const launch = () => `<a class="variant-launch o6-launch" href="${back}">${logo}<span><small>Тренажёр</small><strong>Уроки и проверка</strong></span>${icon('arrow')}</a>`;
   const pairs = [[8,3],[3,8],[5,5],[-2,1],[-2,-5],[0,0]];
   const questions = [
     ['Какая команда получает данные?', ['цел','ввод','вывод'], 'ввод', 'Команда ввод записывает полученные числа в переменные.'],
@@ -42,7 +42,7 @@ const ogeSix = (() => {
     return crumb([['9 класс','#/class/9'],['Разработка алгоритмов и программ',back],['ОГЭ № 6']]) +
       `<div class="sl o6" data-lesson><h1>${title}</h1>
       <nav class="sl-tabs" aria-label="Темы урока">${tabs.map((t,i)=>button(t,'tab'+i)).join('')}</nav>
-      <section></section><div class="sl-row o6-foot"><a href="${back}">К урокам темы</a><a href="${bank}">Банк № 6</a></div></div>`;
+      <section></section><div class="sl-row o6-foot">${ogeSixCourse.nextLink(0)}<a href="${back}">К урокам темы</a><a href="${bank}">Банк № 6</a></div></div>`;
   }
 
   function mount(main) {

@@ -37,3 +37,59 @@
   .o6 pre,.o6-lines{font-size:clamp(14px,4.4vw,18px)}
   .o6-state{min-height:0}
 }
+
+.six-course .six-yes{color:#97e3ce}
+.six-course .six-no{color:#ffc096}
+.six-course .six-count,.six-course .six-sorted,.six-course .six-dots,.six-course .six-numbers{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:.65em 0}
+.six-course .six-count{gap:1.5em;font-size:1.12em}
+.six-course .six-sorted span,.six-course .six-dots span{display:grid;text-align:center;border-radius:10px;border:1px solid currentColor;padding:.35em .6em;font-weight:600;background:#1f3031}
+.six-course .six-sorted span{min-width:3.2em;flex:1}
+.six-course .six-sorted small{color:inherit}
+.six-course .six-sorted .six-no{background:#392e29}
+.six-course .six-dots span{color:var(--lilac);letter-spacing:.13em}
+.six-course .six-dots b{color:#ffda91;letter-spacing:.13em}
+.six-course .six-range{display:block;color:var(--lilac);font-weight:bold;font-size:1.15em}
+.six-course input[type=range]{accent-color:#a4d8ff;min-height:36px;margin:0}
+.six-course .six-big{font-size:1.24em;color:#ffda91}
+.six-course .six-axis{margin:2.6em 1em 2em;height:3px;position:relative;background:#999}
+.six-course .six-axis i{position:absolute;height:6px;top:-2px;background:#ffda91}
+.six-course .six-axis :is(span,b){position:absolute;transform:translateX(-50%);top:.35em}
+.six-course .six-axis b{top:-2em;color:#ffda91}
+.six-course .six-axis b:after{content:"";position:absolute;left:50%;top:2em;transform:translate(-50%,-50%);background:currentColor;width:.6em;height:.6em;border-radius:50%}
+.six-course table :is(td,th){width:auto;padding:.22em .15em}
+.six-course td button{padding:.12em .25em}
+.six-course .o6-grid>div{min-width:0}
+.six-course .six-numbers{gap:.65em 1.5em}
+.six-course .six-numbers button{padding:.32em;min-width:44px}
+.six-course [data-six=step]{background:var(--lilac);color:#152f45}
+.six-course form button[type=button]{color:inherit;background:#30333c}
+.six-course [role=status]{color:#ffda91}
+.six-course .o6-foot a,.o6-foot a:first-child{padding:.45em 0}
+.six-course td:has(button){padding:1px}
+@media(min-width:900px){
+  .lesson-view .six-course pre{line-height:1.32}
+  .lesson-view .six-course td:has(button) button{min-height:40px}
+  .lesson-view .six-course table:has([data-six="reveal:8"]) td{padding:1px}
+}
+@media(max-width:500px){
+  .six-course table{font-size:.87em}
+  .six-course .six-numbers button{min-width:40px;padding:.2em}
+  .six-course .six-numbers b{width:100%}
+  .six-course .six-sorted span{flex:0 1 21%;font-size:.94em}
+  .six-course .six-axis{font-size:.9em}
+  .six-course form label{max-width:100%;flex-wrap:wrap}
+}
+.six-course .six-threshold{position:relative;margin:2.1em 0; height:3px;background:#a5adb4}
+.six-course .six-threshold :is(span,b){position:absolute;transform:translateX(-50%);top:.35em}
+.six-course .six-threshold span:before{content:"";position:absolute;left:50%;top:-.3em;transform:translate(-50%,-50%);background:currentColor;width:.5em;height:.5em;border-radius:50%}
+.six-course .six-threshold b{top:-1.9em;color:#ffda91}
+.six-course .six-threshold b:after{content:"";position:absolute;left:50%;top:1.28em;height:.75em;width:3px;background:currentColor}
+@media(min-width:900px){
+  .lesson-view .six-course table:has(+.six-count) :is(td,th){padding:.095em}
+}
+@media(max-width:600px){
+  .six-course .six-threshold{font-size:.77em}
+  .six-course .six-threshold span:nth-last-child(even){top:1.45em}
+  .six-course .six-threshold span:nth-last-child(even):before{top:-1.4em}
+  .six-course .six-threshold{margin-bottom:3.3em}
+}
