@@ -11,3 +11,64 @@
 .dict [data-letters] .read {color:var(--mint);background:#203d39}
 .dict [data-letters] .current {background:var(--lilac);color:#201e26}
 .dict [role=status] {white-space:pre-wrap}
+
+.dict [hidden]{display:none!important}
+.dict .sl-lab,.dict aside{padding:clamp(12px,2vw,20px)}
+.dict pre,.dict textarea{margin:.5em 0;line-height:1.4;padding:.65em}
+.dict .sl-lab h3:first-child{margin-top:0}
+.dict .dict-editor{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:1em}
+.dict .dict-editor textarea{margin:0 0 .65em;min-height:5em}
+.dict .dict-editor .sl-row,.dict [data-keys] .sl-row{gap:.4em}
+.dict [data-job] label{display:flex;align-items:center;gap:.45em;flex:1 1 100%}
+.dict [data-job] input:not([type=range]){flex:1;padding:.35em .6em}
+.dict [data-commands] .sl-row,.dict [data-keys]>.sl-row,.dict [data-choices],.dict [data-advance]{margin-top:.6em}
+.dict [data-commands] button{font-family:monospace;text-align:left;justify-content:flex-start;min-width:min(100%,14em)}
+.dict [data-keys] code{min-width:6em}
+.dict [data-choices] button{flex:1 1 auto}
+.dict .sl-picker{display:flex;align-items:end;flex-wrap:wrap;gap:.75em 1.5em}
+.dict .sl-set{grid-template-columns:auto 1fr}
+.dict [data-q="6"][aria-current],.dict [data-test],.dict [data-next],.dict [data-advance]{background:var(--lilac);color:#281c3b}
+.dict [data-q="6"].sl-done:before{content:'✓'}
+.dict [data-q="6"].sl-done:not([aria-current]),.dict button.right,.dict .sl-option:has(input:checked:disabled){background:#203d39;border-color:#589889;color:var(--mint);opacity:1}
+.dict button.right[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--lilac)}
+.dict button.right:before{content:'✓'}
+.dict .wrong,.dict [role=status].wrong{color:#ffb6a9}
+.dict button.wrong{border-color:#bf817b;background:#482e32}
+.dict [data-trace] table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:.7em}
+.dict [data-trace] :is(th,td){text-align:center;padding:.3em .1em;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.dict [data-trace] th{color:var(--lilac);font-weight:600}
+.dict [data-trace] tr:last-child td{background:#203d39;color:var(--mint)}
+.dict [data-trace] input[aria-label]{width:4em}
+.dict [data-letters]{margin:.6em 0}
+.dict [data-clear]{font-size:1.3em;line-height:1;width:44px}
+.dict .lesson-notes>div{break-inside:avoid;margin:.75em 0}
+.dict .sl-end{margin-top:1em;padding-top:.7em}
+.dict .sl-lab :is(code,pre){font-size:.96em}
+.dict :is(button,input,textarea,summary):focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+@media(min-width:900px){
+ .dict .lesson-notes[open]{columns:2;column-gap:1.5em}
+ .dict .lesson-notes summary{column-span:all}
+ .dict section:has([data-trace]:not([hidden])):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:0 1em;align-items:start}
+ .dict section:has([data-trace])>:is(h2,.sl-modes){grid-column:1/-1}
+ .dict [data-trace]{margin-top:0}
+}
+@media(max-width:760px){
+ .dict .dict-editor{grid-template-columns:minmax(0,1fr)}
+ .dict .sl-tabs,.dict .sl-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dict .sl-tabs button,.dict .sl-modes button{min-width:0;font-size:.88rem;padding:.45em .2em}
+ .dict .sl-picker{display:grid;justify-items:start}
+ .dict .sl-set{grid-template-columns:6em 1fr}
+ .dict [data-commands] button{min-width:0}
+ .dict .sl-lab button{padding:.5em .7em}
+ .dict pre,.dict textarea{font-size:.9em;padding:.5em}
+ .dict [data-trace] table{font-size:.84em}
+ .dict [data-trace] th:nth-child(2){width:24%}
+ .dict [data-trace] th:first-child{width:14%}
+}
+
+.dict [data-q="6"]{min-height:42px}
+.dict .sl-lab [data-choices] button.wrong{opacity:1}
+.dict .sl-lab [data-choices] button.right{background:#203d39}
+.dict [data-q]:not([aria-current]).sl-done{color:var(--mint)}
+.dict [data-q].sl-done[aria-current]{background:#203d39;color:var(--mint);box-shadow:0 0 0 2px var(--lilac)}
+.dict .sl-option:has(input:checked:disabled){opacity:1}
