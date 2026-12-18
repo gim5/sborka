@@ -640,13 +640,25 @@ function task(number, index = 1) {
     </div>`;
 }
 
+function trainerIcon(name){
+  const shapes={
+    turtle: '<path fill="currentColor" fill-opacity=".22" d="M3 23a11 11 0 0 1 22 0Z"/><path d="M24 18v-5a6 6 0 1 1 6 6h-1q0 6-5 6H8l-1 4h5l2-4m4 0 2 4h4l-1-4M9 13l5 4 5-4m-5 4v6"/><circle cx="31" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+    files: '<path fill="currentColor" fill-opacity=".16" d="M7 3h14l8 8v22H7Z"/><path d="M21 3v9h8M14 18l-4 4 4 4m8-8 4 4-4 4m-3-10-3 12"/>',
+    powers: '<path stroke-width="3.6" d="M4 15a7 7 0 0 1 14 0c0 6-12 8-14 15h15"/><path stroke-width="3" d="M23 5v10m0-5a4.5 4.5 0 0 1 9 0v5"/>',
+    sound: '<path stroke-width="3" d="M3 16v4m5-9v14m5-21v28m5-19v10m5-16v22m5-18v14m5-9v4"/>',
+    robot: '<rect x="3" y="10" width="25" height="19" rx="6" fill="currentColor" fill-opacity=".16"/><path d="M15 10V6m-5 11v3m10-3v3m-8 4h5"/><circle cx="15" cy="4" r="2" fill="currentColor"/><circle cx="27" cy="26" r="7" fill="#44342f"/><path d="M27 23v6"/>',
+    logic: '<path fill="currentColor" fill-opacity=".2" d="M10 7h6a11 11 0 0 1 0 22h-6Z"/><path d="M5 12h5m-5 12h5m17-6h4"/><circle cx="3" cy="12" r="2"/><circle cx="3" cy="24" r="2"/><circle cx="33" cy="18" r="2"/>'
+  };
+  return `<svg width="68%" height="68%" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name]}</svg>`;
+}
+
 function trainerPage(){return `${crumb([['Тренажёры']])}<h1>Тренажёры</h1>
-  <div class="portals"><a href="#/train/turtle" class="portal"><span class="tile blue">${icon('grid')}</span><span><strong>Черепашка</strong><small>Постройте рисунок командами Python и проверьте ответ</small></span></a>
-  <a href="#/train/files" class="portal"><span class="tile blue">${icon('file')}</span><span><strong>Файлы в Python</strong><small>Откройте 17.txt, проследите вывод print() и обработайте числа</small></span></a>
-  <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени (9–11 классы)</small></span></a>
-  <a href="#/ege/sound" class="portal"><span class="tile peach" aria-hidden="true">♫</span><span><strong>Звук и каналы связи</strong><small>ЕГЭ № 7 – сравните две записи и рассчитайте время передачи</small></span></a>
-  <a href="#/ege/robot" class="portal"><span class="tile peach">${icon('grid')}</span><span><strong>Робот и монеты</strong><small>ЕГЭ № 18 – найдите максимум и минимум на поле со стенами</small></span></a>
-  <a href="#/train/logic" class="portal"><span class="tile logic-tile">${icon('circuit')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a></div>
+  <div class="portals"><a href="#/train/turtle" class="portal"><span class="tile blue">${trainerIcon('turtle')}</span><span><strong>Черепашка</strong><small>Постройте рисунок командами Python и проверьте ответ</small></span></a>
+  <a href="#/train/files" class="portal"><span class="tile blue">${trainerIcon('files')}</span><span><strong>Файлы в Python</strong><small>Откройте 17.txt, проследите вывод print() и обработайте числа</small></span></a>
+  <a href="#/train/powers" class="portal"><span class="tile peach">${trainerIcon('powers')}</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени (9–11 классы)</small></span></a>
+  <a href="#/ege/sound" class="portal"><span class="tile peach">${trainerIcon('sound')}</span><span><strong>Звук и каналы связи</strong><small>ЕГЭ № 7 – сравните две записи и рассчитайте время передачи</small></span></a>
+  <a href="#/ege/robot" class="portal"><span class="tile peach">${trainerIcon('robot')}</span><span><strong>Робот и монеты</strong><small>ЕГЭ № 18 – найдите максимум и минимум на поле со стенами</small></span></a>
+  <a href="#/train/logic" class="portal"><span class="tile logic-tile">${trainerIcon('logic')}</span><span><strong>Логические элементы</strong><small>Управляйте платформами с помощью логической схемы и проведите кристалл вниз</small></span></a></div>
   ${materials.train.length ? `<div class="subjects">${shelf('train','')}</div>` : ''}`;}
 function logicTrainerPage(){
   const url='https://педобраз.рф/apps/logic/game.html';
