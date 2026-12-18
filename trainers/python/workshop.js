@@ -67,14 +67,25 @@ function profiles(items) {
   ).join('') + '</div>';
 }
 
-const paragraphs = (c) =>
-  profiles(c.profiles) +
-  c.text
-    .split('\n')
-    .map((s) => '<p>' + esc(s) + '</p>')
-    .join('');
+// Only lesson prose supports __emphasis__ and inline Python in backticks.
+// Escape before adding markup. Examples, solutions and student input stay literal.
+function prose(text) {
+  return esc(text).replace(/__([^\n]+?)__|`([^`\n]+)`/g, (_, term, code) =>
+    term ? '<strong>' + term + '</strong>' : '<code>' + code + '</code>',
+  );
+}
+
+function paragraphs(c) {
+  return profiles(c.profiles) + c.text.split('\n').map((line) => {
+    const step = line.match(/^(\d+\)) (.+)$/);
+    return step
+      ? '<p class="instruction"><b>' + step[1] + '</b><span>' + prose(step[2]) + '</span></p>'
+      : '<p>' + prose(line) + '</p>';
+  }).join('');
+}
+
 function explanation(part) {
-  if (typeof part === 'string') return '<p>' + esc(part) + '</p>';
+  if (typeof part === 'string') return '<p>' + prose(part) + '</p>';
   const input = part.input ? '<b>Ввод</b><pre>' + esc(part.input) + '</pre>' : '';
   return (
     '<div class="sample">' +
@@ -126,6 +137,17 @@ function editor(c, d) {
     '</pre></section>'
   );
 }
+const startsWithCode = (text) => /^(?:print\(|#|\w+\s*=)/i.test(text);
+
+function promptText(text) {
+  const [prompt, ...lines] = text.split('\n');
+  if (lines.length && startsWithCode(lines[0])) {
+    return prose(prompt) + '<code class="question-code">' + highlight(lines.join('\n')) + '</code>';
+  }
+  if (/^(?:print\(|\d+ (?:\*\*|\/\/|%) )/.test(text)) return '<code>' + esc(text) + '</code>';
+  return prose(text);
+}
+
 function question(q, i, d) {
   const answer = d.answers?.[i],
     checked = d.checked?.[i],
@@ -134,7 +156,7 @@ function question(q, i, d) {
     '<fieldset><legend>' +
     (i + 1) +
     ') ' +
-    esc(q[0]) +
+    promptText(q[0]) +
     '</legend>' +
     (q[1] === null
       ? '<input class="short" aria-label="Ответ ' + (i + 1) + '" name="' + i +
@@ -151,7 +173,7 @@ function question(q, i, d) {
           (answer === j ? 'checked ' : '') +
           (right ? 'disabled' : '') +
           '>' +
-          esc(s) +
+          (startsWithCode(s) ? '<code>' + esc(s) + '</code>' : esc(s)) +
           '</label>',
       )
       .join('')) +
@@ -167,9 +189,9 @@ function task(c) {
   return (
     paragraphs(c) +
     '<h3>Входные данные</h3>' +
-    esc(c.format) +
+    prose(c.format) +
     '<h3>Выходные данные</h3>' +
-    esc(c.result) +
+    prose(c.result) +
     '<h3>Пример</h3><div class="example">' +
     (input ? '<div>Ввод<pre>' + esc(input) + '</pre></div>' : '') +
     '<div>Вывод<pre>' +
