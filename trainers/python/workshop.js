@@ -50,6 +50,15 @@ function highlight(code) {
       '</span>',
   );
 }
+function illustrations(items) {
+  if (!items) return '';
+  return '<div class="lesson-art">' + items.map(([file, alt, label]) => {
+    const src = new URL(file, import.meta.url);
+    return '<figure><img src="' + src + '" alt="' + esc(alt) + '">' +
+      (label ? '<figcaption>' + esc(label) + '</figcaption>' : '') + '</figure>';
+  }).join('') + '</div>';
+}
+
 function profiles(items) {
   if (!items) return '';
   return '<div class="team-profiles">' + items.map(([name, description]) =>
@@ -291,7 +300,7 @@ export function mount(root, standalone) {
           ? task(card)
           : paragraphs(card) + supplement(card, active)) +
       '</section>' +
-      (card.cases || card.code ? editor(card, d) : '') +
+      (card.cases || card.code ? editor(card, d) : illustrations(card.illustrations)) +
       '</article><div class="row foot">' +
       (i ? btn('prev', '← Назад') : '') +
       btn('next', i === cards.length - 1 ? (standalone ? 'К урокам →' : 'К курсу →') : 'Далее →', !card.questions && !card.cases) +
