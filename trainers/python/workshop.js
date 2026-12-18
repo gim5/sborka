@@ -1,9 +1,11 @@
 import * as first from './first-lesson.js';
 import * as second from './second-lesson.js';
+import * as third from './third-lesson.js';
 
 const lessons = [
   { ...first, number: '01', title: 'Знакомство с Python' },
   { ...second, number: '02', title: 'Параметры вывода и переменные' },
+  { ...third, number: '03', title: 'Работа с целыми числами' },
 ];
 import { execute } from './runner.js';
 const css = document.createElement('link');
@@ -39,7 +41,7 @@ const btn = (action, label, primary = false) =>
   '<button data-do="' + action + '" class="' + (primary ? 'hot' : '') + '">' + label + '</button>';
 function highlight(code) {
   return esc(code).replace(
-    /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|\d+)\b)/g,
+    /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|int|\d+)\b)/g,
     (t) =>
       '<span class="' +
       (/^['"]/.test(t) ? 'literal' : t.startsWith('#') ? 'comment' : 'token') +
@@ -482,6 +484,10 @@ export function mount(root, standalone) {
     }
   };
   function keys(e) {
+    if (e.key === 'Escape' && document.fullscreenElement === root && !get('dialog').open) {
+      document.exitFullscreen();
+      return;
+    }
     if (
       index < 0 ||
       get('dialog').open ||
