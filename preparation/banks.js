@@ -56,7 +56,7 @@ const preparation = (() => {
 
   function load(bank) {
     if (!requests.has(bank.file)) {
-      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : bank.file === "vpr-8" ? "?v=2" : ""}`).then(response => {
+      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : bank.file === "vpr-8" ? "?v=3" : ""}`).then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       }).catch(error => {
@@ -115,7 +115,7 @@ const preparation = (() => {
   function answerDetails(answer, hide) {
     if (answer.type === 'short') {
       return `<details class="exercise-answer"${hide ? ' hidden' : ''}>
-        <summary>Показать ответ</summary><p class="answer-value">${safe(answer.accepted[0])}</p></details>`;
+        <summary>${answer.accepted?.length > 1 ? 'Показать один из ответов' : 'Показать ответ'}</summary><p class="answer-value">${safe(answer.accepted[0])}</p></details>`;
     }
     if (answer.type !== 'manual') return '';
     return `<details class="exercise-answer"${hide ? ' hidden' : ''}>
@@ -140,11 +140,107 @@ const preparation = (() => {
       <tbody>${rows.join('')}</tbody></table></details>`;
   }
 
+  function robotEditor(answer) {
+    return `<div class="vpr-robot">
+      ${answer.note ? '<p>' + safe(answer.note) + '</p>' : ''}
+      <label>Часть задания <select name="part"><option value="0">12.1</option><option value="1">12.2</option></select></label>
+      <label for="robot-program">Программа на языке КуМир</label>
+      <textarea id="robot-program" name="program" rows="10" maxlength="16000" spellcheck="false" placeholder="алг&#10;нач&#10;  нц 7 раз&#10;    закрасить&#10;    вниз&#10;  кц&#10;кон"></textarea>
+      <details><summary>Как работает проверка</summary>
+        <p>Пишите каждую команду с новой строки. Поддерживаются движения, закрасить, нц … раз, нц пока, если … то … иначе … все, проверки стен и цвета клетки. Число повторений задайте целым числом. Переменные и подпрограммы не поддерживаются.</p>
+        <p>Проверяется поле с рисунка. В части 12.2 дополнительно испытайте программу в КуМире на других допустимых полях.</p>
+        <a target="_blank" rel="noopener" href="https://inf8-vpr.sdamgia.ru/problem?id=${answer.problem}">Разбор на «Решу ВПР»</a>
+      </details>
+      <button class="preparation-button" type="submit">Проверить на рисунке</button>
+      <output aria-live="polite"></output>
+    </div>`;
+  }
+
+  // Parse only the school Robot command set. Never execute submitted JavaScript.
+  function runRobot(source, field, part) {
+    const directions = new Map([['вверх',[0,-1]], ['вниз',[0,1]], ['влево',[-1,0]], ['вправо',[1,0]]]);
+    const walls = new Set();
+    for (const [x,y,u,v] of field.walls) {
+      walls.add([x,y,u,v].join());
+      walls.add([u,v,x,y].join());
+    }
+    let [x,y] = field.start;
+    const painted = new Set();
+    const blocked = ([dx,dy]) => walls.has([x,y,x+dx,y+dy].join());
+    const lines = source.toLowerCase().split('\n').flatMap((raw,i) =>
+      raw.split('|')[0].split(';').map(s => ({ line:i+1, text:s.trim().replace(/\s+/g,' ') })))
+      .filter(({text}) => text && !/^(?:использовать робот|алг(?: .*)?|нач|кон)$/.test(text));
+    if (!lines.length) return 'Введите команды Робота.';
+    let index = 0, budget = 30000;
+    const cycles = new Set();
+    function condition(test,line) {
+      const match = /^(сверху|снизу|слева|справа) (стена|свободно)$/.exec(test);
+      if (match) {
+        const move = {сверху:'вверх',снизу:'вниз',слева:'влево',справа:'вправо'}[match[1]];
+        return () => blocked(directions.get(move)) === (match[2] === 'стена');
+      }
+      if (/^клетка (не )?закрашена$/.test(test)) return () => painted.has([x,y].join()) === (test === 'клетка закрашена');
+      throw Error(`Строка ${line}. Не удалось разобрать условие.`);
+    }
+    function parse(depth) {
+      if (depth > 40) throw Error('Слишком много вложенных блоков.');
+      const commands = [];
+      while (index < lines.length && !['кц','иначе','все'].includes(lines[index].text)) {
+        const {line,text} = lines[index++];
+        const loop = /^нц (?:(\d+) раз|пока (.+))$/.exec(text);
+        if (loop) {
+          const test = loop[2] ? condition(loop[2],line) : i => i < Number(loop[1]);
+          const body = parse(depth+1);
+          if (lines[index++]?.text !== 'кц') throw Error(`Строка ${line}. Для цикла нужен кц.`);
+          if (!body.length) throw Error(`Строка ${line}. Цикл пуст.`);
+          commands.push(() => {
+            for (let i=0; test(i); i++) {
+              cycles.add(body);
+              execute(body);
+            }
+          });
+        } else if (text.startsWith('если ')) {
+          const test = condition(text.slice(5).replace(/ то$/, ''),line);
+          if (!text.endsWith(' то') && lines[index++]?.text !== 'то') throw Error(`Строка ${line}. Ожидается то.`);
+          const yes = parse(depth+1);
+          let no = [];
+          if (lines[index]?.text === 'иначе') { index++; no = parse(depth+1); }
+          if (lines[index++]?.text !== 'все') throw Error(`Строка ${line}. Завершите условие словом «все».`);
+          commands.push(() => execute(test() ? yes : no));
+        } else if (text === 'закрасить') commands.push(() => painted.add([x,y].join()));
+        else if (directions.has(text)) commands.push(() => {
+          const move = directions.get(text);
+          if (blocked(move)) throw Error(`Строка ${line}. Робот столкнулся со стеной.`);
+          x += move[0]; y += move[1];
+        });
+        else throw Error(`Строка ${line}. Команда не поддерживается. Проверьте запись или используйте КуМир.`);
+      }
+      return commands;
+    }
+    function execute(commands) {
+      for (const command of commands) {
+        if (--budget < 0) throw Error('Превышен лимит шагов. Проверьте условия выхода из циклов.');
+        command();
+      }
+    }
+    try {
+      const program = parse(0);
+      if (index !== lines.length) return `Строка ${lines[index].line}. Лишнее завершение блока.`;
+      execute(program);
+    } catch (error) { return error.message; }
+    const hits = field.target.filter(cell => painted.has(cell.join())).length;
+    if (hits !== field.target.length || hits !== painted.size)
+      return `Пропущено клеток — ${field.target.length-hits}. Закрашено лишних — ${painted.size-hits}.`;
+    if (cycles.size < field.minimum[part]) return `Клетки закрашены верно. По условию нужно циклов — не менее ${field.minimum[part]}.`;
+    return part === 1 ? 'Верно на рисунке. Проверьте в КуМире поля других размеров.' : 'Верно на рисунке.';
+  }
+
   function taskCard(bank, task, { inputId, label, inVariant = false }) {
     const { answer } = task;
-    const answerField = answer.type === 'short' ? `<div class="preparation-answer">
+    const answerField = answer.type === 'robot' ? robotEditor(answer) : answer.type === 'short' ? `<div class="preparation-answer">
+      ${answer.hint ? '<small>' + safe(answer.hint) + '</small>' : ''}
       <label for="${inputId}">Ответ</label><input id="${inputId}" name="${inputId}" autocomplete="off">
-      <output for="${inputId}"></output></div>` : '';
+      <output aria-live="polite" for="${inputId}"></output></div>` : '';
     return `<article class="exercise-card">
       <h2>${safe(label)}</h2>${task.source ? `<p class="exercise-meta">${safe(task.source)}</p>` : ''}
       <div class="exercise-content">${task.body}${task.reference === 'conversion' ? conversionTable() : ''}</div>
@@ -189,7 +285,7 @@ const preparation = (() => {
     const numberedTask = section && (bank.file === 'oge' || bank.file.startsWith('vpr-'));
     if (section && !numberedTask) trail.push([safe(section.title), `#${bank.path}/sections/${section.id}`]);
     const card = taskCard(bank, task, { inputId: 'practice-answer', label: 'Условие' });
-    const content = task.answer.type === 'short' ? `<form data-task="${id}">${card}
+    const content = task.answer.type === 'robot' ? `<form data-task="${id}">${card}</form>` : task.answer.type === 'short' ? `<form data-task="${id}">${card}
       <button class="preparation-button" type="submit">Проверить ответ</button></form>` : card;
     if (numberedTask) {
       const label = `Задание № ${safe(section.number)}`;
@@ -252,11 +348,15 @@ const preparation = (() => {
   }
 
   async function check(input, answer, id) {
-    const value = normalize(input.value, answer.ignoreCase);
+    const read = () => {
+      const value = normalize(input.value, answer.ignoreCase);
+      return id.startsWith('vpr8-') ? value.replace(/\s/g, '') : value;
+    };
+    const value = read();
     const correct = value !== '' && (answer.hashes
       ? await matchesOge(value, id, answer.hashes)
       : answer.accepted.some(expected => normalize(expected, answer.ignoreCase) === value));
-    if (normalize(input.value, answer.ignoreCase) !== value) return false;
+    if (read() !== value) return false;
     input.parentElement.querySelector('output').textContent = correct ? 'Верно' : value ? 'Неверно' : 'Ответ пропущен';
     return correct;
   }
@@ -264,6 +364,33 @@ const preparation = (() => {
   function bind(bank, target, data) {
     const form = target.querySelector('form');
     if (!form) return;
+    if (bank.file === 'vpr-8' && form.dataset.task) {
+      const answer = data.tasks[form.dataset.task].answer;
+      const output = form.querySelector('output');
+      const report = message => {
+        output.textContent = message;
+        output.dataset.result = message.startsWith('Верно') ? 'correct' : 'retry';
+      };
+      form.addEventListener('input', () => { output.textContent = ''; });
+      if (answer.type === 'robot') {
+        const {program,part} = form.elements;
+        const drafts = ['', ''];
+        program.addEventListener('input', () => { drafts[part.value] = program.value; });
+        part.addEventListener('change', () => { program.value = drafts[part.value]; });
+        form.addEventListener('submit', event => {
+          event.preventDefault();
+          report(runRobot(program.value, answer, Number(part.value)));
+        });
+        return;
+      }
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const input = form.elements.namedItem('practice-answer');
+        await check(input,answer,form.dataset.task);
+        report(output.textContent);
+      });
+      return;
+    }
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (form.dataset.task) {

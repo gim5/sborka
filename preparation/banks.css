@@ -392,3 +392,27 @@
 .vpr-eight .robot-field { display: block; width: min(100%, 620px); height: auto; margin: 1em auto; }
 .vpr-eight .truth-scroll { max-width: 100%; overflow-x: auto; }
 .vpr-eight .truth-scroll .vpr-grid { table-layout: fixed; width: min(100%, 540px); }
+
+.vpr-eight .preparation-button {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #201830;
+  cursor: pointer;
+}
+.vpr-eight .preparation-button:hover { background: #dac9ff; }
+.vpr-eight .preparation-answer small { flex-basis: 100%; color: #d3cede; }
+.vpr-eight .preparation-answer input:focus, .vpr-robot textarea:focus { outline: 2px solid var(--orange); }
+.vpr-eight output:not(:empty) { display: block; margin-block: .6em; color: #ffb79b; }
+.vpr-eight output[data-result="correct"] { color: #8de0ad; }
+.vpr-eight .exercise-answer summary, .vpr-robot summary { color: #dac9ff; cursor: pointer; }
+.vpr-robot { display: grid; gap: .8rem; margin-top: 1.5rem; }
+.vpr-robot select, .vpr-robot textarea {
+  border-radius: .6rem;
+  background: #181b1e;
+  color: inherit;
+  border: 1px solid #82729c;
+  padding: .65rem;
+  font-size: 1rem;
+}
+.vpr-robot textarea { box-sizing: border-box; width: 100%; resize: vertical; font-family: monospace; line-height: 1.5; }
+.vpr-robot .preparation-button { justify-self: start; margin-top: 0; }
