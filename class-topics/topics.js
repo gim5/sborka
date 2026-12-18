@@ -77,6 +77,7 @@ const classTopics = (() => {
     const lessons = available.find(({id}) => id === 'lessons');
     const vpr = vprLinks(grade, topic);
     const extra = available.filter(({id}) => id !== 'lessons');
+    if (topic.lab) extra.push({...topic.lab, iconName: 'terminal', external: true});
     const action = ({label, href, iconName, external}, modifier = '', content = icon(iconName) + label, hint = '') => `
       <a class="topic-action${modifier}" href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${hint ? ` title="${safe(hint)}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
         ${content}
