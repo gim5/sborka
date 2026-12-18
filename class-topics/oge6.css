@@ -1,0 +1,39 @@
+.o6-card,.o6-launch{background:#203343;border-color:#416684}
+.o6-launch{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px}
+.o6-launch .sl-logo{width:48px}
+.o6-launch small{display:block;color:inherit}
+.exam-training-head .variant-launch.o6-launch{background:#a4d8ff;color:#142e48;border-color:#76b8ec}
+.exam-training-head .variant-launch.o6-launch:hover{background:#c2e6ff}
+.sl.o6{--lilac:#a4d8ff;--mint:#9ae6cb}
+.o6 .o6-kind{display:block;color:var(--lilac);margin:.5em 0}
+.o6 .o6-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:1em}
+.o6 .o6-grid>div:only-child{grid-column:1/-1}
+.o6 pre,.o6-lines{background:#181c22;padding:.65em;border-radius:14px;margin:0;font:1.04em/1.48 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.o6-lines>div{padding:0 .35em;border-left:4px solid transparent}
+.o6-lines .now{border-color:#ffcd79;color:#ffe1a5;background:#483922}
+.o6-lines .skip{color:#939ba6;text-decoration:line-through}
+.o6-state{margin:.65em 0;min-height:6.5em}
+.o6-state b,.o6-state strong{display:block;padding:.36em .65em;background:#253749;color:#c0e4ff;border-radius:10px;font:600 1.1em monospace}
+.o6-state strong{margin-top:.3em;background:#233e34;color:var(--mint)}
+.o6 .sl-row{gap:.42em}
+.o6 .sl-row label{display:flex;align-items:center;gap:.45em;font-size:1em;color:inherit}
+.o6 select{margin:0;width:auto}
+.o6 button:disabled{opacity:.55;cursor:default}
+.o6 [data-do=step],.o6 section>button{background:var(--lilac);color:#152f45}
+.o6 table{width:100%;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.o6 td,.o6 th{padding:2px;border-bottom:1px solid var(--line);text-align:center}
+.o6 td button{width:100%;font-size:.92em;padding:.2em}
+.o6 th{width:18%}
+.o6 th:nth-child(n+3){width:32%}
+.o6 form label{border:1px solid var(--line);border-radius:10px;padding:.5em;cursor:pointer;min-height:44px}
+.o6 form input[type=radio]{min-height:0;width:1.1em;height:1.1em;accent-color:var(--lilac)}
+.o6 form input[type=number]{width:5em}
+.o6 form{margin:.6em 0}
+.o6-foot{margin-top:1em;justify-content:space-between;color:var(--lilac)}
+.o6 .lesson-head{flex-wrap:wrap}
+@media(max-width:740px){
+  .o6 .o6-grid{grid-template-columns:minmax(0,1fr)}
+  .o6 .sl-tabs button,.o6 .sl-row button{padding:8px 10px}
+  .o6 pre,.o6-lines{font-size:clamp(14px,4.4vw,18px)}
+  .o6-state{min-height:0}
+}
