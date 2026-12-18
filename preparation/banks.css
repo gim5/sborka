@@ -246,16 +246,107 @@
   color: #ffc2df;
 }
 
-.vpr-paper {
-  max-width: 100%;
-  overflow-x: auto;
-  border-radius: 8px;
-  background: white;
+.vpr-match {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1em;
+  padding: 1em;
+  background: #1b1e22;
+  border-radius: 12px;
 }
-
-.vpr-paper svg {
+.vpr-match strong { color: #ffc2df; }
+.vpr-match strong + div { margin-top: .4em; line-height: 1.85; }
+.vpr-scroll { max-width: 100%; overflow-x: auto; }
+.vpr-grid { border-collapse: collapse; margin: auto; text-align: center; }
+.vpr-grid :is(th, td) { padding: .38em .7em; border: 1px solid #676971; }
+.vpr-grid th { background: #482d40; color: #ffd1e7; }
+.vpr-answer :is(td, th) { min-width: 2.4em; height: 2.3em; }
+.vpr-cipher td, .vpr-code { font: 1.12em/1.5 monospace; letter-spacing: .08em; }
+.vpr-cipher td { white-space: nowrap; }
+.vpr-code { text-align: center; padding: .6em; background: #181b1e; border-radius: 8px; }
+.vpr-options { padding-left: 2em; }
+.vpr-options li::marker { content: counter(list-item) ")  "; color: #ffc2df; }
+.vpr-doc, .vpr-page {
+  padding: clamp(12px, 3vw, 36px);
+  border: 1px solid #606369;
+  border-radius: 8px;
+  font: 1.1em/1.35 "Times New Roman", serif;
+  background: #191c20;
+}
+.vpr-page { padding-top: 0; }
+.vpr-page::before {
+  content: "";
   display: block;
-  width: 100%;
-  min-width: 32rem;
-  height: auto;
+  height: .6em;
+  background: repeating-linear-gradient(to right,#a8a8ac 0 1px, transparent 1px .5em);
+  border-bottom: 1px solid #a8a8ac;
+  margin-bottom: 1em;
+}
+.vpr-doc p { text-indent: 2em; text-align: justify; margin: 0; }
+.vpr-sans { font: 1em/1.4 Arial, sans-serif; }
+.vpr-title { text-align: center; font-weight: bold; margin: .6em auto; }
+.vpr-title:has(i) { font-weight: normal; }
+.vpr-doc .vpr-scroll { margin: .8em 0; }
+.vpr-doc .vpr-grid { width: 78%; text-align: left; overflow-wrap: normal; }
+.vpr-doc :is(th,td) { padding: .16em .4em; color: inherit; background: none; border-color: #b6b7bb; }
+.vpr-doc th, .vpr-grid.center td, .vpr-grid.values td:not(:first-child),
+.vpr-grid.plains :is(td:first-child,td:last-child), .vpr-grid.right td:last-child,
+.vpr-doc td[rowspan] { text-align: center; }
+.vpr-grid.right td:first-child { text-align: right; }
+.vpr-grid.plain th { font-weight: normal; }
+.vpr-grid.italic th { font-style: italic; }
+.vpr-grid.faint :is(td,th) { border-color: #51555a; }
+.vpr-grid.facts td:first-child { font-weight: bold; }
+.vpr-grid.facts:has(th) td:last-child { text-align: center; }
+.vpr-slide {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  text-align: center;
+  gap: .5em;
+  max-width: 36em;
+  margin: 1em auto;
+  padding: .6em;
+  border: 1px solid #aaa;
+}
+.vpr-slide strong { grid-column: 1 / -1; }
+.vpr-slide span { padding: .5em; border: 1px solid #ab8398; }
+.vpr-diagram { position: relative; margin: auto; font-size: clamp(16px,1.4vw,21px); color: #ffc2df; }
+.vpr-diagram span { position: absolute; }
+.vpr-diagram :is(.node,.label) {
+  display: grid;
+  place-items: center;
+  transform: translate(-50%,-50%);
+  color: #f5f4f3;
+  text-align: center;
+  line-height: 1.13;
+  overflow-wrap: normal;
+  font-family: "Times New Roman", serif;
+}
+.vpr-diagram .node { border: 1.5px solid #ffc2df; }
+.vpr-diagram .label { font-style: italic; white-space: nowrap; }
+.vpr-diagram .edge {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  height: 1.5px;
+  background: currentColor;
+  transform-origin: left center;
+}
+.vpr-diagram .edge i { width: 1px; height: .6em; margin-top: -.25em; background: currentColor; }
+.vpr-diagram .arrow::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  border-block: .24em solid transparent;
+  border-left: .65em solid currentColor;
+}
+.vpr-diagram .arc { border: 1.5px solid; border-radius: 50%; }
+.vpr-diagram.d2 .node { border-color: #fff; }
+.vpr-diagram.d35 .node { border-color: #ffcd93; }
+@media (max-width: 600px) {
+  .vpr-doc .vpr-grid { width: 100%; }
+  .vpr-grid :is(th,td) { padding-inline: .35em; }
+  .vpr-answer :is(td,th) { min-width: 1.85em; }
 }
