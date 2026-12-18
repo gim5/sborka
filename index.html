@@ -90,7 +90,9 @@ main:has(.logic-frame){padding-block:16px}
 .home-links .train-link{--wash:#233f55;--edge:#386584;--accent:#8bd5ff}
 .home-links .python-link{--wash:#21473e;--edge:#35715c;--accent:#81e7ba}
 .home-links a:is(:hover,:focus-visible){border-color:var(--accent);background:var(--wash)}
-.home-links .emblem{width:14cqw;flex:none;filter:drop-shadow(0 3px 2px #10141a55)}
+.home-links .train-link .emblem{background-position:50% 50%}
+.home-links .python-link .emblem{background-position:100% 50%}
+.home-links .emblem{width:14cqw;aspect-ratio:1;flex:none;background:url("class-art/home-links.webp") 0 50% / 300% 100% no-repeat;filter:drop-shadow(0 3px 2px #10141a55)}
 .home-links strong,.home-links small{display:block}
 .home-links strong{font-size:clamp(1.12rem,4.6cqw,1.65rem);letter-spacing:-.04em;line-height:1.12}
 .home-links small{margin-top:4px;color:#d7dce2;font-size:clamp(.84rem,3.3cqw,1rem);line-height:1.25}
@@ -491,36 +493,15 @@ function home(){return `<h1>Выберите класс</h1>
   <div class="posters">${Object.entries(gradeArt).map(gradeCard).join('')}
     <section class="home-links" aria-label="Разделы сайта">
       <a href="#/preparation" class="prep-link">
-        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
-          <g transform="rotate(-10 32 32)">
-            <rect x="11" y="9" width="42" height="52" rx="7" fill="#c74f82"/>
-            <rect x="11" y="6" width="42" height="51" rx="7" fill="#ff91bf"/>
-            <rect x="16" y="12" width="32" height="40" rx="3" fill="#fff1df"/>
-            <rect x="23" y="3" width="18" height="12" rx="4" fill="#ffbe57"/>
-            <path d="M22 25l3 3 5-6m-8 17 3 3 5-6" fill="none" stroke="#ad396b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M35 26h7m-7 14h7" stroke="#664465" stroke-width="3" stroke-linecap="round"/>
-          </g>
-        </svg>
+        <span class="emblem" aria-hidden="true"></span>
         <span><strong>Подготовка</strong><small>ЕГЭ, ОГЭ и ВПР</small></span>${icon('arrow')}
       </a>
       <a href="#/train" class="train-link">
-        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
-          <g transform="rotate(-9 32 32)">
-            <path d="M6 30Q9 15 21 15h22q12 0 15 15l4 15c2 14-10 18-18 7l-4-5H24l-4 5C12 63 0 59 2 45Z" fill="#377fca"/>
-            <path d="M6 26Q9 11 21 11h22q12 0 15 15l4 15c2 14-10 18-18 7l-4-5H24l-4 5C12 59 0 55 2 41Z" fill="#93dcff"/>
-            <path d="M13 29h14m-7-7v14" stroke="#193956" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="41" cy="33" r="4" fill="#ed5587"/><circle cx="50" cy="25" r="4" fill="#ffb332"/>
-            <path d="M29 17h6" stroke="white" stroke-width="3" stroke-linecap="round"/>
-          </g>
-        </svg>
+        <span class="emblem" aria-hidden="true"></span>
         <span><strong>Тренажёры</strong><small>Практика по темам</small></span>${icon('arrow')}
       </a>
       <a href="#/python" class="python-link">
-        <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
-          <path fill="#66e5b3" d="M18 18v-6Q18 3 32 3t14 9v10q0 8-8 8H25q-10 0-10 11v4h-3Q3 45 3 32t9-12h20v-2Z"/>
-          <path transform="rotate(180 32 32)" fill="#ffce65" d="M18 18v-6Q18 3 32 3t14 9v10q0 8-8 8H25q-10 0-10 11v4h-3Q3 45 3 32t9-12h20v-2Z"/>
-          <g fill="#193935"><circle cx="25" cy="11" r="2.6"/><circle cx="39" cy="53" r="2.6"/></g>
-        </svg>
+        <span class="emblem" aria-hidden="true"></span>
         <span><strong>Python</strong><small>Школьный курс и Stepik</small></span>${icon('arrow')}
       </a>
     </section>
