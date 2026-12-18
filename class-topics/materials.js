@@ -79,6 +79,7 @@ const classMaterials = {
   8: [
     {
       id: 'number-systems',
+      vpr: [[1, 'Перевод чисел между системами счисления'], [2, 'Сравнение чисел в разных системах счисления'], [3, 'Восьмеричная и шестнадцатеричная арифметика'], [4, 'Двоичная арифметика']],
       title: 'Системы счисления',
       slidesLocked: true,
       practiceTasks: [],
@@ -87,6 +88,7 @@ const classMaterials = {
     },
     {
       id: 'logic',
+      vpr: [[5, 'Логические высказывания'], [6, 'Таблицы истинности'], [10, 'Таблицы истинности для трёх и четырёх переменных']],
       title: 'Элементы математической логики',
       slidesLocked: true,
       practiceTasks: [],
@@ -95,6 +97,7 @@ const classMaterials = {
     },
     {
       id: 'algorithms-and-programs',
+      vpr: [[7, 'Алгоритмы для исполнителей'], [8, 'Исполнитель Чертёжник'], [11, 'Исполнитель Черепаха'], [12, 'Программирование Робота']],
       title: 'Исполнители и алгоритмы. Алгоритмические конструкции',
       slidesLocked: true,
       practiceTasks: [],
@@ -103,6 +106,7 @@ const classMaterials = {
     },
     {
       id: 'programming-language',
+      vpr: [[9, 'Анализ программы с ветвлением']],
       title: 'Язык программирования',
       slidesLocked: true,
       practiceTasks: [],
@@ -111,6 +115,7 @@ const classMaterials = {
     },
     {
       id: 'algorithm-analysis',
+      vpr: [[7, 'Алгоритмы для исполнителей'], [9, 'Анализ программы с ветвлением']],
       title: 'Анализ алгоритмов',
       slidesLocked: true,
       practiceTasks: [],
