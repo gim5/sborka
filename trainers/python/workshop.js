@@ -1,12 +1,23 @@
 import * as first from './first-lesson.js';
 import * as second from './second-lesson.js';
 import * as third from './third-lesson.js';
+import * as fourth from './fourth-lesson.js';
 
-const lessons = [
-  { ...first, number: '01', title: 'Знакомство с Python' },
-  { ...second, number: '02', title: 'Параметры вывода и переменные' },
-  { ...third, number: '03', title: 'Работа с целыми числами' },
+const modules = [
+  {
+    title: 'Основы программирования',
+    lessons: [
+      { ...first, number: '01', title: 'Знакомство с Python' },
+      { ...second, number: '02', title: 'Параметры вывода и переменные' },
+      { ...third, number: '03', title: 'Работа с целыми числами' },
+    ],
+  },
+  {
+    title: 'Условный оператор',
+    lessons: [{ ...fourth, number: '04', title: 'Ветвление и логические операции' }],
+  },
 ];
+const lessons = modules.flatMap(group => group.lessons);
 import { execute } from './runner.js';
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -41,7 +52,7 @@ const btn = (action, label, primary = false) =>
   '<button data-do="' + action + '" class="' + (primary ? 'hot' : '') + '">' + label + '</button>';
 function highlight(code) {
   return esc(code).replace(
-    /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|int|\d+)\b)/g,
+    /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|int|if|else|and|or|not|True|False|\d+)\b)/g,
     (t) =>
       '<span class="' +
       (/^['"]/.test(t) ? 'literal' : t.startsWith('#') ? 'comment' : 'token') +
@@ -84,7 +95,21 @@ function paragraphs(c) {
   }).join('');
 }
 
+function truthTable(op) {
+  const values = [false, true];
+  const unary = op === 'not';
+  const columns = unary ? ['a', 'not a'] : ['a', 'b', 'a ' + op + ' b'];
+  const rows = values.flatMap(a => unary ? [[a, !a]] :
+    values.map(b => [a, b, op === 'and' ? a && b : a || b]));
+  return '<table class="truth"><thead><tr>' +
+    columns.map(label => '<th scope="col">' + esc(label) + '</th>').join('') +
+    '</tr></thead><tbody>' + rows.map(row => '<tr>' +
+      row.map(value => '<td>' + (value ? 'True' : 'False') + '</td>').join('') +
+    '</tr>').join('') + '</tbody></table>';
+}
+
 function explanation(part) {
+  if (part.truth) return truthTable(part.truth);
   if (typeof part === 'string') return '<p>' + prose(part) + '</p>';
   const input = part.input ? '<b>Ввод</b><pre>' + esc(part.input) + '</pre>' : '';
   return (
@@ -137,7 +162,7 @@ function editor(c, d) {
     '</pre></section>'
   );
 }
-const startsWithCode = (text) => /^(?:print\(|#|\w+\s*=)/i.test(text);
+const startsWithCode = (text) => /^(?:if\s|else:|print\(|#|\w+\s*=)/i.test(text);
 
 function promptText(text) {
   const [prompt, ...lines] = text.split('\n');
@@ -184,10 +209,34 @@ function question(q, i, d) {
     '</strong></fieldset>'
   );
 }
+// The adjacent task text describes the same endpoints for screen readers.
+function numberLine(intervals) {
+  if (!intervals) return '';
+  const endpoints = intervals.flatMap(([a, b]) => [a, b]).filter(n => n !== null);
+  const min = Math.min(...endpoints);
+  const max = Math.max(...endpoints);
+  const x = n => 48 + 232 * (n - min) / (max - min);
+  const point = (n, closed) => n === null ? '' :
+    '<circle cx="' + x(n) + '" cy="36" r="5" fill="' + (closed ? 'var(--orange)' : 'var(--panel)') +
+    '" stroke="var(--orange)" stroke-width="2"/><text x="' + x(n) + '" y="61">' + n + '</text>';
+  return '<svg class="intervals" viewBox="0 0 336 70" aria-hidden="true">' +
+    '<path d="M6 36H330l-8 -5m8 5-8 5" stroke="currentColor" fill="none" stroke-width="2"/>' +
+    intervals.map(([a, b, left, right]) => {
+      const start = a === null ? 6 : x(a);
+      const end = b === null ? 315 : x(b);
+      return '<rect x="' + start + '" y="12" width="' + (end - start) +
+        '" height="24" fill="var(--orange)" fill-opacity=".26" stroke="var(--orange)"/>' +
+        point(a, left) + point(b, right);
+    }).join('') + '</svg>';
+}
+
 function task(c) {
   const [input, output] = c.cases[0];
   return (
     paragraphs(c) +
+    numberLine(c.intervals) +
+    (c.diagram ? '<img class="task-diagram" src="' + new URL(c.diagram[0], import.meta.url) +
+      '" alt="' + esc(c.diagram[1]) + '">' : '') +
     '<h3>Входные данные</h3>' +
     prose(c.format) +
     '<h3>Выходные данные</h3>' +
@@ -282,17 +331,22 @@ export function mount(root, standalone) {
       '</div><div class="notes-body"></div></dialog><div class="panel"></div>';
     const panel = get('.panel');
     if (i < 0) {
+      function lessonRow(item) {
+        const n = lessons.indexOf(item);
+        const progress = load(item);
+        const completed = item.cards.filter((c) => progress[c.id]?.done).length;
+        return (
+          '<div class="row lesson" data-lesson="' + n + '"><b>' + item.number + '　' + item.title +
+          '</b><span>' + completed + ' из ' + item.cards.length + '</span>' +
+          btn('resume', 'Урок', true) + extraControls(item, progress) + notes + '</div>'
+        );
+      }
       panel.innerHTML =
-        '<h1>Практикум по Python</h1><details open><summary>Основы программирования</summary>' +
-        lessons.map((item, n) => {
-          const progress = load(item);
-          const completed = item.cards.filter((c) => progress[c.id]?.done).length;
-          return (
-            '<div class="row lesson" data-lesson="' + n + '"><b>' + item.number + '　' + item.title +
-            '</b><span>' + completed + ' из ' + item.cards.length + '</span>' +
-            btn('resume', 'Урок', true) + extraControls(item, progress) + notes + '</div>'
-          );
-        }).join('') + '</details>';
+        '<h1>Практикум по Python</h1>' +
+        modules.map(group =>
+          '<details open><summary>' + esc(group.title) + '</summary>' +
+          group.lessons.map(lessonRow).join('') + '</details>'
+        ).join('');
       return;
     }
     card = cards[i];
@@ -386,7 +440,12 @@ export function mount(root, standalone) {
         out.className = 'no';
         for (const [n, res] of r.results.entries()) {
           if (res.kind) {
-            out.textContent = 'Ошибка в строке ' + res.line + ' (' + res.kind + ')\n' + res.detail;
+            const detail = res.kind === 'TabError'
+              ? 'В отступах смешаны пробелы и табуляция. Используй только пробелы.'
+              : res.kind === 'IndentationError'
+                ? 'Проверь отступы. Внутри блока добавь четыре пробела, а после блока вернись к прежнему отступу.'
+                : res.detail;
+            out.textContent = 'Ошибка в строке ' + res.line + ' (' + res.kind + ')\n' + detail;
             return;
           }
           if (!check) {
