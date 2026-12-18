@@ -280,6 +280,7 @@ main:has(.logic-frame){padding-block:16px}
   <link rel="stylesheet" href="trainers/sound-channel.css">
   <link rel="stylesheet" href="trainers/ege-variant.css?v=2">
   <link rel="stylesheet" href="preparation/banks.css?v=9">
+<link rel="stylesheet" href="project.css">
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -292,9 +293,10 @@ main:has(.logic-frame){padding-block:16px}
         <path fill="var(--logo-right,#ee9270)" d="m25 41 23-14v13L25 53z"/>
         <path fill="var(--logo-shadow,#af604a)" d="m14 20 11-7v9l-11 7z"/>
       </svg><span>сборка</span></a>
-    <nav aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a></nav>
+    <nav aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
+<script src="project.js"></script>
 <script src="class-topics/sound.js?v=9"></script>
 <script src="class-topics/logic-lesson.js?v=6"></script>
 <script src="class-topics/lesson-quiz.js"></script>
@@ -728,6 +730,7 @@ function render(focus=false){
   else if(route==='/ege'){html=ege();tab='preparation';title='Задания ЕГЭ';}
   else if(/^\/ege\/([1-9]|1\d|2[0-7])(?:\/[1-9]\d?)?$/.test(route)){const [, , topic, index]=route.split('/');const n=Number(topic);html=task(n,index ? Number(index) : 1);tab='preparation';title='Задание '+n+' – '+topics[n-1];}
   else if(egeVariant.matches(route)){({html,title}=egeVariant.page(route));tab='preparation';}
+  else if(projectPages.has(route)){tab='about';title=projectPages.get(route).title;html=projectPages.get(route).page();}
   else if(route==='/train'){html=trainerPage();tab='train';title='Тренажёры';}
   else if(route==='/python'){
     tab='python';title='Python';
@@ -756,6 +759,7 @@ function render(focus=false){
   else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
   else html='<h1>Страница не найдена</h1><a class="return" href="#/">Вернуться на главную</a>';
   main.innerHTML=html;document.title=title==='Главная'?'Сборка':title+' – Сборка';
+  projectPages.get(route)?.mount?.(main);
   classTopics.mount(main);
   soundLesson.mount(main);
   if(route===logicLesson.route) logicLesson.mount(main);
