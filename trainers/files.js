@@ -8,47 +8,40 @@ const demos = [
   [
     'all',
     'От файла до списка',
-    'Сравни текст, список строк и список чисел. В выводе map адрес объекта может меняться.',
+    'Проследи путь от текста до чисел. На каком шаге исчезают кавычки у элементов списка?',
     open +
-      `print(f)
-s = f.read()
-print(s)
+      `s = f.read()
+f.close()
+print(repr(s))
 words = s.split()
 print(words)
-numbers = map(int, words)
-print(numbers)
-a = list(numbers)
-print(a)
-f.close()
-print(f.closed)`,
+a = list(map(int, words))
+print(a)`,
   ],
   [
     'open',
     'open()',
-    'Открытие возвращает файловый объект. Сравни имя, режим чтения и состояние до и после закрытия.',
+    "open('17.txt') открывает файл для чтения. В f хранится файловый объект. Какой вывод покажет имя файла?",
     open +
       `print(f)
 print(f.name)
 print(f.mode)
-print(f.closed)
-print(f.close())
-print(f.closed)`,
+f.close()`,
   ],
   [
     'read',
     'read()',
-    'Одна строка Python может занимать несколько строк на экране. repr показывает скрытые символы. Второе чтение в конце файла вернёт пустую строку.',
+    'read() читает весь оставшийся текст в одну строку Python. Сколько строк на экране займёт print(s)?',
     open +
       `s = f.read()
 print(s)
-print(type(s))
 print(repr(s))
-print(repr(f.read()))`,
+f.close()`,
   ],
   [
     'part',
     'read(n)',
-    'Угадай, попадёт ли перенос строки в первые 8 символов. Замени 8 на 7.',
+    'read(n) читает до n символов. Следующий вызов продолжает чтение. Замени 8 на 7. Где окажется перенос строки?',
     open +
       `print(repr(f.read(8)))
 print(repr(f.read(2)))
@@ -67,7 +60,7 @@ print(repr(f.readline()))`,
   [
     'rows',
     'readlines()',
-    'Сначала прочитай одну строку. Какие строки останутся для списка?',
+    'readlines() собирает оставшиеся строки в список. Что вернёт второй вызов?',
     open +
       `print(repr(f.readline()))
 print(f.readlines())
@@ -76,7 +69,7 @@ print(f.readlines())`,
   [
     'strip',
     'strip()',
-    'Сравни пробелы по краям и внутри строки. Как сохранить отступ слева?',
+    'strip() убирает пробельные символы с обоих краёв. rstrip() очищает только правый край. Сравни результаты.',
     open +
       `s = f.readline()
 print(repr(s))
@@ -87,7 +80,7 @@ print(repr(s.rstrip()))`,
   [
     'split',
     'split()',
-    'Сравни разбиение по любым пробельным символам и по одному пробелу. Найди пустую строку во втором списке.',
+    "split() делит текст на слова по пробелам, табуляции и переносам строк. Найди пустой элемент в результате split(' ').",
     open +
       `s = f.read()
 print(repr(s))
@@ -99,7 +92,7 @@ print(s.splitlines())`,
   [
     'int',
     'int()',
-    'Кавычки в списке выдают строки. Как меняется результат сложения?',
+    'int() превращает запись целого числа в число. Сравни сложение строк и чисел.',
     open +
       `b = f.read().split()
 print(b)
@@ -111,15 +104,14 @@ print(int(b[0]) + int(b[1]))`,
   [
     'map',
     'map() и list()',
-    'map преобразует элементы по мере чтения. next забирает один элемент. Что останется после list?',
+    'map(int, b) преобразует элементы в целые числа при переборе. list() собирает их в список. Проверь тип первого элемента.',
     open +
       `b = f.read().split()
 print(b)
 m = map(int, b)
-print(m)
-print(next(m))
-print(list(m))
-print(list(m))`,
+a = list(m)
+print(a)
+print(type(a[0]))`,
   ],
   [
     'one',
@@ -157,7 +149,7 @@ print(f.read(2))`,
     'После выхода из блока with файл закрывается автоматически. Проверь отступ последней команды.',
     `with open('17.txt') as f:
     print(f.closed)
-    print(f.read())
+    print(f.name)
 print(f.closed)`,
   ],
   [
@@ -309,6 +301,23 @@ const tasks = [
   code: open + '# Напиши решение и выведи ответ через print()',
 }));
 
+const stages = [
+  ['Открываем', 'open with'],
+  ['Читаем', 'read part first row rows strip second rest'],
+  ['Разбиваем', 'split words count'],
+  ['Получаем числа', 'int map list all one'],
+  ['Решаем задачи', 'edges total range negative even maxpos loop lines long pairs best'],
+  ['Доп', 'seek write'],
+].map(([title, ids]) => ({ title, ids: ids.split(' ') }));
+const route = stages.flatMap(stage => stage.ids);
+const notes = {
+  open: "Режим r означает чтение. Замени print(f.mode) на print(f.closed). Повтори эту команду после f.close(). Сравни значения.",
+  with: "f.closed показывает, закрыт ли файл. Перенеси последнюю команду внутрь блока. Запусти код ещё раз.",
+  read: "repr() показывает перенос строки как \\n. Перед f.close() добавь print(repr(f.read())). В конце файла read() вернёт пустую строку.",
+  split: "Вызов split(' ') делит текст по одному пробелу. Два пробела подряд дают пустой элемент. splitlines() делит текст на строки.",
+  map: "Добавь print(next(m)) перед list(m). Первый элемент уже прочитан. Какие числа попадут в список?",
+  one: "Читай выражение изнутри. Открой файл. Прочитай текст. Раздели его на слова. Преобразуй слова в числа. Собери список.",
+};
 const tests = [sample, spaced, '-7  -8\n  -2  -2 \n-11', '99\n0 3  99 5\n2 8', '10 7\n-3\t0\n4 -9 12'];
 const key = 'sborka.files.v1';
 export function mount(root) {
@@ -324,34 +333,44 @@ export function mount(root) {
   }
   function draw() {
     stop?.();
-    const practice = !!state.practice;
-    const items = practice ? tasks : demos;
-    const pos = state[practice ? 'task' : 'demo'] || 0;
-    const item = items[pos];
-    const draft = (state[item.id] ??= { data: item.data, code: item.code });
-    const select = (i) => {
-      state[practice ? 'task' : 'demo'] = i;
+    // Resolve saved positions against the original arrays, independent of lesson order.
+    const previous = state.practice ? tasks[state.task] : demos[state.demo];
+    const pos = Math.max(0, route.indexOf(state.step ?? previous?.id));
+    const id = route[pos];
+    const stage = stages.find(group => group.ids.includes(id));
+    const find = name => demos.find(x => x.id === name) || tasks.find(x => x.id === name);
+    const item = find(id);
+    const practice = !!item.answer;
+    const label = x => x.answer ? '№' + (tasks.indexOf(x) + 1) : x.title;
+    const draft = (state[id] ??= { data: item.data, code: item.code });
+    const select = name => {
+      state.step = name;
       draw();
+      root.scrollIntoView({block: 'start'});
+      root.querySelector('h2').focus({preventScroll: true});
     };
-    root.innerHTML = `<nav><button aria-pressed="${!practice}">Примеры</button><button aria-pressed="${practice}">Практика</button>
+    const button = name => {
+      const x = find(name);
+      return `<button data-step="${name}" aria-pressed="${name === id}" class="${state[name]?.done ? 'done' : ''}" title="${x.title}">${label(x)}</button>`;
+    };
+    const next = find(route[pos + 1]);
+    root.innerHTML = `<nav aria-label="Разделы урока">${stages.map(group =>
+      `<button data-step="${group.ids[0]}" aria-pressed="${group === stage}">${group.title}</button>`).join('')}
       <button class="reset" title="Сбросить тренажёр" aria-label="Сбросить тренажёр">↻</button></nav>
-      <details><summary>Как прочитать все числа одной строкой?</summary>
-      <pre>${line}
-print(a)</pre>
-      <p>Читай изнутри. <code>open()</code> открывает файл для чтения. <code>read()</code> возвращает весь оставшийся текст одной строкой Python. <code>split()</code> делит её по пробелам, переносам строк и табуляции, пропуская повторы. У <code>split(' ')</code> разделитель только один пробел, поэтому два подряд дают пустой элемент.</p>
-      <p><code>map(int, ...)</code> преобразует слова в целые числа по мере перебора. <code>list()</code> собирает их в список. Для исходного файла получится</p>
-      <pre>[12, -5, 7, 20, 3, -8, 15]</pre></details>
-      <div class="fl-row">${items.map((x, i) => `<button aria-pressed="${pos === i}" class="${state[x.id]?.done ? 'done' : ''}" title="${x.title}">${practice ? i + 1 : x.title}</button>`).join('')}</div>
-      <div><h2>${item.title}</h2><p>${item.prompt || item.tip}</p>
-      <p>${practice ? 'Запиши решение в тетрадь. Для проверки оставь в выводе только ответ.' : 'Предскажи вывод каждого print(), запусти код и сравни. Затем измени файл или программу.'}</p></div>
+      <div class="fl-row">${stage.ids.map(button).join('')}</div>
+      <div><h2 tabindex="-1">${practice ? label(item) + ' ' : ''}${item.title}</h2>
+      <p>${item.prompt || item.tip}</p>
+      <p>${practice ? 'Запиши решение в тетрадь. Выведи только ответ.' : 'Предскажи вывод. Нажми «Запустить». Сравни результат с прогнозом.'}</p></div>
       <div class="fl-grid"><article><label for="fl-data">17.txt</label>
       <textarea id="fl-data" spellcheck="false" rows="5"></textarea>
-      <p>При запуске Python открывает копию этого текста. Кнопка «Запустить» использует этот текст. Проверка решений использует свои файлы.</p>
-      ${practice ? '<details><summary>Подсказка</summary><p>' + item.tip + '</p></details>' : ''}</article>
+      <p>Измени текст и запусти код снова.${practice ? ' Кнопка «Проверить» использует пять заданных файлов.' : ''}</p>
+      ${practice ? '<details><summary>Подсказка</summary><p>' + item.tip + '</p></details>' : notes[id] ? '<details><summary>Что проверить?</summary><p>' + notes[id] + '</p></details>' : ''}</article>
       <article><label for="fl-code">main.py</label><textarea id="fl-code" spellcheck="false" rows="${Math.max(item.code.split('\n').length, 5)}"></textarea>
       <div class="fl-row"><button class="run">Запустить</button>${practice ? '<button class="check">Проверить на 5 файлах</button>' : ''}<button class="restore">Вернуть исходный код и файл</button></div>
       <p role="status"></p><pre aria-label="Вывод"></pre>
-      <footer><button>${pos + 1 === items.length ? (practice ? 'К примерам' : 'К практике') : 'Дальше →'}</button></footer></article></div>`;
+      <footer>${pos ? '<button data-step="' + route[pos - 1] + '">← Назад</button>' : ''}
+      ${next ? `<button data-step="${next.id}">${next.answer ? label(next) + ' ' : ''}${next.title} →</button>` : '<button data-step="open">К началу</button>'}</footer></article></div>
+      <details><summary>Все задания</summary><div class="fl-row">${tasks.map(x => button(x.id)).join('')}</div></details>`;
     const $ = (q) => root.querySelector(q);
     const status = $('[role=status]'),
       out = $('article pre');
@@ -361,12 +380,8 @@ print(a)</pre>
     code.value = draft.code;
     out.textContent = draft.output ?? 'Здесь появится вывод print()';
     status.textContent = draft.done ? 'Задание решено' : '';
-    const mode = (value) => {
-      state.practice = value;
-      draw();
-    };
-    $('nav button').onclick = () => mode(false);
-    $('nav button:nth-child(2)').onclick = () => mode(true);
+    root.querySelectorAll('[data-step]').forEach(b => b.onclick = () => select(b.dataset.step));
+    const mark = done => root.querySelectorAll(`.fl-row [data-step="${id}"]`).forEach(b => b.classList.toggle('done', done));
     $('.reset').onclick = () => {
       if (confirm('Удалить код, файлы и результаты этого тренажёра?')) {
         state = {};
@@ -377,12 +392,6 @@ print(a)</pre>
       delete state[item.id];
       draw();
     };
-    root.querySelectorAll('.fl-row:first-of-type button').forEach((b, i) => (b.onclick = () => select(i)));
-    $('footer button').onclick = () => {
-      if (pos + 1 === items.length) mode(!practice);
-      else select(pos + 1);
-      root.scrollIntoView();
-    };
     data.oninput = code.oninput = () => {
       stop?.();
       draft.data = data.value;
@@ -391,7 +400,7 @@ print(a)</pre>
       status.textContent = out.textContent = '';
       if (draft.done) {
         delete draft.done;
-        $('.done[aria-pressed=true]')?.classList.remove('done');
+        mark(false);
       }
       save();
     };
@@ -435,7 +444,7 @@ print(a)</pre>
           }
           if (i === inputs.length - 1) {
             draft.done = true;
-            $('.fl-row button[aria-pressed=true]').classList.add('done');
+            mark(true);
             status.textContent = 'Верно! Пройдены все 5 проверок. Вывод для исходного файла';
             message = results[0].output;
           }
@@ -451,3 +460,4 @@ print(a)</pre>
   draw();
   return () => stop?.();
 }
+
