@@ -259,6 +259,7 @@ main:has(.logic-frame){padding-block:16px}
   <link rel="stylesheet" href="class-topics/topics.css?v=9">
   <link rel="stylesheet" href="class-topics/slides.css">
   <link rel="stylesheet" href="trainers/turtle.css">
+  <link rel="stylesheet" href="trainers/files.css">
   <link rel="stylesheet" href="trainers/powers.css">
   <link rel="stylesheet" href="trainers/python/catalog.css">
   <link rel="stylesheet" href="trainers/robot.css">
@@ -641,6 +642,7 @@ function task(number, index = 1) {
 
 function trainerPage(){return `${crumb([['Тренажёры']])}<h1>Тренажёры</h1>
   <div class="portals"><a href="#/train/turtle" class="portal"><span class="tile blue">${icon('grid')}</span><span><strong>Черепашка</strong><small>Постройте рисунок командами Python и проверьте ответ</small></span></a>
+  <a href="#/train/files" class="portal"><span class="tile blue">${icon('file')}</span><span><strong>Файлы в Python</strong><small>Откройте 17.txt, проследите вывод print() и обработайте числа</small></span></a>
   <a href="#/train/powers" class="portal"><span class="tile peach pow-icon" aria-hidden="true">2ⁿ</span><span><strong>Степени двойки</strong><small>Найдите значение или показатель степени (9–11 классы)</small></span></a>
   <a href="#/ege/sound" class="portal"><span class="tile peach" aria-hidden="true">♫</span><span><strong>Звук и каналы связи</strong><small>ЕГЭ № 7 – сравните две записи и рассчитайте время передачи</small></span></a>
   <a href="#/ege/robot" class="portal"><span class="tile peach">${icon('grid')}</span><span><strong>Робот и монеты</strong><small>ЕГЭ № 18 – найдите максимум и минимум на поле со стенами</small></span></a>
@@ -701,6 +703,13 @@ function render(focus=false){
     }).catch(error=>{console.error(error);const box=main.querySelector('#python-course');if(box)box.textContent='Не удалось открыть курс. Обнови страницу.'});
   }
   else if(route==='/train/turtle'){html=crumb([['Тренажёры','#/train'],['Черепашка']])+turtleTrainer.page();tab='train';title='Черепашка';}
+  else if(route==='/train/files'){
+    tab='train'; title='Файлы в Python';
+    html=crumb([['Тренажёры','#/train'],[title]])+'<h1>Файлы в Python</h1><div id="filelab">Загрузка…</div>';
+    import('./trainers/files.js').then(({mount})=>{
+      if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#filelab'));
+    }).catch(error=>{console.error(error);const box=main.querySelector('#filelab');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
+  }
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
   else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
   else html='<h1>Страница не найдена</h1><a class="return" href="#/">Вернуться на главную</a>';
