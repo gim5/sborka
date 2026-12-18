@@ -105,7 +105,7 @@ for width in [1280, 360]:
     assert p.locator(".python-catalog-card").count() == 2
     fit()
     p.get_by_role("link", name="Практикум по Python").press("Enter")
-    p.wait_for_selector("#python-stepik-heading")
+    p.locator("#py-workshop h1", has_text="Практикум по Python").wait_for()
     fit()
     p.go_back()
     p.get_by_role("link", name="От алгоритма к программе").press("Enter")
