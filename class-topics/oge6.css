@@ -15,7 +15,7 @@
 .o6-state{margin:.65em 0;min-height:6.5em}
 .o6-state b,.o6-state strong{display:block;padding:.36em .65em;background:#253749;color:#c0e4ff;border-radius:10px;font:600 1.1em monospace}
 .o6-state strong{margin-top:.3em;background:#233e34;color:var(--mint)}
-.o6 .sl-row{gap:.42em}
+.o6 .sl-row,.o6 .sl-tabs{gap:10px}
 .o6 .sl-row label{display:flex;align-items:center;gap:.45em;font-size:1em;color:inherit}
 .o6 select{margin:0;width:auto}
 .o6 button:disabled{opacity:.55;cursor:default}
@@ -40,7 +40,7 @@
 
 .six-course .six-yes{color:#97e3ce}
 .six-course .six-no{color:#ffc096}
-.six-course .six-count,.six-course .six-sorted,.six-course .six-dots,.six-course .six-numbers{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:.65em 0}
+.six-course .six-count,.six-course .six-sorted,.six-course .six-dots{display:flex;align-items:center;flex-wrap:wrap;gap:.45em;margin:.65em 0}
 .six-course .six-count{gap:1.5em;font-size:1.12em}
 .six-course .six-sorted span,.six-course .six-dots span{display:grid;text-align:center;border-radius:10px;border:1px solid currentColor;padding:.35em .6em;font-weight:600;background:#1f3031}
 .six-course .six-sorted span{min-width:3.2em;flex:1}
@@ -59,11 +59,7 @@
 .six-course table :is(td,th){width:auto;padding:.22em .15em}
 .six-course td button{padding:.12em .25em}
 .six-course .o6-grid>div{min-width:0}
-.six-course .six-numbers{gap:.65em 1.5em}
-.six-course .six-numbers button{padding:.32em;min-width:44px}
 .six-course [data-six=step]{background:var(--lilac);color:#152f45}
-.six-course form button[type=button]{color:inherit;background:#30333c}
-.six-course [role=status]{color:#ffda91}
 .six-course .o6-foot a,.o6-foot a:first-child{padding:.45em 0}
 .six-course td:has(button){padding:1px}
 @media(min-width:900px){
@@ -73,11 +69,8 @@
 }
 @media(max-width:500px){
   .six-course table{font-size:.87em}
-  .six-course .six-numbers button{min-width:40px;padding:.2em}
-  .six-course .six-numbers b{width:100%}
   .six-course .six-sorted span{flex:0 1 21%;font-size:.94em}
   .six-course .six-axis{font-size:.9em}
-  .six-course form label{max-width:100%;flex-wrap:wrap}
 }
 .six-course .six-threshold{position:relative;margin:2.1em 0; height:3px;background:#a5adb4}
 .six-course .six-threshold :is(span,b){position:absolute;transform:translateX(-50%);top:.35em}
@@ -92,4 +85,44 @@
   .six-course .six-threshold span:nth-last-child(even){top:1.45em}
   .six-course .six-threshold span:nth-last-child(even):before{top:-1.4em}
   .six-course .six-threshold{margin-bottom:3.3em}
+}
+
+/* Номер сохраняет размер после проверки. Рамка отмечает текущую задачу. */
+.o6 .o6-picker,.o6 .o6-group{display:flex;align-items:center;flex-wrap:wrap}
+.o6 .o6-picker{gap:14px 32px;margin:12px 0 18px}
+.o6 .o6-group{gap:10px 14px;min-width:0}
+.o6 .sl-numbers{gap:8px;max-width:none}
+.o6 .sl-numbers button{width:44px;height:44px;font-size:1rem}
+.o6 .sl-numbers button.sl-done{color:#bbf9d5;background:#184a37;border-color:#64ce98}
+.o6 .sl-numbers .sl-done:after{right:5px;top:3px}
+.o6 .sl-numbers .sl-done[aria-current]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lilac)}
+.o6 .o6-answer{display:grid;gap:16px;margin-block:14px}
+.o6 .o6-answer p{margin:0}
+.o6 .o6-answer .sl-row{gap:10px}
+.o6 .o6-answer label{max-width:100%;padding:9px 14px;line-height:1.35}
+.o6 .o6-answer input[type=radio]{padding:0;margin:0;flex:none}
+.o6 .o6-answer label:has(:checked){background:#233e52;border-color:var(--lilac)}
+.o6 .o6-answer[data-state=correct]{--feedback:#a2f5c2;--field:#184a37;--edge:#64ce98}
+.o6 .o6-answer[data-state=error]{--feedback:#ffb5ad;--field:#50292e;--edge:#fa908a}
+.o6 .o6-answer [role=status]{color:var(--feedback);font-weight:600}
+.o6 .o6-answer:not([data-state=""]) label:has(:checked,input[type=number]),
+.o6 .o6-answer:not([data-state=""]) input[type=number]{background:var(--field);color:var(--feedback);border-color:var(--edge)}
+.o6 .o6-answer input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.o6 .o6-answer label:has(:disabled){cursor:default}
+.o6 .o6-answer[data-state=correct] label:has(:checked,input[type=number]){opacity:1}
+.o6 .o6-answer:not([data-state=""]) label:has(:checked){position:relative}
+.o6 .o6-answer:not([data-state=""]) input:checked{opacity:0}
+.o6 .o6-answer label:has(:checked):after{position:absolute;left:14px;width:1.1em;text-align:center;font-weight:bold}
+.o6 .o6-answer label:has(:focus-visible){outline:2px solid #ffdc8c;outline-offset:3px}
+.o6 .o6-answer input:focus-visible{outline:none}
+.o6 .o6-answer[data-state=correct] label:has(:checked):after{content:"✓"}
+.o6 .o6-answer[data-state=error] label:has(:checked):after{content:"×"}
+.sl.o6 .o6-answer .o6-actions button{min-height:44px}
+.o6 .o6-actions button[type=submit]+button{background:#30333c;color:var(--text)}
+.o6 :is(button,input,summary,a,select):focus-visible{outline:2px solid #ffdc8c;outline-offset:3px}
+@media(max-width:600px){
+  .o6 .o6-picker{gap:12px}
+  .o6 .o6-group{width:100%}
+  .o6 .o6-group b{width:100%}
+  .o6 .o6-answer .o6-actions button{flex:auto}
 }

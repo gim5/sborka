@@ -45,13 +45,56 @@ const ogeSix = (() => {
       <section></section><div class="sl-row o6-foot">${ogeSixCourse.nextLink(0)}<a href="${back}">К урокам темы</a><a href="${bank}">Банк № 6</a></div></div>`;
   }
 
+  // Общие элементы проверки во всех уроках и итоговой работе.
+  function picker(answers,current,theoryCount,course=false) {
+    const group = (title,start,end) => {
+      const items = answers.slice(start,end).map(({solved},index)=>{
+        const n = start+index;
+        const action = course ? `data-six="q:${n}"` : `data-do="q${n}"`;
+        return `<button type="button" ${action} ${solved?'class="sl-done"':''}
+          aria-label="${title} ${index+1}${solved?', решено':''}" ${n===current?'aria-current="step"':''}>${index+1}</button>`;
+      }).join('');
+      return `<div class="o6-group" role="group" aria-label="${title}"><b>${title}</b><div class="sl-numbers">${items}</div></div>`;
+    };
+    return `<div class="o6-picker">${theoryCount?group('Теория',0,theoryCount):''}${group('Практика',theoryCount,answers.length)}</div>`;
+  }
+
+  function answerForm(answers,current,choices,actionButton) {
+    const {value,solved,feedback} = answers[current];
+    const done = answers.every(a=>a.solved);
+    const disabled = solved?'disabled':'';
+    const fields = choices ? choices.map(c=>`<label><input type="radio" name="value" value="${safe(c)}" ${disabled} ${value===c?'checked':''}>${safe(c)}</label>`).join('') :
+      `<label>Ответ <input name="value" type="number" step="1" autocomplete="off" value="${safe(value)}" ${disabled}></label>`;
+    const status = solved?'correct':feedback?'error':'';
+    return `<form class="o6-answer" data-state="${status}" novalidate>
+      <div class="sl-row">${fields}</div>
+      <p role="status">${safe(feedback)}</p>
+      ${done?`<p>С первой попытки – ${answers.filter(a=>a.tries===1).length} из ${answers.length}.</p>`:''}
+      <div class="sl-row o6-actions">${solved?'':'<button type="submit">Проверить</button>'}
+        ${done?actionButton('Пройти ещё раз','retry'):actionButton('Дальше','next')}</div>
+    </form>`;
+  }
+
+  function editAnswer(input,answer) {
+    answer.value=input.value;
+    answer.feedback='';
+    input.form.dataset.state='';
+    input.form.querySelector('[role=status]').textContent='';
+  }
+
+  function focusAnswer(panel) {
+    const form = panel.querySelector('.o6-answer');
+    const target = form.querySelector('input:enabled:checked') || form.querySelector('input:enabled,button');
+    target?.focus({preventScroll:true});
+  }
+
   function mount(main) {
     const root = main.querySelector('.o6');
     const panel = root.querySelector('section');
     const labs = [[7],[7,2],[7,5]].map(values=>({values,step:0}));
     const shown = new Set();
     let tab = 0, current = 0;
-    const fresh = () => questions.map(()=>({draft:'', tries:0, solved:false, message:''}));
+    const fresh = () => questions.map(()=>({value:'', tries:0, solved:false, feedback:''}));
     let answers = fresh();
 
     function trace() {
@@ -107,26 +150,18 @@ const ogeSix = (() => {
     }
 
     function check() {
-      const a = answers[current], [text,choices,,,code] = questions[current];
-      const numbers = (start,end) => questions.slice(start,end).map((_,i)=>{
-        const n = start+i;
-        return `<button data-do="q${n}" aria-pressed="${n===current}">${i+1}${answers[n].solved?' ✓':''}</button>`;
-      }).join('');
-      const done = answers.every(x=>x.solved);
-      return `<div class="sl-row"><b>Теория</b>${numbers(0,2)}<b>Практика</b>${numbers(2,7)}</div>
-        ${current>=2?`<details class="lesson-notes"><summary>Весь конспект для тетради</summary>${notes.map(n=>'<p>'+n+'</p>').join('')}</details>`:''}
+      const [text,choices,,,code] = questions[current];
+      return `${picker(answers,current,2)}
+        ${current>=2?`<details class="lesson-notes"><summary>Весь конспект для тетради</summary>${notes.map(n=>`<p>${n}</p>`).join('')}</details>`:''}
         <b class="o6-kind">Самостоятельно</b><p>Запишите в тетрадь номер и ответ.${current===6?' Составьте таблицу запусков.':''}</p>
         <div class="o6-grid">${code?program(code):''}<div><h2>${text}</h2>
-        <form><div class="sl-row">${choices?choices.map(c=>`<label><input type="radio" name="answer" value="${c}" ${a.draft===c?'checked':''} ${a.solved?'disabled':''}> ${c}</label>`).join(''):`<label>Количество <input name="answer" type="number" min="0" max="5" ${a.solved?'disabled':''}></label>`}</div>
-        <p role="status">${a.message}</p>${a.solved?'': '<button>Проверить</button>'}</form>
-        ${done?`<p>С первой попытки – ${answers.filter(x=>x.tries===1).length} из ${questions.length}.</p>${button('Пройти ещё раз','retry')}`:button('Дальше','next')}</div></div>`;
+        ${answerForm(answers,current,choices,button)}</div></div>`;
     }
 
     function render() {
       root.querySelectorAll('.sl-tabs button').forEach((el,i)=>el.setAttribute('aria-pressed',i===tab));
       panel.innerHTML = tab===4 ? check() : (tab===3?together():labPage())+button(tabs[tab+1]+' →','tab'+(tab+1));
       if (tab<3) updateTrace();
-      if (tab===4 && current===6) panel.querySelector('input').value = answers[current].draft;
     }
     panel.onchange = e => {
       if (!e.target.matches('select')) return;
@@ -135,23 +170,24 @@ const ogeSix = (() => {
       updateTrace();
     };
     panel.oninput = e => {
-      if (e.target.name==='answer') answers[current].draft=e.target.value;
+      if (e.target.name==='value') editAnswer(e.target, answers[current]);
     };
     panel.onsubmit = e => {
       e.preventDefault();
       const a = answers[current];
       if (a.solved) return;
-      if (!a.draft) a.message='Сначала укажите ответ.';
+      if (!a.value || (current===6 && !Number.isInteger(Number(a.value)))) a.feedback=current===6?'Введите целое число.':'Выберите ответ.';
       else {
         a.tries++;
-        a.solved = current===6 ? Number(a.draft)===Number(questions[current][2]) : a.draft===questions[current][2];
-        a.message = a.solved ? 'Верно. '+questions[current][3] : [
+        a.solved = current===6 ? Number(a.value)===Number(questions[current][2]) : a.value===questions[current][2];
+        a.feedback = a.solved ? 'Верно. '+questions[current][3] : [
           'Найдите команду получения чисел.', 'Условие не выполнено. Посмотрите вторую ветвь.',
           'Проверьте порядок ввода.', 'Проверьте порядок вычитания.', 'Сравнение строгое. Подходит ли равенство?',
           'Сравните отрицательные числа и прочитайте текст после то.', 'Проверьте обе пары с равными числами.'
         ][current];
       }
       render();
+      focusAnswer(panel);
     };
     root.onclick = e => {
       const action = e.target.closest('[data-do]')?.dataset.do;
@@ -178,9 +214,10 @@ const ogeSix = (() => {
       }
       if (action==='retry') { answers=fresh(); current=0; }
       render();
+      if (action.startsWith('q')) panel.querySelector('[aria-current]').focus({preventScroll:true});
       if (action.startsWith('tab') || action==='next') root.scrollIntoView({block:'start'});
     };
     render();
   }
-  return {title,route,card,launch,page,mount};
+  return {title,route,card,launch,page,mount,picker,answerForm,editAnswer,focusAnswer};
 })();
