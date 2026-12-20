@@ -12,7 +12,12 @@ async function call(url, body, extra = {}) {
   if (token) headers.Authorization = 'Bearer ' + token;
   const response = await fetch(url, { headers, cache:'no-store', credentials:'omit',
     method: body ? 'POST' : 'GET', body: JSON.stringify(body) });
-  if (!response.ok) throw Error();
+  if (!response.ok) {
+    const details = await response.json().catch(() => null);
+    const error = new Error(details?.message || 'request');
+    error.status = response.status;
+    throw error;
+  }
   return response.status === 204 ? null : response.json();
 }
 
@@ -46,8 +51,15 @@ function dashboard() {
     $('#work').append(line);
   }
 }
+function report(error, action) {
+  if (error.status === 401) return notice('Сеанс истёк. Войдите повторно.');
+  if (error.status === 403) return notice('У аккаунта нет прав на это действие.');
+  if (error.message === 'conflict') return notice('Логин уже привязан к другому классу. Проверьте таблицу.');
+  if (error.message === 'class') return notice('Класс не найден. Обновите список классов.');
+  notice('Не удалось ' + action + (error.status ? ' (код ' + error.status + ').' : '. Проверьте соединение.'));
+}
 async function sync(op='list',payload={}) {
-  if (pending) return;
+  if (pending) return notice('Дождитесь обновления и повторите действие.');
   pending = true;
   try {
     catalog = await call(base+'rpc/teacher_portal',{op,payload});
@@ -58,7 +70,7 @@ async function sync(op='list',payload={}) {
     dashboard();
     show();
     notice(op==='enroll' ? 'Подключено учеников из файла: '+payload.length : 'Данные обновлены.');
-  } catch { notice('Не удалось обновить классы. Проверьте подключение и войдите повторно.'); }
+  } catch (error) { report(error, op === 'enroll' ? 'подключить учеников' : 'обновить классы'); }
   finally { pending=false; }
 }
 group.onchange = () => { dashboard(); if (classes.includes(group.value)) {picker.value=group.value; show();} };
@@ -136,10 +148,11 @@ $('#save').onclick = async () => {
   const button = $('#save');
   button.disabled = true;
   try {
-    await call(base + 'classes?on_conflict=teacher_id,name&select=name',
-      classes.map(name => ({name})), {Prefer:'resolution=ignore-duplicates,return=representation'});
+    const missing = classes.filter(name => !catalog.some(c => c.name === name));
+    if (missing.length) await call(base + 'classes?on_conflict=teacher_id,name&select=name',
+      missing.map(name => ({name})), {Prefer:'resolution=ignore-duplicates,return=representation'});
     await sync('enroll',payload);
-  } catch { notice('Не удалось сохранить классы. Войдите повторно.'); }
+  } catch (error) { report(error, 'сохранить классы'); }
   finally { button.disabled = false; }
 };
 
