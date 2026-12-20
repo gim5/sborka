@@ -7,6 +7,25 @@ const auth = base.replace('/rest/v1/', '/auth/v1/');
 let token, rows = [], classes = [], revision = 0;
 const notice = text => { msg.textContent = text; };
 
+const sessionKey = 'sborka.teacher.access.v1';
+function remember(value) {
+  try {
+    if (value) sessionStorage.setItem(sessionKey, value);
+    else sessionStorage.removeItem(sessionKey);
+  } catch { /* Закрытый режим без хранилища */ }
+}
+function signedIn(visible) {
+  $('#login').hidden = visible;
+  for (const id of ['#dashboard','#exit','#roster','#save']) $(id).hidden = !visible;
+}
+function expire() {
+  remember(null);
+  token = null;
+  signedIn(false);
+  clearList();
+  catalog = [];
+  $('input[type=file]').value = '';
+}
 async function call(url, body, extra = {}) {
   const headers = { apikey, 'Content-Type': 'application/json', ...extra };
   if (token) headers.Authorization = 'Bearer ' + token;
@@ -16,6 +35,8 @@ async function call(url, body, extra = {}) {
     const details = await response.json().catch(() => null);
     const error = new Error(details?.message || 'request');
     error.status = response.status;
+    error.code = details?.code;
+    if (token && response.status === 401) expire();
     throw error;
   }
   return response.status === 204 ? null : response.json();
@@ -79,23 +100,26 @@ $('#refresh').onclick = () => sync();
 $('#assign').onclick = () => sync('assign',{group:group.value,material:material.value});
 const params = new URLSearchParams(location.hash.slice(1));
 if (location.hash) history.replaceState(null, '', location.pathname);
-if (params.has('access_token')) {
-  token = params.get('access_token');
-  params.delete('access_token');
-  params.delete('refresh_token');
+try { token = sessionStorage.getItem(sessionKey); } catch {}
+token = params.get('access_token') || token;
+const linkError = params.has('error');
+for (const name of ['access_token','refresh_token']) params.delete(name);
+if (token) {
   try {
     const user = await call(auth + 'user');
     const [profile] = await call(base + 'profiles?select=role&id=eq.' + encodeURIComponent(user.id));
     if (profile?.role !== 'teacher') throw Error();
-    $('#login').hidden = true;
-    $('#save').hidden = false;
-    $('#dashboard').hidden = false;
+    remember(token);
+    signedIn(true);
     await sync();
-  } catch {
+  } catch (error) {
     token = null;
-    notice('Доступ учителя не подтверждён. Проверьте адрес и срок действия ссылки.');
+    if (error.status === 401) notice('Сеанс истёк. Запросите новую ссылку.');
+    else if (error.status >= 500 || error instanceof TypeError) notice('Не удалось проверить вход. Обновите страницу через минуту.');
+    else { remember(null); notice('У этой учётной записи нет доступа учителя.'); }
   }
-} else if (params.has('error')) notice('Ссылка не действует. Запросите новую.');
+} else if (linkError) notice('Ссылка уже использована или устарела. Проверьте вкладку, в которой вы вошли.');
+$('fieldset').disabled = false;
 
 $('form').onsubmit = async event => {
   event.preventDefault();
@@ -103,10 +127,20 @@ $('form').onsubmit = async event => {
   button.disabled = true;
   try {
     await call(auth + 'otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname),
-      {email: $('input[type=email]').value.trim(), create_user:true});
+      {email: $('input[type=email]').value.trim(), create_user:false});
     notice('Проверьте почту. Для входа откройте ссылку из письма.');
-  } catch { notice('Не удалось отправить письмо. Проверьте адрес и настройки почты Supabase.'); }
-  finally { button.disabled = false; }
+    setTimeout(() => { button.disabled = false; }, 60000);
+  } catch (error) {
+    if (error.status === 429) {
+      notice(error.code === 'over_request_rate_limit'
+        ? 'Слишком частые запросы. Подождите минуту.'
+        : 'Достигнут лимит отправки писем. Если вы уже вошли, вернитесь в открытую вкладку кабинета. Иначе повторите запрос позже, в течение часа.');
+      setTimeout(() => { button.disabled = false; }, 60000);
+    } else {
+      notice('Письмо не отправлено. Проверьте соединение и адрес учителя.');
+      button.disabled = false;
+    }
+  }
 };
 
 function clearList() {
@@ -117,6 +151,7 @@ function clearList() {
   info.textContent = '';
 }
 $('#exit').onclick = () => {
+  remember(null);
   clearList();
   if (token) fetch(auth+'logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});
   token = null;
