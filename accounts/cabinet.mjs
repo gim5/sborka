@@ -1,0 +1,123 @@
+import {materials, fingerprint} from './materials.mjs';
+const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
+const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
+const css = document.createElement('link');
+css.rel = 'stylesheet';
+css.href = new URL('./cabinet.css', import.meta.url);
+document.head.append(css);
+const open = document.createElement('button');
+open.className = 'cab-entry';
+open.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 1h6v2h2v6h-2v2H7V9H5V3h2zm0 12h6v-1h3v2h2v2h1v3H1v-3h1v-2h2v-2h3z"/></svg><span></span>';
+document.querySelector('.shell.header').append(open);
+const dialog = document.createElement('dialog');
+dialog.id = 'cabinet';
+dialog.setAttribute('aria-labelledby','cab-title');
+dialog.innerHTML = `
+  <button type="button" class="cab-close" aria-label="Закрыть">×</button>
+  <h2 id="cab-title">Вход в Сборку</h2>
+  <form>
+    <label>Логин ученика<input required maxlength="64" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+    <button class="cab-primary">Войти</button>
+    <a class="cab-teacher" href="./accounts/teacher.html" target="_blank" rel="noopener">Кабинет учителя ↗</a>
+  </form>
+  <div class="cab-home" hidden>
+    <div class="cab-tasks"></div>
+    <div class="cab-row"><button class="cab-refresh">Обновить</button><button class="cab-out">Выйти</button></div>
+  </div>
+  <p role="status"></p>`;
+document.body.append(dialog);
+const find = s => dialog.querySelector(s);
+const form = find('form'), field = find('input'), status = find('[role=status]');
+const key = 'sborka.learner.session.v1';
+let ticket = '', busy = false;
+try { ticket = sessionStorage.getItem(key) || ''; } catch {}
+function display() {
+  open.querySelector('span').textContent = ticket ? 'Кабинет' : 'Войти';
+  find('h2').textContent = ticket ? 'Мои задания' : 'Вход в Сборку';
+  form.hidden = Boolean(ticket);
+  find('.cab-home').hidden = !ticket;
+}
+function reset() {
+  ticket = '';
+  try { sessionStorage.removeItem(key); } catch {}
+  find('.cab-tasks').replaceChildren();
+  field.value = '';
+  display();
+}
+async function rpc(op, credential, task_id = null) {
+  const response = await fetch(base+'rpc/learner_portal', {
+    method:'POST', headers:{apikey,'Content-Type':'application/json'},
+    body:JSON.stringify({op, credential, task_id}), credentials:'omit', cache:'no-store',
+    signal:AbortSignal.timeout(12000)
+  });
+  if (!response.ok) throw Error();
+  const data = await response.text();
+  return data ? JSON.parse(data) : null;
+}
+function render(tasks) {
+  const box = find('.cab-tasks');
+  box.replaceChildren();
+  if (!tasks.length) box.textContent = 'Пока нет заданий. Когда учитель назначит работу, она появится здесь.';
+  for (const task of tasks) {
+    const [title,url] = materials[task.material];
+    const row = document.createElement('div'), a = document.createElement('a'), mark = document.createElement('button');
+    row.className = 'cab-row';
+    a.textContent = title + ' ↗';
+    a.href = url;
+    a.onclick = () => dialog.close();
+    mark.textContent = task.done ? '✓ Выполнено' : 'Отметить';
+    mark.setAttribute('aria-pressed',String(task.done));
+    mark.onclick = () => update(task.done ? 'undo' : 'done',task.id);
+    row.append(a,mark);
+    box.append(row);
+  }
+  if (tasks.length) status.textContent = 'Отмечено заданий: ' + tasks.filter(t=>t.done).length + ' из ' + tasks.length;
+}
+async function update(op, id) {
+  if (busy) return;
+  busy = true;
+  const before = ticket;
+  status.textContent = 'Загрузка…';
+  try {
+    const result = await rpc(op, before || await fingerprint(field.value), id);
+    if (ticket !== before) return;
+    if (result?.limited) { status.textContent = 'Слишком много попыток. Попробуй через минуту.'; return; }
+    if (!result) {
+      reset();
+      status.textContent = before ? 'Время входа истекло. Войди снова.' : 'Проверь логин или обратись к учителю.';
+      return;
+    }
+    if (result.ticket) {
+      ticket = result.ticket;
+      field.value = '';
+      try { sessionStorage.setItem(key,ticket); } catch {}
+    }
+    status.textContent = '';
+    display();
+    render(result.tasks);
+  } catch { status.textContent = 'Сервер недоступен. Попробуй ещё раз.'; }
+  finally { busy = false; }
+}
+form.onsubmit = e => {
+  e.preventDefault();
+  if (!/^[А-ЯЁ]+[0-9]{2}$/u.test(field.value.trim().toUpperCase())) {
+    status.textContent = 'Введи русские буквы и две цифры в конце.';
+    return;
+  }
+  update('login');
+};
+find('.cab-close').onclick = () => dialog.close();
+find('.cab-refresh').onclick = () => update('list');
+find('.cab-out').onclick = () => {
+  const old = ticket;
+  reset();
+  status.textContent = '';
+  dialog.close();
+  rpc('logout',old).catch(()=>{});
+};
+open.onclick = () => {
+  dialog.showModal();
+  if (ticket) update('list'); else field.focus();
+};
+dialog.onclose = () => { field.value=''; status.textContent=''; };
+display();

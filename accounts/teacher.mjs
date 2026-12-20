@@ -1,7 +1,8 @@
+import {materials, fingerprint} from './materials.mjs';
 const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
 const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
 const $ = selector => document.querySelector(selector);
-const msg = $('#msg'), info = $('#info'), picker = $('select');
+const msg = $('#msg'), info = $('#info'), picker = $('#filter');
 const auth = base.replace('/rest/v1/', '/auth/v1/');
 let token, rows = [], classes = [], revision = 0;
 const notice = text => { msg.textContent = text; };
@@ -15,6 +16,55 @@ async function call(url, body, extra = {}) {
   return response.status === 204 ? null : response.json();
 }
 
+let catalog = [], keys = new Map(), pending = false;
+const group = $('#group'), material = $('#material');
+for (const [value,[title]] of Object.entries(materials)) material.add(new Option(title,value));
+
+function dashboard() {
+  const active = catalog.find(c=>c.name === group.value);
+  $('#work').replaceChildren();
+  $('#assign').disabled = !active || active.tasks.some(t=>t.material === material.value);
+  $('#summary').textContent = active ? 'Учеников подключено: ' + active.students.length : 'Загрузите список классов.';
+  if (!active) return;
+  if (!active.tasks.length) $('#work').textContent = 'Заданий пока нет.';
+  for (const task of active.tasks) {
+    const line = document.createElement('article'), link = document.createElement('a');
+    const [label,hash] = materials[task.material];
+    link.textContent = label;
+    link.href = '../' + hash;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const count = document.createElement('small');
+    count.textContent = 'Выполнили: ' + active.students.filter(s=>s.done.includes(task.id)).length + ' из ' + active.students.length;
+    const remove = document.createElement('button');
+    remove.textContent = 'Снять';
+    remove.onclick = () => {
+      if (confirm('Снять задание «'+label+'» у '+active.name+' и удалить отметки по нему?'))
+        sync('remove',{group:active.name,id:task.id});
+    };
+    line.append(link,count,remove);
+    $('#work').append(line);
+  }
+}
+async function sync(op='list',payload={}) {
+  if (pending) return;
+  pending = true;
+  try {
+    catalog = await call(base+'rpc/teacher_portal',{op,payload});
+    const selected = group.value;
+    group.replaceChildren();
+    for (const c of catalog) group.add(new Option(c.name,c.name));
+    if (catalog.some(c=>c.name===selected)) group.value=selected;
+    dashboard();
+    show();
+    notice(op==='enroll' ? 'Подключено учеников из файла: '+payload.length : 'Данные обновлены.');
+  } catch { notice('Не удалось обновить классы. Проверьте подключение и войдите повторно.'); }
+  finally { pending=false; }
+}
+group.onchange = () => { dashboard(); if (classes.includes(group.value)) {picker.value=group.value; show();} };
+material.onchange = dashboard;
+$('#refresh').onclick = () => sync();
+$('#assign').onclick = () => sync('assign',{group:group.value,material:material.value});
 const params = new URLSearchParams(location.hash.slice(1));
 if (location.hash) history.replaceState(null, '', location.pathname);
 if (params.has('access_token')) {
@@ -27,7 +77,8 @@ if (params.has('access_token')) {
     if (profile?.role !== 'teacher') throw Error();
     $('#login').hidden = true;
     $('#save').hidden = false;
-    notice('Вы вошли как учитель.');
+    $('#dashboard').hidden = false;
+    await sync();
   } catch {
     token = null;
     notice('Доступ учителя не подтверждён. Проверьте адрес и срок действия ссылки.');
@@ -48,7 +99,7 @@ $('form').onsubmit = async event => {
 
 function clearList() {
   revision++;
-  rows = []; classes = [];
+  rows = []; classes = []; keys.clear();
   $('tbody').replaceChildren(); picker.replaceChildren();
   $('#preview').hidden = true;
   info.textContent = '';
@@ -68,18 +119,26 @@ function show() {
   for (const [group, last, first, login] of rows) {
     if (picker.value && picker.value !== group) continue;
     const row = body.insertRow();
-    for (const value of [group, last + ' ' + first, login]) row.insertCell().textContent = value;
+    const c = catalog.find(c=>c.name === group);
+    const pupil = c?.students.find(s=>s.key===keys.get(login));
+    const progress = pupil ? pupil.done.length+' из '+c.tasks.length : '–';
+    for (const value of [group, last + ' ' + first, login, progress]) row.insertCell().textContent = value;
   }
 }
-picker.onchange = show;
+picker.onchange = () => {
+  if (catalog.some(c=>c.name === picker.value)) { group.value=picker.value; dashboard(); }
+  show();
+};
 $('#save').onclick = async () => {
   if (!token || !classes.length) return;
+  if (pending || !confirm('Подключить всех учеников из файла ('+rows.length+')? На сервер уйдут хеши логинов и названия классов.')) return;
+  const payload = rows.map(([group,,,login])=>({group,key:keys.get(login)}));
   const button = $('#save');
   button.disabled = true;
   try {
-    const created = await call(base + 'classes?on_conflict=teacher_id,name&select=name',
+    await call(base + 'classes?on_conflict=teacher_id,name&select=name',
       classes.map(name => ({name})), {Prefer:'resolution=ignore-duplicates,return=representation'});
-    notice('Создано классов: ' + created.length + '. Существующие классы сохранены.');
+    await sync('enroll',payload);
   } catch { notice('Не удалось сохранить классы. Войдите повторно.'); }
   finally { button.disabled = false; }
 };
@@ -149,7 +208,9 @@ $('input[type=file]').onchange = async event => {
   if (!file) return;
   try {
     const parsed = await readWorkbook(file);
+    const pairs = await Promise.all(parsed.map(async row=>[row[3],await fingerprint(row[3])]));
     if (revision !== version) return;
+    keys = new Map(pairs);
     rows = parsed;
     classes = [...new Set(rows.map(r=>r[0]))];
     picker.add(new Option('Все классы',''));
