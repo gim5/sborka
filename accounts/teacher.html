@@ -15,10 +15,10 @@ header a,#work a{color:#ffc19b}#work article,.controls{display:flex;align-items:
 input,select,button{box-sizing:border-box}#group{min-width:110px}
 @media(max-width:550px){body{font-size:16px}td,th{font-size:14px;padding:8px 5px}main{padding:16px 10px}.controls{gap:4px}}
 </style>
-<main><header><a href="../">← Сборка</a><button id="exit">Выйти</button></header>
+<main><header><a href="../">← Сборка</a><button id="exit" hidden>Выйти</button></header>
 <h1>Мои классы</h1>
-<section id="login"><h2>Вход учителя</h2><form><label>Электронная почта<input type="email" required autocomplete="email"></label><button>Получить ссылку</button></form>
-<p>Перейдите по ссылке из письма.</p></section>
+<section id="login"><h2>Вход учителя</h2><form method="post"><fieldset disabled style="border:0;padding:0;margin:0;min-width:0"><label>Электронная почта<input type="email" required autocomplete="email"></label><button>Получить ссылку</button></fieldset></form>
+<p>Откройте ссылку из последнего письма. Оставьте вкладку кабинета открытой до конца работы.</p></section>
 <p id="msg" role="status"></p>
 <section id="dashboard" hidden>
 <div class="controls"><label>Класс <select id="group"></select></label><button id="refresh">Обновить</button></div>
@@ -26,9 +26,9 @@ input,select,button{box-sizing:border-box}#group{min-width:110px}
 <div class="controls"><select id="material" aria-label="Материал"></select><button id="assign">Назначить</button></div>
 <div id="work"></div><small>Ученики сами отмечают выполнение.</small>
 </section>
-<section><h2>Список учеников</h2><label>Выберите Excel со столбцами «Класс», «Фамилия», «Имя», «Логин».<br><input type="file" accept=".xlsx"></label>
+<section id="roster" hidden><h2>Список учеников</h2><label>Выберите Excel со столбцами «Класс», «Фамилия», «Имя», «Логин».<br><input type="file" accept=".xlsx"></label>
 <p>Файл обрабатывается в браузере. Имена и фамилии остаются здесь. При подключении передаются классы и хеши логинов.</p>
 <p id="info" role="status"></p>
 <div id="preview" hidden><select id="filter" aria-label="Выберите класс"></select> <button id="save" hidden>Подключить учеников</button>
 <div id="list"><table><thead><tr><th>Класс</th><th>Ученик</th><th>Логин</th><th>Выполнено</th></tr></thead><tbody></tbody></table></div></div></section></main>
-<script type="module" src="./teacher.mjs?v=3"></script></html>
+<script type="module" src="./teacher.mjs?v=4"></script></html>
