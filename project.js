@@ -134,3 +134,7 @@ const projectPages = (() => {
     ['/about/results',{title:'Сводка анкет',page:results,mount:mountResults}]
   ]);
 })();
+
+
+// Кабинет загружается независимо от каталога и гостевых тренажёров.
+import('./accounts/cabinet.mjs').catch(error => console.error('Кабинет недоступен', error));
