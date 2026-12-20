@@ -1,0 +1,163 @@
+const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
+const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
+const $ = selector => document.querySelector(selector);
+const msg = $('#msg'), info = $('#info'), picker = $('select');
+const auth = base.replace('/rest/v1/', '/auth/v1/');
+let token, rows = [], classes = [], revision = 0;
+const notice = text => { msg.textContent = text; };
+
+async function call(url, body, extra = {}) {
+  const headers = { apikey, 'Content-Type': 'application/json', ...extra };
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const response = await fetch(url, { headers, cache:'no-store', credentials:'omit',
+    method: body ? 'POST' : 'GET', body: JSON.stringify(body) });
+  if (!response.ok) throw Error();
+  return response.status === 204 ? null : response.json();
+}
+
+const params = new URLSearchParams(location.hash.slice(1));
+if (location.hash) history.replaceState(null, '', location.pathname);
+if (params.has('access_token')) {
+  token = params.get('access_token');
+  params.delete('access_token');
+  params.delete('refresh_token');
+  try {
+    const user = await call(auth + 'user');
+    const [profile] = await call(base + 'profiles?select=role&id=eq.' + encodeURIComponent(user.id));
+    if (profile?.role !== 'teacher') throw Error();
+    $('#login').hidden = true;
+    $('#save').hidden = false;
+    notice('Вы вошли как учитель.');
+  } catch {
+    token = null;
+    notice('Доступ учителя не подтверждён. Проверьте адрес и срок действия ссылки.');
+  }
+} else if (params.has('error')) notice('Ссылка не действует. Запросите новую.');
+
+$('form').onsubmit = async event => {
+  event.preventDefault();
+  const button = $('form button');
+  button.disabled = true;
+  try {
+    await call(auth + 'otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname),
+      {email: $('input[type=email]').value.trim(), create_user:true});
+    notice('Проверьте почту. Для входа откройте ссылку из письма.');
+  } catch { notice('Не удалось отправить письмо. Проверьте адрес и настройки почты Supabase.'); }
+  finally { button.disabled = false; }
+};
+
+function clearList() {
+  revision++;
+  rows = []; classes = [];
+  $('tbody').replaceChildren(); picker.replaceChildren();
+  $('#preview').hidden = true;
+  info.textContent = '';
+}
+$('#exit').onclick = () => {
+  clearList();
+  if (token) fetch(auth+'logout?scope=local',{method:'POST',headers:{apikey,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});
+  token = null;
+  location.replace(location.pathname);
+};
+window.onpagehide = () => { clearList(); token = null; $('input[type=file]').value = ''; };
+window.onpageshow = e => { if (e.persisted) location.reload(); };
+
+function show() {
+  const body = $('tbody');
+  body.replaceChildren();
+  for (const [group, last, first, login] of rows) {
+    if (picker.value && picker.value !== group) continue;
+    const row = body.insertRow();
+    for (const value of [group, last + ' ' + first, login]) row.insertCell().textContent = value;
+  }
+}
+picker.onchange = show;
+$('#save').onclick = async () => {
+  if (!token || !classes.length) return;
+  const button = $('#save');
+  button.disabled = true;
+  try {
+    const created = await call(base + 'classes?on_conflict=teacher_id,name&select=name',
+      classes.map(name => ({name})), {Prefer:'resolution=ignore-duplicates,return=representation'});
+    notice('Создано классов: ' + created.length + '. Существующие классы сохранены.');
+  } catch { notice('Не удалось сохранить классы. Войдите повторно.'); }
+  finally { button.disabled = false; }
+};
+
+// Из XLSX читаем только общие строки и первый лист. Формулы не выполняются.
+async function readWorkbook(file) {
+  if (file.size > 5000000) throw Error('Размер файла превышает 5 МБ.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const u16 = i => view.getUint16(i,true), u32 = i => view.getUint32(i,true);
+  let end = bytes.length - 22;
+  while (end >= 0 && u32(end) !== 0x06054b50) end--;
+  if (end < 0) throw Error();
+  const docs = {};
+  let pos = u32(end+16);
+  for (let n = u16(end+10); n > 0; n--) {
+    if (u32(pos) !== 0x02014b50) throw Error();
+    const length = u16(pos+28);
+    const path = new TextDecoder().decode(bytes.subarray(pos+46,pos+46+length));
+    if (['xl/sharedStrings.xml','xl/worksheets/sheet1.xml'].includes(path)) {
+      if (docs[path] || u32(pos+24)>8000000) throw Error();
+      const p = u32(pos+42), start = p+30+u16(p+26)+u16(p+28);
+      let stream = new Blob([bytes.subarray(start,start+u32(pos+20))]).stream();
+      if (u16(pos+10) === 8) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
+      else if (u16(pos+10)) throw Error();
+      const reader = stream.getReader(), chunks = [];
+      let size = 0;
+      for (;;) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        size += value.length;
+        if (size > 8000000) { await reader.cancel(); throw Error(); }
+        chunks.push(value);
+      }
+      const xml = await new Blob(chunks).text();
+      if (xml.includes('<!DOCTYPE')) throw Error();
+      docs[path] = new DOMParser().parseFromString(xml,'application/xml');
+    }
+    pos += 46+length+u16(pos+30)+u16(pos+32);
+  }
+  const strings = Array.from(docs['xl/sharedStrings.xml']?.getElementsByTagNameNS('*','si') || [], el=>el.textContent);
+  const result = [], seen = new Map();
+  for (const row of docs['xl/worksheets/sheet1.xml'].getElementsByTagNameNS('*','row')) {
+    const values = ['','','',''], number = row.getAttribute('r');
+    for (const cell of row.getElementsByTagNameNS('*','c')) {
+      const col = cell.getAttribute('r').replace(/\d/g,'');
+      if (!/^[A-D]$/.test(col)) continue;
+      if (cell.getElementsByTagNameNS('*','f').length) throw Error('Формула в строке ' + number);
+      const value = cell.getAttribute('t') === 's' ? strings[Number(cell.textContent)] : cell.textContent;
+      values[col.charCodeAt(0)-65] = value.trim();
+    }
+    if (!values.some(Boolean)) continue;
+    if (number === '1' && values.join('|') === 'Класс|Фамилия|Имя|Логин') continue;
+    if (!values.every(Boolean) || !/^\d{1,2}[А-ЯЁ](?:\([а-яё]+\))?$/iu.test(values[0]) || !/^[А-ЯЁ]+\d{2}$/u.test(values[3]))
+      throw Error('Проверьте строку ' + number + ' и порядок столбцов.');
+    if (seen.has(values[3])) throw Error('Повтор логина в строках ' + seen.get(values[3]) + ' и ' + number);
+    seen.set(values[3],number);
+    result.push(values);
+  }
+  if (!result.length) throw Error();
+  return result;
+}
+
+$('input[type=file]').onchange = async event => {
+  clearList();
+  const file = event.target.files[0], version = revision;
+  if (!file) return;
+  try {
+    const parsed = await readWorkbook(file);
+    if (revision !== version) return;
+    rows = parsed;
+    classes = [...new Set(rows.map(r=>r[0]))];
+    picker.add(new Option('Все классы',''));
+    for (const group of classes) picker.add(new Option(group+' ('+rows.filter(r=>r[0]===group).length+')',group));
+    info.textContent = 'Классов: '+classes.length+'. Учеников: '+rows.length+'. Повторов логинов нет.';
+    $('#preview').hidden = false;
+    show();
+  } catch (e) {
+    if (revision === version) info.textContent = /^[А-Я]/.test(e.message) ? e.message : 'Не удалось прочитать файл. Выберите книгу XLSX.';
+  }
+};
