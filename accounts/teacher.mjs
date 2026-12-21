@@ -29,7 +29,7 @@ function expire() {
 async function call(url, body, extra = {}) {
   const headers = { apikey, 'Content-Type': 'application/json', ...extra };
   if (token) headers.Authorization = 'Bearer ' + token;
-  const response = await fetch(url, { headers, cache:'no-store', credentials:'omit',
+  const response = await fetch(url, { headers, cache:'no-store', credentials:'omit', redirect:'error', signal:AbortSignal.timeout(20000),
     method: body ? 'POST' : 'GET', body: JSON.stringify(body) });
   if (!response.ok) {
     const details = await response.json().catch(() => null);
@@ -98,50 +98,67 @@ group.onchange = () => { dashboard(); if (classes.includes(group.value)) {picker
 material.onchange = dashboard;
 $('#refresh').onclick = () => sync();
 $('#assign').onclick = () => sync('assign',{group:group.value,material:material.value});
-const params = new URLSearchParams(location.hash.slice(1));
+// Не принимаем токены из адресной строки.
 if (location.hash) history.replaceState(null, '', location.pathname);
+async function enter(access) {
+  token = access;
+  const user = await call(auth + 'user');
+  const [profile] = await call(base + 'profiles?select=role&id=eq.' + encodeURIComponent(user.id));
+  if (profile?.role !== 'teacher') throw new Error('role');
+  remember(token);
+  signedIn(true);
+  await sync();
+}
+function loginError(error) {
+  expire();
+  if (error.status === 429) return notice('Слишком много попыток. Попробуйте позже.');
+  if (error.status === 400 || error.status === 401 || error.status === 403 || error.message === 'role')
+    return notice('Проверьте почту и пароль учителя.');
+  notice('Не удалось подключиться к серверу. Повторите вход.');
+}
 try { token = sessionStorage.getItem(sessionKey); } catch {}
-token = params.get('access_token') || token;
-const linkError = params.has('error');
-for (const name of ['access_token','refresh_token']) params.delete(name);
 if (token) {
-  try {
-    const user = await call(auth + 'user');
-    const [profile] = await call(base + 'profiles?select=role&id=eq.' + encodeURIComponent(user.id));
-    if (profile?.role !== 'teacher') throw Error();
-    remember(token);
-    signedIn(true);
-    await sync();
-  } catch (error) {
-    token = null;
-    if (error.status === 401) notice('Сеанс истёк. Запросите новую ссылку.');
-    else if (error.status >= 500 || error instanceof TypeError) notice('Не удалось проверить вход. Обновите страницу через минуту.');
-    else { remember(null); notice('У этой учётной записи нет доступа учителя.'); }
-  }
-} else if (linkError) notice('Ссылка уже использована или устарела. Проверьте вкладку, в которой вы вошли.');
-$('fieldset').disabled = false;
+  try { await enter(token); }
+  catch (error) { loginError(error); }
+}
 
-$('form').onsubmit = async event => {
+const signIn = $('#signin'), change = $('#change');
+function lockForms(locked) {
+  for (const field of document.querySelectorAll('#login fieldset')) field.disabled = locked;
+}
+signIn.onsubmit = async event => {
   event.preventDefault();
-  const button = $('form button');
-  button.disabled = true;
+  const password = signIn.querySelector('input[type=password]');
+  lockForms(true);
+  notice('Входим…');
   try {
-    await call(auth + 'otp?redirect_to=' + encodeURIComponent(location.origin + location.pathname),
-      {email: $('input[type=email]').value.trim(), create_user:false});
-    notice('Проверьте почту. Для входа откройте ссылку из письма.');
-    setTimeout(() => { button.disabled = false; }, 60000);
-  } catch (error) {
-    if (error.status === 429) {
-      notice(error.code === 'over_request_rate_limit'
-        ? 'Слишком частые запросы. Подождите минуту.'
-        : 'Достигнут лимит отправки писем. Если вы уже вошли, вернитесь в открытую вкладку кабинета. Иначе повторите запрос позже, в течение часа.');
-      setTimeout(() => { button.disabled = false; }, 60000);
-    } else {
-      notice('Письмо не отправлено. Проверьте соединение и адрес учителя.');
-      button.disabled = false;
-    }
-  }
+    const data = await call(auth+'token?grant_type=password', {
+      email: $('input[type=email]').value.trim(), password: password.value
+    });
+    if (!data.access_token) throw Error();
+    await enter(data.access_token);
+  } catch (error) { loginError(error); }
+  finally { password.value = ''; lockForms(false); }
 };
+change.onsubmit = async event => {
+  event.preventDefault();
+  const code = $('#code').value.trim();
+  const password = $('#fresh').value;
+  if (!/^[a-f0-9]{48}$/.test(code)) return notice('Скопируйте код полностью из SQL Editor.');
+  if (password !== $('#repeat').value) return notice('Пароли не совпадают.');
+  if (new TextEncoder().encode(password).length > 72) return notice('Пароль слишком длинный. Сократите его до 72 байт.');
+  lockForms(true);
+  notice('Сохраняем пароль…');
+  try {
+    await call(new URL('/functions/v1/teacher-setup',base),{code,password});
+    $('#setup').open = false;
+    notice('Пароль сохранён. Войдите с новым паролем.');
+  } catch (error) {
+    notice(error.status === 403 ? 'Код устарел или уже использован. Получите новый код.' :
+      'Не удалось сохранить пароль. Получите новый код и повторите попытку.');
+  } finally { change.reset(); lockForms(false); }
+};
+lockForms(false);
 
 function clearList() {
   revision++;
