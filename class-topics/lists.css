@@ -28,3 +28,15 @@
  .lc .lc-break{display:block}
  .lc .lc-break+mark{margin-left:4ch;white-space:nowrap}
 }
+.lc .lc-map button{display:inline-flex;vertical-align:middle;min-height:40px;padding:0 .24em;font:inherit;line-height:1.35;border-radius:7px;user-select:none}
+.lc .lc-map [data-piece]{touch-action:none;cursor:grab;color:var(--ink);background:var(--wash);border:1px solid currentColor;box-shadow:0 2px currentColor}
+.lc .lc-map [data-piece][aria-pressed=true]{outline:3px solid currentColor;outline-offset:2px}
+.lc .lc-map [data-slot]{background:#eeeef1;border:2px dashed #828491;color:#515465;min-width:clamp(42px,10vw,130px)}
+.lc .lc-map .lc-miss{border-color:#b52637;background:#ffe4e6}
+.lc .lc-map [data-slot]:is(.lc-over,:hover,:focus-visible){background:#ffe5c7;border-color:#b45912}
+.lc .lc-map pre{line-height:2.35}
+.lc .lc-map pre+pre{margin-top:1.6em}
+.lc .lc-target mark{white-space:nowrap}
+.lc .lc-ghost{position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-125%);padding:.4em;font:bold 18px monospace;box-shadow:0 4px 15px #0004}
+.lc [role=status]{min-height:1.6em;color:var(--mint)}
+@media(max-width:600px){.lc .lc-map pre{line-height:3.5}.lc .lc-map button{min-height:36px}}
