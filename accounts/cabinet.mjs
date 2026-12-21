@@ -16,11 +16,11 @@ async function study(credential,payload) {
 }
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = new URL('./cabinet.css?v=6', import.meta.url);
+css.href = new URL('./cabinet.css?v=7', import.meta.url);
 document.head.append(css);
 const open = document.createElement('button');
 open.className = 'cab-entry';
-open.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 1h6v2h2v6h-2v2H7V9H5V3h2zm0 12h6v-1h3v2h2v2h1v3H1v-3h1v-2h2v-2h3z"/></svg><span></span>';
+open.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-1a7.5 5 0 0 1 15 0v1"/></svg><span></span>';
 document.querySelector('.shell.header').append(open);
 const dialog = document.createElement('dialog');
 dialog.id = 'cabinet';
