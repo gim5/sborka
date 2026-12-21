@@ -127,6 +127,11 @@ const projectPages = (() => {
     };
   }
   return new Map([
+    ['/cabinet',{
+      title:'Личный кабинет',
+      page:()=>'<div id="learner-page">Загрузка…</div>',
+      mount:()=>queueMicrotask(()=>window.dispatchEvent(new Event('learner-page')))
+    }],
     ['/about',{title:'О проекте',page:about}],
     ['/about/teacher',{title:'Учителю',page:teacher}],
     ['/about/sources',{title:'Источники и безопасность',page:sources}],
@@ -212,6 +217,7 @@ window.sborkaStudy = (() => {
     getItem(slot) { return ticket ? cache.state[slot]?.[0] ?? null : localStorage.getItem(slot); },
     setItem(slot,value) {
       if (!ticket) return localStorage.setItem(slot,value);
+      if (slot.startsWith('draft:')) window.sborkaStudy.remember();
       if (this.getItem(slot) === value) return;
       cache.state[slot] = [value,cache.state[slot]?.[1] || null];
       cache.changed[slot] = true;
@@ -238,8 +244,13 @@ window.sborkaStudy = (() => {
       sessionStorage.removeItem(sessionKey);
       sessionStorage.removeItem(cacheKey);
     },
+    remember() {
+      if (!ticket || !location.hash.startsWith('#/') || location.hash === '#/cabinet') return;
+      storage.setItem('resume',JSON.stringify([location.hash,document.title.replace(/ – Сборка$/, '')]));
+    },
     record(area,id,answer,correct) {
       if (!ticket || answer == null || String(answer).trim()==='') return;
+      this.remember();
       cache.checks.push({activity:(area+':'+id).slice(0,190),answer:String(answer).slice(0,8000),correct:correct===null ? null : !!correct});
       queue();
     }

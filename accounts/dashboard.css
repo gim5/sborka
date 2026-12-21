@@ -1,0 +1,30 @@
+.learner{max-width:1080px;margin:26px auto 60px;overflow-wrap:anywhere}
+.learner-top,.learner .resume,.learner .cab-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.learner-top h1{margin:0 auto 0 0;font-size:clamp(28px,4vw,44px)}
+.learner button,.learner .resume a{background:#30353b;color:#f6f5f2;border:1px solid #474e55;font:inherit;border-radius:12px;padding:11px 16px;cursor:pointer}
+.learner button:hover{border-color:#ffb18e}
+.learner .notice{color:#ffbf9e}
+.learner section,.learner .resume,.learner .numbers div{border:1px solid #383e45;background:#23272c;border-radius:18px;padding:22px;min-width:0}
+.learner .resume{justify-content:space-between;background:linear-gradient(115deg,#37302f,#272729);border-color:#674d40;margin-top:16px}
+.learner .resume a{background:#ffb692;color:#201b19;font-weight:700;text-decoration:none}
+.learner strong{display:block;font-size:24px;margin-top:4px}
+.learner small,.learner .numbers,.learner .cab-tasks{color:#c5cbd2}
+.learner .numbers,.learner-grid,.learner .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0}
+.learner .numbers strong{font-size:32px;margin:0;color:#fafafa}
+.learner .numbers div:first-child strong,.learner .earned b{color:#94e6bb}
+.learner .numbers div:nth-child(2) strong,.learner .cab-row a{color:#ffb894}
+.learner-grid{grid-template-columns:1.15fr 1fr}
+.learner h2,.learner h3{margin:0 0 16px;font-size:22px}
+.learner .cab-row{justify-content:space-between;padding:10px 0}
+.learner .badges{grid-template-columns:repeat(3,1fr);text-align:center;gap:8px;margin:0}
+.learner .badges div{display:grid;justify-items:center;grid-template-rows:auto 1fr auto;gap:6px;color:#bac1ca}
+.learner .badges svg{color:#687483}
+.learner .earned svg{color:#ffce73}
+.learner details{border-top:1px solid #40454b;padding:6px 0}
+@media(max-width:800px){
+ .learner-grid{grid-template-columns:1fr}
+ .learner .numbers{grid-template-columns:1fr 1fr;gap:8px}
+ .learner-top h1{width:100%}
+ .learner section,.learner .numbers div,.learner .resume{padding:16px}
+ .learner .badges{font-size:14px}
+}
