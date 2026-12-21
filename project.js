@@ -232,8 +232,9 @@ window.sborkaStudy = (() => {
     storage, flush,
     get active() { return Boolean(ticket); },
     connect(fn) { send = fn; if(ticket) flush(); },
-    async login(value) {
+    async login(value, active = () => true) {
       const initial = await send(value,null);
+      if (!active()) return;
       if (!initial) throw Error('expired');
       const next = {ticket:value,until:Date.now()+7190000,state:initial.state,changed:{},checks:[],batch:null};
       sessionStorage.setItem(cacheKey,JSON.stringify(next));
@@ -258,4 +259,4 @@ window.sborkaStudy = (() => {
 })();
 
 // Кабинет загружается независимо от каталога и гостевых тренажёров.
-import('./accounts/cabinet.mjs?v=7').catch(error => console.error('Кабинет недоступен', error));
+import('./accounts/cabinet.mjs?v=8').catch(error => console.error('Кабинет недоступен', error));

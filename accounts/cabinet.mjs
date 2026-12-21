@@ -4,15 +4,32 @@ const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
 import './answers.mjs';
 import {dashboard} from './dashboard.mjs';
 const hub = window.sborkaStudy;
-async function study(credential,payload) {
-  const response = await fetch(base+'rpc/study',{
-    method:'POST', headers:{apikey,'Content-Type':'application/json'},
-    body:JSON.stringify({credential,payload}),credentials:'omit',cache:'no-store',
-    signal:AbortSignal.timeout(18000)
-  });
-  if (!response.ok) throw Error();
-  const data = await response.text();
-  return data ? JSON.parse(data) : null;
+class CabinetError extends Error {}
+
+async function request(path, body, timeout, retry = false) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch(base+'rpc/'+path,{
+      method:'POST', headers:{apikey,'Content-Type':'application/json'},
+      body:JSON.stringify(body),credentials:'omit',cache:'no-store',signal:controller.signal
+    });
+    if (!response.ok) throw new CabinetError('Ошибка сервера ('+response.status+').');
+    const data = await response.text();
+    return data ? JSON.parse(data) : null;
+  } catch (error) {
+    if (error instanceof CabinetError) throw error;
+    if (error instanceof SyntaxError) throw new CabinetError('Ответ сервера не удалось прочитать.');
+    if (retry && navigator.onLine !== false) return request(path,body,timeout);
+    if (controller.signal.aborted) throw new CabinetError('Сервер не ответил вовремя. Повтори попытку.');
+    throw new CabinetError(navigator.onLine === false ? 'Нет подключения к сети.' :
+      'Нет связи с сервером кабинета. Проверь подключение к сети.');
+  } finally { clearTimeout(timer); }
+}
+
+function study(credential,payload) {
+  // Повторяем только чтение. Записью управляет очередь сохранения.
+  return request('study',{credential,payload},18000,payload === null);
 }
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -52,6 +69,7 @@ const find = s => dialog.querySelector(s) || home.querySelector(s);
 const form = find('form'), field = find('input'), status = find('p[role=status]');
 hub.connect(study);
 const key = 'sborka.learner.session.v1';
+let generation = 0;
 let ticket = '', busy = false;
 try { ticket = sessionStorage.getItem(key) || ''; } catch {}
 function display() {
@@ -70,14 +88,7 @@ function reset() {
   display();
 }
 async function rpc(op, credential, task_id = null) {
-  const response = await fetch(base+'rpc/learner_portal', {
-    method:'POST', headers:{apikey,'Content-Type':'application/json'},
-    body:JSON.stringify({op, credential, task_id}), credentials:'omit', cache:'no-store',
-    signal:AbortSignal.timeout(12000)
-  });
-  if (!response.ok) throw Error();
-  const data = await response.text();
-  return data ? JSON.parse(data) : null;
+  return request('learner_portal',{op,credential,task_id},12000,op === 'list');
 }
 function render(tasks) {
   const box = find('.cab-tasks');
@@ -103,12 +114,21 @@ async function update(op, id) {
   if (busy) return;
   busy = true;
   const before = ticket;
+  const current = generation;
   const status = before ? find('.notice') : find('p[role=status]');
+  let stage = before ? 'Кабинет' : 'Вход';
   status.textContent = 'Загрузка…';
   try {
+    if (!before) {
+      if (!window.crypto?.subtle || !window.AbortController) {
+        throw new CabinetError('Открой сайт по HTTPS в обновлённом браузере.');
+      }
+      sessionStorage.setItem('sborka.login.check','1');
+      sessionStorage.removeItem('sborka.login.check');
+    }
     if (before) await hub.flush();
     const result = await rpc(op, before || await fingerprint(field.value), id);
-    if (ticket !== before) return;
+    if (ticket !== before || (!before && current !== generation)) return;
     if (result?.limited) { status.textContent = 'Слишком много попыток. Попробуй через минуту.'; return; }
     if (!result) {
       if (before) { reset(); location.reload(); return; }
@@ -116,8 +136,12 @@ async function update(op, id) {
       return;
     }
     if (result.ticket) {
-      await hub.login(result.ticket);
+      stage = 'Прогресс';
+      status.textContent = 'Загружаем прогресс…';
+      await hub.login(result.ticket, () => current === generation);
+      if (current !== generation) return;
       field.value = '';
+      if (!location.hash || location.hash === '#/') history.replaceState(null,'','#/cabinet');
       location.reload();
       return;
     }
@@ -126,7 +150,14 @@ async function update(op, id) {
     render(result.tasks);
     const report = await study(before,null);
     if (before === ticket && report) dashboard(home,report,hub);
-  } catch { status.textContent = 'Сервер недоступен. Попробуй ещё раз.'; }
+  } catch (error) {
+    const reason = error instanceof CabinetError ? error.message :
+      error.name === 'SecurityError' ? 'Браузер запретил хранение данных сайта.' :
+      error.name === 'QuotaExceededError' ? 'В браузере нет места для данных кабинета.' :
+      error.message === 'expired' ? 'Сеанс истёк. Войди снова.' :
+      'Ошибка в браузере. Обнови страницу и повтори попытку.';
+    status.textContent = stage + ' – ' + reason;
+  }
   finally { busy = false; }
 }
 form.onsubmit = e => {
@@ -170,7 +201,7 @@ open.onclick = () => {
   dialog.showModal();
   field.focus();
 };
-dialog.onclose = () => { field.value=''; status.textContent=''; };
+dialog.onclose = () => { generation++; field.value=''; status.textContent=''; };
 display();
 window.addEventListener('learner-page',mount);
 mount();
