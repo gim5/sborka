@@ -367,6 +367,7 @@ const graphLesson = (() => {
     }
     buttons.forEach((b,i)=>b.onclick=()=>open(i));
     root.querySelectorAll('[data-feedback]').forEach(b=>b.onclick=()=>{
+      window.sborkaStudy?.record('quiz','Графы '+([...root.querySelectorAll('.sl-check')].indexOf(b.closest('.sl-check'))+1),b.textContent,b.dataset.feedback.startsWith('Верно'));
       b.parentElement.querySelectorAll('button').forEach(choice=>choice.setAttribute('aria-pressed',choice===b));
       b.closest('.sl-check').querySelector('p').textContent=b.dataset.feedback;
     });

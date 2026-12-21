@@ -47,7 +47,10 @@ const soundChannel = (() => {
     const statement = root.querySelector('.sc-condition');
     const chart = root.querySelector('.sc-chart');
     let values, times, stage;
+    const hub=window.sborkaStudy;
+    const saved=hub?.active && JSON.parse(hub.storage.getItem('sound:problem'));
     function draw() {
+      if(hub?.active)hub.storage.setItem('sound:problem',JSON.stringify({values,stage}));
       const [a,d,f,v] = values;
       const bars = [a,...times.slice(0,stage)];
       const titles = ['Первая запись → А','Вторая запись → А','Вторая запись → Б'];
@@ -116,6 +119,7 @@ const soundChannel = (() => {
       const raw=e.target.elements.answer.value.trim().replace(',','.');
       const msg=steps.querySelector('[role=status]');
       if(!/^\d+(\.\d+)?$/.test(raw)) {msg.textContent='Введите число секунд.';return;}
+      window.sborkaStudy?.record('sound',values.join(' / ')+':шаг '+(stage+1),raw,Number(raw)>0 && Math.abs(Number(raw)-times[stage])<=.0050000001);
       if(Math.abs(Number(raw)-times[stage])>.0050000001 || Number(raw)<=0) {
         msg.textContent=stage?'Файл уже готов. Учтите только изменение скорости передачи.':
           'Пока используйте скорость канала А. Проверьте, какой из двух коэффициентов уменьшает объём.';
@@ -125,7 +129,10 @@ const soundChannel = (() => {
       draw();
       steps.querySelector('input,button')?.focus({preventScroll:true});
     };
-    update();
+    if(saved && Array.isArray(saved.values) && saved.values.length===4 && saved.values.every(Number.isFinite)){
+      set(saved.values);
+      if(times && [1,2].includes(saved.stage)){stage=saved.stage;draw();}
+    }else update();
   }
   return {page,mount};
 })();

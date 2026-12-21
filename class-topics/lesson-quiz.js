@@ -2,7 +2,10 @@ function mountLessonQuiz(root, theory, practice) {
   const buttons = [...root.querySelectorAll('.sl-numbers button')];
   const box = root.querySelector('[data-quiz]');
   const solved = new Set();
-  let score = 0;
+  const hub = window.sborkaStudy;
+  const slot = 'quiz:'+location.hash.split('?')[0];
+  const saved = hub?.active && JSON.parse(hub.storage.getItem(slot));
+  let score = Number(saved?.score)||0;
   const cards = buttons.map((_,i)=>{
     const isTheory = i<theory.length;
     const [q,figure,data,key,hint,why] = isTheory?theory[i]:practice[i-theory.length];
@@ -36,9 +39,11 @@ function mountLessonQuiz(root, theory, practice) {
         if(!/^\d+(\.\d+)?$/.test(value)) { msg.textContent='Введи число без единиц измерения.'; return; }
         ok = Number(value)===data;
       }
+      window.sborkaStudy?.record('quiz',location.hash.split('?')[0]+':'+(i+1),isTheory?[...form.querySelectorAll(':checked')].map(b=>Number(b.value)+1).join(', '):form.querySelector('input').value,ok);
       if(!ok) { first=false; msg.textContent='Попробуй ещё раз. '+hint; return; }
       solved.add(i);
       if(first) score++;
+      if (hub?.active) hub.storage.setItem(slot,JSON.stringify({solved:[...solved],score}));
       form.querySelectorAll('input').forEach(field=>field.disabled=true);
       msg.textContent='Верно! '+why;
       buttons[i].classList.add('sl-done');
@@ -46,6 +51,13 @@ function mountLessonQuiz(root, theory, practice) {
       form.querySelector('button').textContent=solved.size===buttons.length?'Итог':'Дальше';
       form.querySelector('button').focus();
     };
+    if (saved?.solved?.includes(i)) {
+      solved.add(i);
+      buttons[i].classList.add('sl-done');
+      form.querySelectorAll('input').forEach(field=>field.disabled=true);
+      msg.textContent='Решено';
+      form.querySelector('button').textContent='Дальше';
+    }
     return form;
   });
   function show(i) {
@@ -57,6 +69,7 @@ function mountLessonQuiz(root, theory, practice) {
       box.innerHTML=`<h3>Проверка завершена</h3><p>С первой попытки – ${score} из ${cards.length}</p><button>Пройти ещё раз</button>`;
       box.querySelector('button').onclick=()=>{
         buttons.forEach(b=>{b.classList.remove('sl-done'); b.removeAttribute('aria-description');});
+        if (hub?.active) hub.storage.removeItem(slot);
         mountLessonQuiz(root, theory, practice);
       };
     } else {

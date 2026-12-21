@@ -438,6 +438,7 @@ const soundLesson = (() => {
           correct=Number(value)===answer;
           if(!correct)field.select();
         }
+        window.sborkaStudy?.record('quiz','Кодирование звука '+(index+1),isTheory?[...form.querySelectorAll(':checked')].map(b=>Number(b.value)+1).join(', '):form.querySelector('input').value,correct);
         if(!correct){
           first=false;
           msg.textContent='Попробуй ещё раз. '+hint;

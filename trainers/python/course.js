@@ -49,7 +49,7 @@ function load() {
   if (guest) return temporary;
   if (!shared) {
     try {
-      shared = JSON.parse(localStorage.getItem(key)) || {};
+      shared = JSON.parse((window.sborkaStudy?.storage ?? localStorage).getItem(key)) || {};
     } catch {
       volatile = true;
       shared = {};
@@ -60,7 +60,7 @@ function load() {
 function save() {
   if (!guest && !volatile)
     try {
-      localStorage.setItem(key, JSON.stringify(shared));
+      (window.sborkaStudy?.storage ?? localStorage).setItem(key, JSON.stringify(shared));
     } catch {
       volatile = true;
     }
@@ -226,6 +226,7 @@ export function mount(root, route, arrow) {
   function notebook() {
     return `<dialog><form method="dialog"><button>Закрыть</button> ${btn('print', 'Печать или PDF', '', 'type="button"')}</form>${all.map((x) => '<article><h2>' + number(x.id) + ' ' + esc(x.title) + '</h2>' + summary(x) + '</article>').join('')}</dialog>`;
   }
+  let traceResult;
   function traceQuiz(index) {
     const next = states[index + 1];
     if (!next) return '<p>Сравни первую и последнюю строки таблицы. Объясни, откуда взялся результат.</p>';
@@ -251,6 +252,7 @@ export function mount(root, route, arrow) {
         : output;
     const draft = local[key] || '';
     const correct = decision ? draft.trim().toLowerCase() === value : draft.trim() === value;
+    traceResult = {key,correct};
     return `<label>${esc(label)}<input data-trace="${key}" autocomplete="off" value="${esc(draft)}"></label>${btn('trace:' + key, 'Сверить прогноз')}<p role="status">${local.tested === key ? (correct ? 'Верно! Сделай шаг и сверь таблицу.' : draft.trim() ? 'Пока не совпадает. Проследи строку ' + next.line + ' с текущими значениями.' : 'Сначала введи прогноз.') : ''}</p>`;
   }
   function example() {
@@ -444,6 +446,7 @@ export function mount(root, route, arrow) {
       d.result = r;
       if (!r.retry) d.attempt = true;
       if (test && !r.retry) {
+        window.sborkaStudy?.record('course',t.id,d.code,r.passed);
         d.dirty = false;
         d.tries = (d.tries || 0) + 1;
         if (r.passed) {
@@ -599,6 +602,7 @@ export function mount(root, route, arrow) {
     switch (a) {
       case 'trace':
         local.tested = v;
+        if(traceResult?.key===v) window.sborkaStudy?.record('course',id+':'+v,local[v],traceResult.correct);
         break;
       case 'move': {
         const to = (local.robot ?? 2) + i;
@@ -617,6 +621,7 @@ export function mount(root, route, arrow) {
         break;
       case 'concept':
         local.choice = i;
+        window.sborkaStudy?.record('course',id+':понятие',i+1,i===guide[id][5]);
         if (i === guide[id][5]) local.conceptOK = true;
         break;
       case 'print':

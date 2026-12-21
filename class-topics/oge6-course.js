@@ -266,10 +266,14 @@ const ogeSixCourse = (() => {
     const root = main.querySelector('.six-course'), panel = root.querySelector('section');
     const {tabs,notes,tasks} = units[unit];
     const fresh = () => tasks.map(()=>({value:'',tries:0,solved:false,feedback:''}));
-    const state = {current:0, answers:fresh()};
+    const hub = window.sborkaStudy;
+    const key = 'six:'+unit;
+    const state = (hub?.active && JSON.parse(hub.storage.getItem(key))) || {current:0, answers:fresh()};
+    function save() { if (hub?.active) hub.storage.setItem(key,JSON.stringify(state)); }
     const labs = notes.map((_,i)=>initial(unit,i));
     let tab = 0;
     function render(focus) {
+      save();
       root.querySelectorAll('.sl-tabs button').forEach((el,i)=>el.setAttribute('aria-pressed',i===tab));
       if (labs[tab]) {
         const demo = [logicDemo,mathDemo,parameterDemo][unit];
@@ -279,7 +283,7 @@ const ogeSixCourse = (() => {
       if (focus) panel.querySelector(focus)?.focus({preventScroll:true});
     }
     panel.oninput = e => {
-      if (e.target.name==='value') ogeSix.editAnswer(e.target,state.answers[state.current]);
+      if (e.target.name==='value') { ogeSix.editAnswer(e.target,state.answers[state.current]); save(); }
       if (e.target.type==='range') {
         labs[tab].A = Number(e.target.value);
         // Keep the thumb mounted during a drag.
@@ -311,6 +315,7 @@ const ogeSixCourse = (() => {
       } else {
         a.tries++;
         a.solved = q.choices ? a.value===q.answer : Number(a.value)===q.answer;
+        window.sborkaStudy?.record('six',(unit+2)+':'+(state.current+1),a.value,a.solved);
         a.feedback = a.solved ? 'Верно. '+q.reason : q.hint;
       }
       render();

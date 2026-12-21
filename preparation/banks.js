@@ -357,13 +357,42 @@ const preparation = (() => {
       ? await matchesOge(value, id, answer.hashes)
       : answer.accepted.some(expected => normalize(expected, answer.ignoreCase) === value));
     if (read() !== value) return false;
+    window.sborkaStudy?.record('bank',id.startsWith('vpr')?id:'ОГЭ '+id,input.value,correct);
     input.parentElement.querySelector('output').textContent = correct ? 'Верно' : value ? 'Неверно' : 'Ответ пропущен';
     return correct;
   }
 
   function bind(bank, target, data) {
     const form = target.querySelector('form');
+    const hub = window.sborkaStudy;
+    if (!form && hub?.active) {
+      const card = target.querySelector('.exercise-card');
+      if (!card) return;
+      const task = location.hash.split('/').pop();
+      const slot = 'manual:'+bank.file+':'+task;
+      const area = document.createElement('form');
+      area.className='study-form';
+      area.innerHTML='<textarea aria-label="Ответ" placeholder="Ответ" maxlength="4000" required></textarea><button>Записать ответ</button><output>Без автоматической проверки</output>';
+      const field = area.querySelector('textarea'), message = area.querySelector('output');
+      field.value = hub.storage.getItem(slot) || '';
+      field.oninput=()=>{hub.storage.setItem(slot,field.value);message.textContent='Без автоматической проверки';};
+      area.onsubmit=async e=>{
+        e.preventDefault();
+        if (!field.value.trim()) return;
+        hub.record('bank',bank.file+':'+task,field.value,null);
+        message.textContent=await hub.flush()?'Ответ записан без проверки':'Ожидает отправки';
+      };
+      card.append(area);
+      return;
+    }
     if (!form) return;
+    const draftKey = 'answers:'+bank.file+':'+(form.dataset.task || form.dataset.variant);
+    if (hub?.active) {
+      const fields = [...form.querySelectorAll('input[name="practice-answer"],input[name^="answer-"],textarea[name^="answer-"]')];
+      const saved = JSON.parse(hub.storage.getItem(draftKey));
+      if (Array.isArray(saved)) fields.forEach((f,i)=>{f.value=saved[i]??'';});
+      if (fields.length) form.addEventListener('input',()=>hub.storage.setItem(draftKey,JSON.stringify(fields.map(f=>f.value))));
+    }
     if (bank.file === 'vpr-8' && form.dataset.task) {
       const answer = data.tasks[form.dataset.task].answer;
       const output = form.querySelector('output');
@@ -374,12 +403,15 @@ const preparation = (() => {
       form.addEventListener('input', () => { output.textContent = ''; });
       if (answer.type === 'robot') {
         const {program,part} = form.elements;
-        const drafts = ['', ''];
-        program.addEventListener('input', () => { drafts[part.value] = program.value; });
+        const drafts = (hub?.active && JSON.parse(hub.storage.getItem(draftKey))) || ['', ''];
+        if (drafts[part.value]) program.value = drafts[part.value];
+        program.addEventListener('input', () => { drafts[part.value] = program.value; if (hub?.active) hub.storage.setItem(draftKey,JSON.stringify(drafts)); });
         part.addEventListener('change', () => { program.value = drafts[part.value]; });
         form.addEventListener('submit', event => {
           event.preventDefault();
-          report(runRobot(program.value, answer, Number(part.value)));
+          const message = runRobot(program.value, answer, Number(part.value));
+          window.sborkaStudy?.record('bank',form.dataset.task+':'+part.value,program.value,message.startsWith('Верно'));
+          report(message);
         });
         return;
       }

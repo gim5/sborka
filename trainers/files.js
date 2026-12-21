@@ -324,11 +324,11 @@ export function mount(root) {
   let state = {},
     stop;
   try {
-    state = JSON.parse(localStorage.getItem(key)) || {};
+    state = JSON.parse((window.sborkaStudy?.storage ?? localStorage).getItem(key)) || {};
   } catch {}
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify(state));
+      (window.sborkaStudy?.storage ?? localStorage).setItem(key, JSON.stringify(state));
     } catch {}
   }
   function draw() {
@@ -412,6 +412,7 @@ export function mount(root) {
       }
       status.textContent = 'Загрузка Python…';
       out.textContent = '';
+      const submitted = code.value;
       const inputs = check ? tests : [data.value];
       const setup = "with open('17.txt', 'w') as _file:\n    _file.write(__import__('sys').stdin.read())\n";
       stop = execute(setup + code.value, inputs, ({ results, error, running }) => {
@@ -449,6 +450,8 @@ export function mount(root) {
             message = results[0].output;
           }
         }
+        if (check) window.sborkaStudy?.record('files',item.id,submitted,results.length === inputs.length &&
+          results.every((r,i)=>!r.kind && r.output.trimEnd()===String(item.answer(inputs[i],nums(inputs[i])))));
         out.textContent = draft.output = message;
         save();
       });

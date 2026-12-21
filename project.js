@@ -136,5 +136,115 @@ const projectPages = (() => {
 })();
 
 
+// Отдельное пространство хранения для текущего входа. Никогда не загружаем гостевые записи.
+window.sborkaStudy = (() => {
+  const sessionKey = 'sborka.learner.session.v1', cacheKey = 'sborka.study.tab.v1';
+  let ticket = '', cache;
+  try {
+    ticket = sessionStorage.getItem(sessionKey) || '';
+    cache = JSON.parse(sessionStorage.getItem(cacheKey));
+  } catch {}
+  if (!ticket || cache?.ticket !== ticket || Date.now() >= cache.until) {
+    ticket = '';
+    cache = null;
+    try { sessionStorage.removeItem(sessionKey); sessionStorage.removeItem(cacheKey); } catch {}
+  }
+  let timer, writing, send;
+  const notify = text => {
+    const node = document.querySelector('#study-state');
+    if (node) node.textContent = text;
+    const button = document.querySelector('.cab-entry');
+    if (button) {
+      button.title = text;
+      button.dataset.sync = text.startsWith('Сохранено') ? 'ok' : 'wait';
+    }
+  };
+  function persist() {
+    try { sessionStorage.setItem(cacheKey,JSON.stringify(cache)); }
+    catch { notify('Недостаточно места в браузере. Оставь вкладку открытой.'); }
+  }
+  function queue() {
+    persist();
+    notify('Сохраняем…');
+    clearTimeout(timer);
+    timer = setTimeout(flush,650);
+  }
+  const dirty = () => cache && (cache.batch || cache.checks.length || Object.keys(cache.changed).length);
+  async function drain() {
+    while (dirty() && ticket && send) {
+      if (!cache.batch) {
+        const slots = Object.keys(cache.changed).slice(0,3).map(slot => ({
+          slot, value: cache.state[slot][0], previous: cache.state[slot][1]
+        }));
+        for (const {slot} of slots) delete cache.changed[slot];
+        cache.batch = { batch:crypto.randomUUID(), checks:cache.checks.splice(0,80), slots };
+        persist();
+      }
+      const {batch,slots} = cache.batch;
+      const result = await send(ticket,cache.batch);
+      if (!result) throw Error('expired');
+      if (!cache || cache.batch?.batch !== batch) return;
+      if (result.duplicate) {
+        const stored = await send(ticket,null);
+        result.conflicts = slots.filter(s=>stored.state[s.slot]?.[1] !== batch).map(s=>s.slot);
+      }
+      for (const {slot} of slots) {
+        if (result.conflicts.includes(slot)) cache.conflict = true;
+        else cache.state[slot][1] = batch;
+      }
+      cache.batch = null;
+      persist();
+    }
+    if (ticket) notify(cache.conflict ? 'Есть более новая версия на другом устройстве. Войди заново, чтобы открыть её.' : 'Сохранено');
+    return true;
+  }
+  function flush() {
+    if (!ticket || !send) return Promise.resolve(true);
+    if (!writing) writing = drain().catch(error=>{
+      notify(error.message==='expired' ? 'Сеанс истёк. Войди заново.' : 'Не сохранено. Проверь сеть и нажми «Обновить».');
+      return false;
+    }).finally(()=>{ writing = null; });
+    return writing;
+  }
+  window.addEventListener('online',flush);
+  document.addEventListener('visibilitychange',()=>{ if (document.hidden) flush(); });
+  const storage = {
+    getItem(slot) { return ticket ? cache.state[slot]?.[0] ?? null : localStorage.getItem(slot); },
+    setItem(slot,value) {
+      if (!ticket) return localStorage.setItem(slot,value);
+      if (this.getItem(slot) === value) return;
+      cache.state[slot] = [value,cache.state[slot]?.[1] || null];
+      cache.changed[slot] = true;
+      queue();
+    },
+    removeItem(slot) {
+      if (!ticket) return localStorage.removeItem(slot);
+      this.setItem(slot,null);
+    }
+  };
+  return {
+    storage, flush,
+    get active() { return Boolean(ticket); },
+    connect(fn) { send = fn; if(ticket) flush(); },
+    async login(value) {
+      const initial = await send(value,null);
+      if (!initial) throw Error('expired');
+      const next = {ticket:value,until:Date.now()+7190000,state:initial.state,changed:{},checks:[],batch:null};
+      sessionStorage.setItem(cacheKey,JSON.stringify(next));
+      sessionStorage.setItem(sessionKey,value);
+    },
+    logout() {
+      ticket = ''; cache = null; clearTimeout(timer);
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem(cacheKey);
+    },
+    record(area,id,answer,correct) {
+      if (!ticket || answer == null || String(answer).trim()==='') return;
+      cache.checks.push({activity:(area+':'+id).slice(0,190),answer:String(answer).slice(0,8000),correct:correct===null ? null : !!correct});
+      queue();
+    }
+  };
+})();
+
 // Кабинет загружается независимо от каталога и гостевых тренажёров.
-import('./accounts/cabinet.mjs').catch(error => console.error('Кабинет недоступен', error));
+import('./accounts/cabinet.mjs?v=6').catch(error => console.error('Кабинет недоступен', error));

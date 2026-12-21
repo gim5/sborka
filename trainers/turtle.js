@@ -272,10 +272,29 @@ const turtleTrainer = (() => {
       draw('reset');
     }
 
-    select.addEventListener('change', loadExercise);
+    const hub = window.sborkaStudy;
+    const slot = () => 'turtle:'+select.value;
+    function remember() {
+      if (hub?.active) hub.storage.setItem(slot(), JSON.stringify([code.value,answer.value]));
+    }
+    function resume() {
+      loadExercise();
+      if (!hub?.active) return;
+      const saved = JSON.parse(hub.storage.getItem(slot()));
+      if (saved) {
+        [code.value,answer.value] = saved;
+        draw('reset');
+      }
+    }
+    select.addEventListener('change', () => {
+      if (hub?.active) hub.storage.setItem('turtle:selected',select.value);
+      resume();
+    });
+    code.addEventListener('input',remember);
+    answer.addEventListener('input',remember);
     root.querySelector('[data-draw]').addEventListener('click', () => draw('draw'));
     root.querySelector('[data-step]').addEventListener('click', () => draw('step'));
-    root.querySelector('[data-reset]').addEventListener('click', loadExercise);
+    root.querySelector('[data-reset]').addEventListener('click', () => { loadExercise(); remember(); });
     code.addEventListener('input', () => {
       status.textContent = 'Команды изменены. Нажмите «Нарисовать» или «Шаг».';
       delete status.dataset.tone;
@@ -287,10 +306,15 @@ const turtleTrainer = (() => {
     form.addEventListener('submit', event => {
       event.preventDefault();
       const correct = Number(answer.value) === exercises[Number(select.value)].answer;
+      window.sborkaStudy?.record('turtle',Number(select.value)+1,answer.value,correct);
       feedback.textContent = correct ? 'Верно!' : 'Пока неверно. Проверьте, какие точки нужно считать.';
       feedback.dataset.tone = correct ? 'success' : 'error';
     });
-    loadExercise();
+    if (hub?.active) {
+      const index = Number(hub.storage.getItem('turtle:selected'));
+      if (exercises[index]) select.value = String(index);
+    }
+    resume();
   }
 
   return { page, mount };

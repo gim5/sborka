@@ -52,12 +52,20 @@ const powersTrainer = (() => {
     const settings = main.querySelector('.pow-settings');
     let deck, results, streak, best, review;
 
+    const hub = window.sborkaStudy;
+    const slot = 'powers:round';
+    function save() {
+      if (hub?.active) hub.storage.setItem(slot, JSON.stringify({
+        deck, results, streak, best, review, limit:settings.elements.limit.value, mode:settings.elements.mode.value
+      }));
+    }
     function start(retry = false, focus = true) {
       review = retry;
       deck = retry ? shuffle(results.filter(r => !r.ok).map(r => r.question))
         : questions(settings.elements.mode.value, Number(settings.elements.limit.value));
       results = [];
       streak = best = 0;
+      save();
       showQuestion(focus);
     }
 
@@ -94,9 +102,11 @@ const powersTrainer = (() => {
 
       function check(answer) {
         const ok = answer === (reverse ? n : 2 ** n);
+        window.sborkaStudy?.record('powers', (reverse ? 'степень ' : 'значение ') + n,answer ?? 'Не знаю',ok);
         results.push({question, ok, answer});
         streak = ok ? streak + 1 : 0;
         best = Math.max(best, streak);
+        save();
         board.querySelector('.pow-status b').textContent = streak;
         board.querySelector('.pow-track').outerHTML = progress();
         input.readOnly = true;
@@ -150,7 +160,20 @@ const powersTrainer = (() => {
       event.preventDefault();
       start();
     };
-    start(false, false);
+    const saved = hub?.active && JSON.parse(hub.storage.getItem(slot));
+    if (saved && Array.isArray(saved.deck) && saved.deck.length && saved.deck.length<=10 &&
+        saved.deck.every(q=>Number.isInteger(q.n) && q.n>=0 && q.n<=30) &&
+        Array.isArray(saved.results) && saved.results.length<=saved.deck.length) {
+      deck=saved.deck;
+      results=saved.results.map((r,i)=>({question:deck[i],ok:!!r.ok,answer:r.answer===null?null:Number(r.answer)}));
+      streak=Number(saved.streak)||0;
+      best=Number(saved.best)||0;
+      review=!!saved.review;
+      settings.elements.limit.value=saved.limit;
+      settings.elements.mode.value=saved.mode;
+      if (results.length===deck.length) finish();
+      else showQuestion(false);
+    } else start(false,false);
   }
 
   return {page, mount};
