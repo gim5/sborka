@@ -18,6 +18,7 @@ function remember(value) {
 }
 function signedIn(visible) {
   $('#login').hidden = visible;
+  $('#page-title').textContent = visible ? 'Мои классы' : 'Кабинет учителя';
   for (const id of ['#dashboard','#exit','#roster','#save']) $(id).hidden = !visible;
 }
 function expire() {
@@ -125,22 +126,39 @@ if (token) {
 }
 
 const signIn = $('#signin'), change = $('#change');
+const passwordField = $('#teacher-password'), showPassword = $('#show-password');
+function setPasswordVisible(visible) {
+  passwordField.type = visible ? 'text' : 'password';
+  showPassword.setAttribute('aria-pressed',String(visible));
+  showPassword.textContent = visible ? 'Скрыть пароль' : 'Показать пароль';
+}
+showPassword.onclick = () => setPasswordVisible(passwordField.type === 'password');
+const copyQuery = $('#copy-query');
+if (navigator.clipboard?.writeText) {
+  copyQuery.hidden = false;
+  copyQuery.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('#setup-query').textContent);
+      $('#copy-state').textContent = 'Команда скопирована.';
+    } catch { $('#copy-state').textContent = 'Выделите и скопируйте команду вручную.'; }
+  };
+}
 function lockForms(locked) {
   for (const field of document.querySelectorAll('#login fieldset')) field.disabled = locked;
 }
 signIn.onsubmit = async event => {
   event.preventDefault();
-  const password = signIn.querySelector('input[type=password]');
+  setPasswordVisible(false);
   lockForms(true);
   notice('Входим…');
   try {
     const data = await call(auth+'token?grant_type=password', {
-      email: $('input[type=email]').value.trim(), password: password.value
+      email: $('input[type=email]').value.trim(), password: passwordField.value
     });
     if (!data.access_token) throw Error();
     await enter(data.access_token);
   } catch (error) { loginError(error); }
-  finally { password.value = ''; lockForms(false); }
+  finally { passwordField.value = ''; lockForms(false); }
 };
 change.onsubmit = async event => {
   event.preventDefault();
@@ -154,7 +172,9 @@ change.onsubmit = async event => {
   try {
     await call(new URL('/functions/v1/teacher-setup',base),{code,password});
     $('#setup').open = false;
-    notice('Пароль сохранён. Войдите с новым паролем.');
+    lockForms(false);
+    signIn.querySelector('input[type=email]').focus();
+    notice('Пароль сохранён. Введите почту и новый пароль в форме входа.');
   } catch (error) {
     notice(error.status === 403 ? 'Код устарел или уже использован. Получите новый код.' :
       'Не удалось сохранить пароль. Получите новый код и повторите попытку.');
