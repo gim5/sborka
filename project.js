@@ -247,4 +247,4 @@ window.sborkaStudy = (() => {
 })();
 
 // Кабинет загружается независимо от каталога и гостевых тренажёров.
-import('./accounts/cabinet.mjs?v=6').catch(error => console.error('Кабинет недоступен', error));
+import('./accounts/cabinet.mjs?v=7').catch(error => console.error('Кабинет недоступен', error));
