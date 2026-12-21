@@ -280,7 +280,7 @@ const classMaterials = {
     {
       id: 'python',
       title: 'Python',
-      lessons: [dictionaryLesson, winterLesson, sieveLesson],
+      lessons: [listLesson, dictionaryLesson, winterLesson, sieveLesson],
       slides: 'files/class-11/11ux-4-python.ppt',
       practiceTasks: [],
       questions: [],

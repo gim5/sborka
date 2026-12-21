@@ -1,0 +1,30 @@
+.sl.lc{--lilac:#ffbe80;max-width:1080px}
+.lc button[aria-pressed=true],.lc button.lc-next{background:#ffbf84;color:#28180e;border-color:#ffbf84}
+.lc pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#faf9f5;color:#202633;border-radius:14px;padding:1em;margin:.7em 0;font:600 clamp(14px,2vw,24px)/1.9 monospace}
+.lesson-view .lc pre{font-size:1em}
+.lc mark{border-radius:5px;padding:.13em 0;color:var(--ink);background:var(--wash);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.lc [data-part="0"]{--ink:#6727a1;--wash:#efddff}
+.lc [data-part="1"]{--ink:#164caa;--wash:#dcecff}
+.lc [data-part="2"]{--ink:#954000;--wash:#ffe3bf}
+.lc [data-part="3"]{--ink:#00654a;--wash:#caf3df}
+.lc [data-part="4"]{--ink:#ac1828;--wash:#ffdadb}
+.lc .lc-focus{outline:2px solid currentColor}
+.lc-map{position:relative}
+.lc-map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lc-map pre+pre{margin-top:2.4em}
+.lc .lc-hole{visibility:hidden}
+.lc-key{display:flex;gap:.45em;flex-wrap:wrap;margin:1em 0}
+.lc .lc-key mark{padding:.25em .6em;font-weight:650}
+.lc .sl-row{margin:.8em 0}
+.lc .sl-tabs button{min-width:0;flex:auto}
+.lc .lc-answer{border-left:5px solid #289c6a}
+.lc summary{cursor:pointer}
+@media(max-width:600px){
+ .lc pre{padding:.65em;font-size:clamp(12px,3.55vw,16px)}
+ .lc .sl-row{gap:6px}
+ .lc .sl-row button{padding:9px}
+}
+@media(max-width:540px){
+ .lc .lc-break{display:block}
+ .lc .lc-break+mark{margin-left:4ch;white-space:nowrap}
+}

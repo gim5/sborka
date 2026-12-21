@@ -275,6 +275,7 @@ main:has(.logic-frame){padding-block:16px}
   <link rel="stylesheet" href="class-topics/oge6.css?v=3">
   <link rel="stylesheet" href="class-topics/graphs.css?v=4">
   <link rel="stylesheet" href="class-topics/dictionaries.css">
+  <link rel="stylesheet" href="class-topics/lists.css">
   <link rel="stylesheet" href="class-topics/sieve.css">
   <link rel="stylesheet" href="class-topics/lesson-view.css?v=6">
   <link rel="stylesheet" href="class-topics/topics.css?v=9">
@@ -309,6 +310,7 @@ main:has(.logic-frame){padding-block:16px}
 <script src="class-topics/logic-lesson.js?v=6"></script>
 <script src="class-topics/lesson-quiz.js"></script>
 <script src="class-topics/dictionaries.js"></script>
+<script src="class-topics/lists.js"></script>
 <script src="class-topics/winter.js"></script>
 <script src="class-topics/sieve.js"></script>
 <script src="class-topics/oge6.js?v=3"></script>
@@ -317,7 +319,7 @@ main:has(.logic-frame){padding-block:16px}
 <script src="class-topics/lesson-view.js?v=3"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=16"></script>
+<script src="class-topics/materials.js?v=17"></script>
 <script src="class-topics/topics.js?v=12"></script>
 <script src="practice/bank.js"></script>
 <script src="practice/data-encoding.js"></script>
@@ -789,6 +791,7 @@ function render(focus=false){
   else if(route===logicLesson.route){title=logicLesson.title;html=logicLesson.page();}
   else if(sixLesson){title=sixLesson.title;html=sixLesson.page();}
   else if(route===graphLesson.route){title=graphLesson.title;html=graphLesson.page();}
+  else if(route===listLesson.route){title=listLesson.title;html=listLesson.page();}
   else if(route===dictionaryLesson.route){title=dictionaryLesson.title;html=dictionaryLesson.page();}
   else if(route===winterLesson.route){title=winterLesson.title;html=winterLesson.page();}
   else if(sieveLesson.routes.includes(route)){({title,html}=sieveLesson.page(route));}
@@ -836,12 +839,13 @@ function render(focus=false){
   if(route===logicLesson.route) logicLesson.mount(main);
   if(sixLesson) sixLesson.mount(main);
   if(route===graphLesson.route) graphLesson.mount(main);
+  if(route===listLesson.route) listLesson.mount(main);
   if(route===dictionaryLesson.route) dictionaryLesson.mount(main);
   if(sieveLesson.routes.includes(route)) window.pythonUnmount=sieveLesson.mount(main,route);
   if(route==='/ege/sound') soundChannel.mount(main);
   if(route==='/ege/recursion') window.pythonUnmount=recursionTrainer.mount(main);
   if(route==='/ege/robot') robotTrainer.mount(main);
-  mountLessonView(main, Boolean(sixLesson) || route===graphLesson.route || route===dictionaryLesson.route);
+  mountLessonView(main, Boolean(sixLesson) || route===graphLesson.route || route===dictionaryLesson.route || route===listLesson.route);
   if(preparation.matches(route)) preparation.mount(main, route);
   if(route==='/train/turtle') turtleTrainer.mount(main);
   if(route==='/train/powers') powersTrainer.mount(main);
