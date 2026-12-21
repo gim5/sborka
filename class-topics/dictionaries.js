@@ -230,8 +230,8 @@ d[c] = old + 1</pre>
     const all = s=>[...root.querySelectorAll(s)];
     const panels = all('section');
     let state = {};
-    try { state = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
-    const save = () => { try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch {} };
+    try { state = JSON.parse((window.sborkaStudy?.storage ?? localStorage).getItem(storageKey)) || {}; } catch {}
+    const save = () => { try { (window.sborkaStudy?.storage ?? localStorage).setItem(storageKey,JSON.stringify(state)); } catch {} };
     const forward = find('#forward');
     const select = (buttons,i) => buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
     function updateForward() {
@@ -290,7 +290,10 @@ d[c] = old + 1</pre>
       const row=document.createElement('div');
       row.className='sl-row';
       row.innerHTML=`<code>${key}</code><div class="sl-row"></div><p role="status"></p>`;
-      options(row.querySelector('div'),['Да','Нет'],j=>feedback(row,(j===0)===valid,why));
+      options(row.querySelector('div'),['Да','Нет'],j=>{
+        window.sborkaStudy?.record('dict','Ключ '+key,j===0?'Да':'Нет',(j===0)===valid);
+        feedback(row,(j===0)===valid,why);
+      });
       find('[data-keys]').append(row);
     });
     function feedback(box,ok,text) {
@@ -310,6 +313,7 @@ d[c] = old + 1</pre>
       find('[data-command]').textContent=cmd;
       find('[data-prompt]').textContent=prompt;
       options(find('[data-choices]'),labels,(j,btn)=>{
+        window.sborkaStudy?.record('dict','Операция '+(i+1),labels[j],j===answer);
         if(j!==answer) {
           feedback(ops,false,why);
           btn.className='wrong';
@@ -389,6 +393,7 @@ d[c] = old + 1</pre>
       const c=letters[pos];
       if(c===undefined)return;
       const old=counts[c]??0;
+      window.sborkaStudy?.record('dict','Частота '+(pos+1),guess.value,Number(guess.value)===old+1);
       if(!/^\d+$/.test(guess.value.trim())||Number(guess.value)!==old+1){
         feedback(trace,false,old?`Было ${old}. Увеличь это число на один.`:'Ключа ещё нет. Начни с нуля и прибавь один.');
         guess.select();
@@ -484,6 +489,7 @@ d[c] = old + 1</pre>
         const value=field.value.trim();
         if(!/^\d+$/.test(value))return feedback(quiz,false,choices?'Выбери ответ.':'Введи целое число.');
         const ok=Number(value)===answer;
+        window.sborkaStudy?.record('dict',i+1,value,ok);
         record(i,ok);
         if(ok){solved();advance.focus();}
         else feedback(quiz,false,hint);
@@ -579,6 +585,7 @@ d[c] = old + 1</pre>
             }
             const issue=diagnose(id,results);
             data.passed=!issue;
+            window.sborkaStudy?.record('dict',id,code.value,data.passed);
             if(id==='final')record(last,data.passed);
             if(id==='vote'||id==='count')markTasks();
             feedback(box,data.passed,issue||`Словарь и вывод проверены.${tests.length>1?' Пройдено тестов – '+tests.length+'.':''}`);
@@ -598,7 +605,7 @@ d[c] = old + 1</pre>
     find('[data-clear]').onclick=()=>{
       if(!confirm('Стереть код и ответы только в уроке «Словари»?'))return;
       cancel?.();
-      try {localStorage.removeItem(storageKey);} catch {}
+      try {(window.sborkaStudy?.storage ?? localStorage).removeItem(storageKey);} catch {}
       location.reload();
     };
   }

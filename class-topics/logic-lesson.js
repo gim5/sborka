@@ -113,6 +113,7 @@ const logicLesson = (() => {
       select(root,'value',-1);
       const [,,value,why] = statements[index];
       const correct = (value === null) === (i === 1);
+      window.sborkaStudy?.record('quiz','Высказывания '+(index+1),button.textContent,correct);
       button.classList.toggle('ll-wrong',!correct);
       next.hidden = !correct || value!==null;
       truth.hidden = !correct || value === null;
@@ -122,6 +123,7 @@ const logicLesson = (() => {
       select(root,'value',i);
       const [,,value,why] = statements[index];
       button.classList.toggle('ll-wrong',value!==i);
+      window.sborkaStudy?.record('quiz','Истинность '+(index+1),button.textContent,value===i);
       next.hidden = value!==i;
       status.textContent = (value === i ? 'Верно. ' : 'Проверь ещё раз. ') + why;
     });
@@ -325,6 +327,7 @@ const logicLesson = (() => {
       area.querySelectorAll('[data-guess]').forEach((button,j)=>button.onclick=()=>{
         select(area,'guess',j);
         const correct = answer===1-j;
+        window.sborkaStudy?.record('quiz','Операции '+(i+1)+'-'+row,1-j,correct);
         button.classList.toggle('ll-wrong',!correct);
         status.textContent = (correct?'Верно. ':'Попробуй ещё раз. ') + why;
         more.hidden = !correct;
@@ -520,11 +523,11 @@ const logicLesson = (() => {
 
   // В общей компьютерной аудитории ответы остаются только в этой вкладке.
   function remember(key,value) {
-    try { sessionStorage.setItem(route + ':v1:' + key, JSON.stringify(value)); }
+    try { (window.sborkaStudy?.active ? window.sborkaStudy.storage : sessionStorage).setItem(route + ':v1:' + key, JSON.stringify(value)); }
     catch { /* Урок работает и при запрете хранилища. */ }
   }
   function recall(key) {
-    try { return JSON.parse(sessionStorage.getItem(route + ':v1:' + key)); }
+    try { return JSON.parse((window.sborkaStudy?.active ? window.sborkaStudy.storage : sessionStorage).getItem(route + ':v1:' + key)); }
     catch { return null; }
   }
   const topics = ['Высказывания','Алгебра логики','Конъюнкция','Дизъюнкция',
@@ -636,6 +639,7 @@ const logicLesson = (() => {
           }
           correct = Number(value)===Number(answer);
         }
+        window.sborkaStudy?.record('quiz','Логика '+(i+1),options?data.getAll('choice').map(x=>Number(x)+1).join(', '):data.get('number'),correct);
         if (!correct) {
           mistakes.add(i);
           save();

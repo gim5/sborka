@@ -39,12 +39,26 @@ function createExamVariant(oge = null) {
   let activeTimer;
   let bankReferences;
 
+  // Групповые ведомости и имена участников не синхронизируются.
+  function attemptStorage(key) {
+    return key.startsWith(storagePrefix+'attempt.') && window.sborkaStudy?.active;
+  }
   function readLocal(key) {
+    if (attemptStorage(key)) {
+      const saved = JSON.parse(window.sborkaStudy.storage.getItem(key));
+      if (saved) saved.participant = sessionStorage.getItem('participant.'+saved.id) || '';
+      return saved;
+    }
     if (volatileStorage.has(key)) return volatileStorage.get(key);
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   }
 
   function writeLocal(key, value) {
+    if (attemptStorage(key)) {
+      if (value?.participant) sessionStorage.setItem('participant.'+value.id,value.participant);
+      window.sborkaStudy.storage.setItem(key,JSON.stringify(value && {...value,participant:''}));
+      return true;
+    }
     try {
       localStorage.setItem(key, JSON.stringify(value));
       volatileStorage.delete(key);
@@ -154,7 +168,7 @@ function createExamVariant(oge = null) {
       if (validPicks(picks) && validAnswers(saved.answers, picks) && taskNumbers().includes(saved.current) &&
           (!group || picks.every((pick, i) => pick === group.picks[i]))) return { ...saved, picks };
     }
-    if (oge || !training || saved) return null;
+    if (window.sborkaStudy?.active || oge || !training || saved) return null;
     const previous = legacyAttempt();
     if (previous) saveAttempt(mode, previous);
     return previous;
@@ -451,6 +465,16 @@ function createExamVariant(oge = null) {
     if (!attempt.endedAt) {
       attempt.endedAt = attempt.deadline === null ? now : Math.min(now, attempt.deadline);
       saveAttempt(mode, attempt);
+      if (window.sborkaStudy?.active) {
+        const report = states => attempt.answers.forEach((cells,i) => {
+          if (oge && i>=12 || !cells.some(v=>v.trim())) return;
+          const ref = references()[i][attempt.picks[i]];
+          window.sborkaStudy.record(oge?'oge':'ege','№ '+(i+1)+':'+ref,cells.join(' '),states[i]);
+        });
+        if (oge) oge.evaluate(attempt.picks,attempt.answers)
+          .then(({states})=>report(states.map(s=>s==='Верно'))).catch(()=>{});
+        else report(grade(attempt.picks,attempt.answers).marks.map(m=>m.state==='right'));
+      }
     }
   }
 

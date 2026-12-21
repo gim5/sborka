@@ -39,11 +39,11 @@ input,select,button{box-sizing:border-box}#group{min-width:110px}
 <div class="controls"><label>Класс <select id="group"></select></label><button id="refresh">Обновить</button></div>
 <p id="summary"></p><h2>Задания</h2>
 <div class="controls"><select id="material" aria-label="Материал"></select><button id="assign">Назначить</button></div>
-<div id="work"></div><small>Ученики сами отмечают выполнение.</small>
+<div id="work"></div><small>Отметка появляется после первого верного решения по назначенному материалу. Внешние тренажёры проверяются отдельно.</small>
 </section>
 <section id="roster" hidden><h2>Список учеников</h2><label>Выберите Excel со столбцами «Класс», «Фамилия», «Имя», «Логин».<br><input type="file" accept=".xlsx"></label>
 <p>Файл обрабатывается в браузере. Имена и фамилии остаются здесь. При подключении передаются классы и хеши логинов.</p>
 <p id="info" role="status"></p>
 <div id="preview" hidden><select id="filter" aria-label="Выберите класс"></select> <button id="save" hidden>Подключить учеников</button>
-<div id="list"><table><thead><tr><th>Класс</th><th>Ученик</th><th>Логин</th><th>Выполнено</th></tr></thead><tbody></tbody></table></div></div></section></main>
-<script type="module" src="./teacher.mjs?v=5"></script></html>
+<div id="list"><table><thead><tr><th>Класс</th><th>Ученик</th><th>Логин</th><th>Задания</th><th>Прогресс</th></tr></thead><tbody></tbody></table></div></div></section><section id="history" hidden><button id="close-history">Закрыть</button><h2></h2><div></div></section></main>
+<script type="module" src="./teacher.mjs?v=6"></script></html>

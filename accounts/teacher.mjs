@@ -1,4 +1,5 @@
 import {materials, fingerprint} from './materials.mjs';
+import {historyView} from './history.mjs';
 const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
 const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
 const $ = selector => document.querySelector(selector);
@@ -7,6 +8,7 @@ const auth = base.replace('/rest/v1/', '/auth/v1/');
 let token, rows = [], classes = [], revision = 0;
 const notice = text => { msg.textContent = text; };
 
+let reportRevision = 0;
 const sessionKey = 'sborka.teacher.access.v1';
 function remember(value) {
   try {
@@ -61,7 +63,7 @@ function dashboard() {
     link.target = '_blank';
     link.rel = 'noopener';
     const count = document.createElement('small');
-    count.textContent = 'Выполнили: ' + active.students.filter(s=>s.done.includes(task.id)).length + ' из ' + active.students.length;
+    count.textContent = 'Есть решение: ' + active.students.filter(s=>s.done.includes(task.id)).length + ' из ' + active.students.length;
     const remove = document.createElement('button');
     remove.textContent = 'Снять';
     remove.onclick = () => {
@@ -161,6 +163,7 @@ change.onsubmit = async event => {
 lockForms(false);
 
 function clearList() {
+  closeReport();
   revision++;
   rows = []; classes = []; keys.clear();
   $('tbody').replaceChildren(); picker.replaceChildren();
@@ -177,7 +180,29 @@ $('#exit').onclick = () => {
 window.onpagehide = () => { clearList(); token = null; $('input[type=file]').value = ''; };
 window.onpageshow = e => { if (e.persisted) location.reload(); };
 
+
+function closeReport() {
+  reportRevision++;
+  $('#history').hidden = true;
+  $('#history div').replaceChildren();
+  $('#history h2').textContent = '';
+}
+$('#close-history').onclick = closeReport;
+async function openReport(login,name) {
+  const id = ++reportRevision;
+  $('#history').hidden = false;
+  $('#history h2').textContent = name;
+  $('#history div').textContent = 'Загрузка…';
+  $('#history').scrollIntoView();
+  try {
+    const results = await call(base+'rpc/study_report',{fingerprint_key:keys.get(login)});
+    if (id === reportRevision) historyView($('#history div'),results);
+  } catch {
+    if (id === reportRevision) $('#history div').textContent = 'Не удалось получить результаты.';
+  }
+}
 function show() {
+  closeReport();
   const body = $('tbody');
   body.replaceChildren();
   for (const [group, last, first, login] of rows) {
@@ -187,6 +212,13 @@ function show() {
     const pupil = c?.students.find(s=>s.key===keys.get(login));
     const progress = pupil ? pupil.done.length+' из '+c.tasks.length : '–';
     for (const value of [group, last + ' ' + first, login, progress]) row.insertCell().textContent = value;
+    const cell = row.insertCell();
+    if (pupil) {
+      const review = document.createElement('button');
+      review.textContent='Открыть';
+      review.onclick=()=>openReport(login,last+' '+first);
+      cell.append(review);
+    }
   }
 }
 picker.onchange = () => {

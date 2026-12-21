@@ -60,6 +60,8 @@ const robotTrainer = (() => {
     let field = demo(), n, cells, ends, paths, index, mode, k, draft, completed;
     const label = i => name(i,n);
     const side = get('.rb-side');
+    const hub = window.sborkaStudy;
+    const saved = hub?.active && JSON.parse(hub.storage.getItem('robot:board'));
     function start(next) {
       field = next;
       n = Math.sqrt(field.length);
@@ -128,6 +130,8 @@ const robotTrainer = (() => {
       }).join('\n');
     }
     function render() {
+      if (hub?.active && ['step','final','result'].includes(mode))
+        hub.storage.setItem('robot:board',JSON.stringify({field,index,mode,completed}));
       grid();
       if (mode==='step') side.innerHTML = lesson();
       if (mode==='final') side.innerHTML = `<h2>Где остановится Робот?</h2>
@@ -158,6 +162,7 @@ const robotTrainer = (() => {
       if (values.some(s=>!/^\d+$/.test(s))) return message('Введите два целых неотрицательных числа.');
       const expected = mode==='step'?cells[index].sum:paths.map((p,j)=>cells[p.at(-1)].sum[j]);
       const wrong = values.findIndex((s,j)=>Number(s)!==expected[j]);
+      window.sborkaStudy?.record('robot',mode==='final'?'итог':'шаг '+(index+1),values.join(' '),wrong<0);
       if (wrong>=0) return message(modes[wrong]+' пока не совпадает. '+(mode==='final'?'Сравните все доступные финиши.':index?'Проверьте входы и прибавьте монеты текущей клетки.':'Учитывайте монеты в A1.'));
       if (mode==='final') {
         mode='result'; render();
@@ -214,7 +219,14 @@ const robotTrainer = (() => {
       if (action.startsWith('path')) k=Number(action.at(-1));
       render();
     };
-    start(demo());
+    if (saved && Array.isArray(saved.field) && Number.isInteger(Math.sqrt(saved.field.length)) &&
+        saved.field.length>=4 && saved.field.length<=100 && saved.field.every(c=>Array.isArray(c) &&
+        c.length===3 && c.every(Number.isInteger)) && ['step','final','result'].includes(saved.mode) &&
+        Number.isInteger(saved.index) && saved.index>=0 && saved.index<saved.field.length) {
+      start(saved.field);
+      index=saved.index; mode=saved.mode; completed=!!saved.completed;
+      render();
+    } else start(demo());
   }
   return {page,mount};
 })();

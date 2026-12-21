@@ -70,8 +70,8 @@ def sieve(n):
     const root=main.querySelector('.sv'), body=root.querySelector('.sv-body');
     const get=s=>root.querySelector(s);
     let data={}, stop, version=0;
-    try { data=JSON.parse(localStorage.getItem(key)) || {}; } catch {}
-    function save(){try {localStorage.setItem(key,JSON.stringify(data));} catch {}}
+    try { data=JSON.parse((window.sborkaStudy?.storage ?? localStorage).getItem(key)) || {}; } catch {}
+    function save(){try {(window.sborkaStudy?.storage ?? localStorage).setItem(key,JSON.stringify(data));} catch {}}
     const field=(id,initial,caption,rows=9)=>`<textarea spellcheck="false" aria-label="${caption}" rows="${rows}" data-id="${id}">${escape(data[id]??initial)}</textarea>`;
     function editor(id,starter,input,caption) {
       return `<section class="sv-editor"><b>${caption}</b>${field('src'+id,starter,caption)}
@@ -228,6 +228,10 @@ def sieve(n):
         stop=execute(source,tests.map(s=>s+'\n'),r=>{
           if(r.loading||r.running)return;
           if(r.error){out.textContent=r.error;return;}
+          if(test) window.sborkaStudy?.record('sieve',id,source,r.results.length===tests.length && r.results.every((res,j)=>{
+            const bounds=tests[j].split(' ').map(Number);
+            return !res.kind && res.output.trim().replace(/\s+/g,' ')===lists(bounds.length===1?2:bounds[0],bounds.at(-1)).join(' ');
+          }));
           for(const [j,res] of r.results.entries()){
             if(res.kind){out.textContent='Строка '+res.line+' – '+res.kind+'\n'+res.detail;return;}
             if(!test){out.textContent=res.output||'Пустой вывод';return;}

@@ -16,3 +16,10 @@
 #cabinet p,.cab-tasks{line-height:1.5;color:#d0d5da;margin:0 0 14px}
 @media(max-width:1050px){header .shell.header:has(.cab-entry){height:auto;flex-wrap:wrap;padding:12px 0;gap:10px}header .header:has(.cab-entry) nav{order:3;flex:1 0 100%;min-width:0;justify-content:center;flex-wrap:wrap}}
 @media(max-width:480px){header .header:has(.cab-entry) nav{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;gap:2px}header .header:has(.cab-entry) nav a{grid-column:span 2;padding:10px 0;font-size:13px}header .header:has(.cab-entry) nav a:nth-child(4){grid-column:2/span 2}}
+#study-state{display:block;color:#b9c9ce;margin-bottom:12px}
+.cab-entry[data-sync=wait] svg{color:#ffd774}
+.study-form{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+.study-form textarea,.study-form button{font:inherit;border:1px solid #525962;border-radius:10px;padding:12px;background:#1a1e22;color:#fafaf7}
+.study-form textarea{flex:1 1 260px;resize:vertical;min-width:0}
+.study-form button{background:#ffbb98;color:#201b19;cursor:pointer;font-weight:650}
+.study-form output{font-size:.95rem}

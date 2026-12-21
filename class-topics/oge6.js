@@ -95,7 +95,10 @@ const ogeSix = (() => {
     const shown = new Set();
     let tab = 0, current = 0;
     const fresh = () => questions.map(()=>({value:'', tries:0, solved:false, feedback:''}));
-    let answers = fresh();
+    const hub = window.sborkaStudy;
+    const saved = hub?.active && JSON.parse(hub.storage.getItem('six:intro'));
+    let answers = saved?.answers || fresh();
+    current = saved?.current ?? 0;
 
     function trace() {
       const {values:[s,t]} = labs[tab];
@@ -159,6 +162,7 @@ const ogeSix = (() => {
     }
 
     function render() {
+      if (hub?.active) hub.storage.setItem('six:intro',JSON.stringify({answers,current}));
       root.querySelectorAll('.sl-tabs button').forEach((el,i)=>el.setAttribute('aria-pressed',i===tab));
       panel.innerHTML = tab===4 ? check() : (tab===3?together():labPage())+button(tabs[tab+1]+' →','tab'+(tab+1));
       if (tab<3) updateTrace();
@@ -180,6 +184,7 @@ const ogeSix = (() => {
       else {
         a.tries++;
         a.solved = current===6 ? Number(a.value)===Number(questions[current][2]) : a.value===questions[current][2];
+        window.sborkaStudy?.record('six','1:'+(current+1),a.value,a.solved);
         a.feedback = a.solved ? 'Верно. '+questions[current][3] : [
           'Найдите команду получения чисел.', 'Условие не выполнено. Посмотрите вторую ветвь.',
           'Проверьте порядок ввода.', 'Проверьте порядок вычитания.', 'Сравнение строгое. Подходит ли равенство?',

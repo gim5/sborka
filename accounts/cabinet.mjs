@@ -1,9 +1,22 @@
 import {materials, fingerprint} from './materials.mjs';
 const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
 const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
+import './answers.mjs';
+import {historyView} from './history.mjs';
+const hub = window.sborkaStudy;
+async function study(credential,payload) {
+  const response = await fetch(base+'rpc/study',{
+    method:'POST', headers:{apikey,'Content-Type':'application/json'},
+    body:JSON.stringify({credential,payload}),credentials:'omit',cache:'no-store',
+    signal:AbortSignal.timeout(18000)
+  });
+  if (!response.ok) throw Error();
+  const data = await response.text();
+  return data ? JSON.parse(data) : null;
+}
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = new URL('./cabinet.css', import.meta.url);
+css.href = new URL('./cabinet.css?v=6', import.meta.url);
 document.head.append(css);
 const open = document.createElement('button');
 open.className = 'cab-entry';
@@ -17,17 +30,19 @@ dialog.innerHTML = `
   <h2 id="cab-title">Вход в Сборку</h2>
   <form>
     <label>Логин ученика<input required maxlength="64" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
-    <button class="cab-primary">Войти</button>
+    <p>Ответы и код сохраняются в кабинете и видны учителю. Не указывай личные данные. На общем компьютере нажми «Выйти» после работы.</p><button class="cab-primary">Войти</button>
     <a class="cab-teacher" href="./accounts/teacher.html" target="_blank" rel="noopener">Кабинет учителя ↗</a>
   </form>
   <div class="cab-home" hidden>
-    <div class="cab-tasks"></div>
+    <small id="study-state" role="status"></small><div class="cab-tasks"></div>
     <div class="cab-row"><button class="cab-refresh">Обновить</button><button class="cab-out">Выйти</button></div>
+    <div id="study-results"></div>
   </div>
   <p role="status"></p>`;
 document.body.append(dialog);
 const find = s => dialog.querySelector(s);
-const form = find('form'), field = find('input'), status = find('[role=status]');
+const form = find('form'), field = find('input'), status = find('p[role=status]');
+hub.connect(study);
 const key = 'sborka.learner.session.v1';
 let ticket = '', busy = false;
 try { ticket = sessionStorage.getItem(key) || ''; } catch {}
@@ -39,6 +54,8 @@ function display() {
 }
 function reset() {
   ticket = '';
+  hub.logout();
+  find('#study-results').replaceChildren();
   try { sessionStorage.removeItem(key); } catch {}
   find('.cab-tasks').replaceChildren();
   field.value = '';
@@ -60,18 +77,18 @@ function render(tasks) {
   if (!tasks.length) box.textContent = 'Пока нет заданий. Когда учитель назначит работу, она появится здесь.';
   for (const task of tasks) {
     const [title,url] = materials[task.material];
-    const row = document.createElement('div'), a = document.createElement('a'), mark = document.createElement('button');
+    const row = document.createElement('div'), a = document.createElement('a'), mark = document.createElement('small');
     row.className = 'cab-row';
     a.textContent = title + ' ↗';
     a.href = url;
     a.onclick = () => dialog.close();
-    mark.textContent = task.done ? '✓ Выполнено' : 'Отметить';
+    mark.textContent = task.done ? '✓ Есть верное решение' : task.material==='logic' ? 'Самопроверка' : 'Ещё нет решения';
     mark.setAttribute('aria-pressed',String(task.done));
-    mark.onclick = () => update(task.done ? 'undo' : 'done',task.id);
+    if (task.done) mark.style.color='#91deb4';
     row.append(a,mark);
     box.append(row);
   }
-  if (tasks.length) status.textContent = 'Отмечено заданий: ' + tasks.filter(t=>t.done).length + ' из ' + tasks.length;
+  
 }
 async function update(op, id) {
   if (busy) return;
@@ -79,22 +96,26 @@ async function update(op, id) {
   const before = ticket;
   status.textContent = 'Загрузка…';
   try {
+    if (before) await hub.flush();
     const result = await rpc(op, before || await fingerprint(field.value), id);
     if (ticket !== before) return;
     if (result?.limited) { status.textContent = 'Слишком много попыток. Попробуй через минуту.'; return; }
     if (!result) {
-      reset();
+      if (before) { reset(); location.reload(); return; }
       status.textContent = before ? 'Время входа истекло. Войди снова.' : 'Проверь логин или обратись к учителю.';
       return;
     }
     if (result.ticket) {
-      ticket = result.ticket;
+      await hub.login(result.ticket);
       field.value = '';
-      try { sessionStorage.setItem(key,ticket); } catch {}
+      location.reload();
+      return;
     }
     status.textContent = '';
     display();
     render(result.tasks);
+    const report = await study(before,null);
+    if (before === ticket && report) historyView(find('#study-results'),report.results);
   } catch { status.textContent = 'Сервер недоступен. Попробуй ещё раз.'; }
   finally { busy = false; }
 }
@@ -108,12 +129,14 @@ form.onsubmit = e => {
 };
 find('.cab-close').onclick = () => dialog.close();
 find('.cab-refresh').onclick = () => update('list');
-find('.cab-out').onclick = () => {
+find('.cab-out').onclick = async () => {
+  if (!await hub.flush() && !confirm('Есть несохранённые ответы. Выйти без сохранения?')) return;
   const old = ticket;
   reset();
   status.textContent = '';
   dialog.close();
-  rpc('logout',old).catch(()=>{});
+  fetch(base+'rpc/learner_portal',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({op:'logout',credential:old,task_id:null}),keepalive:true}).catch(()=>{});
+  location.reload();
 };
 open.onclick = () => {
   dialog.showModal();

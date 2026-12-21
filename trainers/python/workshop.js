@@ -28,7 +28,7 @@ function progressKey(item) {
 }
 function load(item) {
   try {
-    return JSON.parse(localStorage.getItem(progressKey(item))) || {};
+    return JSON.parse((window.sborkaStudy?.storage ?? localStorage).getItem(progressKey(item))) || {};
   } catch {
     return {};
   }
@@ -268,7 +268,7 @@ export function mount(root, standalone) {
   const count = () => cards.filter(done).length;
   const save = () => {
     try {
-      localStorage.setItem(progressKey(active), JSON.stringify(data));
+      (window.sborkaStudy?.storage ?? localStorage).setItem(progressKey(active), JSON.stringify(data));
     } catch {
       get('.warning').textContent = 'Браузер не сохраняет прогресс.';
     }
@@ -427,6 +427,7 @@ export function mount(root, standalone) {
       return;
     }
     out.textContent = 'Загрузка Python…';
+    const checkId = active.number + ':' + card.id;
     const inputs = check ? card.cases.map(([s]) => s) : [get('.stdin')?.value ?? ''];
     stop = execute(
       source,
@@ -437,6 +438,8 @@ export function mount(root, standalone) {
           out.textContent = r.error;
           return;
         }
+        if (check) window.sborkaStudy?.record('python',checkId,source,r.results.length===card.cases.length &&
+          r.results.every((res,n)=>!res.kind && !res.missingParameter && res.output.replace(/\n$/, '') === card.cases[n][1]));
         out.className = 'no';
         for (const [n, res] of r.results.entries()) {
           if (res.kind) {
@@ -506,12 +509,12 @@ export function mount(root, standalone) {
       case 'restart':
         if (
           !confirm(
-            'Сбросить прогресс урока «' + active.title + '»? Ответы, код и результаты урока и раздела «Доп» удалятся из этого браузера. Отменить сброс нельзя.',
+            'Сбросить прогресс урока «' + active.title + '»? Ответы, код и результаты урока и раздела «Доп» будут сброшены. История проверок в кабинете останется. Отменить сброс нельзя.',
           )
         )
           return;
         try {
-          localStorage.removeItem(progressKey(active));
+          (window.sborkaStudy?.storage ?? localStorage).removeItem(progressKey(active));
         } catch {
           get('.warning').textContent = 'Не удалось удалить сохранённые данные. Проверь настройки браузера.';
           return;
@@ -538,6 +541,10 @@ export function mount(root, standalone) {
         advance();
         break;
       case 'grade':
+        card.questions.forEach((q,n)=>{
+          const value = d.answers?.[n];
+          window.sborkaStudy?.record('python',active.number+':'+card.id+':'+(n+1), q[1]?.[value] ?? value, value===q[2]);
+        });
         d.checked = card.questions.map(() => true);
         d.done = card.questions.every((q, n) => d.answers?.[n] === q[2]);
         save();

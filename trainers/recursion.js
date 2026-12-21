@@ -144,9 +144,9 @@ const recursionTrainer = (() => {
     paths['Доп'] = bank.map((_,i)=>recursionOrder[i] ?? i+1);
     const tabs = Object.keys(paths);
     let state, timer, step, method, line, feedback, revealed;
-    try { state = JSON.parse(localStorage.getItem(key)); } catch {}
+    try { state = JSON.parse((window.sborkaStudy?.storage ?? localStorage).getItem(key)); } catch {}
     if (!paths[state?.tab]?.[state.pos]) state = {tab:tabs[0],pos:0,done:{}};
-    const save = () => { try { localStorage.setItem(key,JSON.stringify(state)); } catch {} };
+    const save = () => { try { (window.sborkaStudy?.storage ?? localStorage).setItem(key,JSON.stringify(state)); } catch {} };
     const path = () => paths[state.tab];
     const current = () => path()[state.pos];
     const lesson = () => String(current()).startsWith('l')
@@ -294,6 +294,7 @@ const recursionTrainer = (() => {
       }
       if(check()&&done()[i]!=null)return;
       const normalized=String(BigInt(answer));
+      window.sborkaStudy?.record('recursion',token()+':'+(i+1),normalized,normalized===String(questions()[i].answer));
       state.done[token()]={...done(),[i]:normalized};
       save();
       if(!lesson())draw();
