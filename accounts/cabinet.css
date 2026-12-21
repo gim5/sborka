@@ -1,3 +1,4 @@
+@import './dashboard.css';
 .header .cab-entry,#cabinet button,#cabinet input{font:inherit;border:1px solid #474e55;background:#30353b;color:#f6f5f2;padding:10px 15px;border-radius:10px;cursor:pointer}
 .header .cab-entry{display:flex;align-items:center;gap:8px;color:#ffc5ac;font-weight:650;flex-shrink:0}
 .header .cab-entry:hover,#cabinet button:hover{border-color:#f0a181}

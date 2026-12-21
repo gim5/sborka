@@ -2,7 +2,7 @@ import {materials, fingerprint} from './materials.mjs';
 const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
 const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
 import './answers.mjs';
-import {historyView} from './history.mjs';
+import {dashboard} from './dashboard.mjs';
 const hub = window.sborkaStudy;
 async function study(credential,payload) {
   const response = await fetch(base+'rpc/study',{
@@ -16,7 +16,7 @@ async function study(credential,payload) {
 }
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = new URL('./cabinet.css?v=6', import.meta.url);
+css.href = new URL('./cabinet.css?v=7', import.meta.url);
 document.head.append(css);
 const open = document.createElement('button');
 open.className = 'cab-entry';
@@ -33,14 +33,22 @@ dialog.innerHTML = `
     <p>Ответы и код сохраняются в кабинете и видны учителю. Не указывай личные данные. На общем компьютере нажми «Выйти» после работы.</p><button class="cab-primary">Войти</button>
     <a class="cab-teacher" href="./accounts/teacher.html" target="_blank" rel="noopener">Кабинет учителя ↗</a>
   </form>
-  <div class="cab-home" hidden>
-    <small id="study-state" role="status"></small><div class="cab-tasks"></div>
-    <div class="cab-row"><button class="cab-refresh">Обновить</button><button class="cab-out">Выйти</button></div>
-    <div id="study-results"></div>
-  </div>
   <p role="status"></p>`;
 document.body.append(dialog);
-const find = s => dialog.querySelector(s);
+const home = document.createElement('div');
+home.className = 'learner';
+home.innerHTML = `
+  <div class="learner-top"><h1>Личный кабинет</h1>
+    <button class="cab-refresh">Обновить</button><button class="cab-out">Выйти</button></div>
+  <small id="study-state" role="status"></small><div class="notice" role="status"></div>
+  <div class="resume"></div>
+  <div class="numbers"></div>
+  <div class="learner-grid">
+    <section><h2>Задания от учителя</h2><div class="cab-tasks"></div></section>
+    <section><h2>Достижения</h2><div class="badges"></div></section>
+  </div>
+  <section id="study-results"></section>`;
+const find = s => dialog.querySelector(s) || home.querySelector(s);
 const form = find('form'), field = find('input'), status = find('p[role=status]');
 hub.connect(study);
 const key = 'sborka.learner.session.v1';
@@ -50,7 +58,7 @@ function display() {
   open.querySelector('span').textContent = ticket ? 'Кабинет' : 'Войти';
   find('h2').textContent = ticket ? 'Мои задания' : 'Вход в Сборку';
   form.hidden = Boolean(ticket);
-  find('.cab-home').hidden = !ticket;
+
 }
 function reset() {
   ticket = '';
@@ -76,6 +84,7 @@ function render(tasks) {
   box.replaceChildren();
   if (!tasks.length) box.textContent = 'Пока нет заданий. Когда учитель назначит работу, она появится здесь.';
   for (const task of tasks) {
+    if (!Object.hasOwn(materials,task.material)) continue;
     const [title,url] = materials[task.material];
     const row = document.createElement('div'), a = document.createElement('a'), mark = document.createElement('small');
     row.className = 'cab-row';
@@ -94,6 +103,7 @@ async function update(op, id) {
   if (busy) return;
   busy = true;
   const before = ticket;
+  const status = before ? find('.notice') : find('p[role=status]');
   status.textContent = 'Загрузка…';
   try {
     if (before) await hub.flush();
@@ -115,7 +125,7 @@ async function update(op, id) {
     display();
     render(result.tasks);
     const report = await study(before,null);
-    if (before === ticket && report) historyView(find('#study-results'),report.results);
+    if (before === ticket && report) dashboard(home,report,hub);
   } catch { status.textContent = 'Сервер недоступен. Попробуй ещё раз.'; }
   finally { busy = false; }
 }
@@ -136,11 +146,31 @@ find('.cab-out').onclick = async () => {
   status.textContent = '';
   dialog.close();
   fetch(base+'rpc/learner_portal',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({op:'logout',credential:old,task_id:null}),keepalive:true}).catch(()=>{});
+  history.replaceState(null,'',location.pathname);
   location.reload();
 };
+function mount() {
+  const page = document.querySelector('#learner-page');
+  if (!page) return;
+  document.querySelector('header nav a[aria-current]')?.removeAttribute('aria-current');
+  if (!ticket) {
+    page.innerHTML = '<h1>Личный кабинет</h1><button class="action">Войти</button>';
+    page.querySelector('button').onclick = () => open.click();
+    return;
+  }
+  page.replaceChildren(home);
+  update('list');
+}
 open.onclick = () => {
+  if (ticket) {
+    if (location.hash === '#/cabinet') mount();
+    else location.hash = '/cabinet';
+    return;
+  }
   dialog.showModal();
-  if (ticket) update('list'); else field.focus();
+  field.focus();
 };
 dialog.onclose = () => { field.value=''; status.textContent=''; };
 display();
+window.addEventListener('learner-page',mount);
+mount();
