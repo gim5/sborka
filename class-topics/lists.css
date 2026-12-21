@@ -28,3 +28,7 @@
  .lc .lc-break{display:block}
  .lc .lc-break+mark{margin-left:4ch;white-space:nowrap}
 }
+.lc .lc-entry{display:block;font-weight:600}
+.lc .lc-entry textarea{display:block;box-sizing:border-box;width:100%;margin-top:.4em;padding:.7em;border:2px solid #747986;border-radius:12px;background:#faf9f5;color:#202633;font:500 clamp(16px,2vw,24px)/1.5 monospace;resize:vertical}
+.lc .lc-entry textarea:focus{outline:3px solid var(--lilac);outline-offset:2px}
+.lesson-view .lc .lc-entry textarea{font-size:1em}

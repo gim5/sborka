@@ -57,6 +57,7 @@ ${p[1]} ${p[2]}:
     const next = root.querySelector('.lc-next');
     let tab=0, step=[0,0,0,0,0];
     const open = new Set();
+    const drafts = tasks.map(()=>'');
     function draw() {
       const map=panel.querySelector('.lc-map');
       if(!map) return;
@@ -107,11 +108,18 @@ ${p[1]} ${p[2]}:
         if(!panel.querySelector('[data-work]')) panel.innerHTML=(practice?
           `<details class="lesson-notes"><summary>Весь конспект для тетради</summary>${note(false)}${note(true)}</details>`:'')+'<div data-work></div>';
         panel.querySelector('[data-work]').innerHTML=`<h2>${practice?'Замените цикл генератором списка.':'Найдите и исправьте ошибку.'}</h2>
-          Запишите ответ в тетрадь.
+          ${practice?'Введите строку полностью, включая имя списка и знак =.':'Запишите ответ в тетрадь.'}
           <div class="sl-row">${jobs.map((_,i)=>`<button data-num="${i}" aria-pressed="${n===i}">${i+1}</button>`).join('')}</div>
           ${practice?source(job,n<2):'<pre>a = ['+(shown?wrong.replace(bad,mark(4,bad)):wrong)+']</pre>'}
-          <button data-show aria-expanded="${shown}">${shown?'Скрыть ответ':practice?'Показать ответ':'Проверить'}</button>
-          ${shown?(practice?'':'<p>'+job[1]+'</p>')+result(practice?job:job[2]):''}`;
+          ${practice ? `<label class="lc-entry">Ответ
+            <textarea rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+          </label>` : `<button data-show aria-expanded="${shown}">${shown?'Скрыть ответ':'Проверить'}</button>
+          ${shown?'<p>'+job[1]+'</p>'+result(job[2]):''}`}`;
+        if(practice) {
+          const field=panel.querySelector('.lc-entry textarea');
+          field.value=drafts[n];
+          field.oninput=()=>{drafts[n]=field.value;};
+        }
       }
       root.querySelector('[data-prev]').innerHTML=tab>0&&tab<3&&n?'<button data-undo>Шаг назад</button>':'';
       next.textContent=n<end?(tab<3?(n?'Следующий шаг →':'Начать пошаговую сборку →'):'Следующее задание'):tabs[tab+1]||'К урокам темы';
@@ -132,7 +140,7 @@ ${p[1]} ${p[2]}:
       else if('show' in d) {
         const key=tab+'-'+step[tab];
         if(open.has(key)) open.delete(key); else open.add(key);
-      } else if('reset' in d) {open.clear();step.fill(0);go(0);}
+      } else if('reset' in d) {open.clear();drafts.fill('');step.fill(0);go(0);}
       else return;
       render();
     });
