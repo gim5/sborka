@@ -231,6 +231,11 @@ main:has(.logic-frame){padding-block:16px}
 .exercise-selector summary { padding: 11px 15px; min-height: 44px; cursor: pointer; font-size: .94rem; font-weight: 580; }
 .exercise-selector summary::marker { color: #ffc09f; }
 .exercise-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; padding: 0 12px 12px; }
+/* Группы прототипов используют ту же сетку номеров задач. */
+.exercise-prototype-title { margin: 0 12px 8px; padding-top: 9px; border-top: 1px solid var(--line); font-size: .88rem; font-weight: 580; color: var(--muted); line-height: 1.4; }
+.exercise-prototype-title[aria-current] { color: #ffc09f; }
+.exercise-prototype-current { display: block; margin-top: 4px; color: #ffc09f; font-size: .85rem; font-weight: 520; line-height: 1.4; }
+.exercise-selector:has(.exercise-prototype-current) { min-width: 0; }
 .exercise-index a, .exercise-step { display: grid; place-items: center; min-height: 36px; border-radius: 7px; color: #e6e5e1; background: #2c3035; font-variant-numeric: tabular-nums; }
 .exercise-index a { padding: 0; text-align: center; }
 .exercise-index a:hover, .exercise-step:hover { background: #3a3f45; }
@@ -596,8 +601,26 @@ const recursionOrder = [
   36, 8, 11 // ветвление и две последовательные рекурсии
 ];
 
+// №17: порядок обучения и прототипы. Номера внутри групп — исходные
+// индексы задач, которые используются в прямых ссылках и вариантах.
+const sequencePrototypes = [
+  { title: 'Пары: одно условие', ids: [20, 24, 27, 7, 26, 6] },
+  { title: 'Пары: отрицательное число и ограничение суммы', ids: [3, 23, 35] },
+  { title: 'Пары: кратность разности', ids: [4, 12, 21] },
+  { title: 'Пары: разрядность и кратность суммы', ids: [11, 33, 15, 34] },
+  { title: 'Пары: квадраты', ids: [37, 36, 38, 9, 30, 13, 25] },
+  { title: 'Тройки: количество чисел заданной разрядности', ids: [32, 29, 10, 14, 31] },
+  { title: 'Тройки: последние цифры и разрядность', ids: [28, 22, 17, 1, 2] },
+  { title: 'Тройки: среднее, квадраты и произведение', ids: [8, 18, 5, 19, 16] }
+];
+const sequenceOrder = sequencePrototypes.flatMap(group => group.ids);
+
+function exerciseOrder(number) {
+  return number === 16 ? recursionOrder : number === 17 ? sequenceOrder : [];
+}
+
 function exerciseUrl(number, index) {
-  if (number === 16) index = recursionOrder[index - 1] ?? index;
+  index = exerciseOrder(number)[index - 1] ?? index;
   return `#/ege/${number}/${index}`;
 }
 
@@ -607,13 +630,33 @@ function exerciseControls(number, exercises, index) {
     const position = offset + 1;
     const description = exercise.archiveTopic || exercise.source;
     return `<a href="${exerciseUrl(number, position)}" aria-label="${safe(`${label} ${position} – ${description}`)}" title="${safe(description)}"${position === index ? ' aria-current="page"' : ''}>${position}</a>`;
-  }).join('');
+  });
+  let prototype = '';
+  let selector = `<div class="exercise-index" aria-label="Выбор задачи">${choices.join('')}</div>`;
+  if (number === 17) {
+    let offset = 0;
+    const groups = sequencePrototypes.map((group, i) => ({
+      title: `Прототип ${i + 1} — ${group.title}`,
+      length: group.ids.length
+    }));
+    if (choices.length > sequenceOrder.length) {
+      groups.push({ title: 'Другие задачи', length: choices.length - sequenceOrder.length });
+    }
+    selector = groups.map(group => {
+      const first = offset;
+      offset += group.length;
+      const active = index > first && index <= offset;
+      if (active) prototype = group.title;
+      return `<h3 class="exercise-prototype-title"${active ? ' aria-current="true"' : ''}>${safe(group.title)}</h3>
+        <div class="exercise-index" role="group" aria-label="${safe(group.title)}">${choices.slice(first, offset).join('')}</div>`;
+    }).join('');
+  }
   const previous = index > 1 ? `<a class="exercise-step previous" href="${exerciseUrl(number, index - 1)}" aria-label="${label} ${index - 1}">${icon('arrow')}</a>` : '';
   const next = index < exercises.length ? `<a class="exercise-step next" href="${exerciseUrl(number, index + 1)}" aria-label="${label} ${index + 1}">${icon('arrow')}</a>` : '';
   return `<div class="exercise-controls">
     <details class="exercise-selector">
-      <summary>${label} ${index} из ${exercises.length}</summary>
-      <div class="exercise-index" aria-label="Выбор задачи">${choices}</div>
+      <summary>${label} ${index} из ${exercises.length}${prototype ? `<span class="exercise-prototype-current">${safe(prototype)}</span>` : ''}</summary>
+      ${selector}
     </details>
     <div class="exercise-steps" aria-label="Соседние задачи">${previous}${next}</div>
   </div>`;
@@ -669,11 +712,12 @@ function examTrainerLink(number) {
 function task(number, sourceIndex) {
   const trainer = examTrainerLink(number);
   const pool = topicExercises(number);
-  const exercises = number === 16
-    ? pool.map((_, i) => pool[(recursionOrder[i] ?? i + 1) - 1])
+  const order = exerciseOrder(number);
+  const exercises = order.length
+    ? pool.map((_, i) => pool[(order[i] ?? i + 1) - 1])
     : pool;
-  const index = number === 16 && sourceIndex && sourceIndex <= recursionOrder.length
-    ? recursionOrder.indexOf(sourceIndex) + 1
+  const index = sourceIndex && sourceIndex <= order.length
+    ? order.indexOf(sourceIndex) + 1
     : sourceIndex ?? 1;
   const current = exercises[index - 1];
   const section = `ege-${number}`;
