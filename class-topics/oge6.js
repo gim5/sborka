@@ -1,228 +1,93 @@
 const ogeSix = (() => {
-  const title = 'Как выполняется программа';
-  const route = '/class/9/lessons/oge6';
-  const back = '#/class/9/lessons/algorithms-and-programs';
-  const bank = '#/oge/sections/6';
-  const tabs = ['Исполнитель', 'Переменные', 'Ветвление', 'Запуски', 'Проверка'];
-  const notes = [
-    '<b>Алгоритм</b> – точная последовательность команд. <b>Исполнитель</b> выполняет их по порядку.',
-    '<b>Переменная</b> хранит значение под своим именем. <b>цел</b> – целые числа. Для <b>ввод s, t</b> первое число пары получает s, второе – t. Команда <b>вывод</b> показывает результат.',
-    '<b>Ветвление</b> – выбор действия по условию. Если условие истинно, выполняется ветвь <b>то</b>, если ложно – <b>иначе</b>. Команда <b>все</b> завершает ветвление.',
-    '<b>Одна пара – один запуск.</b> Подставь числа, проверь условие, запиши вывод. Подсчитай только те ответы, которые указаны в вопросе.'
-  ];
-  const examples = [
-    'Для числа 5 сначала получаем 5 · 2 = 10, затем 10 + 3 = 13. При смене исходного числа команды остаются прежними.',
-    'Для пары (8; 2) получаем 8 − 2 = 6. Поменяем числа местами. Теперь 2 − 8 = −6.',
-    'Знак > читается «больше», знак < – «меньше». При s = 5 и t = 5 оба строгих сравнения ложны. Программа выберет иначе и выведет НЕТ.'
-  ];
   const logo = `<svg class="sl-logo" viewBox="0 0 80 80" aria-hidden="true">
     <rect width="80" height="80" rx="19" fill="#9ad7ff"/>
     <path d="M37 33H16V55M43 33H64V55" fill="none" stroke="#203c60" stroke-width="5"/>
     <path d="M40 11 61 32 40 53 19 32Z" fill="#ffda91" stroke="#203c60" stroke-width="4"/>
     <path d="M7 54h19v13H7zM54 54h19v13H54z" fill="#f3f5ef" stroke="#203c60" stroke-width="4"/></svg>`;
-  const card = () => `<a class="sl-card o6-card" href="#${route}">${logo}<strong>Урок 1 – ${title}</strong>${icon('arrow')}</a>`;
-  const launch = () => `<a class="variant-launch o6-launch" href="${back}">${logo}<span><small>Тренажёр</small><strong>Уроки и проверка</strong></span>${icon('arrow')}</a>`;
-  const pairs = [[8,3],[3,8],[5,5],[-2,1],[-2,-5],[0,0]];
-  const questions = [
-    ['Какая команда получает данные?', ['цел','ввод','вывод'], 'ввод', 'Команда ввод записывает полученные числа в переменные.'],
-    ['Какая ветвь выполняется, если условие ложно?', ['то','иначе','все'], 'иначе', 'Иначе – действие при ложном условии. Команда все завершает выбор.'],
-    ['После ввода пары (9; −4) чему равно t?', ['9','−4','5'], '−4', 'При вводе s, t переменная t получает второе число.', 'цел s, t\nввод s, t'],
-    ['Что появится на экране для пары (3; 8)?', ['5','−5','11'], '−5', 'Вычитаем второе число из первого. Получаем 3 − 8 = −5.', 'цел s, t\nввод s, t\nвывод s - t'],
-    ['Что выведет программа для пары (7; 7)?', ['ДА','НЕТ'], 'НЕТ', '7 не больше 7. Выполняется ветвь иначе.', branch('>')],
-    ['Что выведет программа для пары (−3; −8)?', ['ДА','НЕТ'], 'НЕТ', '−3 больше −8. В ветви то здесь написано НЕТ.', branch('>', 'НЕТ','ДА')],
-    ['Сколько раз появится НЕТ? Пары (2; 4), (0; 0), (5; 1), (−2; 0), (3; 3).', null, '3', 'Условие ложно для (0; 0), (5; 1) и (3; 3).', branch('<')]
+  const back = '#/class/9/lessons/algorithms-and-programs';
+  const launch = () => `<a class="variant-launch o6-launch" href="${back}">${logo}<strong>ОГЭ № 6 – два блока</strong>${icon('arrow')}</a>`;
+  const example = (title,rule,steps,conclusion) => ({title,rule,steps,conclusion});
+  const task = (title,condition,pairs,test,target,hint,extra,labels=['ДА','НЕТ']) => {
+    const matches = pairs.map(([s,t])=>labels[test(s,t)?0:1]===target);
+    return {title,condition,pairs,labels,matches,answer:matches.filter(Boolean).length,
+      question:'Сколько раз программа выведет «'+target+'»?',hint,extra};
+  };
+  const threshold = (title,condition,pairs,question,answer,hint,reason,extra) =>
+    ({title,condition,pairs,question,answer,hint,reason,extra,labels:['ДА','НЕТ']});
+  const first = [[8,3],[3,8],[5,5],[-2,1],[-2,-5],[0,0]];
+  const mixed = [[6,3],[5,1],[9,4],[12,-1],[0,4],[7,7]];
+  const a = [[7,1],[4,2],[5,5],[-3,8],[6,4],[0,-1],[11,7],[2,3],[9,0]];
+  const b = [[3,7],[0,0],[6,3],[8,5],[5,2],[-1,6],[9,1],[2,4],[7,9]];
+  const one = [
+    example('Одна пара – один запуск','ввод s, t берёт первое число для s, второе для t. Условие выбирает одну ветвь.',
+      ['(8; 3) → s = 8, t = 3','если s > t','  то вывод "ДА"','  иначе вывод "НЕТ"','8 > 3 → ДА','(5; 5) → 5 > 5 → НЕТ'],
+      'Начни с вопроса. Если нужны НЕТ, считай только их. Можно устно или отмечая пары на экране.'),
+    task('Сравни числа','s > t',first,(s,t)=>s>t,'НЕТ','Равные числа тоже дают НЕТ.',['Сколько НЕТ останется при s ≥ t?',2]),
+    example('Сначала прочитай обе ветви','Истинное условие ведёт к «то». Там может стоять любое слово.',
+      ['если s < t','  то вывод "НЕТ"','  иначе вывод "ДА"','(2; 7) → 2 < 7 → НЕТ','(4; 4) → 4 < 4 ложно → ДА'],
+      'Для ДА здесь подходят s ≥ t. Знаки ≥ и ≤ допускают равенство.'),
+    task('Выводы поменялись','s >= t',mixed,(s,t)=>s>=t,'ДА','ДА стоит после «иначе». Ищи s < t.',['Сколько ДА даст строгое сравнение s > t?',2],['НЕТ','ДА']),
+    example('И требует двух совпадений','Для ДА нужны оба сравнения. Если первое ложно, второе можно пропустить.',
+      ['s > 5 и t < 4','(5; 1) → 5 > 5 ложно → НЕТ','(8; 4) → 4 < 4 ложно → НЕТ','(8; 3) → оба верны → ДА'],
+      'Сначала оставь пары с s > 5. Среди них найди t < 4.'),
+    task('Отбери пары','s > 5 и t < 4',mixed,(s,t)=>s>5&&t<4,'ДА','Проверь границы 5 и 4.',['Сколько ДА при s ≥ 5 и t ≤ 4?',4]),
+    example('ИЛИ допускает два совпадения','Для ДА достаточно одного верного сравнения. Пара с двумя совпадениями считается один раз.',
+      ['s > 5 или t < 4','(8; 3) → оба верны → одно ДА','(5; 2) → верно второе → ДА','(5; 4) → оба ложны → НЕТ'],
+      'Для НЕТ ищи сразу два признака – s ≤ 5 и t ≥ 4.'),
+    task('Найди два ложных сравнения','s > 5 или t < 4',b,(s,t)=>s>5||t<4,'НЕТ','При s = 5 первое сравнение ложно.',['Сколько НЕТ при замене ИЛИ на И?',7]),
+    example('НЕ меняет результат в скобках','Сначала реши, верно ли всё выражение внутри скобок. Затем поменяй истину на ложь и наоборот.',
+      ['не (s > 4 или t > 4)','(6; 2) → НЕ (истина) → НЕТ','(4; 3) → НЕ (ложь) → ДА'],
+      'ДА получается, если оба числа не больше четырёх.'),
+    task('Отрицание','не (s > 6 и t < 5)',a,(s,t)=>!(s>6&&t<5),'ДА','Удобно вычесть число совпадений внутри скобок из девяти.',['Сколько ДА при замене И на ИЛИ?',2]),
+    example('Вложенные условия','Начни с внутренних скобок. Сравнения одного числа иногда противоречат друг другу.',
+      ['не ((s ≤ 3 и s > 8) или t = 2)','s ≤ 3 и s > 8 → всегда ложь','не (ложь или t = 2)','не (t = 2) → t ≠ 2'],
+      'Первое число можно больше не проверять. Считай пары, у которых второе число не равно двум.'),
+    task('Самостоятельно 1','s >= 5 или t < 3',a,(s,t)=>s>=5||t<3,'NO',null,null,['YES','NO']),
+    task('Самостоятельно 2','не ((s <= 2 и s > 7) или t = 5)',b,(s,t)=>!(s<=2&&s>7||t===5),'ДА'),
+    task('Самостоятельно 3','s > 3 и t <= 4',[[4,4],[7,5],[3,1],[2,0],[5,1],[4,8],[8,3],[0,4],[3,3]],(s,t)=>s>3&&t<=4,'ДА',null,null,['НЕТ','ДА'])
   ];
-  function branch(sign, yes='ДА', no='НЕТ') {
-    return `цел s, t\nввод s, t\nесли s ${sign} t\n  то вывод "${yes}"\n  иначе вывод "${no}"\nвсе`;
-  }
-  const program = code => `<pre>${safe('алг\nнач\n' + code.split('\n').map(l=>'  '+l).join('\n') + '\nкон')}</pre>`;
-  const note = i => `<aside><strong>В тетрадь</strong>${notes[i]}</aside>`;
-  const button = (label, action) => `<button type="button" data-do="${action}">${label}</button>`;
-  function page() {
-    return crumb([['9 класс','#/class/9'],['Разработка алгоритмов и программ',back],['ОГЭ № 6']]) +
-      `<div class="sl o6" data-lesson><h1>${title}</h1>
-      <nav class="sl-tabs" aria-label="Темы урока">${tabs.map((t,i)=>button(t,'tab'+i)).join('')}</nav>
-      <section></section><div class="sl-row o6-foot">${ogeSixCourse.nextLink(0)}<a href="${back}">К урокам темы</a><a href="${bank}">Банк № 6</a></div></div>`;
-  }
-
-  // Общие элементы проверки во всех уроках и итоговой работе.
-  function picker(answers,current,theoryCount,course=false) {
-    const group = (title,start,end) => {
-      const items = answers.slice(start,end).map(({solved},index)=>{
-        const n = start+index;
-        const action = course ? `data-six="q:${n}"` : `data-do="q${n}"`;
-        return `<button type="button" ${action} ${solved?'class="sl-done"':''}
-          aria-label="${title} ${index+1}${solved?', решено':''}" ${n===current?'aria-current="step"':''}>${index+1}</button>`;
-      }).join('');
-      return `<div class="o6-group" role="group" aria-label="${title}"><b>${title}</b><div class="sl-numbers">${items}</div></div>`;
-    };
-    return `<div class="o6-picker">${theoryCount?group('Теория',0,theoryCount):''}${group('Практика',theoryCount,answers.length)}</div>`;
-  }
-
-  function answerForm(answers,current,choices,actionButton) {
-    const {value,solved,feedback} = answers[current];
-    const done = answers.every(a=>a.solved);
-    const disabled = solved?'disabled':'';
-    const fields = choices ? choices.map(c=>`<label><input type="radio" name="value" value="${safe(c)}" ${disabled} ${value===c?'checked':''}>${safe(c)}</label>`).join('') :
-      `<label>Ответ <input name="value" type="number" step="1" autocomplete="off" value="${safe(value)}" ${disabled}></label>`;
-    const status = solved?'correct':feedback?'error':'';
-    return `<form class="o6-answer" data-state="${status}" novalidate>
-      <div class="sl-row">${fields}</div>
-      <p role="status">${safe(feedback)}</p>
-      ${done?`<p>С первой попытки – ${answers.filter(a=>a.tries===1).length} из ${answers.length}.</p>`:''}
-      <div class="sl-row o6-actions">${solved?'':'<button type="submit">Проверить</button>'}
-        ${done?actionButton('Пройти ещё раз','retry'):actionButton('Дальше','next')}</div>
-    </form>`;
-  }
-
-  function editAnswer(input,answer) {
-    answer.value=input.value;
-    answer.feedback='';
-    input.form.dataset.state='';
-    input.form.querySelector('[role=status]').textContent='';
-  }
-
-  function focusAnswer(panel) {
-    const form = panel.querySelector('.o6-answer');
-    const target = form.querySelector('input:enabled:checked') || form.querySelector('input:enabled,button');
-    target?.focus({preventScroll:true});
-  }
-
-  function mount(main) {
-    const root = main.querySelector('.o6');
-    const panel = root.querySelector('section');
-    const labs = [[7],[7,2],[7,5]].map(values=>({values,step:0}));
-    const shown = new Set();
-    let tab = 0, current = 0;
-    const fresh = () => questions.map(()=>({value:'', tries:0, solved:false, feedback:''}));
-    const hub = window.sborkaStudy;
-    const saved = hub?.active && JSON.parse(hub.storage.getItem('six:intro'));
-    let answers = saved?.answers || fresh();
-    current = saved?.current ?? 0;
-
-    function trace() {
-      const {values:[s,t]} = labs[tab];
-      if (!tab) return [
-        ['Возьми число ' + s, s], ['Умножь его на 2', s*2], ['Прибавь 3', s*2+3], ['Сообщи результат', s*2+3]
-      ];
-      const lines = [
-        ['алг','Объявляем алгоритм.'], ['нач','Начинаем выполнение.'],
-        ['  цел s, t','Готовим две переменные для целых чисел.'],
-        ['  ввод s, t',`Первое число ${s} получает s, второе число ${t} получает t.`]
-      ];
-      if (tab===1) lines.push(['  вывод s - t',`${s} − (${t}) = ${s-t}`]);
-      else lines.push(['  если s > t',`${s} > ${t} – ${s>t?'истина. Переходим к то.':'ложь. Переходим к иначе.'}`],
-        ['    то вывод "ДА"', 'Выводим ДА.', s<=t], ['    иначе вывод "НЕТ"', 'Выводим НЕТ.', s>t],
-        ['  все','Выбор завершён.']);
-      return [...lines,['кон','Программа завершена.']];
-    }
-
-    function updateTrace() {
-      const lab = labs[tab], [s,t] = lab.values;
-      const lines = trace(), path = lines.filter(l=>!l[2]);
-      const active = path[lab.step-1];
-      panel.querySelector('.o6-lines').innerHTML = lines.map(l=>
-        `<div class="${active===l?'now':l[2] && lab.step>5?'skip':''}">${safe(l[0])}</div>`).join('');
-      const out = tab===0 ? (lab.step===4?s*2+3:'–') : tab===1 ? (lab.step>=5?s-t:'–') : lab.step>=6 ? (s>t?'ДА':'НЕТ') : '–';
-      const memory = tab ? `s = ${lab.step>=4?s:'□'}　 t = ${lab.step>=4?t:'□'}` : `Число　${active?active[1]:'□'}`;
-      panel.querySelector('.o6-state').innerHTML = `<b>${memory}</b><strong>Вывод　${out}</strong>
-        <p>${!active?'Предскажите результат. Нажмите «Шаг».':tab?active[1]:lab.step===4?'Исполнитель сообщил результат.':'Выполнена команда '+lab.step+'.'}</p>`;
-      panel.querySelector('[data-do=step]').disabled = lab.step===path.length;
-      panel.querySelector('[data-do=prev]').disabled = !lab.step;
-    }
-
-    function labPage() {
-      const prompts = ['Какое число назовёт исполнитель?', 'Что изменится, если поменять числа местами?', 'Когда программа выведет ДА?'];
-      const controls = labs[tab].values.map((v,i)=>`<label>${tab?'st'[i]:'Число'} <select data-value="${i}">${[-8,-5,-2,0,2,5,7,8].map(n=>`<option ${v===n?'selected':''}>${n}</option>`).join('')}</select></label>`).join('');
-      return `<b class="o6-kind">Разбираем</b><h2>${prompts[tab]}</h2>
-        <div class="o6-grid"><div class="o6-lines"></div><div>
-        <div class="sl-row">${controls}${tab===1?button('Поменять','swap'):tab===2?button('Уравнять','equal'):''}</div>
-        <div class="o6-state" aria-live="polite"></div>
-        <div class="sl-row">${button('Назад','prev')}${button('Шаг','step')}${button('Сначала','reset')}</div>
-        </div></div>${note(tab)}
-        <details><summary>Разбор примера</summary><p>${safe(examples[tab])}</p></details>`;
-    }
-
-    function together() {
-      return `<b class="o6-kind">Вместе</b><h2>Сколько раз появится НЕТ?</h2>
-        <p>Начертите таблицу в тетради. Заполняйте по одной строке.</p>
-        <div class="o6-grid">${program(branch('>'))}<table><thead><tr><th>s</th><th>t</th><th>s &gt; t</th><th>Вывод</th></tr></thead>
-        <tbody>${pairs.map(([s,t],i)=>`<tr><td>${s}</td><td>${t}</td><td colspan="2">
-          ${button(shown.has(i)?(s>t?'Истина　ДА':'Ложь　НЕТ'):'Открыть '+(i+1),'row'+i)}</td></tr>`).join('')}</tbody></table></div>
-        <div class="sl-row">${button('Скрыть всё','hide')}${shown.size===pairs.length?'<details><summary>Сверить итог</summary>НЕТ в строках 2, 3, 4 и 6. Всего 4 раза.</details>':''}</div>${note(3)}`;
-    }
-
-    function check() {
-      const [text,choices,,,code] = questions[current];
-      return `${picker(answers,current,2)}
-        ${current>=2?`<details class="lesson-notes"><summary>Весь конспект для тетради</summary>${notes.map(n=>`<p>${n}</p>`).join('')}</details>`:''}
-        <b class="o6-kind">Самостоятельно</b><p>Запишите в тетрадь номер и ответ.${current===6?' Составьте таблицу запусков.':''}</p>
-        <div class="o6-grid">${code?program(code):''}<div><h2>${text}</h2>
-        ${answerForm(answers,current,choices,button)}</div></div>`;
-    }
-
-    function render() {
-      if (hub?.active) hub.storage.setItem('six:intro',JSON.stringify({answers,current}));
-      root.querySelectorAll('.sl-tabs button').forEach((el,i)=>el.setAttribute('aria-pressed',i===tab));
-      panel.innerHTML = tab===4 ? check() : (tab===3?together():labPage())+button(tabs[tab+1]+' →','tab'+(tab+1));
-      if (tab<3) updateTrace();
-    }
-    panel.onchange = e => {
-      if (!e.target.matches('select')) return;
-      labs[tab].values[e.target.dataset.value] = Number(e.target.value);
-      labs[tab].step = 0;
-      updateTrace();
-    };
-    panel.oninput = e => {
-      if (e.target.name==='value') editAnswer(e.target, answers[current]);
-    };
-    panel.onsubmit = e => {
-      e.preventDefault();
-      const a = answers[current];
-      if (a.solved) return;
-      if (!a.value || (current===6 && !Number.isInteger(Number(a.value)))) a.feedback=current===6?'Введите целое число.':'Выберите ответ.';
-      else {
-        a.tries++;
-        a.solved = current===6 ? Number(a.value)===Number(questions[current][2]) : a.value===questions[current][2];
-        window.sborkaStudy?.record('six','1:'+(current+1),a.value,a.solved);
-        a.feedback = a.solved ? 'Верно. '+questions[current][3] : [
-          'Найдите команду получения чисел.', 'Условие не выполнено. Посмотрите вторую ветвь.',
-          'Проверьте порядок ввода.', 'Проверьте порядок вычитания.', 'Сравнение строгое. Подходит ли равенство?',
-          'Сравните отрицательные числа и прочитайте текст после то.', 'Проверьте обе пары с равными числами.'
-        ][current];
-      }
-      render();
-      focusAnswer(panel);
-    };
-    root.onclick = e => {
-      const action = e.target.closest('[data-do]')?.dataset.do;
-      if (!action) return;
-      const lab = labs[tab];
-      if (action==='step' || action==='prev') {
-        lab.step += action==='step'?1:-1;
-        return updateTrace();
-      }
-      if (action.startsWith('tab')) tab=Number(action.slice(3));
-      if (action==='swap' || action==='equal' || action==='reset') {
-        if (action==='swap') lab.values.reverse();
-        if (action==='equal') lab.values[1]=lab.values[0];
-        lab.step=0;
-      }
-      if (action.startsWith('row')) {
-        const i=Number(action.slice(3));
-        if (shown.has(i)) shown.delete(i); else shown.add(i);
-      }
-      if (action==='hide') shown.clear();
-      if (action.startsWith('q')) current=Number(action.slice(1));
-      if (action==='next' && answers.some(x=>!x.solved)) {
-        do current=(current+1)%answers.length; while (answers[current].solved);
-      }
-      if (action==='retry') { answers=fresh(); current=0; }
-      render();
-      if (action.startsWith('q')) panel.querySelector('[aria-current]').focus({preventScroll:true});
-      if (action.startsWith('tab') || action==='next') root.scrollIntoView({block:'start'});
-    };
-    render();
-  }
-  return {title,route,card,launch,page,mount,picker,answerForm,editAnswer,focusAnswer};
+  const two = [
+    example('Модуль – расстояние до нуля','abs(−4) = 4. Сначала вычисли всё внутри скобок, затем возьми модуль.',
+      ['abs(s − 2 · t) < 5','(1; 3) → |1 − 6| = 5 → НЕТ','(2; 3) → |2 − 6| = 4 → ДА'],
+      'На границе 5 строгое сравнение ложно. Подходят значения от −4 до 4 включительно.'),
+    task('Модуль выражения','abs(s - 3 * t) < 6',mixed,(s,t)=>Math.abs(s-3*t)<6,'ДА','Сначала умножь второе число на 3.',['Сколько ДА при границе ≤ 6?',3]),
+    task('Два модуля','abs(s) < 3 или abs(t) > 3',first,(s,t)=>Math.abs(s)<3||Math.abs(t)>3,'НЕТ','Для НЕТ нужны |s| ≥ 3 и |t| ≤ 3.',['Сколько ДА при замене ИЛИ на И?',1]),
+    example('Частное и остаток','div даёт число полных групп, mod – остаток. При положительном делителе остаток не меньше нуля и меньше делителя.',
+      ['17 = 3 · 5 + 2','div(17, 3) = 5','mod(17, 3) = 2','2 = 3 · 0 + 2'],
+      'Если делимое меньше делителя и неотрицательно, частное равно нулю. При делении нацело остаток равен нулю.'),
+    task('Остаток','mod(s, 4) = t',[[9,1],[4,4],[3,3],[12,0],[10,2],[7,1]],(s,t)=>s%4===t,'ДА','Остаток при делении на 4 не может быть равен 4.',['Сколько раз остаток равен нулю?',2]),
+    example('Отрицательное делимое','Для −4 при делении на 3 возьми ближайшее кратное трём, которое не больше −4.',
+      ['−6 < −4 < −3','−4 = 3 · (−2) + 2','div(−4, 3) = −2','mod(−4, 3) = 2'],
+      'Если взять −1, остаток получится −1. Так нельзя. Для делителя 3 возможны только 0, 1 и 2.'),
+    task('Частное со знаком','div(s, 3) = t',[[-7,-2],[-6,-2],[-1,0],[8,2],[2,0],[0,1]],(s,t)=>Math.floor(s/3)===t,'НЕТ','Проверь, лежит ли s − 3 · t в пределах от 0 до 2.',['У скольких пар mod(s, 3) = 2?',4]),
+    example('Делитель меняется','Одна запись деления даёт сразу два числа. В каждой паре делитель равен t.',
+      ['mod(s, t) > div(s, t)','(11; 4) → 11 = 4 · 2 + 3','3 > 2 → ДА','(8; 3) → 8 = 3 · 2 + 2','2 > 2 → НЕТ'],
+      'Сравнивай в порядке, заданном программой. Здесь слева стоит остаток.'),
+    task('Сравни остаток и частное','mod(s, t) > div(s, t)',[[6,4],[7,5],[3,4],[5,5],[8,3],[9,2]],(s,t)=>s%t>Math.floor(s/t),'ДА','Если s < t, то частное равно 0.',['У скольких пар частное равно остатку?',1]),
+    example('Вычисления и логика','Выполни действия в скобках и функции. Умножение идёт до сложения. После сравнений выполняй НЕ, затем И, затем ИЛИ.',
+      ['(s > 6 и t < 5) или s + t = 10','(5; 5) → ложь или 10 = 10 → ДА','(7; 3) → истина или истина → ДА'],
+      'Проверь порядок аргументов. В div(t, s) второе число пары делят на первое.'),
+    task('Составное условие','t + 2 = s или div(t, s) = 2',[[2,5],[3,1],[4,9],[5,2],[1,3],[3,6]],(s,t)=>t+2===s||Math.floor(t/s)===2,'ДА','Сначала отметь совпадения t + 2 = s. Затем проверь остальные пары.',['Сколько пар дают div(t, s) = 2?',3]),
+    example('Один параметр для всех запусков','A – одно целое число для всей серии. Для s > A считаем только числа справа от A.',
+      ['s → 2, 5, 8, 11','A = 4 → подходят 5, 8, 11','A = 5 → подходят 8, 11','A = 8 → подходит 11'],
+      'Для двух ДА нужно отсечь 5, но сохранить 8. Значит, 5 ≤ A < 8. Подходят 5, 6 и 7.'),
+    threshold('Строгая граница','s > A',[[9,2],[3,1],[7,4],[1,8]],'Найди наибольшее целое A для двух ДА.',6,'Отсортируй первые числа. Оставь два справа.','1, 3, 7, 9 → 3 ≤ A < 7.',['Какое A подойдёт первым?',3]),
+    example('ИЛИ – убери готовые ДА','Нужно два НЕТ при s > 6 или t > A. Если s > 6, ответ уже ДА. Для остальных НЕТ означает t ≤ A.',
+      ['(7; 1) → всегда ДА','(3; 8)  (2; 5)  (1; 2)','Оставшиеся t → 2, 5, 8','Два НЕТ → 5 ≤ A < 8'],
+      'Минимум 5, максимум 7. Количество целых значений равно 7 − 5 + 1 = 3. При A = 4 будет одно НЕТ, при A = 8 уже три.'),
+    threshold('Посчитай целые значения','s > 5 или t > A',b,'Сколько целых A дают три НЕТ?',2,'Выпиши только t при s ≤ 5. Сохрани повторы.','0, 2, 4, 6, 7 → 4 ≤ A < 6.',['Каково наибольшее подходящее A?',5]),
+    example('И – убери готовые НЕТ','Для s > A и t < 4 пары с t ≥ 4 всегда дают НЕТ. Если нужны три НЕТ и два уже есть, добери только одно.',
+      ['(2; 5)  (9; 4) → два НЕТ','(1; 2)  (6; 1)  (8; 3)','Оставшиеся s → 1, 6, 8','Ещё одно НЕТ → 1 ≤ A < 6'],
+      'Не вычёркивай одинаковые числа. В ряду 1, 6, 6 обе шестёрки меняют ответ одновременно.'),
+    threshold('Совпадающие границы','s > A и t < 5',[[4,7],[7,2],[2,3],[7,4],[9,1]],'Сколько целых A дают ровно два ДА?',0,'Проверь, сколько ДА до и после двух семёрок.','Остались 2, 7, 7, 9. При A = 6 три ДА, при A = 7 одно.',['Найди минимальное A для одного ДА.',7]),
+    example('Равенство и сдвиг','При равенстве считай совпадения. При сдвиге сначала выясни, какие числа сравниваются с A.',
+      ['t → 2, 5, 5, 8','t = A → два ДА при A = 5','t + 2 > A → ряд 4, 7, 7, 10','s < A + 1 → s ≤ A'],
+      'Последний переход верен для целых чисел. Например, при A = 5 условие s < 6 допускает все s до 5 включительно.'),
+    threshold('Найди повтор','s > 3 и t = A',[[1,2],[4,6],[8,1],[7,6],[5,2]],'При каком целом A будет два ДА?',6,'Сначала убери пары с s ≤ 3.','Остались 6, 1, 6, 2. Дважды встречается 6.',['Сколько разных A дадут одно ДА?',2]),
+    threshold('Сдвиг границы','s < A + 1 и t > 0',[[2,3],[5,1],[7,0],[9,2],[1,-1]],'Сколько целых A дают два ДА?',4,'Для оставшихся пар считай s ≤ A.','2, 5, 9 → 5 ≤ A < 9.',['Каково наибольшее подходящее A?',8]),
+    task('Самостоятельно 1','abs(s - t) < 4 и mod(s, 3) = 1',a,(s,t)=>Math.abs(s-t)<4&&s%3===1,'ДА'),
+    threshold('Самостоятельно 2','s > A и t < 5',b,'Найди наименьшее целое A для трёх ДА.',2,null,'0, 2, 5, 6, 9 → 2 ≤ A < 5.'),
+    threshold('Самостоятельно 3','s > 6 или t + 2 > A',a,'Сколько целых A дают три НЕТ?',1,null,'После отбора и прибавления 2 получаем 1, 4, 5, 6, 7, 10. Нужно 5 ≤ A < 6.')
+  ];
+  return {one,two,logo,launch,back};
 })();
