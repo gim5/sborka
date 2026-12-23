@@ -1,0 +1,40 @@
+.software-test .test5-title {
+  display:flex; align-items:center; gap:10px; margin-bottom:20px;
+  color:var(--orange); font-weight:600; font-size:1.15rem;
+}
+.software-test .icon { width:24px; height:24px; }
+.software-test [data-test5-body] { scroll-margin-top:100px; }
+.software-test p { line-height:1.55; margin-bottom:16px; }
+.software-test h2 { white-space:pre-line; overflow-wrap:anywhere; }
+.software-test .exercise-index { grid-template-columns:repeat(10,minmax(0,1fr)); }
+.software-test .exercise-step { width:100%; padding:0; }
+.software-test .done { border-color:#bed6ad; color:#bed6ad; }
+.software-test button { cursor:pointer; font-weight:550; }
+.software-test button:disabled { opacity:.45; cursor:default; }
+.software-test button[aria-current] {
+  background:var(--orange); color:var(--bg); border-color:var(--orange);
+}
+.software-test label, .software-test select, .software-test button:not(.exercise-step) {
+  display:block; font:inherit; padding:13px 16px; border-radius:12px;
+  background:var(--bg); color:var(--text); border:1px solid var(--line);
+}
+.software-test button.primary:not(.exercise-step) {
+  background:var(--orange); color:var(--bg); font-weight:600; border-color:transparent;
+}
+.software-test button.primary:hover:not(.exercise-step) { background:#ffc196; }
+.software-test label { margin-top:10px; cursor:pointer; line-height:1.45; }
+.software-test label:has(input) { display:flex; align-items:center; gap:12px; }
+.software-test label:hover, .software-test select:focus { border-color:var(--orange); }
+.software-test label:has(input:checked) {
+  background:color-mix(in srgb,var(--orange) 10%,var(--panel)); border-color:var(--orange);
+}
+.software-test input { accent-color:var(--orange); width:18px; height:18px; margin:0; flex:none; }
+.software-test select { width:100%; margin-top:9px; white-space:normal; background:var(--panel); }
+.software-test .test5-actions { display:flex; justify-content:space-between; margin-top:24px; gap:6px; }
+.software-test output { display:block; font-size:clamp(2rem,4vw,3rem); font-weight:620; margin-bottom:8px; }
+.software-test [role=alert]:not(:empty) { margin-top:16px; color:var(--orange); }
+@media(max-width:640px) {
+  .software-test .exercise-index { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .software-test h1 { font-size:clamp(1.65rem,7vw,2.4rem); }
+  .software-test button:not(.exercise-step) { padding:12px; }
+}

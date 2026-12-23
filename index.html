@@ -326,6 +326,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 }
   </style>
   <link rel="stylesheet" href="practice/bank.css">
+  <link rel="stylesheet" href="practice/software/test5.css">
   <link rel="stylesheet" href="class-topics/sound.css?v=6">
   <link rel="stylesheet" href="class-topics/logic-lesson.css?v=6">
   <link rel="stylesheet" href="class-topics/oge6.css?v=3">
@@ -379,9 +380,10 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lesson-view.js?v=4"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=18"></script>
+<script src="class-topics/materials.js?v=19"></script>
 <script src="class-topics/topics.js?v=14"></script>
 <script src="practice/bank.js"></script>
+<script src="practice/software/test5.js?v=2"></script>
 <script src="practice/data-encoding.js"></script>
 <script src="practice/information.js"></script>
 <script src="practice/number-systems.js"></script>
@@ -951,6 +953,7 @@ function render(focus=false){
   const topicPage = classTopics.page(route);
   if(route==='/')html=home();
   else if(grade && Object.hasOwn(gradeArt,grade)){html=classPage(grade);title=grade+' класс';}
+  else if(route===softwareTest.route){title=softwareTest.title;html=softwareTest.page();}
   else if(route===soundLesson.route){title=soundLesson.title;html=soundLesson.page();}
   else if(route===logicLesson.route){title=logicLesson.title;html=logicLesson.page();}
   else if(sixLesson){title=sixLesson.title;html=sixLesson.page();}
@@ -1002,6 +1005,7 @@ function render(focus=false){
   if(route==='/train') mountTrainerFilters();
   projectPages.get(route)?.mount?.(main);
   classTopics.mount(main);
+  if(route===softwareTest.route) softwareTest.mount(main);
   soundLesson.mount(main);
   if(route===logicLesson.route) logicLesson.mount(main);
   if(sixLesson) sixLesson.mount(main);
