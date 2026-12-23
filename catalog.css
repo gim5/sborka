@@ -63,3 +63,86 @@ main:has(.posters), main:has(.grade-catalog) { padding-block: clamp(22px, 3vw, 4
   .poster .grade-label > span { font-size: 1.25rem; }
   .posters .poster .object { width: clamp(86px, 25vw, 110px); margin: 0; }
 }
+
+/* Каталоги подготовки, тренажёров и курсов */
+main:has(.bank-heading, .trainer-filters, .python-catalog-grid) { padding-block: clamp(18px, 2.5vw, 36px); }
+main:has(.bank-heading, .trainer-filters, .python-catalog-grid) .crumb { margin-bottom: 18px; }
+.bank-heading.exam-heading {
+  min-height: 0;
+  padding: clamp(14px, 2vw, 24px);
+  border-radius: var(--catalog-radius);
+  margin-bottom: var(--catalog-gap);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.bank-heading h1 { font-size: clamp(1.7rem, 3vw, 2.6rem); margin-right: auto; }
+.bank-heading .variant-launchers { margin: 0; gap: 8px; flex: 1 1 420px; max-width: 550px; }
+.bank-heading .variant-launch { padding: 9px 12px; gap: 9px; }
+.bank-heading .variant-launch strong { font-size: 1rem; }
+.bank-heading .variant-group-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-size);
+  margin: 0;
+  text-decoration: none;
+  border: 1px solid #ffffff36;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.bank-heading .variant-group-link:hover { background: #ffffff12; }
+main:has(.bank-heading) .exam { min-height: 86px; padding: 12px; }
+.trainer-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.trainer-filters button {
+  font: inherit;
+  font-weight: 580;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 6px 15px;
+  min-height: var(--control-size);
+  cursor: pointer;
+}
+.trainer-filters button:hover { border-color: var(--orange); }
+.trainer-filters button[aria-pressed="true"] { color: #281d19; background: var(--orange); }
+.trainer-grid { gap: var(--catalog-gap); }
+.trainer-grid .portal { min-height: 92px; gap: 14px; padding: 14px 16px; }
+.trainer-grid .portal[hidden] { display: none; }
+.trainer-grid .tile { width: 52px; height: 52px; }
+.trainer-grid .portal strong { font-size: 1.15rem; }
+.python-catalog-grid { gap: var(--catalog-gap); }
+.python-catalog-grid .python-catalog-card { border-radius: var(--catalog-radius); }
+.python-catalog-card .python-catalog-art { height: clamp(155px, 17vw, 235px); object-fit: contain; }
+.python-catalog-card-body { padding: clamp(16px, 1.6vw, 22px); }
+@media (min-width: 721px) and (max-width: 1240px) {
+  .bank-heading:has(.variant-launchers) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(190px, 30%));
+    gap: 8px;
+  }
+  .bank-heading:has(.variant-launchers) h1 { grid-row: 1 / 3; }
+  .bank-heading .variant-launchers { grid-column: 2 / -1; max-width: none; }
+  .bank-heading .variant-group-link { width: 100%; }
+  .bank-heading .variant-launch-icon { display: none; }
+}
+@media (max-width: 720px) {
+  .bank-heading:has(.variant-launchers) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .bank-heading :is(h1, .variant-launchers) { grid-column: 1 / -1; max-width: none; }
+  .bank-heading .variant-group-link { width: 100%; text-align: center; }
+  .trainer-filters button { padding-inline: 11px; font-size: .92rem; }
+  .trainer-grid .portal { padding: 12px; }
+  .trainer-grid .tile { width: 44px; height: 44px; }
+  .python-catalog-card .python-catalog-art { height: 128px; }
+  .bank-heading .variant-launch { padding: 9px 7px; }
+  .bank-heading .variant-launch strong { font-size: .92rem; }
+  .bank-heading .variant-group-link { padding-inline: 5px; }
+  .bank-heading .variant-launch, .bank-heading .variant-group-link { overflow-wrap: anywhere; }
+}
+@media (max-width: 560px) {
+  main:has(.bank-heading) .exam-grid { grid-template-columns: minmax(0, 1fr); }
+  main:has(.bank-heading) .exam { min-height: 72px; }
+  main:has(.bank-heading) .exam-name { font-size: .95rem; }
+}
