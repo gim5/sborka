@@ -268,6 +268,16 @@ main:has(.ege-workspace) { padding-top: 22px; }
 .exercise-download:hover { background: #47362e; }
 .exercise-download .icon { width: 18px; height: 18px; }
 .exercise-answer { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.ege-check { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+.ege-check label, .ege-check output { width: 100%; }
+.ege-check :is(input, textarea, button) { font: inherit; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--line); }
+.ege-check :is(input, textarea) { flex: 1 1 200px; min-width: 0; background: var(--bg); color: var(--text); resize: vertical; }
+.ege-check button { background: var(--orange); color: var(--bg); cursor: pointer; font-weight: 600; }
+.ege-check button:disabled { opacity: .55; cursor: default; }
+.ege-check output:empty { display: none; }
+.ege-check output[data-right="true"] { color: #81e7ba; }
+.ege-check output[data-right="false"] { color: #ffaba6; }
+.ege-check .answer-value { display: block; color: var(--text); }
 .exercise-answer summary { width: fit-content; color: #ffc09f; cursor: pointer; font-weight: 580; }
 .answer-value { margin-top: 10px; font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: pre-wrap; overflow-wrap: anywhere; }
 .exercise-content .tex { font-family: Cambria, 'Times New Roman', serif; font-size: 1.12em; }
@@ -753,6 +763,8 @@ function exerciseMaterial(exercise, number) {
 function exerciseCard(exercise, number, index) {
   const game = isGame(number);
   const answer = game ? exercise.answers[number] : exercise.answer;
+  const rows = answer.trim().split(/\n/).length;
+  const hint = rows > 1 ? 'Каждую пару вводи с новой строки' : /\s/.test(answer.trim()) ? 'Введи числа через пробел' : 'Введи ответ';
   const heading = exercise.archiveTopic;
   const meta = [exercise.source, exercise.archiveTopic ? 'архив тренажёра' : ''].filter(Boolean).join(', ');
   const gameLinks = game ? `<nav class="game-links" aria-label="Задания комплекта">${[19, 20, 21].map(part =>
@@ -763,8 +775,38 @@ function exerciseCard(exercise, number, index) {
     <p class="exercise-meta">${safe(meta)}</p>
     ${gameLinks}
     ${exerciseMaterial(exercise, number)}
-    <details class="exercise-answer"><summary>Показать ответ</summary><p class="answer-value">${safe(answer)}</p></details>
+    <form class="exercise-answer ege-check" data-number="${number}" data-source="${topicExercises(number).indexOf(exercise)}" autocomplete="off">
+      <label for="ege-response">${hint}</label>
+      ${rows > 1 ? `<textarea id="ege-response" rows="${rows}"></textarea>` : '<input id="ege-response" type="text">'}
+      <button type="submit" disabled>Проверить</button>
+      <output aria-live="polite"></output>
+    </form>
   </article>`;
+}
+
+function bindEgeCheck(form) {
+  const number = Number(form.dataset.number);
+  const exercise = topicExercises(number)[form.dataset.source];
+  const answer = isGame(number) ? exercise.answers[number] : exercise.answer;
+  const field = form.querySelector('#ege-response');
+  const button = form.querySelector('button');
+  const result = form.querySelector('output');
+  const normalize = value => value.trim().replace(/\s+/gu, ' ').toLowerCase();
+  field.addEventListener('input', () => {
+    button.disabled = !field.value.trim();
+    result.replaceChildren();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!field.value.trim()) return;
+    const right = normalize(field.value) === normalize(answer);
+    result.dataset.right = String(right);
+    result.textContent = right ? 'Верно!' : 'Неверно.';
+    const key = document.createElement('span');
+    key.className = 'answer-value';
+    key.textContent = 'Правильный ответ' + (answer.includes('\n') ? '\n' : ' — ') + answer;
+    result.append(key);
+  });
 }
 
 function examTrainerLink(number) {
@@ -954,7 +996,9 @@ function render(focus=false){
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
   else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
   else html='<h1>Страница не найдена</h1><a class="return" href="#/">Вернуться на главную</a>';
-  main.innerHTML=html;document.title=title==='Главная'?'Сборка':title+' – Сборка';
+  main.innerHTML=html;
+  main.querySelectorAll(".ege-check").forEach(bindEgeCheck);
+  document.title=title==='Главная'?'Сборка':title+' – Сборка';
   if(route==='/train') mountTrainerFilters();
   projectPages.get(route)?.mount?.(main);
   classTopics.mount(main);
