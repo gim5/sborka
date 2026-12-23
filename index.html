@@ -348,8 +348,10 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="preparation/banks.css?v=12">
 <link rel="stylesheet" href="project.css">
   <link rel="stylesheet" href="catalog.css?v=2">
-<style>@media print {
-  body:has(#search-lab) > header, #main:has(#search-lab) .crumb {display:none}
+<style>
+#main:has(#search-lab){padding-top:12px}
+@media print {
+  body:has(#search-lab) > header {display:none}
   body:has(#search-lab), #main:has(#search-lab) {background:white;width:100%;padding:0}
 }</style>
 </head>
@@ -961,8 +963,8 @@ function render(focus=false){
   else if(grade && Object.hasOwn(gradeArt,grade)){html=classPage(grade);title=grade+' класс';}
   else if(route==='/class/10/lab/1'){
     title='Лабораторная работа № 1. Исследование запросов для поисковых систем';
-    html=crumb([['10 класс','#/class/10'],['Логика'],['Лабораторная работа № 1']])+'<div id="search-lab">Загрузка…</div>';
-    import('./practice/search/lab.js?v=2').then(({mount})=>{
+    html='<div id="search-lab">Загрузка…</div>';
+    import('./practice/search/lab.js?v=3').then(({mount})=>{
       const host=main.querySelector('#search-lab');
       if(host && !host.shadowRoot) mount(host);
     }).catch(error=>{

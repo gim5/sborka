@@ -5,7 +5,19 @@ header,footer{justify-content:space-between;margin-bottom:8px}
 a,small,code,strong{color:var(--accent)}
 small{font-weight:bold;letter-spacing:.08em;text-transform:uppercase}
 h1,h2{line-height:1.13;margin:10px 0 24px;letter-spacing:-.03em}
-h1{font-size:clamp(28px,4vw,44px);max-width:780px}
+header{flex-wrap:nowrap;gap:14px}
+header a{white-space:nowrap;text-decoration:none}
+header a:hover{text-decoration:underline}
+h1{font-size:clamp(17px,2vw,24px);margin:0 auto 0 0}
+#clear{flex:none}
+#storage:empty{display:none}
+.intro section{padding:clamp(14px,2vw,21px)}
+.intro h2{font-size:21px;margin:0 0 10px}
+.intro ul{margin:10px 0}
+.answer{margin-top:10px}
+.answer input{flex:1;min-width:100px}
+#venn svg{max-height:202px}
+#venn p{margin-bottom:0}
 h2{font-size:26px}
 section,details{background:#23272c;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,26px);margin:16px 0;break-inside:avoid}
 p,details,label{color:var(--mute)}
@@ -34,11 +46,11 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 td,th{text-align:left;padding:7px 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .report{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:680px){:host{padding:0}.grid{grid-template-columns:1fr}nav{gap:4px}nav button{width:auto;flex:1;padding:0;min-width:0}table{font-size:13px;table-layout:fixed}header{font-size:14px}}
-@media print{:host{background:white;color:black;padding:0;font:11pt Arial;color-scheme:light}header button,nav,footer,button,#storage,.bar{display:none}section{padding:8px;background:white;border:0}p,small,strong,.bad,.ok{color:black}h1{font-size:20pt}h2{font-size:14pt}}
+@media print{:host{background:white;color:black;padding:0;font:11pt Arial;color-scheme:light}header a,.reminder,header button,nav,footer,button,#storage,.bar{display:none}section{padding:8px;background:white;border:0}p,small,strong,.bad,.ok{color:black}h1{font-size:20pt}h2{font-size:14pt}}
 #clear{font-size:24px;padding:0;width:44px;height:44px}
-nav{padding:8px;border-radius:16px;background:#23272c}
+nav{gap:6px}
 
-article{margin-block:20px}
+article{margin-block:12px}
 footer{margin-top:20px}
 footer .current{margin-left:auto}
 section p,details p{margin-block:12px}
@@ -49,7 +61,10 @@ label{display:block;margin-block:10px}
 input,textarea,select{font-size:16px}
 textarea{resize:vertical}
 @media(max-width:680px){
-  nav{padding:5px}
+  header{gap:8px}
+  header a{font-size:13px}
+  nav{gap:3px}
+  .stage{width:100%;font-size:14px;color:var(--mute)}
   .row button{padding-inline:8px}
   footer button{width:100%}
   h2{font-size:22px}
@@ -64,11 +79,48 @@ ul,ol{padding-left:1.35em}
 li+li{margin-top:5px}
 .help{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;margin-bottom:16px}
 .help details{margin:0;padding:12px 16px;overflow-wrap:anywhere}
-nav button{flex:1;min-width:0}
-.stage{display:none}
-@media(min-width:900px){
-  nav{display:grid;grid-template-columns:repeat(4,1fr)}
-  nav button{width:100%;text-align:left;padding:0 10px;font-size:14px}
-  .stage{display:inline;margin-left:8px}
+@media(min-width:681px){
+  .stage{color:var(--mute);margin-left:8px;font-size:15px}
 }
 @media(max-width:680px){.help{grid-template-columns:1fr}}
+nav button{flex:1;min-width:0;width:auto;height:auto;min-height:44px;font-size:15px}
+.sheet{padding:6px 14px}
+.sheet table{table-layout:fixed}
+.sheet th:first-child{width:24%;font-weight:500}
+.sheet td,.sheet th{padding:5px}
+.sheet input{margin:0;padding:6px;min-width:0;text-align:right}
+.sheet button{padding:7px;font-size:14px}
+.entry,.math{display:flex;align-items:center;gap:6px}
+.entry button{white-space:nowrap;color:var(--accent)}
+.entry button[aria-pressed=true]{color:#ffcb98}
+.math{justify-content:space-around;flex-wrap:wrap;font-size:18px;margin:6px 0;background:#191c20;padding:6px;border-radius:10px}
+.extras{width:100%;display:flex;flex-wrap:wrap}
+.extras button{border:0;color:var(--mute);font-size:14px}
+@media(max-width:980px){
+  .entry{flex-wrap:wrap}
+  .entry input{order:2;flex-basis:100%}
+  .sheet th:first-child{width:22%}
+}
+@media(max-width:680px){
+  nav{display:grid;grid-template-columns:1fr 1fr}
+  nav button{font-size:13px;width:100%}
+  .sheet{padding:4px}
+  .sheet td,.sheet th{padding:3px}
+  .entry button,.sheet button{font-size:12px;padding:5px;white-space:normal}
+  .sheet th strong{display:block}
+  .sheet input{font-size:14px;padding:5px 2px}
+  .math{font-size:15px}
+}
+.entry [data-na]{border:0;background:transparent;color:var(--mute);font-size:13px}
+.sheet [data-check]{background:var(--accent);color:#191c20;font-weight:600}
+.sheet thead th{font-weight:600}
+.sheet tbody th strong{display:inline-block;min-width:52px}
+.sheet tr:last-child td{border-bottom:0}
+.sheet tr:last-child th{border-bottom:0}
+.sheet .entry button{padding-block:5px}
+article>p:first-child{margin:8px 0}
+article .sheet{margin:8px 0}
+@media(min-width:981px){
+  .sheet td,.sheet th{padding:4px 5px}
+  .sheet input{padding:5px}
+}
