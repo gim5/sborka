@@ -1,9 +1,9 @@
 export function mount(host) {
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=2',import.meta.url)}">
-<header><small>Лабораторная работа № 1</small>
+root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=3',import.meta.url)}">
+<header><a href="#/class/10" aria-label="Вернуться в 10 класс">← 10 класс</a>
+<h1>Лабораторная работа № 1. Поисковые запросы</h1>
 <button id="clear" title="Начать заново" aria-label="Начать заново">↻</button></header>
-<h1>Исследование запросов для поисковых систем</h1>
 <nav aria-label="Этапы работы"></nav>
 <p id="storage" role="status"></p>
 <article></article><footer></footer>`;
@@ -14,7 +14,7 @@ function save(){
   try{localStorage.setItem(key,JSON.stringify(s))}
   catch{$('#storage').textContent='Автосохранение недоступно. Не закрывай вкладку.'}
 }
-const names=['Подготовка','Обычный поиск','Поиск в кавычках','Один домен','Сравнение','Самостоятельная работа','Выводы','Отчёт'];
+const names=['Подготовка','Обычный поиск','Поиск в кавычках','Один домен','Выводы','Самостоятельная работа','Самопроверка','Отчёт'];
 const engines=['Яндекс','Google'], rows=['A','B','A ∧ B','A ∨ B','Расчёт T','Отклонение Δ','Относительное отклонение δ'];
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const fmt=n=>n==null?'нет данных':n.toLocaleString('ru-RU',{useGrouping:true});
@@ -24,20 +24,16 @@ const select=(k,label,options)=>`<label>${label}<select data-k="${k}"><option va
 const note=(k,label)=>`<label>${label}<textarea maxlength="1800" data-k="${k}">${esc(s[k])}</textarea></label>`;
 const msg=(ok,t)=>`<p role="status" class="${ok?'ok':'bad'}">${t}</p>`;
 const union='<strong>T = N(A) + N(B) − N(A ∧ B)</strong>';
-const formula=`<details><summary>Как вычислить T, Δ и δ</summary>
-<p>${union}<br>Сложи числа для A и B. Вычти число страниц, где есть оба слова.</p>
-<p><strong>Δ = N(A ∨ B) − T</strong><br>Из числа страниц, которое показал поиск по условию ИЛИ, вычти T. Сохрани знак ответа.</p>
-<p><strong>δ = <span class="frac"><span>|Δ|</span><span>T</span></span> · 100 %</strong><br>При T &gt; 0 программа вычислит δ после проверки. Чем меньше δ, тем ближе результат поиска к расчёту.</p></details>`;
-function guide(p){
-  const example=['чай','"чай"','"чай" site:ucoz.ru'][p-1];
-  const other=example.replace('чай','кофе');
-  return `<details><summary>Примеры запросов и подсчёт страниц</summary>
-  <p>Попробуй составить запросы по образцу для слов «чай» и «кофе».</p>
-  <p>Оба слова<br><code>${['чай кофе','"чай" "кофе"','"чай" "кофе" site:ucoz.ru'][p-1]}</code></p>
-  <p>Хотя бы одно слово<br>Яндекс <code>${example} | ${other}</code><br>Google <code>${example} OR ${other}</code></p>
-  ${p===3?'<p>Повтори ограничение домена с обеих сторон оператора ИЛИ. Проверь адреса найденных страниц.</p>':''}
-  <p>В Яндексе наведи курсор на вкладку с результатами. В Google открой «Инструменты». Если число страниц не видно, нажми «Нет данных». Введи 0, только если поиск ничего не нашёл.</p>
-  <p>Запиши число полностью. Например, 1,2 млн = 1 200 000. Поисковики могут менять запрос и округлять числа, поэтому результат не всегда совпадает с расчётом.</p></details>`;
+const formula=`<div class="math"><strong>T = N(A) + N(B) − N(A ∧ B)</strong>
+<strong>Δ = N(A ∨ B) − T</strong>
+<span>δ = <span class="frac"><span>|Δ|</span><span>T</span></span> · 100 % при T &gt; 0</span></div>`;
+function queries(p,e){
+  const [a,b]=p===1?['яблоки','груши']:['"яблоки"','"груши"'];
+  const domain=p===3?' site:ucoz.ru':'';
+  return [a+domain,b+domain,a+' '+b+domain,a+domain+(e?' OR ':' | ')+b+domain];
+}
+function query(p,e,i){
+  return s['qe'+p+e+i]?.trim() || queries(p,e)[i];
 }
 function venn(op=0){
   const parts=['A','B','A ∧ B','A ∨ B','A ∧ ¬B'];
@@ -53,15 +49,14 @@ function venn(op=0){
   <p>${['Все страницы со словом A','Все страницы со словом B','На странице есть оба слова','Есть хотя бы одно слово, возможно оба','Есть A, но нет B'][op]}</p>`;
 }
 function intro(){
-  return `<p>Сколько страниц найдут Яндекс и Google по одним и тем же запросам? Сравни результаты поиска с расчётом по формуле включений и исключений.</p>
-  <div class="grid"><section><h2>Какие страницы подходят?</h2>Выбери условие под рисунком. Цветом выделены подходящие страницы.<div id="venn">${venn()}</div></section>
+  return `<div class="grid intro">
   <section><h2>Сколько страниц найдётся?</h2>
   <ul><li>Слово «яблоки» (A) есть на 120 страницах.</li><li>Слово «груши» (B) есть на 80 страницах.</li><li>Оба слова встречаются на 30 страницах.</li></ul>
   <b>На скольких страницах есть хотя бы одно из этих слов?</b>
-  ${field('warm','Количество страниц',true)}<button data-check="warm">Проверить</button>
+  <div class="row answer">${field('warm','Число страниц',true)}<button data-check="warm">Проверить</button></div>
   ${s.warmCheck?msg(num('warm')===170,num('warm')==null?'Введи количество страниц.':num('warm')===170?'Верно! 120 + 80 − 30 = 170.':'При сложении общая область учтена дважды. Вычти её один раз.'):''}
-  <p>${union}</p>Запиши формулу в тетрадь. Объясни, почему нужно вычесть пересечение.</section></div>
-  <p>Ответы сохраняются в этом браузере. Если работаешь за общим компьютером, после сохранения отчёта нажми ↻ и подтверди сброс.</p>`;
+  <p>${union}</p>Запиши формулу в тетрадь. Объясни, почему нужно вычесть пересечение.</section>
+  <section><h2>Какие страницы подходят?</h2><div id="venn">${venn()}</div></section></div>`;
 }
 const hypotheses=['Какой поисковик найдёт больше страниц по слову «яблоки»?','Как изменится число страниц в Яндексе, если взять слово «яблоки» в кавычки?','Как изменится число страниц в Яндексе по сравнению с поиском в кавычках, если искать только на ucoz.ru?'];
 function calc(k){
@@ -72,18 +67,18 @@ function calc(k){
   const d=t==null?null:v[3]-t;
   return {v,ready,missing,t,d,ok:ready&&(missing||v[4]===t&&v[5]===d),delta:t>0?fmt(Math.abs(d)/t*100)+' %':'нет данных'};
 }
-function panel(p,e){
-  const k='e'+p+e, {v,missing,t,ok,ready,delta}=calc(k);
-  const words=p===1?['яблоки','груши']:['"яблоки"','"груши"'];
-  return `<section><h2>${engines[e]}</h2>${rows.slice(0,4).map((r,i)=>{
-    const id=k+i, na=s[id]==='na';
-    return `<div class="line"><b>${r} ${words[i]||['оба слова','хотя бы одно'][i-2]}</b>
-    <div class="row">${field('q'+id,'Запрос '+r)}<button data-search="${id}" data-engine="${e}">Искать</button></div>
-    <div class="row">${na?'Счётчик недоступен':field(id,'Число страниц '+r,true)}<button data-na="${id}">${na?'Вернуть поле':'Нет данных'}</button></div></div>`
-  }).join('')}
-  <div class="line">${missing?'Для расчёта нужны все четыре числа.':rows.slice(4,6).map((r,i)=>`<label>${r}${field(k+(4+i),r,true)}</label>`).join('')}</div>
-  <button data-check="${k}">Проверить</button>
-  ${s[k+'Check']?msg(ok,!ready?'Заполни все четыре строки целыми неотрицательными числами или укажи отсутствие данных.':missing?'Пропуск отмечен.':!ok?v[4]!==t?'Проверь T. Вычти пересечение из суммы.':'Проверь знак Δ. Из результата ИЛИ вычти T.':'Вычисления верны. '+(t>0?'δ ≈ '+delta:'При T ≤ 0 относительное отклонение не определяем.')):''}</section>`;
+function cell(p,e,i){
+  const k='e'+p+e,id=k+i;
+  if(i>=4 && calc(k).missing)return '<td>Нет данных</td>';
+  const q=i<4?query(p,e,i):'';
+  const search=q?`<button data-search="${id}" data-engine="${e}" title="${esc(q)}" aria-label="${engines[e]}: ${esc(q)}">Искать ↗</button>`:'';
+  const input=s[id]==='na'?'':field(id,engines[e]+' '+rows[i],true).replace(/placeholder="[^"]*"/,'placeholder="Число"');
+  return `<td><div class="entry">${search}${input}${q?`<button data-na="${id}" title="Если счётчика нет" aria-pressed="${s[id]==='na'}">${s[id]==='na'?'Вернуть поле':'Нет данных'}</button>`:''}</div></td>`;
+}
+function feedback(k){
+  if(!s[k+'Check'])return '';
+  const {ok,ready,missing,v,t,delta}=calc(k);
+  return msg(ok,!ready?'Заполни четыре строки. Если счётчика нет, нажми «Нет данных».':missing?'Данных для расчёта недостаточно.':!ok?v[4]!==t?'Проверь T. Вычти пересечение из суммы.':'Проверь Δ. Из результата ИЛИ вычти T.':t>0?'Верно. δ ≈ '+delta:'Верно. При T ≤ 0 значение δ не определено.');
 }
 function chart(p){
   const a=calc('e'+p+0),b=calc('e'+p+1);
@@ -95,18 +90,23 @@ function chart(p){
   ${[a,b].map((o,e)=>`<div>${engines[e]} δ ${o.ok&&o.t>0?'≈ '+o.delta:'не вычислено'}</div>`).join('')}</section>`;
 }
 function experiment(p){
-  const instruction=[
-    'Введи слова без кавычек.',
-    'Возьми каждое слово в прямые кавычки. Сравни формы слов в найденных текстах с первым опытом.',
-    'Оставь кавычки. Добавь к каждому запросу <code>site:ucoz.ru</code>, чтобы искать только на этом домене.'
-  ][p-1];
-  return `<p>${instruction}</p>
-  ${select('h'+p,hypotheses[p-1],[...(p===1?engines:['Увеличится','Уменьшится']),'Одинаково','Затрудняюсь ответить'])}
-  <ol><li>Составь четыре запроса для каждого поисковика. A означает «яблоки», B означает «груши».</li>
-  <li>Нажми «Искать». В новой вкладке посмотри число страниц и запиши его под запросом. Если счётчика нет, выбери «Нет данных».</li>
-  <li>Вычисли T и Δ для каждого поисковика. Нажми «Проверить».</li></ol>
-  <div class="help">${guide(p)}${formula}</div><div class="grid">${panel(p,0)}${panel(p,1)}</div>
-  ${[0,1].every(e=>s['e'+p+e+'Check']&&calc('e'+p+e).ok)?chart(p):''}`;
+  const instructions=[
+    'Выполни четыре запроса без кавычек в обоих поисковиках.',
+    'Повтори поиск в кавычках. Сравни формы слов в результатах с первым опытом.',
+    'К запросам в кавычках добавлено site:ucoz.ru. Проверь адреса найденных страниц.'
+  ];
+  const labels=['A','B','A ∧ B','A ∨ B','T','Δ'];
+  const captions=[...queries(p,0).slice(0,2),'Оба слова','Хотя бы одно слово','Расчёт по формуле','Отклонение'];
+  return `<p>${instructions[p-1]} Запиши число страниц целиком. Если счётчика нет, выбери «Нет данных».</p>
+  <section class="sheet"><table><thead><tr><th>Запрос</th><th>Яндекс</th><th>Google</th></tr></thead>
+  <tbody>${labels.slice(0,4).map((r,i)=>`<tr><th scope="row"><strong>${r}</strong> ${captions[i]}</th>${cell(p,0,i)}${cell(p,1,i)}</tr>`).join('')}</tbody>
+  <tbody><tr><td colspan="3"><b>Вычисли T и Δ для каждого поисковика.</b> Сохрани знак Δ. Программа вычислит δ.${formula}</td></tr>
+  ${[4,5].map(i=>`<tr><th scope="row"><strong>${labels[i]}</strong> ${captions[i]}</th>${cell(p,0,i)}${cell(p,1,i)}</tr>`).join('')}
+  <tr><td></td>${engines.map((name,e)=>`<td><button data-check="e${p}${e}" aria-label="Проверить расчёт: ${name}">Проверить</button><div id="result${e}">${feedback('e'+p+e)}</div></td>`).join('')}</tr></tbody></table></section>
+  <details><summary>Как записаны запросы и где найти число страниц</summary>
+  ${engines.map((name,e)=>`<p><b>${name}</b><br>${[0,1,2,3].map(i=>esc(query(p,e,i))).join('<br>')}</p>`).join('')}
+  <p>В Яндексе посмотри заголовок вкладки, в Google открой «Инструменты». Введи 0 только при пустой выдаче. Например, 1,2 млн запиши как 1 200 000, а 15 тыс. как 15 000.</p>
+  ${select('h'+p,hypotheses[p-1],[...(p===1?engines:['Увеличится','Уменьшится']),'Одинаково','Затрудняюсь ответить'])}</details>`;
 }
 const tasks=[
   ['Слово Python встречается на 750 страницах, а слово Java встречается на 600. На 250 страницах есть оба слова. На скольких страницах есть хотя бы одно из них?',1100,'Сложи размеры множеств и вычти пересечение.'],
@@ -136,38 +136,44 @@ function report(){
   const score=tasks.reduce((n,_,i)=>n+task(i,'score'),0);
   return `<p class="report">${esc(s.student||'Имя не указано')}</p>
   <p>Верно решено заданий: ${score} из 10. В зачёт идут только проверенные ответы. Учитель проверит результаты поиска и выводы.</p>
-  <p>${names.slice(0,7).every((_,i)=>completed(i))?'Все этапы выполнены.':'Осталось проверить или заполнить этапы '+names.slice(0,7).map((_,i)=>completed(i)?null:i+1).filter(Boolean).join(', ')+'.'}</p>
+  <p>${names.slice(1,5).every((_,i)=>completed(i+1))?'Все этапы выполнены.':'Осталось проверить или заполнить этапы '+names.slice(1,5).map((_,i)=>completed(i+1)?null:i+1).filter(Boolean).join(', ')+'.'}</p>
+  <p class="reminder">Ответы сохраняются в браузере. На общем компьютере после печати или сохранения PDF нажми ↻ и подтверди сброс.</p>
   <button class="current" data-print>Печать / Сохранить PDF</button>
   ${[1,2,3].map(p=>`<section><h2>${names[p]}</h2>
   Предположение: ${esc(s['h'+p]||'не выбрано')}
   <table><tr><th>Страницы</th><th>Яндекс</th><th>Google</th></tr>
   ${rows.map((r,i)=>`<tr><td>${r}</td>${engines.map((_,e)=>{
     const k='e'+p+e,o=calc(k);
-    return `<td>${i<4?'<div class="report">'+esc(s['q'+k+i])+'</div>':''}${i===6?o.ok?o.delta:'нет данных':s[k+i]==='na'?'Нет данных':fmt(o.v[i])}</td>`;
+    return `<td>${i<4?'<div class="report">'+esc(query(p,e,i))+'</div>':''}${i===6?o.ok?o.delta:'нет данных':s[k+i]==='na'?'Нет данных':fmt(o.v[i])}</td>`;
   }).join('')}</tr>`).join('')}</table>
   ${engines.map((name,e)=>{const k='e'+p+e,o=calc(k);return `<p>${name}: ${!s[k+'Check']?'нет проверки':!o.ok?'проверь данные':o.missing?'нет данных для расчёта':'расчёт верен'}</p>`}).join('')}</section>`).join('')}
   ${summary.map((q,i)=>`<section class="report"><b>${q}</b><p>${esc(s['note'+i]||'нет данных')}</p></section>`).join('')}
   ${tasks.map((_,i)=>(i%5===0?`<h2>${names[i?6:5]}</h2>`:'')+task(i,true)).join('')}`;
 }
 function completed(i){
-  if(i===0)return s.warmCheck && num('warm')===170;
-  if(i<4)return s['h'+i] && [0,1].every(e=>{
-    const k='e'+i+e;
-    return s[k+'Check'] && calc(k).ok && [0,1,2,3].every(j=>s[k+j]==='na'||s['q'+k+j]?.trim());
-  });
-  if(i===4)return s.note0?.trim();
-  if(i===7)return false;
-  return (i===5 || s.note1?.trim()) && tasks.slice(0,5).every((_,j)=>task(j+(i===5?0:5),'score'));
+  if(i===4)return s.note0?.trim() && s.note1?.trim();
+  return engines.every((_,e)=>s['e'+i+e+'Check'] && calc('e'+i+e).ok);
+}
+function conclusions(){
+  return `<p>Сравни результаты трёх опытов. Чем меньше δ, тем ближе число найденных страниц к расчёту.</p>
+  <table><tr><th>Опыт</th>${engines.map(n=>`<th>${n} (δ)</th>`).join('')}</tr>
+  ${[1,2,3].map(p=>`<tr><td>${names[p]}</td>${engines.map((_,e)=>{
+    const k='e'+p+e,c=calc(k);
+    return `<td>${!s[k+'Check']||!c.ok?`<button data-page="${p}">К шагу ${p}</button>`:c.missing?'Нет данных':c.t>0?c.delta:'Не определено'}</td>`;
+  }).join('')}</tr>`).join('')}</table>
+  <details><summary>Сравнить число страниц на диаграммах</summary>${[1,2,3].map(chart).join('')}</details>
+  ${summary.map((q,i)=>note('note'+i,q)).join('')}
+  ${field('student','Имя и класс для отчёта')}`;
 }
 function render(){
-  const p=Number.isInteger(s.page) && names[s.page] ? s.page : 0;
-  $('nav').innerHTML=names.map((n,i)=>`<button data-page="${i}" title="${n}" aria-label="${n}${completed(i)?', выполнено':''}" ${completed(i)?'data-done':''} ${p===i?'class="current" aria-current="step"':''}><span>${i+1}</span><span class="stage">${n}</span></button>`).join('');
-  $('article').innerHTML=(p?`<h2>${names[p]}</h2>`:'')+
-    (!p?intro():p<4?experiment(p):p===4?[1,2,3].map(chart).join('')+note('note0',summary[0]):
-    p===7?report():(p===5?'<p>Считай данные точными. Запиши решения в тетрадь.</p>':'')+
-    Array.from({length:5},(_,i)=>task(i+(p===6?5:0))).join('')+
-    (p===6?note('note1',summary[1])+field('student','Имя и класс')+'<p>Введи имя и класс для отчёта. Данные останутся в браузере.</p>':''));
-  $('footer').innerHTML=(p?`<button data-page="${p-1}">Назад</button>`:'')+(p<7?`<button class="current" data-page="${p+1}">Далее → ${names[p+1]}</button>`:'');
+  const p=Number.isInteger(s.page)&&s.page>=1&&s.page<=7?s.page:s.page===0&&s.fourSteps?0:1;
+  $('nav').innerHTML=[1,2,3,4].map(i=>`<button data-page="${i}" ${completed(i)?'data-done':''} ${p===i?'class="current" aria-current="step"':''}>${i}. ${names[i]}</button>`).join('');
+  $('article').innerHTML=p===0?intro():p<4?experiment(p):p===4?conclusions():p===7?report():
+    `<h2>${names[p]}</h2><p>Считай данные точными. Запиши решения в тетрадь.</p>`+Array.from({length:5},(_,i)=>task(i+(p===6?5:0))).join('');
+  const next=[1,2,3,4,7,6,4,4][p];
+  $('footer').innerHTML=(p>1&&p<=4?`<button data-page="${p-1}">Назад</button>`:'')+
+    `<button class="current" data-page="${next}">${p===4?'Открыть отчёт':p===7?'К выводам':names[next]+' →'}</button>`+
+    `<div class="extras"><button data-page="0">Разминка</button><button data-page="5">Самостоятельная работа</button><button data-page="6">Самопроверка</button></div>`;
 }
 function invalidate(k){
   if(/^e[1-3]/.test(k)){
@@ -186,20 +192,12 @@ root.addEventListener('input',({target:f})=>{
   }
   s[k]=value;
   invalidate(k);
-  if(k.startsWith('h'))$('article>.grid+section')?.remove();
-  if(k.startsWith('q')){
-    f.setCustomValidity('');
-    const id=k.slice(1);
-    if(s[id]==='na'){delete s[id];invalidate(id);render();const next=$('[data-k="'+k+'"]');next.focus();next.setSelectionRange(value.length,value.length)}
-    delete s[id];invalidate(id);
-    $('[data-k="'+id+'"]').value='';
-  }
+  if(k.startsWith('e'))$('#result'+k[2]).textContent='';
   const box=f.closest('section');
   if(box){
-    box.querySelector('[role=status]')?.remove();
-    if(/^(q?e)/.test(k)){
+    if(!k.startsWith('e'))box.querySelector('[role=status]')?.remove();
+    if(k.startsWith("e")){
       box.querySelectorAll('[data-num]').forEach(x=>{if(!s[x.dataset.k])x.value=''});
-      $('article>.grid+section')?.remove();
     }
   }
   $('nav [aria-current]')?.removeAttribute('data-done');
@@ -215,24 +213,18 @@ root.addEventListener('click',({target:b})=>{
     if(!confirm('Удалить все ответы этой работы из браузера?'))return;
     s={};
   }else if(d.search){
-    const q=s['q'+d.search]?.trim();
-    if(!q){
-      const input=$('[data-k="q'+d.search+'"]');
-      input.setCustomValidity('Сначала введи поисковый запрос.');
-      input.reportValidity();
-      input.focus();
-      return;
-    }
+    const q=query(+d.search[1],+d.engine,+d.search[3]);
     window.open((+d.engine?'https://www.google.com/search?q=':'https://yandex.ru/search/?text=')+encodeURIComponent(q),'_blank','noopener,noreferrer');
     return;
   }else if(d.op){$('#venn').innerHTML=venn(+d.op);return}
   else if(d.print!==undefined){window.print();return}
-  else if(d.page!==undefined){s.page=+d.page;window.scrollTo(0,0)}
+  else if(d.page!==undefined){s.fourSteps=true;s.page=+d.page;window.scrollTo(0,0)}
   else if(d.na){s[d.na]=s[d.na]==='na'?'':'na';invalidate(d.na)}
   else if(d.check)s[d.check+'Check']=true;
   save();render();
-  if(d.page!==undefined) $('nav [aria-current]').focus({preventScroll:true});
-  if(d.check) $('[data-check="'+d.check+'"]').nextElementSibling?.scrollIntoView({block:'nearest'});
+  if(d.page!==undefined) $('nav [aria-current]')?.focus({preventScroll:true});
+  if(d.check?.startsWith('e'))$('#result'+d.check[2]).scrollIntoView({block:'nearest'});
+  else if(d.check) $('[data-check="'+d.check+'"]').closest('section')?.querySelector('[role=status]')?.scrollIntoView({block:'nearest'});
 });
 render();
 }
