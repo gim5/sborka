@@ -23,7 +23,7 @@ const ogeSixCourse = (() => {
     const models={
       warm:['Одна пара – один запуск','Для пары (7; 3) подставь первое число вместо s, второе вместо t.','s > 6 и t < 5','7 > 6 и 3 < 5','Оба сравнения верны. При И важны оба условия.','Замени 3 на 5. Сколько сравнений останутся верными?',1,'Сравни 5 с 5. Знак < строгий.'],
       0:['Модуль – расстояние до нуля','Модуль числа – расстояние до нуля. Перемести точку от −4 к 4.','abs(x) < 5','x = s − 2 · t','Голубым отмечено расстояние до нуля. Зелёным – значения, при которых условие верно.','Для (1; 3) найди модуль разности s − 2 · t.',5,'Вычисли 1 − 6. Расстояние до нуля не бывает отрицательным.'],
-      3:['Частное и остаток','Разложи точки по три. Меняй число точек и следи за последней группой.','s = 3 · div(s, 3) + mod(s, 3)','', 'div – число полных групп. mod – сколько точек осталось. Остаток всегда меньше делителя.','Сколько точек останется, если 14 точек разбить на группы по четыре?',2,'Три полные группы займут 12 точек.'],
+      3:['Частное и остаток','У тебя 8 яблок. Раздай их поровну трём детям. Яблоки разрезать нельзя.','','','Добавь одно яблоко. Сколько теперь у каждого? Что стало с остатком?','Теперь раздели 11 яблок между четырьмя детьми. Сколько яблок останется?',3,'Выдай каждому по два яблока. Сколько из 11 осталось?'],
       9:['Достаточно одного совпадения','В условии с ИЛИ проверь первую часть. Если она верна, пару уже можно засчитать.','t + 2 = s или div(t, s) = 2','(3; 1) → 1 + 2 = 3','Первое сравнение верно. Даже если верны оба, это один запуск.','Для (4; 9) первое сравнение ложно. Чему равно div(t, s)?',2,'Дели второе число на первое. Сколько четвёрок в девяти?'],
       11:['Одна граница для всех запусков','Было s > 4. Теперь вместо 4 стоит целое число A. Оно одинаково для всех пар.','s > A','', 'В условии нет t. Берём первые числа и ставим их по порядку. Сдвигай границу. Справа остаются ДА.','Найди наименьшее A, при котором останутся ровно два ДА.',5,'Чтобы исключить 5, достаточно поставить границу на само число 5.'],
       13:['ИЛИ – какие пары уже дают ДА?','Если s > 6, значение t уже ничего не изменит. Убери такие пары.','s > 6 или t > A','', 'У оставшихся пар для НЕТ нужно t ≤ A. Двигай границу и считай числа слева, включая границу.','Найди наибольшее целое A для двух НЕТ.',7,'Восьмёрка должна остаться справа.'],
@@ -38,16 +38,31 @@ const ogeSixCourse = (() => {
     if(!main.includes(id)&&!extra.includes(id))id='warm';
     const save=()=>{d.page=id;d.i=typeof id==='number'?id:id==='end'?two.length:0;
       try{storage.setItem(key,JSON.stringify(d));}catch{}};
-    const title=k=>models[k]?.[0]||two[k]?.title||'Итоги';
+    const exams={20:'Задача 1. Модуль и остаток',21:'Задача 2. Наименьшее A',22:'Задача 3. Сколько значений A?'};
+    const title=k=>exams[k]||models[k]?.[0]||two[k]?.title||'Итоги';
     const tasks=main.filter(k=>two[k]?.question);
-    const ok=k=>!!d.answers[k]?.ok;
+    const ok=k=>!!d.answers[k===3?'apples':k]?.ok;
     const num=x=>String(x).replace('-','−');
+    const lineIcon=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    root.querySelector('h1').innerHTML=`<a href="${back}" aria-label="К урокам темы" title="К урокам темы">${logo}</a><b>Вычисления и параметр&nbsp;A</b><span class="tag">ОГЭ № 6</span>
+      <button type="button" aria-label="Содержание урока" aria-haspopup="dialog" data-cmd="open">${lineIcon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>`;
+    menu.innerHTML='<div class="menuTitle"><b>Содержание урока</b><button aria-label="Закрыть" data-cmd="close">✕</button></div><nav></nav>';
+    const rail=root.querySelector('.sixbar');
+    rail.setAttribute('role','navigation');
+    rail.setAttribute('aria-label','Этапы урока');
+    const tone=k=>[20,21,22,'end'].includes(k)?'#ffda83':models[k]?'#ffb68a':two[k]?.rule?'#bea6ff':'#93ccff';
+    const apple=`<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 13Q18 6 14 3" fill="none" stroke="#ffce8b" stroke-width="3"/><path d="M18 9Q19 1 30 2Q28 10 18 9" fill="#86e4a6"/><path d="M18 12C3 3 -2 23 10 33Q13 35 18 33Q24 35 27 32C38 17 30 5 18 12" fill="#ff766a"/><path d="M9 21Q8 16 13 15" fill="none" stroke="#ffd8b3" stroke-width="3" stroke-linecap="round"/></svg>`;
+    function apples(v){
+      const q=Math.floor(v/3),r=v%3;
+      return `<div class="children">${['Аня','Боря','Вера'].map(name=>`<div><b>${name}</b><div class="fruit" aria-label="Яблок у ребёнка – ${q}">${apple.repeat(q)||'0'}</div></div>`).join('')}</div>
+        <div class="rest">Осталось <b>${r}</b>${apple.repeat(r)}</div>
+        <div class="identity">${v} = 3 · <b>${q}</b> + <em>${r}</em></div>`;
+    }
+    function division(v){
+      return `<div><b>div(${v}, 3) = ${Math.floor(v/3)}</b>Сколько получил каждый</div><div><em>mod(${v}, 3) = ${v%3}</em>Сколько осталось</div>`;
+    }
     function graph(v){
-      if(id===3){
-        const q=Math.floor(v/3),r=v%3;
-        return '<div class="groups" aria-hidden="true">'+Array.from({length:q},()=>'<span>● ● ●</span>').join('')+
-          (r?'<em>'+('● '.repeat(r))+'</em>':'')+'</div><strong>'+v+' = 3 · '+q+' + '+r+'</strong><div>div('+v+', 3) = '+q+'　 mod('+v+', 3) = '+r+'</div>';
-      }
+      if(id===3)return apples(v);
       const [lo,hi,,values]=axes[id],abs=id===0;
       const pos=x=>100*(x-lo)/(hi-lo)+'%';
       const count=values.filter(x=>x>v).length;
@@ -64,18 +79,19 @@ const ogeSixCourse = (() => {
     }
     function render(){
       const more=extra.includes(id),list=more?extra:main,i=list.indexOf(id);
-      const q=two[id],m=models[id],st=d.answers[id]??={marks:[],value:'',tries:0};
+      const q=two[id],m=models[id],st=d.answers[id===3?'apples':id]??={marks:[],value:'',tries:0};
 
-      const section=more?'Доп':i<7?'Вычисления':i<12?'Параметр A':id==='end'?'Итоги':'Самостоятельно';
-      root.querySelector('small').textContent=section+'　'+(i+1)+' / '+list.length;
-      root.querySelector('progress').value=(i+1)/list.length;
-      const entry=k=>button(k,(ok(k)?'✓　':'')+title(k),k===id?'current':'');
-      menu.querySelector('nav').innerHTML=main.map((k,j)=>({0:'<strong>Вычисления</strong>',7:'<strong>Параметр A</strong>',12:'<strong>Самостоятельно</strong>'}[j]||'')+entry(k)).join('')+
-        '<strong>Доп</strong>'+extra.map(entry).join('')+'<a href="#'+base+'">'+titles[0]+'</a><a href="'+bank+'">Банк № 6</a><a href="'+back+'">К урокам темы</a>';
+      const section=more?'Дополнительная практика':id==='warm'?'Разминка':i<7?'Вычисления':i<12?'Параметр A':id==='end'?'Итоги':'Самостоятельная работа';
+      root.style.setProperty('--tone',tone(id));
+      const attrs=k=>`data-cmd="${k}" style="--tone:${tone(k)}" ${id===k?'aria-current="step"':''}`;
+      rail.innerHTML=list.map((k,j)=>`<button ${attrs(k)} class="${ok(k)?'solved':''}" title="${j+1}. ${title(k)}" aria-label="${j+1}. ${title(k)}"></button>`).join('');
+      const entry=k=>`<button ${attrs(k)}><span class="index">${ok(k)?'✓':(extra.includes(k)?extra:main).indexOf(k)+1}</span>${title(k)}</button>`;
+      menu.querySelector('nav').innerHTML=main.map(entry).join('')+
+        '<details '+(more?'open':'')+'><summary>Дополнительная практика</summary>'+extra.map(entry).join('')+'</details><a href="#'+base+'">← Блок 1. '+titles[0]+'</a><a href="'+bank+'">Банк № 6 →</a><a href="'+back+'">К урокам темы →</a>';
       const prev=i?button(list[i-1],'← Назад'):more?button('end','← Итоги'):'<a href="'+back+'">← К теме</a>';
       const next=list[i+1]??'end';
       const forward=button(next,next==='end'?'Итоги →':'Далее →','primary');
-      const heading='<h2 tabindex="-1">'+title(id)+'</h2>';
+      const heading='<div class="stage">'+section+'</div><h2 tabindex="-1">'+(id==='end'?'Результаты':title(id))+'</h2>';
       if(id==='end'){
         const pending=tasks.filter(k=>!ok(k)),retry=tasks.filter(k=>ok(k)&&d.answers[k].tries>1);
         area.innerHTML=heading+'<p>Основные задачи – '+tasks.filter(ok).length+' из '+tasks.length+'. Самостоятельно – '+[20,21,22].filter(ok).length+' из 3.</p>'+
@@ -84,15 +100,16 @@ const ogeSixCourse = (() => {
         return save();
       }
       if(!m&&q.rule){
-        area.innerHTML=heading+'<div class="sixcols"><div>'+q.rule+'<aside>'+q.conclusion+'</aside></div><pre>'+safe(q.steps.join('\n'))+'</pre></div><footer>'+prev+forward+'</footer>';
+        area.innerHTML='<div class="sixcols"><div>'+heading+q.rule+'<aside>'+q.conclusion+'</aside></div><pre>'+safe(q.steps.join('\n'))+'</pre></div><footer>'+prev+forward+'</footer>';
         return save();
       }
       let left,right;
       if(m){
-        const range=id===3?[0,20,17]:axes[id];
+        const range=id===3?[0,15,8]:axes[id];
         left='<div><p>'+m[1]+'</p><div class="formula">'+safe(m[2])+'</div><p>'+m[4]+'</p></div>';
         if(range){
-          const v=st.slider??range[2],label=id===0?'x':id===3?'s':'A';
+          const v=(id===3?st.fruit:st.slider)??range[2],label=id===0?'x':id===3?'Яблок':'A';
+          if(id===3)left='<p>'+m[1]+'</p><div class="division">'+division(v)+'</div><p>'+m[4]+'</p>';
           const rows=filters[id]?.map((pair,j)=>'<span>'+pair+' → '+(j<(id===13?1:2)?id===13?'ДА':'НЕТ':(id===13?'t = '+pair.split('; ')[1]:'s = '+pair.split('; ')[0]))+'</span>').join('');
           right='<div class="model">'+(rows?'<div class="filter">'+rows+'</div>':'')+
             '<div class="drawing">'+graph(v)+'</div><label>'+label+' = <output>'+num(v)+'</output><input type="range" min="'+range[0]+'" max="'+range[1]+'" value="'+v+'" aria-label="'+label+'"></label></div>';
@@ -103,20 +120,24 @@ const ogeSixCourse = (() => {
           q.pairs.map(([s,t],j)=>'<button type="button" data-pair="'+j+'" aria-pressed="'+st.marks.includes(j)+'" '+(st.ok?'disabled':'')+'><span>'+(j+1)+'</span>('+num(s)+'; '+num(t)+')</button>').join('')+'</div>'+
           (q.reason?'<p>Во всех запусках A одинаково.</p>':'')+'</div>';
       }
-      area.innerHTML='<form>'+heading+'<div class="sixcols">'+left+right+'</div>'+
+      area.innerHTML='<form><div class="sixcols"><div>'+heading+left+'</div><div class="work">'+right+'<div class="attempt">'+
         (m?'<p>'+m[5]+'</p>':'')+'<label>Ответ <input name="answer" inputmode="numeric" autocomplete="off" '+(st.ok?'readonly':'')+'></label> <span role="status"></span>'+
         (q?.extra?'<details><summary>Доп</summary>'+safe(q.extra[0])+'<details><summary>Сверить</summary>'+q.extra[1]+'</details></details>':'')+
-        '<footer>'+prev+(st.ok?forward:button(next,'Пропустить')+'<button class="primary">Проверить</button>')+'</footer></form>';
+        '</div></div></div><footer>'+prev+(st.ok?forward:'<button class="primary">Проверить</button>')+'</footer></form>';
       const form=area.querySelector('form'),input=form.elements.answer,status=form.querySelector('[role=status]');
       input.value=st.value;
-      const explanation={warm:'7 > 6 верно, а 5 < 5 ложно. Вся связка И ложна.',3:'14 = 4 · 3 + 2. Остаток равен 2.',9:'9 = 4 · 2 + 1. Второе сравнение верно.',0:'|1 − 6| = 5. При строгом сравнении 5 не подходит.',11:'При A = 5 исключаем 5. При A = 8 теряем 8. Значит, 5 ≤ A < 8.',13:'5 ≤ A < 8. Наибольшее целое – 7.',15:'1 ≤ A < 6. Подходят 1, 2, 3, 4 и 5.'};
+      const explanation={warm:'7 > 6 верно, а 5 < 5 ложно. Вся связка И ложна.',3:'11 = 4 · 2 + 3. Каждый получил по 2 яблока, осталось 3.',9:'9 = 4 · 2 + 1. Второе сравнение верно.',0:'|1 − 6| = 5. При строгом сравнении 5 не подходит.',11:'При A = 5 исключаем 5. При A = 8 теряем 8. Значит, 5 ≤ A < 8.',13:'5 ≤ A < 8. Наибольшее целое – 7.',15:'1 ≤ A < 6. Подходят 1, 2, 3, 4 и 5.'};
       status.textContent=st.ok?'Верно. '+(explanation[id]||q?.reason||(q?.matches?'Подходят пары № '+q.matches.flatMap((b,j)=>b?[j+1]:[]).join(', ')+'.':'')):'';
       status.classList.toggle('correct',!!st.ok);
       const slider=form.querySelector('[type=range]');
       if(slider)slider.oninput=()=>{
-        st.slider=Number(slider.value);
-        form.querySelector('output').textContent=num(st.slider);
-        form.querySelector('.drawing').innerHTML=graph(st.slider);
+        const value=Number(slider.value);
+        if(id===3){
+          st.fruit=value;
+          form.querySelector('.division').innerHTML=division(value);
+        }else st.slider=value;
+        form.querySelector('output').textContent=num(value);
+        form.querySelector('.drawing').innerHTML=graph(value);
         save();
       };
       input.oninput=()=>{st.value=input.value;status.textContent='';save();};
@@ -155,12 +176,18 @@ const ogeSixCourse = (() => {
       save();
     }
     function go(k){
-      id=k;menu.close();render();root.scrollIntoView({block:'start'});
+      const dir=[...main,...extra].indexOf(k)<[...main,...extra].indexOf(id)?-1:1;
+      id=k;menu.close();render();
+      const view=root.closest('.lesson-view');
+      if(view)view.scrollTop=0;
+      else if(root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start'});
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        area.animate([{opacity:.3,transform:'translateX('+dir*16+'px)'},{opacity:1,transform:'none'}],{duration:180});
       area.querySelector('h2').focus({preventScroll:true});
     }
     root.onclick=e=>{
       const c=e.target.closest('[data-cmd]')?.dataset.cmd;
-      if(c==='open')menu.showModal();
+      if(c==='open'){menu.showModal();menu.querySelector('[aria-current]')?.scrollIntoView({block:'center'});}
       else if(c==='close')menu.close();
       else if(c)go(isNaN(c)?c:Number(c));
     };
