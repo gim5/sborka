@@ -72,11 +72,7 @@
 .math6 .axis i:after{left:auto;right:-6px}
 .math6 .axis u{top:-.94em;background:#a4d8ff}
 .math6 .axis mark{height:.82em;width:.82em;top:-.34em;border-radius:50%;background:#ffda91;box-shadow:0 0 0 2px #172333}
-.math6 .groups,.math6 .filter,.math6 .review{display:flex;flex-wrap:wrap;justify-content:center;gap:.45em}
 .math6 .review{justify-content:start}
-.math6 .groups{min-height:3em;align-items:center}
-.math6 .groups span,.math6 .groups em,.math6 .filter span{background:#263950;color:#a4d8ff;padding:.24em .55em;border-radius:9px;white-space:nowrap}
-.math6 .groups em{color:#ffda91}
 .math6 .filter{font-size:.84em}
 .math6 details{margin-top:.55em}
 .math6 summary{cursor:pointer;color:var(--blue);width:fit-content}
@@ -97,3 +93,66 @@
   .math6 form footer{gap:5px}
   .math6 pre{font-size:15px}
 }
+/* Панель и шаги урока по образцу «Рекурсии». */
+.math6{--edge:#383d46;--paper:#20242b}
+.sl.sixlab.math6 .lesson-head{display:flex;flex-direction:row;align-items:center;margin:0;gap:8px}
+.sl.sixlab.math6 h1{display:flex;align-items:center;gap:12px;flex:1;min-width:0;font:inherit;letter-spacing:normal}
+.math6 h1 b{letter-spacing:-.04em;font-size:1.04em}
+.math6 h1 a{display:flex;flex:none}
+.math6 h1 svg.sl-logo{width:42px}
+.math6 .tag{font-size:14px;border:1px solid var(--edge);padding:4px 8px;border-radius:8px;color:#c4c9d1;white-space:nowrap}
+.sl.sixlab.math6 :is(.lesson-head,.sixbar,footer,dialog,.review) button{background:transparent;color:inherit;font-weight:400;border:0;box-shadow:none;padding:8px 12px}
+.sl.sixlab.math6 .lesson-head button{font-size:16px}
+.math6 [data-cmd=open]{margin-left:auto}
+.math6 .lesson-toggle span,.math6 .lesson-sizing{display:none!important}
+.sl.sixlab.math6 :is(.lesson-head,footer,dialog,.review) button:hover,.sl.sixlab.math6 dialog button[aria-current]{background:#373d47}
+.sl.sixlab.math6 .sixbar{display:flex;flex-wrap:nowrap;gap:5px;margin:6px 0 clamp(14px,3vh,36px)}
+.sl.sixlab.math6 .sixbar button{flex:1;min-width:0;min-height:28px;padding:10px 0;display:block}
+.math6 .sixbar button:before{content:'';display:block;border-radius:5px;background:var(--tone);height:7px;opacity:.28}
+.math6 .sixbar button:is(.solved,:hover,[aria-current]):before{opacity:1}
+.math6 .sixbar button[aria-current]:before{box-shadow:0 0 0 2px var(--bg,#191c20),0 0 0 3px var(--tone)}
+.sl.sixlab.math6 dialog{background:#21242b;border-color:#454c58;padding:18px;width:min(470px,94vw);max-height:80vh;overflow:auto}
+.math6 .menuTitle{display:flex;align-items:center;justify-content:space-between}
+.math6 nav{display:block}
+.sl.sixlab.math6 nav button,.math6 nav a,.math6 nav summary{display:flex;width:100%;justify-content:start;text-align:left;font-size:16px;min-height:44px;align-items:center}
+.math6 .index{color:var(--tone);min-width:26px}
+.math6 .stage{color:var(--tone);font-size:.82em;font-weight:600}
+.sl.sixlab.math6 section h2{margin:.28em 0 .6em;font-size:clamp(28px,2.7vw,46px);letter-spacing:-.035em}
+.sl.sixlab.math6 .sixcols{align-items:start;gap:4%}
+.math6 .sixcols>*{min-width:0}
+.math6 .work{border:1px solid #3c424c;border-radius:18px;background:#14171c;overflow:hidden}
+.math6 .work>div{padding:1em}
+.math6 .work .model{border:0;border-radius:0;background:#20242b}
+.math6 .attempt{border-top:1px solid var(--edge);font-size:.92em}
+.math6 .attempt p{margin-bottom:.55em}
+.math6 .attempt label{display:flex;align-items:center;gap:.7em}
+.math6 .attempt [role=status]:not(:empty){display:block;margin-top:.5em}
+.math6 .division,.math6 .formula,.math6 pre{border:1px solid var(--edge);border-radius:16px;padding:.9em;background:linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(135deg,#252b34,#1d2026);background-size:26px 26px,26px 26px,auto;margin:0 0 1em}
+.math6 .division>div{font-size:.9em}
+.math6 .division>div+div{border-top:1px solid var(--edge);padding-top:.6em;margin-top:.6em}
+.math6 .division :is(b,em){display:block;font:600 1.24em/1.5 monospace}
+.math6 .division b,.math6 .identity b{color:#8fddff}
+.math6 .division em,.math6 .identity em,.math6 .rest b{color:#ffda91;font-style:normal}
+.math6 .children{display:grid;grid-template-columns:repeat(3,1fr);gap:.45em}
+.math6 .children>div{background:#2b3541;border-radius:12px;padding:.42em 0;color:#a6e2ff}
+.math6 .fruit,.math6 .rest{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.2em;min-height:2em}
+.math6 .rest{margin:.6em 0;gap:.45em}
+.math6 :is(.fruit,.rest) svg{width:clamp(22px,2.15vw,36px)}
+.math6 .identity{font-size:1.24em;margin-bottom:.3em}
+.sl.sixlab.math6 .model output{display:inline;float:none;color:inherit;background:none;padding:0}
+.sl.sixlab.math6 footer{border-top:1px solid var(--edge);padding-top:14px;margin-top:1em}
+.sl.sixlab.math6 footer :is(button,a){font:inherit}
+.sl.sixlab.math6 footer button.primary{font-weight:700;color:#122438;background:#a4d8ff;padding:12px 24px;margin-left:auto}
+.sl.sixlab.math6 footer button.primary:hover{background:#c9e8ff}
+@media(max-width:850px){
+ .sl.sixlab.math6 h1{gap:6px}
+ .sl.sixlab.math6 .sixcols{gap:12px}
+ .math6 .tag,.math6 [data-cmd=open] span{display:none}
+ .sl.sixlab.math6 .lesson-head button{padding:6px;min-width:36px}
+ .math6 h1 svg.sl-logo{width:32px}
+ .sl.sixlab.math6 .sixbar{gap:3px}
+ .math6 .work>div{padding:.75em}
+ .sl.sixlab.math6 footer button.primary{padding:10px 14px}
+}
+.sl.sixlab.math6 footer button[data-cmd]:not(.primary){background:transparent;border:0;color:inherit}
+.sl.sixlab.math6 footer button[data-cmd]:not(.primary):hover{background:#30343b}
