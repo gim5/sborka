@@ -1,0 +1,67 @@
+#py-workshop.winter {
+  --panel:#14283a;
+  --bg:#0b1c2c;
+  --line:#35526a;
+  --orange:#ffbd75;
+  background:radial-gradient(ellipse at 12% 0%,#155455,transparent 55%),#0a1a31;
+  border-radius:20px;
+  padding:clamp(8px,1vw,16px);
+  line-height:1.38;
+  .bar {
+    background:linear-gradient(90deg,#103248 0%,#103248 calc(100% - 490px),transparent calc(100% - 335px)),url(village.svg) right bottom/auto 100% no-repeat,#103248;
+    min-height:82px;
+    padding:8px;
+    gap:6px;
+    border:0;
+  }
+  .bar b {text-shadow:0 2px 6px #001627,0 0 5px #001627;color:#ffebbb}
+  .bar button {background:#0b2037ec;border-color:#7893a9}
+  button {padding:6px 12px;min-height:44px}
+  .steps {margin:0;padding:13px 1px 5px;gap:8px;background:linear-gradient(transparent 8px,#92b6b9 8px 10px,transparent 10px)}
+  .steps button {position:relative;min-width:44px;border-radius:12px;background:#1a3549;padding:2px;color:#e4f7ff}
+  .steps button::before {content:'';position:absolute;top:-9px;width:10px;height:12px;background:#658397;border-radius:4px 4px 50% 50%}
+  .steps button.done {background:#11504a;--bulb:#77ffce}
+  .steps button.done:nth-child(3n+1){--bulb:#ffcb54}
+  .steps button.done:nth-child(3n+2){--bulb:#ff7686}
+  .steps button.done::before,.steps button[aria-current]::before {background:var(--bulb,#ffe4a1);box-shadow:0 0 12px 3px var(--bulb,#ffd681)}
+  .steps button[aria-current]{background:#ffcb84;color:#152239}
+  .meta {margin-bottom:5px}
+  article {padding:clamp(12px,1.4vw,22px);gap:18px;background:linear-gradient(135deg,#19374a,#112438 72%);border-color:#437184}
+  h2 {margin-bottom:.35em;color:#ffe0a2}
+  h3 {margin-top:.55em}
+  .reading {margin:8px 0}
+  .reading summary {padding:8px 12px}
+  .reading>p {padding-inline:12px}
+  .bench {gap:6px}
+  .source pre,.source textarea {height:100%;padding-block:10px}
+  .source textarea {height:auto;min-height:150px;max-height:48vh}
+  .stdin,pre {padding:8px;background:#091b2b}
+  .source {background:#091b2b;border:1px solid #41627a}
+  .source pre {background:transparent}
+  .bench [role=status]{min-height:2.4em}
+  .trace {width:100%;border-collapse:collapse;font-size:.9em;text-align:left}
+  .trace caption {text-align:left;color:#ffda99}
+  .trace td,.trace th {padding:5px;border-bottom:1px solid #426176}
+  .trace td:last-child {color:#99f5ce}
+  .foot {margin-top:8px}
+  @media(max-width:900px){
+    .bar b {order:-1;width:100%;padding:6px 4px}
+    .bar {background:linear-gradient(90deg,#112543b8,transparent),url(village.svg) right bottom/auto 100% no-repeat,#103248}
+    .bar button {padding:4px;font-size:13px}
+    .bar,.bar .row {gap:4px}
+    .meta {font-size:13px}
+  }
+}
+#py-workshop.winter {
+  .bar {box-shadow:inset 0 0 0 1px #96e5ff45}
+  .bar button[data-do=reserve],.bar button[data-do=resume] {background:#9e2941;border-color:#ffc3ae}
+  article {border-top:3px solid transparent;background:linear-gradient(130deg,#19374a,#112438 72%) padding-box,repeating-linear-gradient(120deg,#db5361 0 12px,#fff0d4 12px 22px,#2ea594 22px 34px,#fff0d4 34px 44px) border-box}
+  .steps button.done:not([aria-current]) {color:#baffdc}
+  .steps button:not(.done):not([aria-current]):not(.seen){border-color:#476079}
+  @media(max-width:480px){
+    .bar {padding:6px;justify-content:center}
+    .bar button {padding:3px;letter-spacing:-.3px}
+    .bar b {text-align:center}
+    .bar .row {gap:3px}
+  }
+}

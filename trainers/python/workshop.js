@@ -52,7 +52,7 @@ const btn = (action, label, primary = false) =>
   '<button data-do="' + action + '" class="' + (primary ? 'hot' : '') + '">' + label + '</button>';
 function highlight(code) {
   return esc(code).replace(
-    /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|int|if|else|and|or|not|True|False|\d+)\b)/g,
+    /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|int|if|else|and|or|not|for|in|with|as|open|range|len|set|continue|break|True|False|\d+)\b)/g,
     (t) =>
       '<span class="' +
       (/^['"]/.test(t) ? 'literal' : t.startsWith('#') ? 'comment' : 'token') +
@@ -127,6 +127,9 @@ function supplement(c, { topics, reading }) {
   const ids = topics[c.id] ?? [c.id];
   const sections = ids.flatMap((id) => reading[id] ?? []);
   if (!sections.length) return '';
+  if (reading.startNote && sections.length === 1)
+    return '<details class="reading"><summary>Теория к заданию</summary>' +
+      sections[0].slice(1).map(explanation).join('') + '</details>';
   const label = topics[c.id] ? 'Теория к заданию' : 'Подробнее о теме';
   return (
     '<details class="reading"><summary>' +
@@ -142,9 +145,9 @@ function supplement(c, { topics, reading }) {
   );
 }
 
-function editor(c, d) {
+function editor(c, d, winter) {
   return (
-    '<section class="bench"><div class="row"><b>Python</b>' +
+    '<section class="bench"><div class="row"><b>' + (winter ? 'main.py' : 'Python') + '</b>' +
     (c.code ? btn('reset', 'Сбросить') : '') +
     '</div><div class="source"><pre aria-hidden="true"></pre><textarea aria-label="Код Python" wrap="off" spellcheck="false" autocapitalize="off">' +
     esc(d.code ?? c.code ?? '') +
@@ -262,6 +265,10 @@ export function mount(root, standalone) {
     reserve = item.reserve;
     cards = lesson;
     data = load(item);
+    if (standalone && !data.winterOrder) {
+      if (data.last === 9 || data.last === 10) data.last = 19 - data.last;
+      data.winterOrder = 2;
+    }
   }
   const get = (s) => root.querySelector(s);
   const done = (c) => data[c.id]?.done;
@@ -304,23 +311,15 @@ export function mount(root, standalone) {
           '" ' +
           (i === index ? 'aria-current="step"' : '') +
           '>' +
-          icon(c.questions ? 'quiz' : c.cases ? 'code' : 'theory') +
+          (standalone ? (i + 1) + (done(c) ? ' ✓' : '') : icon(c.questions ? 'quiz' : c.cases ? 'code' : 'theory')) +
           '</button>',
       )
       .join('');
-    if (standalone) {
-      const lights = get('.winter-lights');
-      lights.replaceChildren(...cards.map(c => {
-        const bulb = document.createElement('i');
-        bulb.classList.toggle('lit', Boolean(done(c)));
-        return bulb;
-      }));
-      if (count() === cards.length) lights.append(cards === reserve ? 'Все огни зажглись!' : 'Почта отправлена. С Новым годом!');
-    }
     const current = get('[aria-current]');
     const strip = get('.steps');
     strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + 20;
-    get('.progress').textContent = 'Выполнено ' + count() + ' из ' + cards.length;
+    const jobs = cards.filter(c => c.cases || c.questions);
+    get('.progress').textContent = standalone ? 'Решено ' + jobs.filter(done).length + ' из ' + jobs.length : 'Выполнено ' + count() + ' из ' + cards.length;
   }
   function updateFullscreenLabel() {
     const button = get('[data-do="full"]');
@@ -360,6 +359,7 @@ export function mount(root, standalone) {
     d = data[card.id] ??= {};
     if (cards === reserve) data.lastReserve = i;
     else data.last = i;
+    if (standalone && !card.questions && !card.cases) d.done = true;
     save();
     panel.innerHTML =
       '<div class="row bar">' +
@@ -369,7 +369,7 @@ export function mount(root, standalone) {
       notes +
       '<button data-do="full" aria-label="На весь экран" title="На весь экран">' +
       icon('full') +
-      '</button></div>' + (standalone ? '<div class="winter-lights" aria-live="polite"></div>' : '') + '<div class="steps"></div><div class="row meta"><span>Карточка ' +
+      '</button></div>' + '<div class="steps"></div><div class="row meta"><span>Карточка ' +
       (i + 1) +
       ' из ' +
       cards.length +
@@ -381,12 +381,12 @@ export function mount(root, standalone) {
         ? card.questions.map((q, n) => question(q, n, d)).join('') + btn('grade', 'Проверить', true)
         : card.cases
           ? task(card)
-          : paragraphs(card) + supplement(card, active)) +
+          : paragraphs(card) + (standalone?.diagram?.(card.id) ?? '') + supplement(card, active)) +
       '</section>' +
-      (card.cases || card.code ? editor(card, d) : illustrations(card.illustrations)) +
+      (card.cases || card.code ? editor(card, d, standalone) : illustrations(card.illustrations)) +
       '</article><div class="row foot">' +
       (i ? btn('prev', '← Назад') : '') +
-      btn('next', i === cards.length - 1 ? (standalone ? 'К урокам →' : 'К курсу →') : 'Далее →', !card.questions && !card.cases) +
+      btn('next', i === cards.length - 1 ? (standalone ? 'Итоги →' : 'К курсу →') : 'Далее →', !card.questions && !card.cases) +
       '</div>';
     updateFullscreenLabel();
     navigation();
@@ -406,7 +406,25 @@ export function mount(root, standalone) {
         sync();
       };
       area.onscroll = sync;
+      if (standalone) {
+        area.rows = Math.max(5, (card.code || '').split('\n').length);
+        const input = get('.stdin');
+        if (input) input.rows = Math.min(5, input.value.split('\n').length);
+        area.onkeydown = e => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          if (e.ctrlKey || e.metaKey) return run(false);
+          const line = area.value.slice(0, area.selectionStart).split('\n').pop();
+          const indent = line.match(/^\s*/)[0] + (line.trimEnd().endsWith(':') ? '    ' : '');
+          area.setRangeText('\n' + indent, area.selectionStart, area.selectionEnd, 'end');
+          area.dispatchEvent(new Event('input'));
+        };
+      }
       area.oninput = () => {
+        if (standalone && card.cases && d.done) {
+          d.done = false;
+          navigation();
+        }
         d.code = area.value;
         paint();
         clearOutput();
@@ -483,6 +501,20 @@ export function mount(root, standalone) {
     );
   }
   function move(i) {
+    if (standalone && i >= cards.length) {
+      stop?.();
+      const jobs = cards.filter(c => c.cases || c.questions);
+      const left = jobs.filter(c => !done(c));
+      get('article').innerHTML = '<section><h2>' +
+        (left.length ? 'Осталось заданий – ' + left.length : cards === reserve ? 'Все огни зажглись!' : 'Почта отправлена. С Новым годом!') +
+        '</h2><p>Решено заданий – ' + jobs.filter(done).length + ' из ' + jobs.length + '</p>' +
+        (cards === lesson ? '<p>Просмотрено разборов – ' + cards.filter(c => !jobs.includes(c) && done(c)).length + ' из 4</p>' : '') +
+        left.map(c => btn(cards.indexOf(c), c.title)).join(' ') + '</section>';
+      get('.foot').innerHTML = btn(index, '← Назад') + btn(cards === reserve ? 'resume' : 'back', cards === reserve ? 'К уроку' : 'К урокам', true);
+      root.scrollTop = 0;
+      if (!document.fullscreenElement) window.scrollTo(0,0);
+      return;
+    }
     if (i >= cards.length) i = -1;
     if (i < 0 && document.fullscreenElement === root) document.exitFullscreen();
     if (standalone && i < 0) {
@@ -527,7 +559,7 @@ export function mount(root, standalone) {
           get('.warning').textContent = 'Не удалось удалить сохранённые данные. Проверь настройки браузера.';
           return;
         }
-        data = {};
+        data = standalone ? { winterOrder: 2 } : {};
         cards = lesson;
         move(standalone ? 0 : -1);
         break;
@@ -549,6 +581,12 @@ export function mount(root, standalone) {
         advance();
         break;
       case 'grade':
+        if (standalone && d.answers) {
+          for (const key of Object.keys(d.answers)) {
+            const v = d.answers[key];
+            if (typeof v === 'string') d.answers[key] = v.trim().replace(/\s+/g,' ') || undefined;
+          }
+        }
         card.questions.forEach((q,n)=>{
           const value = d.answers?.[n];
           window.sborkaStudy?.record('python',active.number+':'+card.id+':'+(n+1), q[1]?.[value] ?? value, value===q[2]);
@@ -563,6 +601,9 @@ export function mount(root, standalone) {
         run(action === 'check');
         break;
       case 'reset':
+        if (standalone && (d.code !== undefined || d.input !== undefined) &&
+            !confirm('Вернуть исходный код и ввод этой карточки? Правки будут потеряны.')) return;
+        if (standalone && card.cases) d.done = false;
         delete d.code;
         delete d.input;
         draw(index);
@@ -612,9 +653,18 @@ export function mount(root, standalone) {
     )
       return;
     if (e.key === 'ArrowRight' && index < cards.length - 1) advance();
-    if (e.key === 'ArrowLeft' && index > 0) move(index - 1);
+    if (e.key === 'ArrowLeft' && index > 0) move(get('article h2').textContent === card.title ? index - 1 : index);
   }
-  if (standalone) select(standalone);
+  if (standalone) {
+    select(standalone);
+    if (!document.querySelector('link[data-winter]')) {
+      const sheet = document.createElement('link');
+      sheet.dataset.winter = '1';
+      sheet.rel = 'stylesheet';
+      sheet.href = new URL('./winter.css', import.meta.url);
+      document.head.append(sheet);
+    }
+  }
   draw(standalone ? data.last ?? 0 : -1);
   document.addEventListener('keydown', keys);
   return () => {
