@@ -117,23 +117,24 @@ const classTopics = (() => {
     const draw = () => {
       const byType = state.mode === 'type' && types.length > 0;
       const mode = byType ? 'type' : 'topic';
-      const art = id => {
-        if (!byType) return topicArt(id);
+      const workArt = id => {
         const i = Object.keys(kinds).indexOf(id);
         return `<i class="work-art" aria-hidden="true" style="background-position:${i % 3 * 50}% ${Math.floor(i / 3) * 50}%"></i>`;
       };
+      const art = byType ? workArt : topicArt;
       const options = byType ? types.map(id => ({id, title: kinds[id]})) : topics;
       const current = options.find(o => o.id === state[mode]) ||
         options.find(o => byType || rows.some(r => r.topic === o)) || options[0];
       if (!current) { box.textContent = 'Темы пока не добавлены.'; return; }
       state[mode] = current.id;
       try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
-      function link({topic, label, href, external, hint}) {
+      function link({topic, label, href, external, hint, kind}) {
         const match = label.match(/^Лабораторная работа №\s*(\d+)\.\s*/);
         const title = match ? label.slice(match[0].length) : label;
         const caption = byType ? topic.title : hint;
         return `<a href="${safe(href)}" aria-label="${safe([label, hint, topic.title].filter(Boolean).join(' — '))}"
           ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
+          ${!byType && label === kinds[kind] ? workArt(kind) : ''}
           ${match ? '<b>№ ' + match[1] + '</b>' : ''}
           <span>${safe(title)}${caption ? '<small>' + safe(caption) + '</small>' : ''}</span>
           ${icon('arrow')}</a>`;
@@ -143,7 +144,8 @@ const classTopics = (() => {
         if (!list.length) return '';
         if (byType) list.sort((a,b) => a.label.localeCompare(b.label, 'ru', {numeric:true}));
         const heading = !byType && (list.length > 1 || list[0].label !== kinds[k]);
-        return `<div>${heading ? '<h3>' + kinds[k] + '</h3>' : ''}
+        return `<div class="${byType ? '' : 'work-group'}">
+          ${heading ? '<h3>' + workArt(k) + kinds[k] + '</h3>' : ''}
           <div class="course-links ${k === 'vpr' && !byType ? 'course-vpr' : ''}">${list.map(link).join('')}</div></div>`;
       }).join('');
       box.innerHTML = `${gradeTint(grade)}<div class="course-mode">
