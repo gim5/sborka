@@ -7,9 +7,9 @@ root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=6',import.me
 <nav aria-label="Этапы работы"></nav>
 <p id="storage" role="status"></p>
 <article></article><footer></footer>`;
-const key='sborka.search8.v1', $=s=>root.querySelector(s);
+const key='sborka.search8.v3', $=s=>root.querySelector(s);
 let s={};
-try{s=JSON.parse(localStorage.getItem(key))||{}}catch{}
+try{s=JSON.parse(localStorage.getItem(key)||localStorage.getItem('sborka.search8.v1'))||{}}catch{}
 function save(){
   try{localStorage.setItem(key,JSON.stringify(s))}
   catch{$('#storage').textContent='Автосохранение недоступно. Не закрывай вкладку.'}
@@ -27,27 +27,40 @@ const union='<strong>T = N(A) + N(B) − N(A ∧ B)</strong>';
 const formula=`<div class="math"><strong>T = N(A) + N(B) − N(A ∧ B)</strong>
 <strong>Δ = N(A ∨ B) − T</strong>
 <span>δ = <span class="frac"><span>|Δ|</span><span>T</span></span> · 100 % при T &gt; 0</span></div>`;
-// Keep the original query set for work begun before the change of domain.
-function legacy(){
-  return s.queryVersion===1;
-}
-if(!s.queryVersion){
-  s.queryVersion=Object.keys(s).some(k=>/^(q?e[123][01][0-5])$/.test(k)&&s[k])?1:2;
-  for(const k of Object.keys(s))if(/^e[123][01][0-3]$/.test(k)&&s[k]==='na')delete s[k];
-  save();
-}
-function domainName(){return legacy()?'ucoz.ru':'ru.wikipedia.org'}
-function queries(p,e){
-  const [a,b]=p===1?['яблоки','груши']:['"яблоки"','"груши"'];
-  const domain=p===3?' site:'+domainName():'';
-  const or=e?' OR ':' | ';
-  if(legacy())return [a+domain,b+domain,a+' '+b+domain,a+domain+or+b+domain];
-  const both=!e&&p===1?'+яблоки +груши':a+' '+b;
-  const either=p===3?'('+a+or+b+')':a+or+b;
-  return [a,b,both,either].map(q=>q+domain);
-}
+const domain='food.ru';
 function query(p,e,i){
-  return (legacy()&&s['qe'+p+e+i]?.trim()) || queries(p,e)[i];
+  const [a,b]=p===1?['яблоки','груши']:['"яблоки"','"груши"'];
+  const both=e?a+' '+b:'+'+a+' +'+b;
+  const either=a+(e?' OR ':' | ')+b;
+  const term=[a,b,both,p===3?'('+either+')':either][i];
+  return p===3?term+' site:'+domain:term;
+}
+// Keep earlier observations separate from measurements with new search terms.
+if(s.queryVersion!==3){
+  const changed=[];
+  for(let p=1;p<=3;p++)for(let e=0;e<2;e++){
+    const k='e'+p+e;
+    let stale=false;
+    for(let i=0;i<4;i++){
+      const id=k+i;
+      const previous=s['q'+id]?.trim();
+      const different=previous?previous!==query(p,e,i):
+        p===3||(!e&&i===2&&(p===2||s.queryVersion!==2));
+      if(!different)continue;
+      if(s[id])stale=true;
+      delete s[id];
+    }
+    if(stale||p===3){
+      if(stale)changed.push(p);
+      delete s[k+4];delete s[k+5];delete s[k+'Check'];
+    }
+  }
+  if(changed.length){
+    s.recheck=[...new Set(changed)];
+    delete s.h3;
+  }
+  s.queryVersion=3;
+  save();
 }
 function warnings(k){
   const [a,b,and,or]=calc(k).v;
@@ -91,7 +104,7 @@ function intro(){
   <p>${union}</p>Запиши формулу в тетрадь. Объясни, почему нужно вычесть пересечение.</section>
   <section><h2>Какие страницы подходят?</h2><div id="venn">${venn()}</div></section></div>`;
 }
-const hypotheses=()=>['Какой поисковик найдёт больше страниц по слову «яблоки»?','Как изменится число страниц в Яндексе, если взять слово «яблоки» в кавычки?','Как изменится число страниц в Яндексе для «яблоки», если ограничить поиск доменом '+domainName()+'?'];
+const hypotheses=()=>['Какой поисковик найдёт больше страниц по слову «яблоки»?','Как изменится число страниц в Яндексе, если взять слово «яблоки» в кавычки?','Как изменится число страниц в Яндексе для «яблоки», если ограничить поиск доменом '+domain+'?'];
 function calc(k){
   const v=rows.slice(0,6).map((_,i)=>num(k+i));
   const missing=v.slice(0,4).some((n,i)=>n==null&&!s[k+i]);
@@ -126,11 +139,12 @@ function experiment(p){
   const instructions=[
     'Выполни четыре запроса без кавычек в обоих поисковиках.',
     'Повтори поиск в кавычках. Сравни формы слов в результатах с первым опытом.',
-    'Проверь, что найденные страницы относятся к домену '+domainName()+'.'
+    'Проверь, что найденные страницы относятся к домену '+domain+'.'
   ];
   const labels=['A','B','A ∧ B','A ∨ B','T','Δ'];
   const captions=['Яблоки','Груши','Оба слова','Хотя бы одно слово','Расчёт по формуле','Отклонение'];
-  return `<div class="prediction">${select('h'+p,hypotheses()[p-1],[...(p===1?engines:['Увеличится','Уменьшится']),'Одинаково','Затрудняюсь ответить'])}</div><p>${instructions[p-1]} Запиши число страниц целиком. Если счётчика нет, оставь поле пустым.</p>
+  const reminder=s.recheck?.includes(p)?'<p class="notice">Запросы изменились. Заполни пустые поля заново и проверь расчёты.</p>':'';
+  return `${reminder}<div class="prediction">${select('h'+p,hypotheses()[p-1],[...(p===1?engines:['Увеличится','Уменьшится']),'Одинаково','Затрудняюсь ответить'])}</div><p>${instructions[p-1]} Запиши число страниц целиком. Если счётчика нет, оставь поле пустым.</p>
   <section class="sheet"><table><thead><tr><th>Запрос</th><th>Яндекс</th><th>Google</th></tr></thead>
   <tbody>${labels.slice(0,4).map((r,i)=>`<tr><th scope="row"><strong>${r}</strong> ${captions[i]}</th>${cell(p,0,i)}${cell(p,1,i)}</tr>`).join('')}</tbody>
   <tbody><tr><td colspan="3"><b>Вычисли T и Δ для каждого поисковика.</b> Сохрани знак Δ. Программа вычислит δ.${formula}</td></tr>
@@ -268,7 +282,8 @@ root.addEventListener('click',async ({target:b})=>{
   const d=b.dataset;
   if(b.id==='clear'){
     if(!confirm('Удалить все ответы этой работы из браузера?'))return;
-    s={queryVersion:2};
+    s={queryVersion:3};
+    try{localStorage.removeItem('sborka.search8.v1')}catch{}
   }else if(d.search){
     const q=query(+d.search[1],+d.engine,+d.search[3]);
     window.open((+d.engine?'https://www.google.com/search?q=':'https://yandex.ru/search/?text=')+encodeURIComponent(q),'_blank','noopener,noreferrer');
@@ -306,7 +321,14 @@ root.addEventListener('click',async ({target:b})=>{
     }finally{b.disabled=false}
     return;
   }
-  else if(d.check)s[d.check+'Check']=true;
+  else if(d.check){
+    s[d.check+'Check']=true;
+    if(d.check.startsWith('e')&&s.recheck){
+      const step=Number(d.check[1]);
+      if(engines.every((_,e)=>s['e'+step+e+'Check']&&calc('e'+step+e).ok))
+        s.recheck=s.recheck.filter(n=>n!==step);
+    }
+  }
   save();render();
   if(d.page!==undefined) $('nav [aria-current]')?.focus({preventScroll:true});
   if(d.check?.startsWith('e'))$('#result'+d.check[2]).scrollIntoView({block:'nearest'});
