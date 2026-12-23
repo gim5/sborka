@@ -1,0 +1,76 @@
+.ege-figure {
+  --grid: #596068;
+  --accent: #ffba89;
+  color: #f5f3ed;
+  font-size: clamp(15px, 1em, 20px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  overflow-wrap: normal;
+}
+.ege-scroll { max-width: 100%; overflow-x: auto; }
+.ege-figure table {
+  width: auto;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  overflow: hidden;
+  color: inherit;
+  background: #202429;
+}
+.ege-figure :is(td, th) {
+  padding: .48em .8em;
+  min-width: 3em;
+  height: 2.25em;
+  text-align: center;
+  border-right: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
+}
+.ege-figure tr > :last-child { border-right: 0; }
+.ege-figure tbody tr:last-child td, .ege-figure tbody tr:last-child th,
+.ege-figure thead:only-child th { border-bottom: 0; }
+.ege-figure th, .ege-entity strong { background: #39312d; color: var(--accent); font-weight: 650; }
+.ege-roads { display: flex; align-items: center; flex-wrap: wrap; gap: 1em; }
+.ege-roads :is(td, th) { min-width: 2.25em; padding: .2em; }
+.ege-diagonal { background: var(--grid); }
+.ege-roads svg { width: min(100%, 19em); height: auto; }
+.ege-roads line { stroke: #c8cdd3; stroke-width: 1.6; }
+.ege-roads circle { fill: #302820; stroke: var(--accent); stroke-width: 1.5; }
+.ege-roads text { fill: #fff; font: bold 13px Arial, sans-serif; }
+.ege-schema {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75em 2em;
+  align-items: center;
+  min-width: 30em;
+  max-width: 42em;
+}
+.ege-entity { position: relative; background: #202429; border: 1px solid var(--grid); border-radius: 8px; }
+.ege-entity strong { display: block; padding: .4em .65em; border-radius: 7px 7px 0 0; }
+.ege-entity div { padding: .25em .6em; border-top: 1px solid #393f45; }
+.ege-primary { display: flex; align-items: center; gap: .4em; }
+.ege-primary svg { width: 1em; height: 1em; stroke: var(--accent); stroke-width: 2; fill: none; }
+.ege-entity:first-child { grid-row: span 2; }
+.ege-entity + .ege-entity::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  width: calc(2em + 2px);
+  height: 2em;
+  border-block-start: 2px solid var(--accent);
+  transform: skewY(-32deg);
+  top: 62%;
+}
+.ege-entity:last-child::before { top: 27%; transform: skewY(32deg); }
+@media (max-width: 540px) {
+  .ege-figure :is(td, th) { min-width: 2.5em; padding: .4em; }
+  .ege-roads :is(td, th) { min-width: 1.95em; padding: .12em; height: 2em; }
+  .ege-schema { min-width: 0; gap: .6em 1.2em; font-size: 14px; overflow-wrap: anywhere; }
+  .ege-entity div, .ege-entity strong { padding: .3em; }
+  .ege-entity + .ege-entity::before { width: calc(1.2em + 2px); }
+}
+.ege-entity .ege-link-a { color: #ffbf92; background: #352e2a; }
+.ege-entity .ege-link-b { color: #90e1db; background: #203436; }
+.ege-link-b svg { stroke: currentColor; }
+.ege-entity:last-child::before { border-color: #90e1db; }
