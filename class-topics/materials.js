@@ -32,7 +32,7 @@ const classMaterials = {
       vpr: [[2, 'Файлы и папки'], [3, 'Расширения файлов'], [13, 'Поиск файлов и текста']],
       practice: '#/class/7/practice/programs-and-data',
       practiceTitle: 'Виртуальный компьютер',
-      test: {label: 'Тест №5', href: 'practice/software/test5.html'},
+      test: {label: 'Тест №5', href: '#/class/7/test/5'},
       lab: {label: 'Программное обеспечение компьютера', href: 'practice/software/index.html'},
       title: 'Программы и данные',
       slidesLocked: true,
