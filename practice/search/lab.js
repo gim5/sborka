@@ -1,6 +1,6 @@
 export function mount(host) {
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=3',import.meta.url)}">
+root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=4',import.meta.url)}">
 <header><a href="#/class/10" aria-label="Вернуться в 10 класс">← 10 класс</a>
 <h1>Лабораторная работа № 1. Поисковые запросы</h1>
 <button id="clear" title="Начать заново" aria-label="Начать заново">↻</button></header>
@@ -151,6 +151,7 @@ function report(){
   ${tasks.map((_,i)=>(i%5===0?`<h2>${names[i?6:5]}</h2>`:'')+task(i,true)).join('')}`;
 }
 function completed(i){
+  if(i===5||i===6)return Array.from({length:5},(_,j)=>task((i-5)*5+j,'score')).every(Boolean);
   if(i===4)return s.note0?.trim() && s.note1?.trim();
   return engines.every((_,e)=>s['e'+i+e+'Check'] && calc('e'+i+e).ok);
 }
@@ -167,13 +168,15 @@ function conclusions(){
 }
 function render(){
   const p=Number.isInteger(s.page)&&s.page>=1&&s.page<=7?s.page:s.page===0&&s.fourSteps?0:1;
-  $('nav').innerHTML=[1,2,3,4].map(i=>`<button data-page="${i}" ${completed(i)?'data-done':''} ${p===i?'class="current" aria-current="step"':''}>${i}. ${names[i]}</button>`).join('');
+  $('nav').innerHTML=[1,2,3,4,5,6].map(i=>`<button data-page="${i}" ${completed(i)?'data-done':''} ${p===i?'class="current" aria-current="step"':''}>${i<=4?i+". ":""}${names[i]}</button>`).join('');
   $('article').innerHTML=p===0?intro():p<4?experiment(p):p===4?conclusions():p===7?report():
     `<h2>${names[p]}</h2><p>Считай данные точными. Запиши решения в тетрадь.</p>`+Array.from({length:5},(_,i)=>task(i+(p===6?5:0))).join('');
-  const next=[1,2,3,4,7,6,4,4][p];
-  $('footer').innerHTML=(p>1&&p<=4?`<button data-page="${p-1}">Назад</button>`:'')+
-    `<button class="current" data-page="${next}">${p===4?'Открыть отчёт':p===7?'К выводам':names[next]+' →'}</button>`+
-    `<div class="extras"><button data-page="0">Разминка</button><button data-page="5">Самостоятельная работа</button><button data-page="6">Самопроверка</button></div>`;
+  const next=[1,2,3,4,5,6,7,4][p];
+  const back=p===7?6:p-1;
+  $('footer').innerHTML=(p>1?`<button data-page="${back}">Назад</button>`:'')+
+    (p===4?'<button data-page="7">Открыть отчёт</button>':'')+
+    `<button class="current" data-page="${next}">${p===6?'Открыть отчёт':p===7?'К выводам':names[next]+' →'}</button>`+
+    (p===1?'<div class="extras"><button data-page="0">Разминка</button></div>':'');
 }
 function invalidate(k){
   if(/^e[1-3]/.test(k)){

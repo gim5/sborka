@@ -124,3 +124,12 @@ article .sheet{margin:8px 0}
   .sheet td,.sheet th{padding:4px 5px}
   .sheet input{padding:5px}
 }
+@media(min-width:981px){
+  nav{display:grid;grid-template-columns:1fr 1.15fr .95fr .8fr 1.5fr 1fr}
+  nav button{width:100%;font-size:14px}
+}
+@media(min-width:681px) and (max-width:980px){
+  nav{display:grid;grid-template-columns:repeat(3,1fr)}
+  nav button{width:100%}
+}
+nav button:is([data-page="5"],[data-page="6"]):not(.current){border-color:var(--accent);color:var(--accent)}
