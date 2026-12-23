@@ -143,3 +143,7 @@ nav button:is([data-page="5"],[data-page="6"]):not(.current){border-color:var(--
 }
 @media print{.notice{color:black}}
 @media print{.surname{display:none}}
+.submission{padding:18px;border:1px solid var(--accent);border-radius:16px;background:#23272c}
+.submission h2{margin:0}
+.submission p{margin:8px 0}
+.preview{margin-left:auto}
