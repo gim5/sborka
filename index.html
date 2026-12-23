@@ -277,7 +277,7 @@ main:has(.logic-frame){padding-block:16px}
   <link rel="stylesheet" href="class-topics/dictionaries.css">
   <link rel="stylesheet" href="class-topics/lists.css">
   <link rel="stylesheet" href="class-topics/sieve.css">
-  <link rel="stylesheet" href="class-topics/lesson-view.css?v=6">
+  <link rel="stylesheet" href="class-topics/lesson-view.css?v=7">
   <link rel="stylesheet" href="class-topics/topics.css?v=10">
   <link rel="stylesheet" href="class-topics/slides.css">
   <link rel="stylesheet" href="trainers/turtle.css">
@@ -310,7 +310,7 @@ main:has(.logic-frame){padding-block:16px}
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
 <script src="project.js"></script>
-<script src="class-topics/sound.js?v=9"></script>
+<script src="class-topics/sound.js?v=10"></script>
 <script src="class-topics/logic-lesson.js?v=6"></script>
 <script src="class-topics/lesson-quiz.js"></script>
 <script src="class-topics/dictionaries.js"></script>
@@ -320,7 +320,7 @@ main:has(.logic-frame){padding-block:16px}
 <script src="class-topics/oge6.js?v=3"></script>
 <script src="class-topics/oge6-course.js?v=2"></script>
 <script src="class-topics/graphs.js?v=8"></script>
-<script src="class-topics/lesson-view.js?v=3"></script>
+<script src="class-topics/lesson-view.js?v=4"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
 <script src="class-topics/materials.js?v=17"></script>
@@ -332,7 +332,7 @@ main:has(.logic-frame){padding-block:16px}
 <script src="practice/logic.js"></script>
 <script src="trainers/turtle.js"></script>
 <script src="trainers/powers.js"></script>
-<script src="trainers/python/catalog.js"></script>
+<script src="trainers/python/catalog.js?v=2"></script>
 <script src="trainers/recursion.js"></script>
 <script src="trainers/robot.js"></script>
 <script src="trainers/sound-channel.js"></script>
@@ -878,8 +878,8 @@ function render(focus=false){
   else if(route==='/train/turtle'){html=crumb([['Тренажёры','#/train'],['Черепашка']])+turtleTrainer.page();tab='train';title='Черепашка';}
   else if(route==='/train/files'){
     tab='train'; title='Файлы в Python';
-    html=crumb([['Тренажёры','#/train'],[title]])+'<h1>Файлы в Python</h1><div id="filelab">Загрузка…</div>';
-    import('./trainers/files.js').then(({mount})=>{
+    html=crumb([['Тренажёры','#/train'],[title]])+'<section class="file-lesson" data-lesson><h1>Файлы в Python</h1><div id="filelab">Загрузка…</div></section>';
+    import('./trainers/files.js?v=2').then(({mount})=>{
       if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#filelab'));
     }).catch(error=>{console.error(error);const box=main.querySelector('#filelab');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
   }
@@ -900,7 +900,7 @@ function render(focus=false){
   if(route==='/ege/sound') soundChannel.mount(main);
   if(route==='/ege/recursion') window.pythonUnmount=recursionTrainer.mount(main);
   if(route==='/ege/robot') robotTrainer.mount(main);
-  mountLessonView(main, Boolean(sixLesson) || route===graphLesson.route || route===dictionaryLesson.route || route===listLesson.route);
+  mountLessonView(main);
   if(preparation.matches(route)) preparation.mount(main, route);
   if(route==='/train/turtle') turtleTrainer.mount(main);
   if(route==='/train/powers') powersTrainer.mount(main);

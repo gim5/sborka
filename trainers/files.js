@@ -379,6 +379,7 @@ export function mount(root) {
     data.value = draft.data;
     code.value = draft.code;
     out.textContent = draft.output ?? 'Здесь появится вывод print()';
+    status.dataset.result = draft.done ? 'correct' : '';
     status.textContent = draft.done ? 'Задание решено' : '';
     root.querySelectorAll('[data-step]').forEach(b => b.onclick = () => select(b.dataset.step));
     const mark = done => root.querySelectorAll(`.fl-row [data-step="${id}"]`).forEach(b => b.classList.toggle('done', done));
@@ -397,6 +398,7 @@ export function mount(root) {
       draft.data = data.value;
       draft.code = code.value;
       delete draft.output;
+      status.dataset.result = '';
       status.textContent = out.textContent = '';
       if (draft.done) {
         delete draft.done;
@@ -406,7 +408,9 @@ export function mount(root) {
     };
     function run(check) {
       stop?.();
+      status.dataset.result = '';
       if (!code.value.trim()) {
+        status.dataset.result = 'incorrect';
         status.textContent = 'Сначала напиши программу.';
         return;
       }
@@ -417,6 +421,7 @@ export function mount(root) {
       const setup = "with open('17.txt', 'w') as _file:\n    _file.write(__import__('sys').stdin.read())\n";
       stop = execute(setup + code.value, inputs, ({ results, error, running }) => {
         if (error) {
+          status.dataset.result = 'incorrect';
           status.textContent = error;
           return;
         }
@@ -429,6 +434,7 @@ export function mount(root) {
           const s = inputs[i];
           message = r.output || 'Нет вывода';
           if (r.kind) {
+            status.dataset.result = 'incorrect';
             status.textContent = `${r.kind}, строка ${Math.max(1, r.line - 2)}`;
             message += (check ? '\n17.txt\n' + s : '') + '\n' + r.detail;
             break;
@@ -439,6 +445,7 @@ export function mount(root) {
           }
           const expected = String(item.answer(s, nums(s)));
           if (r.output.trimEnd() !== expected) {
+            status.dataset.result = 'incorrect';
             status.textContent = 'Проверь результат на этом файле';
             message = `17.txt\n${s}\n\nТвой вывод\n${message}\n\nОжидалось\n${expected}`;
             break;
@@ -446,6 +453,7 @@ export function mount(root) {
           if (i === inputs.length - 1) {
             draft.done = true;
             mark(true);
+            status.dataset.result = 'correct';
             status.textContent = 'Верно! Пройдены все 5 проверок. Вывод для исходного файла';
             message = results[0].output;
           }

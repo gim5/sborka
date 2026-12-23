@@ -276,7 +276,9 @@ const soundLesson = (() => {
     root.querySelectorAll('.sl-check').forEach(check=>{
       const msg=check.querySelector('[role=status]');
       check.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
-        msg.textContent=(i===Number(msg.dataset.correct)?'Верно! ':'Попробуй ещё раз. ')+msg.dataset.reason;
+        const correct = i===Number(msg.dataset.correct);
+        msg.dataset.result = correct ? 'correct' : 'incorrect';
+        msg.textContent=(correct?'Верно! ':'Попробуй ещё раз. ')+msg.dataset.reason;
       });
     });
 
@@ -426,6 +428,7 @@ const soundLesson = (() => {
       form.onsubmit=e=>{
         e.preventDefault();
         if(solved.has(index))return next(index);
+        msg.dataset.result = 'incorrect';
         let correct;
         if(isTheory){
           const selected=[...form.querySelectorAll(':checked')].map(input=>Number(input.value));
@@ -444,6 +447,7 @@ const soundLesson = (() => {
           msg.textContent='Попробуй ещё раз. '+hint;
           return;
         }
+        msg.dataset.result = 'correct';
         solved.add(index);
         if(first)score++;
         buttons[index].classList.add('sl-done');

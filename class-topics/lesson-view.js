@@ -1,5 +1,5 @@
 // Keep the mounted lesson and its form state when changing presentation mode.
-function mountLessonView(main, browserFullscreen = false) {
+function mountLessonView(main) {
   const lesson = main.querySelector('[data-lesson]');
   if (!lesson) return;
   const title = lesson.querySelector('h1');
@@ -7,7 +7,15 @@ function mountLessonView(main, browserFullscreen = false) {
   head.className = 'lesson-head';
   const toggle = document.createElement('button');
   toggle.type = 'button';
-  toggle.textContent = 'На весь экран';
+  toggle.className = 'lesson-toggle';
+  function setToggle(expanded) {
+    const label = expanded ? 'Свернуть' : 'На весь экран';
+    const path = expanded ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6' : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6';
+    toggle.title = label;
+    toggle.setAttribute('aria-label', label);
+    toggle.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span>`;
+  }
+  setToggle(false);
   toggle.setAttribute('aria-haspopup','dialog');
   title.before(head);
   const sizing = document.createElement('div');
@@ -45,7 +53,7 @@ function mountLessonView(main, browserFullscreen = false) {
   dialog.setAttribute('aria-label',title.textContent);
   lesson.after(dialog);
   let fullscreenRoot;
-  if (browserFullscreen && document.fullscreenEnabled) {
+  if (document.fullscreenEnabled) {
     fullscreenRoot = document.createElement('div');
     lesson.before(fullscreenRoot);
     fullscreenRoot.append(lesson,dialog);
@@ -67,10 +75,9 @@ function mountLessonView(main, browserFullscreen = false) {
       if (!fullscreenRoot.isConnected) return;
     }
     dialog.append(lesson);
-    toggle.textContent = document.fullscreenElement === fullscreenRoot
-      ? 'Выйти из полноэкранного режима'
-      : 'Свернуть';
+    setToggle(true);
     dialog.showModal();
+    toggle.focus({preventScroll:true});
     dialog.scrollTop = 0;
   };
   dialog.onclose = () => {
@@ -78,7 +85,7 @@ function mountLessonView(main, browserFullscreen = false) {
       document.exitFullscreen().catch(() => {});
     }
     dialog.before(lesson);
-    toggle.textContent = 'На весь экран';
+    setToggle(false);
     toggle.focus({preventScroll:true});
   };
 }

@@ -47,7 +47,7 @@ body:has(.lesson-view[open]){overflow:hidden}
   .lesson-view .sl h2{font-size:1.3em}
   .lesson-view .sl h3{font-size:1.06em}
   .lesson-view .sl :is(.sl-lab,aside){padding:.52em .8em}
-  .lesson-view .sl button:not([data-node],.sl-numbers button){min-height:34px;padding:6px 12px}
+  .lesson-view .sl button:not([data-node],.sl-numbers button,.lesson-head button,.sl-tabs button){min-height:34px;padding:6px 12px}
   .lesson-view .sl summary,.lesson-view .sl-end{padding-block:.3em}
   .lesson-view .sl section:not([hidden]){display:flow-root}
   .lesson-view .gr .gr-map{max-width:min(580px,66vh);margin-block:.6em}
@@ -156,4 +156,62 @@ body:has(.lesson-view[open]){overflow:hidden}
   .lesson-view .gr section>details>summary{padding-block:.18em}
   .lesson-view .gr [data-found] p{display:inline-block;margin:.15em .5em}
   .lesson-view .gr [data-found] span::after{content:"";display:block}
+}
+
+/* Общие элементы урока и практикумов. */
+main:has([data-lesson], #py-workshop) { padding-block: clamp(18px, 2.5vw, 36px); }
+main:has([data-lesson], #py-workshop) .crumb { margin-bottom: 18px; }
+main [data-lesson] .lesson-head {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+}
+main [data-lesson] .lesson-head h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(1.45rem, 3.2vw, 2.55rem);
+  line-height: 1.15;
+  letter-spacing: -.04em;
+}
+main [data-lesson] .lesson-head button,
+#py-workshop .bar button[data-do="full"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid #525962;
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--panel);
+  font-family: inherit; font-size: .95rem; font-weight: 600; line-height: 1.2;
+  cursor: pointer;
+}
+main [data-lesson] .lesson-head button:hover { border-color: var(--muted); }
+main [data-lesson] :is(.sl-tabs, .ll-tabs, .sv-bar) { gap: 8px; margin-block: 0 18px; }
+main [data-lesson] :is(.sl-tabs, .ll-tabs, .sv-bar) button,
+#filelab button, #py-workshop :is(.bar, .foot, .steps) button {
+  min-height: 44px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+main :is([data-lesson], #py-workshop) :is(button, summary, a, textarea, input, select):focus-visible {
+  outline: 3px solid #ffe2a6;
+  outline-offset: 2px;
+}
+main [data-lesson] :is(.lesson-notes, .ll-note, #filelab details) > summary,
+#py-workshop details > summary { min-height: 44px; align-content: center; }
+main :is([data-lesson], #filelab) [role=status][data-result=correct], #py-workshop .yes { color: #97e3bd; }
+main :is([data-lesson], #filelab) [role=status][data-result=incorrect], #py-workshop .no { color: #ffb5a9; }
+.lesson-view #filelab :is(textarea, pre) { font-size: .95em; }
+@media (max-width: 899px) {
+  main [data-lesson] .lesson-head .lesson-toggle { padding: 0; width: 44px; }
+  .lesson-toggle span { display: none; }
+}
+@media (min-width: 900px) {
+  .lesson-view [data-lesson] .lesson-head h1 { font-size: clamp(24px, 3.8vh, 38px); }
+  .lesson-view [data-lesson] :is(.sl-tabs, .ll-tabs, .sv-bar) { margin-bottom: 1vh; }
 }

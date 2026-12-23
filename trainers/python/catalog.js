@@ -29,7 +29,7 @@ const pythonCatalog = {
   },
 
   stepik() {
-    import('./workshop.js').then(({ mount }) => {
+    import('./workshop.js?v=2').then(({ mount }) => {
       const root = document.querySelector('#py-workshop');
       if (root && !root.dataset.ready) window.pythonUnmount = mount(root);
     }).catch(error => {
