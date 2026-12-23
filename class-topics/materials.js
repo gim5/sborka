@@ -33,7 +33,10 @@ const classMaterials = {
       practice: '#/class/7/practice/programs-and-data',
       practiceTitle: 'Виртуальный компьютер',
       test: {label: 'Тест №5', href: '#/class/7/test/5'},
-      lab: {label: 'Лабораторная работа №2. Программное обеспечение компьютера', href: 'practice/software/index.html'},
+      labs: [
+        {label: 'Лабораторная работа №2. Программное обеспечение компьютера', href: 'practice/software/index.html'},
+        {label: 'Лабораторная работа №3. Поиск файлов средствами операционной системы', href: 'practice/file-search/index.html'},
+      ],
       title: 'Программы и данные',
       slidesLocked: true,
       practiceTasks: [],
@@ -246,7 +249,7 @@ const classMaterials = {
     {
       id: 'logic',
       lessons: [logicLesson],
-      lab: {label: 'Исследование запросов', href: 'practice/search/index.html'},
+      labs: [{label: 'Исследование запросов', href: 'practice/search/index.html'}],
       title: 'Логика',
       slidesLocked: true,
       practice: '#/class/10/practice/logic',
