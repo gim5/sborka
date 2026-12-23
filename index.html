@@ -964,7 +964,7 @@ function render(focus=false){
   else if(route==='/class/10/lab/1'){
     title='Лабораторная работа № 1. Исследование запросов для поисковых систем';
     html='<div id="search-lab">Загрузка…</div>';
-    import('./practice/search/lab.js?v=5').then(({mount})=>{
+    import('./practice/search/lab.js?v=6').then(({mount})=>{
       const host=main.querySelector('#search-lab');
       if(host && !host.shadowRoot) mount(host);
     }).catch(error=>{
