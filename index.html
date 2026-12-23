@@ -190,6 +190,52 @@ main:has(.logic-frame){padding-block:16px}
   .exam-training-head .variant-launch { width:100%; }
 }
 .exam-task-heading h1 { margin: 0; overflow-wrap: anywhere; hyphens: auto; font-size: clamp(2.2rem, 5vw, 4rem); }
+main:has(.ege-workspace) { padding-top: 22px; }
+.ege-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 274px; align-items: start; gap: 24px; }
+.ege-task { min-width: 0; }
+.ege-task-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 14px; }
+.ege-task-heading h1 {
+  flex: 1 1 340px; margin: 0; font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.17; letter-spacing: -.04em; overflow-wrap: anywhere;
+}
+.ege-task-heading h1 span { color: #ffb58c; white-space: nowrap; margin-right: .25em; }
+.ege-task-heading .exercise-controls { margin: 0; max-width: 100%; }
+.ege-task-heading:has(.exercise-selector[open], .exercise-prototype-current) .exercise-controls { flex-basis: 100%; }
+.ege-task-heading .exercise-selector { min-width: 0; }
+.ege-task-heading summary { overflow-wrap: anywhere; }
+.ege-task .exercise-card { padding: clamp(16px, 2vw, 26px); }
+.ege-task .exercise-card .exercise-meta { margin: 0 0 12px; }
+.ege-jump { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow: auto; }
+.ege-numbers { display: block; padding: 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+.ege-numbers h2 { font-size: 1rem; letter-spacing: -.02em; margin: 0 0 12px; }
+.ege-numbers .exercise-index { grid-template-columns: repeat(5, minmax(0,1fr)); padding: 0; }
+.ege-numbers .exercise-index a { min-height: 42px; font-size: 1rem; font-weight: 600; }
+.ege-numbers a:focus-visible { outline-offset: 0; }
+.ege-home { display: inline-flex; align-items: center; gap: 8px; color: #ffc09f; font-size: .94rem; min-height: 42px; }
+.ege-home .icon { width: 16px; transform: rotate(180deg); }
+.ege-mobile { display: none; }
+.ege-workspace .variant-launch { margin-top: 12px; width: 100%; text-decoration: none; }
+.ege-workspace .variant-launch strong { font-size: 1rem; }
+.ege-workspace .variant-launch small { display: block; }
+@media (max-width: 979px) {
+  main:has(.ege-workspace) { padding-top: 6px; }
+  .ege-workspace { display: block; }
+  .ege-jump { display: none; }
+  .ege-mobile {
+    position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0; margin-bottom: 10px; background: var(--bg);
+  }
+  .ege-mobile button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
+    cursor: pointer; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); }
+  #ege-picker { inset: 0; width: min(340px, 94vw); max-height: 90dvh; padding: 0; color: var(--text);
+    background: var(--panel); border: 0; border-radius: 15px; }
+  #ege-picker::backdrop { background: rgb(0 0 0 / 55%); }
+  #ege-picker button { position: absolute; top: 1px; right: 4px; font-size: 1.4rem; border: none; background: transparent; }
+  #ege-picker h2 { margin-bottom: 16px; }
+  .ege-task-heading { gap: 10px; }
+  .ege-task-heading .exercise-controls { flex: 1 1 250px; }
+  .ege-task-heading summary { padding-inline: 8px; }
+}
 .exercise-card {
   padding: clamp(18px, 4vw, 34px);
   border: 1px solid var(--line);
@@ -707,13 +753,13 @@ function exerciseMaterial(exercise, number) {
 function exerciseCard(exercise, number, index) {
   const game = isGame(number);
   const answer = game ? exercise.answers[number] : exercise.answer;
-  const heading = exercise.archiveTopic || (game ? `Условие № ${number}` : 'Условие задачи');
+  const heading = exercise.archiveTopic;
   const meta = [exercise.source, exercise.archiveTopic ? 'архив тренажёра' : ''].filter(Boolean).join(', ');
   const gameLinks = game ? `<nav class="game-links" aria-label="Задания комплекта">${[19, 20, 21].map(part =>
     `<a href="${exerciseUrl(part, index)}"${part === number ? ' aria-current="page"' : ''}>№ ${part}</a>`
   ).join('')}</nav>` : '';
   return `<article class="exercise-card">
-    <h2>${safe(heading)}</h2>
+    ${heading ? `<h2>${safe(heading)}</h2>` : ''}
     <p class="exercise-meta">${safe(meta)}</p>
     ${gameLinks}
     ${exerciseMaterial(exercise, number)}
@@ -748,21 +794,41 @@ function task(number, sourceIndex) {
   const current = exercises[index - 1];
   const section = `ege-${number}`;
   const extraMaterials = materials[section]?.length ? shelf(section, 'Материалы') : '';
-  const previous = number > 1 ? `<a class="previous" href="#/ege/${number - 1}">${icon('arrow')} Задание № ${number - 1}</a>` : '';
-  const next = number < topics.length ? `<a class="next" href="#/ege/${number + 1}">Задание № ${number + 1} ${icon('arrow')}</a>` : '';
+  const links = topics.map((title, i) => {
+    const n = i + 1;
+    const label = safe(`№ ${n} – ${title}`);
+    const url = isGame(n) && isGame(number) && current ? exerciseUrl(n, index) : `#/ege/${n}`;
+    return `<a href="${url}" title="${label}" aria-label="${label}"${n === number ? ' aria-current="page"' : ''}>${n}</a>`;
+  }).join('');
+  const numbers = `<nav class="ege-numbers" aria-label="Номера заданий ЕГЭ">
+    <h2>Задания ЕГЭ</h2><div class="exercise-index">${links}</div>
+    ${trainer}
+  </nav>`;
+  const home = `<a class="ege-home" href="#/ege">${icon('arrow')} Все темы ЕГЭ</a>`;
   const missing = exercises.length ? 'Задача с таким номером не найдена.' : `В архиве тренажёра нет задач для номера ${number}.`;
   const retry = exercises.length ? `<p><a class="return" href="#/ege/${number}">Открыть первую задачу</a></p>` : '';
   const content = current ? exerciseCard(current, number, index) : `<div class="empty"><p>${missing}</p>${retry}</div>`;
-  return `${crumb([['ЕГЭ', '#/ege'], ['Задание № ' + number]])}
-    <div class="exam-task">
-      <div class="exam-task-heading${trainer ? ' exam-training-head' : ''}">
-        <div><p class="exam-subject">Задание № ${number}</p><h1>${safe(topics[number - 1])}</h1></div>
-        ${trainer}
+  return `<div class="ege-workspace">
+    <div class="ege-mobile">
+      ${home}
+      <button type="button" popovertarget="ege-picker">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0h7v7H0zM9 0h7v7H9zM0 9h7v7H0zM9 9h7v7H9z"/></svg>
+        Выбор номера
+      </button>
+      <div id="ege-picker" popover>
+        <button type="button" popovertarget="ege-picker" aria-label="Закрыть">×</button>
+        ${numbers}
       </div>
-      ${current ? exerciseControls(number, exercises, index) : ''}
+    </div>
+    <div class="ege-task">
+      <div class="ege-task-heading">
+        <h1><span>№ ${number}</span> ${safe(topics[number - 1])}</h1>
+        ${current ? exerciseControls(number, exercises, index) : ''}
+      </div>
       ${content}${extraMaterials}
-      <nav class="exam-pager" aria-label="Соседние номера ЕГЭ">${previous}${next}</nav>
-    </div>`;
+    </div>
+    <aside class="ege-jump">${numbers}${home}</aside>
+  </div>`;
 }
 
 function trainerIcon(name){
