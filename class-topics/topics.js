@@ -89,7 +89,7 @@ const classTopics = (() => {
       <span class="topic-symbol">${icon(topicIcons[topic.id] || 'grid')}</span>
       <h3>${safe(topic.title)}</h3>
       ${slides && !slides.locked ? action(slides, ' topic-presentation', powerpoint, 'Презентация') : `
-        <button class="topic-action topic-presentation" type="button" aria-label="${slidesHint}" title="${slidesHint}" disabled>${powerpoint}</button>`}
+        <button class="topic-action topic-presentation" type="button" aria-label="${slidesHint}" title="${slidesHint}" disabled>${slides?.locked ? icon('lock') : powerpoint}</button>`}
       ${lessons ? action(lessons, ' topic-lessons') : `
         <button class="topic-action topic-lessons" type="button" title="Уроки пока не добавлены" disabled>${icon('lessons')}Уроки</button>`}
       ${extra.length || vpr ? `<details class="topic-extra">

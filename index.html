@@ -278,7 +278,7 @@ main:has(.logic-frame){padding-block:16px}
   <link rel="stylesheet" href="class-topics/lists.css">
   <link rel="stylesheet" href="class-topics/sieve.css">
   <link rel="stylesheet" href="class-topics/lesson-view.css?v=6">
-  <link rel="stylesheet" href="class-topics/topics.css?v=9">
+  <link rel="stylesheet" href="class-topics/topics.css?v=10">
   <link rel="stylesheet" href="class-topics/slides.css">
   <link rel="stylesheet" href="trainers/turtle.css">
   <link rel="stylesheet" href="trainers/files.css">
@@ -290,6 +290,7 @@ main:has(.logic-frame){padding-block:16px}
   <link rel="stylesheet" href="trainers/ege-variant.css?v=2">
   <link rel="stylesheet" href="preparation/banks.css?v=12">
 <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="catalog.css">
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -302,7 +303,10 @@ main:has(.logic-frame){padding-block:16px}
         <path fill="var(--logo-right,#ee9270)" d="m25 41 23-14v13L25 53z"/>
         <path fill="var(--logo-shadow,#af604a)" d="m14 20 11-7v9l-11 7z"/>
       </svg><span>сборка</span></a>
-    <nav aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
+    <button type="button" class="menu-toggle" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav id="site-nav" aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
 <script src="project.js"></script>
@@ -320,7 +324,7 @@ main:has(.logic-frame){padding-block:16px}
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
 <script src="class-topics/materials.js?v=17"></script>
-<script src="class-topics/topics.js?v=12"></script>
+<script src="class-topics/topics.js?v=13"></script>
 <script src="practice/bank.js"></script>
 <script src="practice/data-encoding.js"></script>
 <script src="practice/information.js"></script>
@@ -499,14 +503,33 @@ const gradeArt = {
   10: artwork.computer,
   11: 'class-art/keyboard.webp'
 };
+const menuToggle = document.querySelector('.menu-toggle');
+const siteNav = document.getElementById('site-nav');
+function closeSiteMenu() {
+  menuToggle.setAttribute('aria-expanded', 'false');
+}
+menuToggle.addEventListener('click', () => {
+  menuToggle.setAttribute('aria-expanded', String(menuToggle.getAttribute('aria-expanded') !== 'true'));
+});
+document.addEventListener('click', event => {
+  if (!menuToggle.contains(event.target) && (!siteNav.contains(event.target) || event.target.closest('a'))) closeSiteMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+    closeSiteMenu();
+    menuToggle.focus();
+  }
+});
+window.addEventListener('hashchange', closeSiteMenu);
+matchMedia('(max-width: 1050px)').addEventListener('change', closeSiteMenu);
+
 function gradeCard([n,src]){return `<a class="poster tone-${n}" href="#/class/${n}" aria-label="${n} класс, открыть материалы">
   <span class="poster-grid" aria-hidden="true"></span><span class="orbit" aria-hidden="true"></span>
   <span class="grade-label"><strong>${n}</strong><span>класс</span></span>
   <img class="object" src="${src}" width="720" height="720" alt="">
-  <span class="open">${icon('folder')}Открыть</span>
   </a>`;}
 function home(){return `<h1>Выберите класс</h1>
-  <div class="posters">${Object.entries(gradeArt).map(gradeCard).join('')}
+  <div class="posters">${Object.entries(gradeArt).map(gradeCard).join('')}</div>
     <section class="home-links" aria-label="Разделы сайта">
       <a href="#/preparation" class="prep-link">
         <span class="emblem" aria-hidden="true"></span>
@@ -520,8 +543,7 @@ function home(){return `<h1>Выберите класс</h1>
         <span class="emblem" aria-hidden="true"></span>
         <span><strong>Python</strong><small>Школьный курс и Stepik</small></span>${icon('arrow')}
       </a>
-    </section>
-  </div>`;}
+    </section>`;}
 const topics=['Графы и таблицы','Таблицы истинности','Базы данных','Кодирование сообщений','Двоичные алгоритмы','Исполнитель Черепаха','Изображение и звук','Перебор слов','Электронные таблицы','Поиск в тексте','Информационный объём','Машина Тьюринга','IP-адреса и маски','Системы счисления','Логические выражения','Рекурсия','Обработка последовательностей','Динамическое программирование','Первый ход в игре','Стратегия победы','Анализ игровых позиций','Параллельные процессы','Программы исполнителя','Обработка строк','Делители чисел','Сортировка и отбор','Анализ данных'];
 const safe=text=>String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
