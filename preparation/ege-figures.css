@@ -74,3 +74,26 @@
 .ege-entity .ege-link-b { color: #90e1db; background: #203436; }
 .ege-link-b svg { stroke: currentColor; }
 .ege-entity:last-child::before { border-color: #90e1db; }
+
+.ege-machine td { white-space: nowrap; }
+.ege-machine td:first-child { color: var(--accent); background: #39312d; }
+.ege-processes table { max-width: 31em; }
+.ege-processes tbody td:last-child { white-space: nowrap; }
+.ege-scatter {
+  display: block;
+  width: min(100%, 34em);
+  background: #202429;
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  fill: currentColor;
+  text-anchor: middle;
+  font: 13px Arial, sans-serif;
+}
+@media (max-width: 540px) {
+  .ege-machine td, .ege-processes :is(th, td) { padding-inline: .22em; }
+  .ege-processes th { font-size: 14px; }
+}
+.ege-stars { display: flex; flex-wrap: wrap; gap: .75em; }
+.ege-stars .ege-scroll { flex: 1 1 17em; max-width: min(100%, 21em); }
+.ege-stars table { width: 100%; }
+.ege-stars th:first-child { width: 48%; }
