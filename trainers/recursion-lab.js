@@ -242,52 +242,12 @@ export function start(root, archive) {
       <div class="formula">${formulaView(task,base,rule)}</div>
       ${prose(text)}
       ${answers&&help?'<details><summary>Вспомнить правило</summary>'+help+'</details>':''}</div>
-      <div class="desk"><div class="tools"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="#79bdff" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><path fill="#ffd476" transform="rotate(180 12 12)" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><circle cx="9" cy="3" r="1"/><circle cx="15" cy="21" r="1"/></svg>main.py<button id="restore" title="Восстановить исходный код" aria-label="Восстановить исходный код">${icon('M3 4v6h6M3 10a9 9 0 1 1 2 8')}</button><button id="run" title="Запустить (Ctrl + Enter)">${icon('M6 4l13 8-13 8Z')}Запустить</button></div>
-      <div class="editor"><div class="nums" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div><textarea aria-label="Код Python" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea></div>
-      <div class="terminal">${icon('M4 5l7 7-7 7M13 18h7')}Терминал</div><output aria-live="polite"></output></div></div></article>
+      ${deskView()}</div></article>
       <div class="foot">${i?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
     const area=get('textarea'), paint=get('.paint'), nums=get('.nums'), out=get('output'), primary=get('.primary');
     area.value=state.code[i]??sample;
     area.setSelectionRange(0,0);
-    const sync=()=>{paint.scrollTop=nums.scrollTop=area.scrollTop;paint.scrollLeft=area.scrollLeft;};
-    function highlight(){
-      const lines=area.value.split('\n');
-      nums.textContent=lines.map((_,k)=>k+1).join('\n');
-      paint.replaceChildren();
-      lines.forEach((line,k)=>{
-        const span=document.createElement('span');
-        const link=task?(/^\s*f\s*=|^\s*f\[1\]\s*=/.test(line)?'baseCase':/f\[n\]\s*=/.test(line)?'callCase':''):/^\s*if\b/.test(line)||/^\s*return\b/.test(line)&&!line.includes('f(')?'baseCase':line.includes('return')?'callCase':'';
-        span.className='line '+link;
-        const tokens=line.match(/#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[a-zA-Z_]\w*|\d+|\s+|./gu)||[' '];
-        tokens.forEach((token,j)=>{
-          const part=document.createElement('span');
-          part.className=!j&&!token.trim()?'indent':token.startsWith('#')?'comment':/^(def|return|if|else|elif|for|in|while|and|or|not|import|from)$/.test(token)?'kw':/^["'0-9]/.test(token)?'lit':tokens[j+1]==='('?'fn':'';
-          part.textContent=token;
-          span.append(part);
-        });
-        paint.append(span,document.createTextNode('\n'));
-      });
-      cursor();
-      sync();
-    }
-    function cursor(){
-      const n=area.value.slice(0,area.selectionStart).split('\n').length-1;
-      [...paint.children].forEach((el,j)=>el.classList.toggle('current',j===n));
-    }
-    function link(name){
-      root.querySelectorAll('.baseCase,.callCase').forEach(el=>el.classList.toggle('linked',!!name&&el.classList.contains(name)));
-    }
-    for(const row of root.querySelectorAll('[data-link]')){
-      row.onfocus=row.onmouseenter=()=>link(row.dataset.link);
-      row.onblur=row.onmouseleave=()=>link('');
-    }
-    area.onmousemove=e=>{
-      const y=e.clientY-area.getBoundingClientRect().top+area.scrollTop;
-      const row=paint.children[Math.floor(y/parseFloat(getComputedStyle(area).lineHeight))];
-      link(row?.classList.contains('baseCase')?'baseCase':row?.classList.contains('callCase')?'callCase':'');
-    };
-    area.onmouseleave=()=>link('');
-    area.onkeyup=area.onmouseup=area.onselect=cursor;
+    const highlight=bindEditor(root,area,paint,nums,task);
     function refresh(){
       primary.textContent=answers&&!passed()?'Проверить':i===steps.length-1?'Итоги':'Далее →';
       get('dialog [aria-current] .index').textContent=passed()?'✓':i+1;
@@ -299,7 +259,6 @@ export function start(root, archive) {
       cancel();state.code[i]=area.value;delete state.done[i];save();highlight();refresh();
       message(prompt);
     };
-    area.onscroll=sync;
     area.onkeydown=e=>{
       if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();get('#run').click();return;}
       if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){
@@ -378,4 +337,52 @@ export function start(root, archive) {
   draw(state.i);
   document.addEventListener('keydown',keys);
   return ()=>{document.removeEventListener('fullscreenchange',screenChanged);wide(false);stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
+}
+
+export {styles, icon, tones, kinds};
+export function deskView(){return `<div class="desk"><div class="tools"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="#79bdff" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><path fill="#ffd476" transform="rotate(180 12 12)" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><circle cx="9" cy="3" r="1"/><circle cx="15" cy="21" r="1"/></svg>main.py<button id="restore" title="Восстановить исходный код" aria-label="Восстановить исходный код">${icon('M3 4v6h6M3 10a9 9 0 1 1 2 8')}</button><button id="run" title="Запустить (Ctrl + Enter)">${icon('M6 4l13 8-13 8Z')}Запустить</button></div>
+      <div class="editor"><div class="nums" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div><textarea aria-label="Код Python" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea></div>
+      <div class="terminal">${icon('M4 5l7 7-7 7M13 18h7')}Терминал</div><output aria-live="polite"></output></div>`;}
+export function bindEditor(root,area,paint,nums,task){
+    const sync=()=>{paint.scrollTop=nums.scrollTop=area.scrollTop;paint.scrollLeft=area.scrollLeft;};
+    function highlight(){
+      const lines=area.value.split('\n');
+      nums.textContent=lines.map((_,k)=>k+1).join('\n');
+      paint.replaceChildren();
+      lines.forEach((line,k)=>{
+        const span=document.createElement('span');
+        const link=task?.mail ? '' : task?(/^\s*f\s*=|^\s*f\[1\]\s*=/.test(line)?'baseCase':/f\[n\]\s*=/.test(line)?'callCase':''):/^\s*if\b/.test(line)||/^\s*return\b/.test(line)&&!line.includes('f(')?'baseCase':line.includes('return')?'callCase':'';
+        span.className='line '+link;
+        const tokens=line.match(/#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[a-zA-Z_]\w*|\d+|\s+|./gu)||[' '];
+        tokens.forEach((token,j)=>{
+          const part=document.createElement('span');
+          part.className=!j&&!token.trim()?'indent':token.startsWith('#')?'comment':/^(def|return|if|else|elif|for|in|while|and|or|not|import|from|with|as)$/.test(token)?'kw':/^["'0-9]/.test(token)?'lit':tokens[j+1]==='('?'fn':'';
+          part.textContent=token;
+          span.append(part);
+        });
+        paint.append(span,document.createTextNode('\n'));
+      });
+      cursor();
+      sync();
+    }
+    function cursor(){
+      const n=area.value.slice(0,area.selectionStart).split('\n').length-1;
+      [...paint.children].forEach((el,j)=>el.classList.toggle('current',j===n));
+    }
+    function link(name){
+      root.querySelectorAll('.baseCase,.callCase').forEach(el=>el.classList.toggle('linked',!!name&&el.classList.contains(name)));
+    }
+    for(const row of root.querySelectorAll('[data-link]')){
+      row.onfocus=row.onmouseenter=()=>link(row.dataset.link);
+      row.onblur=row.onmouseleave=()=>link('');
+    }
+    area.onmousemove=e=>{
+      const y=e.clientY-area.getBoundingClientRect().top+area.scrollTop;
+      const row=paint.children[Math.floor(y/parseFloat(getComputedStyle(area).lineHeight))];
+      link(row?.classList.contains('baseCase')?'baseCase':row?.classList.contains('callCase')?'callCase':'');
+    };
+    area.onmouseleave=()=>link('');
+    area.onkeyup=area.onmouseup=area.onselect=cursor;
+    area.onscroll=sync;
+    return highlight;
 }
