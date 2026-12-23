@@ -92,7 +92,6 @@ nav button{flex:1;min-width:0;width:auto;height:auto;min-height:44px;font-size:1
 .sheet button{padding:7px;font-size:14px}
 .entry,.math{display:flex;align-items:center;gap:6px}
 .entry button{white-space:nowrap;color:var(--accent)}
-.entry button[aria-pressed=true]{color:#ffcb98}
 .math{justify-content:space-around;flex-wrap:wrap;font-size:18px;margin:6px 0;background:#191c20;padding:6px;border-radius:10px}
 .extras{width:100%;display:flex;flex-wrap:wrap}
 .extras button{border:0;color:var(--mute);font-size:14px}
@@ -111,7 +110,6 @@ nav button{flex:1;min-width:0;width:auto;height:auto;min-height:44px;font-size:1
   .sheet input{font-size:14px;padding:5px 2px}
   .math{font-size:15px}
 }
-.entry [data-na]{border:0;background:transparent;color:var(--mute);font-size:13px}
 .sheet [data-check]{background:var(--accent);color:#191c20;font-weight:600}
 .sheet thead th{font-weight:600}
 .sheet tbody th strong{display:inline-block;min-width:52px}
@@ -133,3 +131,15 @@ article .sheet{margin:8px 0}
   nav button{width:100%}
 }
 nav button:is([data-page="5"],[data-page="6"]):not(.current){border-color:var(--accent);color:var(--accent)}
+.prediction label{display:flex;align-items:center;justify-content:space-between;gap:12px;color:inherit;font-weight:600}
+.prediction select{width:min(36%,300px);flex:none;border-color:var(--accent);font-weight:400}
+.notice{color:#f2ca8b;line-height:1.45;font-size:.95rem}
+.download{display:block;width:100%;margin-top:16px;padding:16px;font-size:1.2rem;border:0}
+.download:disabled{opacity:.6;cursor:progress}
+#pdf-status:empty{display:none}
+@media(max-width:680px){
+  .prediction label{display:block}
+  .prediction select{width:100%}
+}
+@media print{.notice{color:black}}
+@media print{.surname{display:none}}

@@ -1,6 +1,6 @@
 export function mount(host) {
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=4',import.meta.url)}">
+root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=5',import.meta.url)}">
 <header><a href="#/class/10" aria-label="Вернуться в 10 класс">← 10 класс</a>
 <h1>Лабораторная работа № 1. Поисковые запросы</h1>
 <button id="clear" title="Начать заново" aria-label="Начать заново">↻</button></header>
@@ -27,13 +27,46 @@ const union='<strong>T = N(A) + N(B) − N(A ∧ B)</strong>';
 const formula=`<div class="math"><strong>T = N(A) + N(B) − N(A ∧ B)</strong>
 <strong>Δ = N(A ∨ B) − T</strong>
 <span>δ = <span class="frac"><span>|Δ|</span><span>T</span></span> · 100 % при T &gt; 0</span></div>`;
+// Keep the original query set for work begun before the change of domain.
+function legacy(){
+  return s.queryVersion===1;
+}
+if(!s.queryVersion){
+  s.queryVersion=Object.keys(s).some(k=>/^(q?e[123][01][0-5])$/.test(k)&&s[k])?1:2;
+  for(const k of Object.keys(s))if(/^e[123][01][0-3]$/.test(k)&&s[k]==='na')delete s[k];
+  save();
+}
+function domainName(){return legacy()?'ucoz.ru':'ru.wikipedia.org'}
 function queries(p,e){
   const [a,b]=p===1?['яблоки','груши']:['"яблоки"','"груши"'];
-  const domain=p===3?' site:ucoz.ru':'';
-  return [a+domain,b+domain,a+' '+b+domain,a+domain+(e?' OR ':' | ')+b+domain];
+  const domain=p===3?' site:'+domainName():'';
+  const or=e?' OR ':' | ';
+  if(legacy())return [a+domain,b+domain,a+' '+b+domain,a+domain+or+b+domain];
+  const both=!e&&p===1?'+яблоки +груши':a+' '+b;
+  const either=p===3?'('+a+or+b+')':a+or+b;
+  return [a,b,both,either].map(q=>q+domain);
 }
 function query(p,e,i){
-  return s['qe'+p+e+i]?.trim() || queries(p,e)[i];
+  return (legacy()&&s['qe'+p+e+i]?.trim()) || queries(p,e)[i];
+}
+function warnings(k){
+  const [a,b,and,or]=calc(k).v;
+  const issues=[];
+  const valid=n=>n!=null&&n>=0;
+  if(valid(and)&&[a,b].some(n=>valid(n)&&and>n))issues.push('Для И найдено больше страниц, чем для одного из слов.');
+  if(valid(or)&&[a,b].some(n=>valid(n)&&or<n))issues.push('Для ИЛИ найдено меньше страниц, чем для одного из слов.');
+  if(valid(and)&&valid(or)&&and>or)issues.push('Пересечение больше объединения.');
+  if([a,b,or].every(valid)&&or>a+b)issues.push('Объединение больше суммы двух множеств.');
+  if(k[1]==='3'){
+    const prev=calc('e2'+k[2]).v;
+    const larger=[a,b,and,or].flatMap((n,i)=>valid(n)&&valid(prev[i])&&n>prev[i]?[rows[i]]:[]);
+    if(larger.length)issues.push('После ограничения домена счётчик вырос для '+larger.join(', ')+'.');
+  }
+  return issues;
+}
+function notice(k){
+  const issues=warnings(k);
+  return issues.length?`<p class="notice"><b>Проверь выдачу.</b> ${issues.join(' ')} Сверь числа и единицы. Если всё записано верно, оставь результаты и объясни расхождение в выводах.</p>`:'';
 }
 function venn(op=0){
   const parts=['A','B','A ∧ B','A ∨ B','A ∧ ¬B'];
@@ -58,27 +91,27 @@ function intro(){
   <p>${union}</p>Запиши формулу в тетрадь. Объясни, почему нужно вычесть пересечение.</section>
   <section><h2>Какие страницы подходят?</h2><div id="venn">${venn()}</div></section></div>`;
 }
-const hypotheses=['Какой поисковик найдёт больше страниц по слову «яблоки»?','Как изменится число страниц в Яндексе, если взять слово «яблоки» в кавычки?','Как изменится число страниц в Яндексе по сравнению с поиском в кавычках, если искать только на ucoz.ru?'];
+const hypotheses=()=>['Какой поисковик найдёт больше страниц по слову «яблоки»?','Как изменится число страниц в Яндексе, если взять слово «яблоки» в кавычки?','Как изменится число страниц в Яндексе для «яблоки», если ограничить поиск доменом '+domainName()+'?'];
 function calc(k){
   const v=rows.slice(0,6).map((_,i)=>num(k+i));
-  const missing=v.slice(0,4).some((n,i)=>s[k+i]==='na');
-  const ready=v.slice(0,4).every((n,i)=>s[k+i]==='na'||n!=null&&n>=0);
+  const missing=v.slice(0,4).some((n,i)=>n==null&&!s[k+i]);
+  const ready=v.slice(0,4).some(n=>n!=null)&&v.slice(0,4).every((n,i)=>!s[k+i]||n!=null&&n>=0);
   const t=ready&&!missing?v[0]+v[1]-v[2]:null;
   const d=t==null?null:v[3]-t;
   return {v,ready,missing,t,d,ok:ready&&(missing||v[4]===t&&v[5]===d),delta:t>0?fmt(Math.abs(d)/t*100)+' %':'нет данных'};
 }
 function cell(p,e,i){
   const k='e'+p+e,id=k+i;
-  if(i>=4 && calc(k).missing)return '<td>Нет данных</td>';
+
   const q=i<4?query(p,e,i):'';
   const search=q?`<button data-search="${id}" data-engine="${e}" title="${esc(q)}" aria-label="${engines[e]}: ${esc(q)}">Искать ↗</button>`:'';
-  const input=s[id]==='na'?'':field(id,engines[e]+' '+rows[i],true).replace(/placeholder="[^"]*"/,'placeholder="Число"');
-  return `<td><div class="entry">${search}${input}${q?`<button data-na="${id}" title="Если счётчика нет" aria-pressed="${s[id]==='na'}">${s[id]==='na'?'Вернуть поле':'Нет данных'}</button>`:''}</div></td>`;
+  const input=field(id,engines[e]+' '+rows[i],true).replace(/placeholder="[^"]*"/,'placeholder="Число"');
+  return `<td><div class="entry">${search}${input}</div></td>`;
 }
 function feedback(k){
   if(!s[k+'Check'])return '';
   const {ok,ready,missing,v,t,delta}=calc(k);
-  return msg(ok,!ready?'Заполни четыре строки. Если счётчика нет, нажми «Нет данных».':missing?'Данных для расчёта недостаточно.':!ok?v[4]!==t?'Проверь T. Вычти пересечение из суммы.':'Проверь Δ. Из результата ИЛИ вычти T.':t>0?'Верно. δ ≈ '+delta:'Верно. При T ≤ 0 значение δ не определено.');
+  return msg(ok&&!missing,!ready?'Введи хотя бы одно число страниц. Используй целые неотрицательные числа.':missing?'Есть пропуски. Для расчёта нужны все четыре числа.':!ok?v[4]!==t?'Проверь T. Вычти пересечение из суммы.':'Проверь Δ. Из результата ИЛИ вычти T.':t>0?'Верно. δ ≈ '+delta:'Верно. При T ≤ 0 значение δ не определено.')+notice(k);
 }
 function chart(p){
   const a=calc('e'+p+0),b=calc('e'+p+1);
@@ -86,18 +119,18 @@ function chart(p){
   const x=a.v[0],y=p===1?b.v[0]:calc('e'+(p-1)+0).v[0];
   const result=x==null||y==null?'Недостаточно данных':x===y?'Одинаково':p===1?(x>y?'Яндекс':'Google'):(x>y?'Увеличится':'Уменьшится');
   return `<section><h2>${names[p]}</h2>${rows.slice(0,4).map((r,i)=>`<b>${r}</b><div class="grid">${[a,b].map(({v},e)=>`<div>${engines[e]} ${fmt(v[i])}<div class="bar ${e?'alt':''}" style="width:${100*Math.max(0,v[i])/max}%"></div></div>`).join('')}</div>`).join('')}
-  <p>${hypotheses[p-1]}<br>Предположение: ${esc(s['h'+p]||'не выбрано')}. Результат: ${result}.</p>
+  <p>${hypotheses()[p-1]}<br>Предположение: ${esc(s['h'+p]||'не выбрано')}. Результат: ${result}.</p>
   ${[a,b].map((o,e)=>`<div>${engines[e]} δ ${o.ok&&o.t>0?'≈ '+o.delta:'не вычислено'}</div>`).join('')}</section>`;
 }
 function experiment(p){
   const instructions=[
     'Выполни четыре запроса без кавычек в обоих поисковиках.',
     'Повтори поиск в кавычках. Сравни формы слов в результатах с первым опытом.',
-    'К запросам в кавычках добавлено site:ucoz.ru. Проверь адреса найденных страниц.'
+    'Проверь, что найденные страницы относятся к домену '+domainName()+'.'
   ];
   const labels=['A','B','A ∧ B','A ∨ B','T','Δ'];
-  const captions=[...queries(p,0).slice(0,2),'Оба слова','Хотя бы одно слово','Расчёт по формуле','Отклонение'];
-  return `<p>${instructions[p-1]} Запиши число страниц целиком. Если счётчика нет, выбери «Нет данных».</p>
+  const captions=['Яблоки','Груши','Оба слова','Хотя бы одно слово','Расчёт по формуле','Отклонение'];
+  return `<div class="prediction">${select('h'+p,hypotheses()[p-1],[...(p===1?engines:['Увеличится','Уменьшится']),'Одинаково','Затрудняюсь ответить'])}</div><p>${instructions[p-1]} Запиши число страниц целиком. Если счётчика нет, оставь поле пустым.</p>
   <section class="sheet"><table><thead><tr><th>Запрос</th><th>Яндекс</th><th>Google</th></tr></thead>
   <tbody>${labels.slice(0,4).map((r,i)=>`<tr><th scope="row"><strong>${r}</strong> ${captions[i]}</th>${cell(p,0,i)}${cell(p,1,i)}</tr>`).join('')}</tbody>
   <tbody><tr><td colspan="3"><b>Вычисли T и Δ для каждого поисковика.</b> Сохрани знак Δ. Программа вычислит δ.${formula}</td></tr>
@@ -106,7 +139,7 @@ function experiment(p){
   <details><summary>Как записаны запросы и где найти число страниц</summary>
   ${engines.map((name,e)=>`<p><b>${name}</b><br>${[0,1,2,3].map(i=>esc(query(p,e,i))).join('<br>')}</p>`).join('')}
   <p>В Яндексе посмотри заголовок вкладки, в Google открой «Инструменты». Введи 0 только при пустой выдаче. Например, 1,2 млн запиши как 1 200 000, а 15 тыс. как 15 000.</p>
-  ${select('h'+p,hypotheses[p-1],[...(p===1?engines:['Увеличится','Уменьшится']),'Одинаково','Затрудняюсь ответить'])}</details>`;
+</details>`;
 }
 const tasks=[
   ['Слово Python встречается на 750 страницах, а слово Java встречается на 600. На 250 страницах есть оба слова. На скольких страницах есть хотя бы одно из них?',1100,'Сложи размеры множеств и вычти пересечение.'],
@@ -131,29 +164,37 @@ function task(i,report=false){
   ${report?'':`<button data-check="${k}">Проверить</button>`}
   ${checked?msg(ok,ok?'Верно':keys.some(id=>options?!s[id]:num(id)==null)?'Заполни ответ полностью.':h):report?'Не проверено':''}</section>`;
 }
-const summary=['Сравни δ у Яндекса и Google в каждом опыте. Когда результат поиска оказался ближе всего к расчёту? Почему числа могли различаться?','Как повлияли кавычки и ограничение домена? Подкрепи вывод числами. Если данных мало, укажи, чего не хватило.'];
+const summary=['Сравни δ у Яндекса и Google в каждом опыте. Когда результат поиска оказался ближе всего к расчёту? Почему счётчики могут показывать меньше страниц для ИЛИ, чем для одного слова?','Как повлияли кавычки и ограничение домена? Подкрепи вывод числами. Если данных мало, укажи, чего не хватило.'];
+function surname(){
+  return (s.surname||'').trim().normalize('NFC').replace(/\s+/g,' ');
+}
+function studentName(){
+  return [surname(),s.student?.trim()].filter(Boolean).join(' ')||'Имя не указано';
+}
+const surnameField=()=>`<label class="surname">Фамилия для имени файла<input data-k="surname" autocomplete="family-name" required maxlength="60" placeholder="Фамилия" value="${esc(s.surname)}"></label>`;
+const downloadButton='<button class="download current" data-pdf>Скачать отчёт</button><p role="status" id="pdf-status"></p>';
 function report(){
   const score=tasks.reduce((n,_,i)=>n+task(i,'score'),0);
-  return `<p class="report">${esc(s.student||'Имя не указано')}</p>
+  return `<p class="report">${esc(studentName())}</p>
   <p>Верно решено заданий: ${score} из 10. В зачёт идут только проверенные ответы. Учитель проверит результаты поиска и выводы.</p>
   <p>${names.slice(1,5).every((_,i)=>completed(i+1))?'Все этапы выполнены.':'Осталось проверить или заполнить этапы '+names.slice(1,5).map((_,i)=>completed(i+1)?null:i+1).filter(Boolean).join(', ')+'.'}</p>
   <p class="reminder">Ответы сохраняются в браузере. На общем компьютере после печати или сохранения PDF нажми ↻ и подтверди сброс.</p>
-  <button class="current" data-print>Печать / Сохранить PDF</button>
+  ${surnameField()}${downloadButton}<button data-print>Печать</button>
   ${[1,2,3].map(p=>`<section><h2>${names[p]}</h2>
   Предположение: ${esc(s['h'+p]||'не выбрано')}
   <table><tr><th>Страницы</th><th>Яндекс</th><th>Google</th></tr>
   ${rows.map((r,i)=>`<tr><td>${r}</td>${engines.map((_,e)=>{
     const k='e'+p+e,o=calc(k);
-    return `<td>${i<4?'<div class="report">'+esc(query(p,e,i))+'</div>':''}${i===6?o.ok?o.delta:'нет данных':s[k+i]==='na'?'Нет данных':fmt(o.v[i])}</td>`;
+    return `<td>${i<4?'<div class="report">'+esc(query(p,e,i))+'</div>':''}${i===6?o.ok?o.delta:'нет данных':fmt(o.v[i])}</td>`;
   }).join('')}</tr>`).join('')}</table>
-  ${engines.map((name,e)=>{const k='e'+p+e,o=calc(k);return `<p>${name}: ${!s[k+'Check']?'нет проверки':!o.ok?'проверь данные':o.missing?'нет данных для расчёта':'расчёт верен'}</p>`}).join('')}</section>`).join('')}
+  ${engines.map((name,e)=>{const k='e'+p+e,o=calc(k);return `<p>${name}: ${!s[k+'Check']?'нет проверки':!o.ok?'проверь данные':o.missing?'нет данных для расчёта':'расчёт верен'}</p>${notice(k)}`}).join('')}</section>`).join('')}
   ${summary.map((q,i)=>`<section class="report"><b>${q}</b><p>${esc(s['note'+i]||'нет данных')}</p></section>`).join('')}
   ${tasks.map((_,i)=>(i%5===0?`<h2>${names[i?6:5]}</h2>`:'')+task(i,true)).join('')}`;
 }
 function completed(i){
   if(i===5||i===6)return Array.from({length:5},(_,j)=>task((i-5)*5+j,'score')).every(Boolean);
   if(i===4)return s.note0?.trim() && s.note1?.trim();
-  return engines.every((_,e)=>s['e'+i+e+'Check'] && calc('e'+i+e).ok);
+  return !!s['h'+i] && engines.every((_,e)=>s['e'+i+e+'Check'] && calc('e'+i+e).ok && !calc('e'+i+e).missing);
 }
 function conclusions(){
   return `<p>Сравни результаты трёх опытов. Чем меньше δ, тем ближе число найденных страниц к расчёту.</p>
@@ -164,7 +205,8 @@ function conclusions(){
   }).join('')}</tr>`).join('')}</table>
   <details><summary>Сравнить число страниц на диаграммах</summary>${[1,2,3].map(chart).join('')}</details>
   ${summary.map((q,i)=>note('note'+i,q)).join('')}
-  ${field('student','Имя и класс для отчёта')}`;
+  ${field('student','Имя и класс для отчёта')}
+  ${surnameField()}${downloadButton}`;
 }
 function render(){
   const p=Number.isInteger(s.page)&&s.page>=1&&s.page<=7?s.page:s.page===0&&s.fourSteps?0:1;
@@ -194,6 +236,11 @@ root.addEventListener('input',({target:f})=>{
     if(!/^-?\d{0,15}$/.test(value)){f.value=s[k]||'';return}
   }
   s[k]=value;
+  if(k==='surname'){
+    f.setCustomValidity('');
+    const name=$('article > p.report');
+    if(name)name.textContent=studentName();
+  }
   invalidate(k);
   if(k.startsWith('e'))$('#result'+k[2]).textContent='';
   const box=f.closest('section');
@@ -209,12 +256,12 @@ root.addEventListener('input',({target:f})=>{
 root.addEventListener('focusout',({target:f})=>{
   if(f.hasAttribute('data-num')&&num(f.dataset.k)!=null)f.value=fmt(num(f.dataset.k));
 });
-root.addEventListener('click',({target:b})=>{
+root.addEventListener('click',async ({target:b})=>{
   b=b.closest('button');if(!b)return;
   const d=b.dataset;
   if(b.id==='clear'){
     if(!confirm('Удалить все ответы этой работы из браузера?'))return;
-    s={};
+    s={queryVersion:2};
   }else if(d.search){
     const q=query(+d.search[1],+d.engine,+d.search[3]);
     window.open((+d.engine?'https://www.google.com/search?q=':'https://yandex.ru/search/?text=')+encodeURIComponent(q),'_blank','noopener,noreferrer');
@@ -222,7 +269,29 @@ root.addEventListener('click',({target:b})=>{
   }else if(d.op){$('#venn').innerHTML=venn(+d.op);return}
   else if(d.print!==undefined){window.print();return}
   else if(d.page!==undefined){s.fourSteps=true;s.page=+d.page;window.scrollTo(0,0)}
-  else if(d.na){s[d.na]=s[d.na]==='na'?'':'na';invalidate(d.na)}
+  else if(d.pdf!==undefined){
+    const input=$('[data-k="surname"]');
+    const prefix=surname();
+    if(!/^\p{L}[\p{L}\p{M}’' -]*$/u.test(prefix)){
+      input.setCustomValidity('Введи фамилию. Можно использовать буквы, пробел, дефис и апостроф.');
+      input.reportValidity();
+      input.focus();
+      return;
+    }
+    const status=$('#pdf-status');
+    b.disabled=true;
+    try{
+      const data=document.createElement('div');
+      data.innerHTML=report();
+      data.querySelectorAll('button,.reminder,.surname,#pdf-status').forEach(n=>n.remove());
+      const {download}=await import('./report.js?v=1');
+      await download(data,$('h1').textContent,prefix);
+    }catch(error){
+      console.error(error);
+      status.innerHTML='Не удалось скачать PDF. <button data-page="7">Открыть отчёт для печати</button>';
+    }finally{b.disabled=false}
+    return;
+  }
   else if(d.check)s[d.check+'Check']=true;
   save();render();
   if(d.page!==undefined) $('nav [aria-current]')?.focus({preventScroll:true});
