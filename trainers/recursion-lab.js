@@ -60,20 +60,37 @@ program('Задача 3. Выражение',
   factorial+'<br>Найди '+fraction('2 · F(2024) + F(2023)','F(2022)')+'.',
   independent,'',8191127,'',true);
 
+const icon=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const logo=`<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#9c523c" d="M4 12 24 2l20 10v24L24 46 4 36Z"/><path fill="#ffb182" d="M4 12 24 2l20 10-20 11Z"/><path fill="#e88057" d="M4 12 24 23v23L4 36Z"/><path d="M14 24a11 11 0 1 1 5 10M13 16v9h9" fill="none" stroke="#43281f" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const kinds=['Теория','Разбор примера','Практика','Самостоятельная работа'];
+const tones=['#ffba88','#c5b2ff','#93caff','#ffd379'];
+const kind=j=>steps[j][7]?.final?3:steps[j][6]?2:[0,2,7].includes(j)?0:1;
+function formulaView(task,base,rule){
+  const [first,second,question]=task?task.formula.split('<br>'):['F(1) = '+base,'F(n) = '+rule];
+  const row=(str,test,name)=>{
+    const [value,condition]=str.split(' = ')[1].split(' при ');
+    return `<span tabindex="0" data-link="${name}" class="${name}"><span>${value},</span> <span>${condition||test}</span></span>`;
+  };
+  return `<div class="cases"><i>F(n) =</i><svg width="16" height="70" viewBox="0 0 16 70" preserveAspectRatio="none" aria-hidden="true"><path d="M15 1Q6 1 7 12V25Q7 34 1 35Q7 36 7 45V58Q6 69 15 69" stroke="currentColor" fill="none" stroke-width="2"/></svg><div>${row(first,'n = 1','baseCase')}${row(second,'n > 1','callCase')}</div></div>${question?'<div class="ask">'+question+'</div>':''}`;
+}
+function prose(text){
+  const sentences=text.split(/(?<=\.) (?=[А-ЯЁF])/);
+  if(text.length<132||sentences.length<2)return '<p>'+text+'</p>';
+  const mid=Math.ceil(sentences.length/2);
+  return '<p>'+sentences.slice(0,mid).join(' ')+'</p><p>'+sentences.slice(mid).join(' ')+'</p>';
+}
 const styles = `
 
 body.recOpen #main{padding-block:0}
 #rec16.rLab{max-width:1160px;margin:auto;padding:0 2%;font-size:clamp(17px,1.45vw,22px);line-height:1.55}
-#rec16.rLab:fullscreen{max-width:none;padding:0 5vw}
+#rec16.rLab.wide{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9999}
+body.recWide{overflow:hidden}
+#rec16.rLab:fullscreen,#rec16.rLab.wide{max-width:none;padding:0 5vw}
 .rLab .bar,.rLab .foot,.rLab .tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .rLab .bar{padding:12px 0;border-bottom:1px solid #41454b;font-size:16px}
 .rLab .bar a,.rLab .foot a{color:inherit;text-decoration:none}
 #rec16.rLab button,.rLab select{background:transparent;color:#d4d8df;font:inherit;padding:8px 12px;border:0;cursor:pointer;min-height:44px}
 #rec16.rLab button:hover,.rLab select:hover{background:#30343b}
-#rec16.rLab select{flex:none;margin-left:auto;max-width:52%;border-radius:8px}
-.rLab option{background:#23262b}
-.rLab .track{height:3px;background:#353940}
-.rLab .track div{height:100%;background:#ffb46f}
 #rec16.rLab article{border:0;background:none;box-shadow:none;padding:clamp(24px,6vh,76px) 0 24px}
 .rLab small{color:#ffbd83;font-weight:600;letter-spacing:.04em}
 #rec16.rLab h1{font-size:clamp(28px,3vw,46px);margin:8px 0 18px;line-height:1.13;letter-spacing:-.03em}
@@ -107,12 +124,84 @@ body.recOpen #main{padding-block:0}
 @media(max-width:800px){
 .rLab .pair{display:block}
 .rLab .bar{gap:4px;font-size:14px}
-#rec16.rLab select{flex:none;order:3;max-width:100%;width:100%}
-.rLab .bar button{margin-left:auto}
 .rLab .formula{font-size:1.1em;margin:12px 0}
 #rec16.rLab article{border:0;background:none;box-shadow:none;padding:18px 0}
 .rLab .foot{gap:4px}
 #rec16.rLab .primary{padding:10px 14px}
+}
+#rec16.rLab{max-width:1320px;padding-inline:1%;--edge:#383d46}
+#rec16.rLab.wide{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9999}
+body.recWide{overflow:hidden}
+#rec16.rLab:fullscreen,#rec16.rLab.wide{padding:1vh 4vw;max-width:none}
+.rLab .bar{border:0;gap:12px;padding:14px 0 6px}
+.rLab .bar b{font-size:23px;letter-spacing:-.04em}
+.rLab .tag{font-size:14px;color:#c4c9d1;border:1px solid var(--edge);border-radius:8px;padding:3px 8px}
+.rLab .bar a,.rLab .tools,.rLab .terminal,.rLab .menuTitle,#rec16.rLab button{display:flex;align-items:center;gap:8px}
+#rec16.rLab button:hover{box-shadow:none}
+#rec16.rLab .primary:hover{background:#ffc88f}
+#rec16.rLab #contents{margin-left:auto}
+.rLab .rail{display:flex;gap:5px}
+#rec16.rLab .rail button{display:block;flex:1;padding:9px 0;min-height:26px;border-radius:4px}
+.rLab .rail button:before{content:"";display:block;height:6px;border-radius:3px;background:var(--tone);opacity:.28}
+.rLab .rail button:is(.solved,:hover,[aria-current]):before{opacity:1}
+.rLab .rail button[aria-current]:before{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--tone)}
+#rec16.rLab article{padding:22px 0 20px}
+.rLab .pair{grid-template-columns:45fr 55fr;gap:3.6%;align-items:stretch}
+.rLab small{font-size:15px;color:var(--tone);letter-spacing:.02em}
+#rec16.rLab h1{font-size:clamp(29px,2.55vw,37px);margin:7px 0 20px}
+.rLab .formula{background:linear-gradient(110deg,#262a33aa,#21242a44),radial-gradient(ellipse at 0 0,#51658444,transparent 75%),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:auto,auto,23px 23px,23px 23px;padding:16px;border:1px solid #ffffff0f;border-radius:15px;font-size:clamp(21px,1.88vw,28px)}
+.rLab .cases{display:flex;align-items:center;gap:.22em;white-space:nowrap;justify-content:center}
+.rLab .cases>div{display:grid;grid-template-columns:auto auto;gap:0 .55em}
+.rLab .cases [data-link]{grid-column:span 2;display:grid;grid-template-columns:subgrid;border-radius:6px;cursor:default}
+@supports not (grid-template-columns:subgrid){.rLab .cases [data-link]{display:flex;justify-content:space-between;gap:.5em}}
+.rLab .ask{margin-top:12px;border-top:1px solid #ffffff17;padding-top:10px;text-align:center}
+.rLab .pair p{color:#d8dce2;font-size:clamp(17px,1.37vw,21px);line-height:1.52}
+.rLab .desk{border:1px solid #3b414b;display:flex;flex-direction:column;box-shadow:0 12px 30px #0002;background:#14161b}
+.rLab .tools{padding:5px 14px;background:#22262d;border-bottom:1px solid var(--edge)}
+#rec16.rLab #run{margin:0;color:#83e5bd;font-weight:600}
+.rLab .editor{margin:16px 0;flex:1;align-content:start}
+#rec16.rLab :is(.nums,.paint,textarea){font-size:clamp(16px,1.44vw,21px);font-variant-ligatures:none}
+#rec16.rLab :is(.nums,.paint,textarea){height:clamp(12em,32vh,23em)}
+#rec16.rLab .paint{overflow:hidden}
+.rLab .line{display:inline-block;min-width:100%;vertical-align:top}
+.rLab .line.current{background:#ffffff09}
+.rLab .line.baseCase,.rLab .line.callCase{box-shadow:inset 2px 0 currentColor}
+.rLab .line>span{color:#e2e5eb}
+.rLab .line .kw{color:#d5a6ff}
+.rLab .line .fn{color:#8acbff}
+.rLab .line .lit{color:#f4c283}
+.rLab .line .comment{color:#94a2ad}
+.rLab .line .indent{background:repeating-linear-gradient(90deg,#ffffff28 0 1px,transparent 1px 4ch)}
+.rLab .baseCase.linked{background:#60edc320}
+.rLab .callCase.linked{background:#a999ff26}
+.rLab .terminal{padding:12px 20px 0;border-top:1px solid var(--edge);font-size:14px;color:#a6afbf}
+#rec16.rLab .desk output{padding:10px 20px 16px;border:0;min-height:55px}
+.rLab .foot{border-top:1px solid var(--edge);padding-top:14px}
+.rLab dialog{background:#21242b;border:1px solid #454c58;color:#f4f4f6;padding:18px;border-radius:18px;width:min(470px,94vw);max-height:80vh;overflow:auto}
+.rLab dialog::backdrop{background:#08090bc9}
+.rLab .menuTitle{justify-content:space-between;margin-bottom:8px}
+#rec16.rLab dialog button{text-align:left;font-size:16px;width:100%}
+#rec16.rLab dialog #close{width:auto}
+.rLab dialog button[aria-current]{background:#373d47!important}
+.rLab .index{color:var(--tone);min-width:26px}
+@media(max-width:800px){
+#rec16.rLab{padding:0}
+.rLab .bar{gap:6px}
+.rLab .bar b{font-size:19px}
+.rLab .bar a svg{width:32px}
+.rLab .bar button span{display:none}
+#rec16.rLab .bar button{padding:8px}
+.rLab .rail{gap:3px}
+#rec16.rLab article{padding-top:8px}
+.rLab .formula{font-size:clamp(17px,4.7vw,23px);padding:10px 5px}
+.rLab .cases{white-space:normal}
+.rLab .cases>i,.rLab .cases [data-link]>span:last-child{white-space:nowrap}
+.rLab .desk{margin-top:20px}
+.rLab .tools{gap:4px;padding:4px 8px;font-size:14px}
+#rec16.rLab .tools button{padding:6px}
+#rec16.rLab :is(.nums,.paint,textarea){height:12em}
+.rLab .editor{grid-template-columns:2em 1fr}
+.rLab .tag{font-size:12px}
 }
 `;
 
@@ -124,6 +213,12 @@ export function start(root, archive) {
   const save=()=>{try{storage.setItem(key,JSON.stringify(state));}catch{}};
   const get=s=>root.querySelector(s);
   root.classList.add('rLab');document.body.classList.add('recOpen');
+  let fallback;
+  function wide(on){
+    clearTimeout(fallback);
+    root.classList.toggle('wide',on);
+    document.body.classList.toggle('recWide',on);
+  }
   function draw(i) {
     stop?.();
     state.i=i;
@@ -135,21 +230,25 @@ export function start(root, archive) {
     const help=task?task.hint:steps[i===6?4:Math.max(0,i-1)][1];
     const sample=task?body:body===null?'':'def f(n):\n'+body;
     const passed=()=>state.done[i]===state.code[i] && state.done[i]!=null;
+    const menu=steps.map(([name],j)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':j+1}</span>${name}</button>`).join('');
+    root.style.setProperty('--tone',tones[kind(i)]);
     root.innerHTML=`<style>${styles}</style>
-      <div class="bar"><a href="#/train">← Тренажёры</a><b>Урок по ЕГЭ № 16</b>
-      <select aria-label="Содержание занятия">${steps.map(([name],j)=>`<option value="${j}" ${j===i?'selected':''}>${state.done[j]!=null?'✓ ':''}${j+1}. ${name}</option>`).join('')}<option value="archive">Другие уроки и задания</option></select>
-      ${document.fullscreenEnabled?'<button id="expand" aria-label="Полноэкранный режим" title="На весь экран">⛶</button>':''}</div>
-      <div class="track"><div style="width:${100*(i+1)/steps.length}%"></div></div>
-      <article><div class="pair"><div><small>Рекурсия / ${task?.final?'Самостоятельная работа':answers?'Практика':'Разбор'}</small><h1>${title}</h1>
-      <div class="formula">${task?task.formula:`<div class="baseCase">F(1) = ${base}</div><div class="callCase">F(n) = ${rule}, n &gt; 1</div>`}</div>
-      <p>${text}</p>
+      <div class="bar"><a href="#/train" title="К тренажёрам" aria-label="К тренажёрам">${logo}</a><b>Рекурсия</b><span class="tag">ЕГЭ № 16</span>
+      <button id="contents" aria-label="Содержание урока" aria-haspopup="dialog">${icon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>
+      ${'<button id="expand" aria-label="Полноэкранный режим" title="Полноэкранный режим">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'</button>'}</div>
+      <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>${menu}<button id="archive">Другие уроки и задания →</button></dialog>
+      <div class="rail" role="navigation" aria-label="Этапы урока">${steps.map(([name],j)=>`<button title="${j+1}. ${kinds[kind(j)]} — ${name}" aria-label="${j+1}. ${name}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':''}" ${i===j?'aria-current="step"':''}></button>`).join('')}</div>
+      <article><div class="pair"><div><small>${kinds[kind(i)]}</small><h1>${title}</h1>
+      <div class="formula">${formulaView(task,base,rule)}</div>
+      ${prose(text)}
       ${answers&&help?'<details><summary>Вспомнить правило</summary>'+help+'</details>':''}</div>
-      <div class="desk"><div class="tools">Python <button id="run">▷ Запустить${task?'':' f('+n+')'}</button></div>
+      <div class="desk"><div class="tools"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="#79bdff" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><path fill="#ffd476" transform="rotate(180 12 12)" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><circle cx="9" cy="3" r="1"/><circle cx="15" cy="21" r="1"/></svg>main.py<button id="restore" title="Восстановить исходный код" aria-label="Восстановить исходный код">${icon('M3 4v6h6M3 10a9 9 0 1 1 2 8')}</button><button id="run" title="Запустить (Ctrl + Enter)">${icon('M6 4l13 8-13 8Z')}Запустить</button></div>
       <div class="editor"><div class="nums" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div><textarea aria-label="Код Python" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea></div>
-      <output aria-live="polite"></output></div></div></article>
+      <div class="terminal">${icon('M4 5l7 7-7 7M13 18h7')}Терминал</div><output aria-live="polite"></output></div></div></article>
       <div class="foot">${i?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
     const area=get('textarea'), paint=get('.paint'), nums=get('.nums'), out=get('output'), primary=get('.primary');
     area.value=state.code[i]??sample;
+    area.setSelectionRange(0,0);
     const sync=()=>{paint.scrollTop=nums.scrollTop=area.scrollTop;paint.scrollLeft=area.scrollLeft;};
     function highlight(){
       const lines=area.value.split('\n');
@@ -157,15 +256,42 @@ export function start(root, archive) {
       paint.replaceChildren();
       lines.forEach((line,k)=>{
         const span=document.createElement('span');
-        span.className=task?(/^ *for /.test(line)?'baseCase':line.includes('print(')?'callCase':''):/^\s*if\b/.test(line)||/^\s*return\b/.test(line)&&!line.includes('f(')?'baseCase':line.includes('return')?'callCase':'';
-        span.textContent=line+'\n';
-        paint.append(span);
+        const link=task?(/^\s*f\s*=|^\s*f\[1\]\s*=/.test(line)?'baseCase':/f\[n\]\s*=/.test(line)?'callCase':''):/^\s*if\b/.test(line)||/^\s*return\b/.test(line)&&!line.includes('f(')?'baseCase':line.includes('return')?'callCase':'';
+        span.className='line '+link;
+        const tokens=line.match(/#.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[a-zA-Z_]\w*|\d+|\s+|./gu)||[' '];
+        tokens.forEach((token,j)=>{
+          const part=document.createElement('span');
+          part.className=!j&&!token.trim()?'indent':token.startsWith('#')?'comment':/^(def|return|if|else|elif|for|in|while|and|or|not|import|from)$/.test(token)?'kw':/^["'0-9]/.test(token)?'lit':tokens[j+1]==='('?'fn':'';
+          part.textContent=token;
+          span.append(part);
+        });
+        paint.append(span,document.createTextNode('\n'));
       });
+      cursor();
       sync();
     }
+    function cursor(){
+      const n=area.value.slice(0,area.selectionStart).split('\n').length-1;
+      [...paint.children].forEach((el,j)=>el.classList.toggle('current',j===n));
+    }
+    function link(name){
+      root.querySelectorAll('.baseCase,.callCase').forEach(el=>el.classList.toggle('linked',!!name&&el.classList.contains(name)));
+    }
+    for(const row of root.querySelectorAll('[data-link]')){
+      row.onfocus=row.onmouseenter=()=>link(row.dataset.link);
+      row.onblur=row.onmouseleave=()=>link('');
+    }
+    area.onmousemove=e=>{
+      const y=e.clientY-area.getBoundingClientRect().top+area.scrollTop;
+      const row=paint.children[Math.floor(y/parseFloat(getComputedStyle(area).lineHeight))];
+      link(row?.classList.contains('baseCase')?'baseCase':row?.classList.contains('callCase')?'callCase':'');
+    };
+    area.onmouseleave=()=>link('');
+    area.onkeyup=area.onmouseup=area.onselect=cursor;
     function refresh(){
       primary.textContent=answers&&!passed()?'Проверить':i===steps.length-1?'Итоги':'Далее →';
-      get('select').options[i].textContent=(passed()?'✓ ':'')+(i+1)+'. '+title;
+      get('dialog [aria-current] .index').textContent=passed()?'✓':i+1;
+      get('.rail [aria-current]').classList.toggle('solved',passed());
     }
     function message(text,cls=''){out.className=cls;out.textContent=text;}
     function cancel(){stop?.();stop=null;primary.disabled=get('#run').disabled=false;}
@@ -175,6 +301,7 @@ export function start(root, archive) {
     };
     area.onscroll=sync;
     area.onkeydown=e=>{
+      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();get('#run').click();return;}
       if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){
         e.preventDefault();
         const line=area.value.slice(0,area.selectionStart).split('\n').pop();
@@ -219,18 +346,36 @@ export function start(root, archive) {
     };
     get('#run').onclick=()=>run(false);
     if(i)get('#back').onclick=()=>draw(i-1);
-    get('select').onchange=e=>{e.stopPropagation();if(e.target.value==='archive')archive();else draw(+e.target.value);};
-    if(get('#expand'))get('#expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen();
+    const dialog=get('dialog');
+    get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
+    get('#close').onclick=()=>dialog.close();
+    get('#archive').onclick=()=>{dialog.close();archive();};
+    root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>draw(+btn.dataset.step));
+    get('#restore').onclick=()=>{
+      if(area.value!==sample&&confirm('Вернуть исходный код этого шага? Текущая правка будет потеряна.')){
+        area.value=sample;area.oninput();area.focus();
+      }
+    };
+    get('#expand').onclick=()=>{
+      if(document.fullscreenElement)return document.exitFullscreen();
+      if(root.classList.contains('wide'))return wide(false);
+      if(!document.fullscreenEnabled)return wide(true);
+      root.requestFullscreen().catch(()=>{if(root.classList.contains('rLab'))wide(true);});
+      fallback=setTimeout(()=>{if(!document.fullscreenElement&&root.isConnected&&root.classList.contains('rLab'))wide(true);},450);
+    };
     highlight();refresh();
     message(passed()?success:prompt,passed()?'ok':'');
     root.scrollTop=0;window.scrollTo(0,0);
   }
   function keys(e){
+    if(e.key==='Escape'&&!get('dialog').open)wide(false);
     if(e.target.closest('textarea,select,input,button')||e.altKey||e.ctrlKey)return;
     if(e.key==='ArrowLeft')get('#back')?.click();
     if(e.key==='ArrowRight'&&state.i<steps.length-1)draw(state.i+1);
   }
+  const screenChanged=()=>wide(false);
+  document.addEventListener('fullscreenchange',screenChanged);
   draw(state.i);
   document.addEventListener('keydown',keys);
-  return ()=>{stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
+  return ()=>{document.removeEventListener('fullscreenchange',screenChanged);wide(false);stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
 }
