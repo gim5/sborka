@@ -1,0 +1,65 @@
+:root {
+  --catalog-gap: clamp(10px, 1.25vw, 18px);
+  --catalog-radius: 14px;
+  --control-size: 44px;
+}
+.menu-toggle { display: none; }
+.header nav a { min-height: var(--control-size); display: flex; align-items: center; }
+.header .brand { margin-right: auto; }
+.header nav { margin-right: auto; }
+@media (max-width: 1050px) {
+  header .shell.header { height: auto; flex-flow: row wrap; gap: 8px; padding-block: 10px; }
+  .menu-toggle {
+    display: grid;
+    place-items: center;
+    width: var(--control-size);
+    height: var(--control-size);
+    border-radius: 10px;
+    border: 1px solid #474e55;
+    background: var(--panel);
+    color: inherit;
+    cursor: pointer;
+    order: 2;
+  }
+  .menu-toggle[aria-expanded="true"] { background: #41474e; }
+  .menu-toggle[aria-expanded="false"] + nav { display: none; }
+  header .header #site-nav { order: 3; flex: 1 0 100%; padding: 0; gap: 4px; flex-direction: column; }
+  header .header #site-nav a { width: 100%; font-size: 1rem; padding: 10px 14px; }
+  header .header button.cab-entry { padding-inline: 9px; }
+}
+main:has(.posters), main:has(.grade-catalog) { padding-block: clamp(22px, 3vw, 44px); }
+.posters, .home-links { gap: var(--catalog-gap); }
+.posters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.posters .poster { aspect-ratio: auto; container-type: inline-size; border-radius: var(--catalog-radius); }
+.poster .grade-label {
+  position: static;
+  flex-direction: row;
+  align-items: baseline;
+  padding: 8cqw 9cqw 0;
+  gap: 5cqw;
+}
+.poster .grade-label strong { font-size: 30cqw; }
+.poster .grade-label > span { font-size: max(1rem, 10cqw); }
+.posters .poster .object { position: static; display: block; width: 96%; margin: 0 auto 5%; }
+.home-links {
+  margin-top: var(--catalog-gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto;
+}
+.home-links a { gap: 12px; padding: 16px; border-radius: var(--catalog-radius); }
+.home-links .emblem { width: clamp(44px, 5vw, 72px); }
+.home-links strong { font-size: clamp(1.05rem, 1.65vw, 1.4rem); }
+.home-links small { font-size: .9rem; }
+.home-links .icon { width: 20px; }
+@media (max-width: 860px) {
+  .home-links { grid-template-columns: 1fr; }
+  .home-links a { min-height: 72px; padding: 10px 15px; }
+}
+@media (max-width: 720px) {
+  .posters { grid-template-columns: 1fr; }
+  .posters .poster { display: flex; align-items: center; justify-content: space-between; padding-inline: 6%; }
+  .poster .grade-label { padding: 0; gap: 12px; }
+  .poster .grade-label strong { font-size: 2.85rem; }
+  .poster .grade-label > span { font-size: 1.25rem; }
+  .posters .poster .object { width: clamp(86px, 25vw, 110px); margin: 0; }
+}

@@ -232,3 +232,18 @@ main:has([data-virtual-pc]) .crumb { margin-bottom: 12px; }
 @media (pointer: coarse) {
   .topic-vpr { min-height: 40px; }
 }
+
+.grade-catalog .topic-card {
+  border-radius: var(--catalog-radius);
+  padding: 12px 16px;
+  border-color: var(--line);
+  background: var(--panel);
+}
+.topic-card .topic-action { min-height: var(--control-size); }
+.topic-card .topic-action:disabled { background: transparent; color: #919aa4; cursor: default; }
+.topic-card a.topic-lessons {
+  background: var(--accent);
+  color: #192028;
+}
+.topic-card summary.topic-more { background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.topic-card:has(:focus-visible) { border-color: var(--accent); }
