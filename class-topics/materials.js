@@ -33,7 +33,7 @@ const classMaterials = {
       practice: '#/class/7/practice/programs-and-data',
       practiceTitle: 'Виртуальный компьютер',
       test: {label: 'Тест №5', href: '#/class/7/test/5'},
-      lab: {label: 'Программное обеспечение компьютера', href: 'practice/software/index.html'},
+      lab: {label: 'Лабораторная работа №2. Программное обеспечение компьютера', href: 'practice/software/index.html'},
       title: 'Программы и данные',
       slidesLocked: true,
       practiceTasks: [],
