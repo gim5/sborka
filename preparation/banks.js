@@ -78,17 +78,16 @@ const preparation = (() => {
       const topics = data.sections.map(section => `<a class="exam" href="#${path}/sections/${section.id}">
         <b>${safe(section.number)}</b><span class="exam-label"><span class="exam-name">${safe(section.title)}</span>
         <small class="exam-count">${exerciseCountLabel(section.taskIds.length, false)}</small></span>${icon('arrow')}</a>`).join('');
-      return `${crumb([catalogCrumb, [title]])}<div class="exam-heading">
-        <p class="exam-subject">Информатика</p><h1>${title}</h1>
+      return `${crumb([catalogCrumb, [title]])}<div class="exam-heading bank-heading">
+        <h1>${title}</h1>
         </div><div class="exam-grid preparation-number-grid">${topics}</div>`;
     }
     if (file === 'oge' && !showVariants && data.sections.length) {
       const numbers = data.sections.map(section => `<a class="exam" href="#${path}/sections/${section.id}">
         <b>${safe(section.number.padStart(2, '0'))}</b><span class="exam-label"><span class="exam-name">${safe(section.title)}</span>
         <small class="exam-count">${exerciseCountLabel(section.taskIds.length, false)}</small></span>${icon('arrow')}</a>`).join('');
-      return `${crumb([catalogCrumb, [title]])}<div class="exam-heading">
-        <p class="exam-subject">Информатика</p><h1>Задания ОГЭ</h1>
-        <p class="exam-intro">Выберите номер, чтобы открыть задания и файлы, или решите полный вариант.</p>
+      return `${crumb([catalogCrumb, [title]])}<div class="exam-heading bank-heading">
+        <h1>Задания ОГЭ</h1>
         ${station.launcher()}</div><div class="exam-grid preparation-number-grid">${numbers}</div>`;
     }
     const list = showVariants ? data.variants : data.sections;

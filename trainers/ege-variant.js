@@ -182,9 +182,9 @@ function createExamVariant(oge = null) {
         <span><strong>${title}</strong><small>${subtitle}</small></span>${icon('arrow')}</a>`;
     };
     return `<div class="variant-launchers">
-      ${card(trainingMode, 'Генератор вариантов', 'grid', 'Тренировка без таймера', 'Продолжить тренировку')}
-      ${card(soloMode, 'Пробник ' + exam, 'file', 'Экзамен с таймером', 'Продолжить пробник')}
-    </div><a class="variant-group-link" href="${setupUrl()}">Провести пробник для группы</a>
+      ${card(trainingMode, 'Тренировка', 'grid', 'Без таймера', 'Продолжить тренировку')}
+      ${card(soloMode, 'Пробник ' + exam, 'file', 'С таймером', 'Продолжить пробник')}
+    </div><a class="variant-group-link" href="${setupUrl()}">Пробник для группы</a>
       <a class="variant-group-link" href="#${archiveRoute}">${oge ? 'Мои пробники' : 'Прошедшие пробники'}</a>`;
   }
 
