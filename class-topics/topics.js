@@ -25,24 +25,6 @@ const classTopics = (() => {
     return items;
   }
 
-  function links(grade, topic, current, currentValue) {
-    return materialLinks(grade, topic).map(({id, label, iconName, href, external, locked}) =>
-      `<a class="topic-link topic-link--${id}${locked ? ' topic-locked' : ''}" href="${safe(href)}"
-        aria-label="${safe(`${label} – ${topic.title}${locked ? ', тема ещё не изучена' : ''}`)}"${id === current ? ` aria-current="${currentValue}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
-        <span class="topic-icon">${icon(iconName)}</span><span>${label}</span>${locked ? icon('lock') : ''}
-      </a>`
-    ).join('');
-  }
-
-  function navigation(grade, topic, current, currentValue = 'page') {
-    return `<nav class="topic-links" aria-label="Материалы по теме">${links(grade, topic, current, currentValue)}</nav>`;
-  }
-
-  function practiceNavigation(grade, href, currentValue) {
-    const topic = classMaterials[grade]?.find(topic => sectionHref(grade, topic, 'practice') === href);
-    return topic ? navigation(grade, topic, 'practice', currentValue) : '';
-  }
-
   const artwork = [
     'information-processes information it-in-society', 'information-representation number-systems',
     'computer', 'programs-and-data software', 'computer-networks information-space',
@@ -102,8 +84,12 @@ const classTopics = (() => {
     return `<i style="background-position:${i % 4 * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%" aria-hidden="true"></i>`;
   }
 
-  function catalog(grade) {
-    return `<section class="course" data-course="${grade}" aria-label="Материалы класса"></section>`;
+  function catalog(grade, topic = '', kind = '', content = '') {
+    return `<section class="course" data-course="${grade}" data-topic="${topic}" data-kind="${kind}" aria-label="Материалы класса">${content}</section>`;
+  }
+
+  function detail(grade, topic, kind, content) {
+    return classPage(String(grade), catalog(grade, topic, kind, content));
   }
 
   function mountCatalog(box) {
@@ -114,6 +100,16 @@ const classTopics = (() => {
     const key = 'sborka.catalog.' + grade;
     let state = {};
     try { state = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
+    const {topic, kind} = box.dataset;
+    const content = box.innerHTML;
+    if (topic) {
+      state.topic = topic;
+      state.type = kind;
+      if (!types.includes(kind)) state.mode = 'topic';
+    }
+    const save = () => {
+      try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
+    };
     const draw = () => {
       const byType = state.mode === 'type' && types.length > 0;
       const mode = byType ? 'type' : 'topic';
@@ -127,11 +123,12 @@ const classTopics = (() => {
         options.find(o => byType || rows.some(r => r.topic === o)) || options[0];
       if (!current) { box.textContent = 'Темы пока не добавлены.'; return; }
       state[mode] = current.id;
-      try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
+      save();
       function link({topic, label, href, external, hint, kind}) {
         const match = label.match(/^Лабораторная работа №\s*(\d+)\.\s*/);
-        const title = match ? label.slice(match[0].length) : label;
-        const caption = byType ? topic.title : hint;
+        const generic = byType && (label === kinds[kind] || kind === 'slides');
+        const title = generic ? topic.title : match ? label.slice(match[0].length) : label;
+        const caption = generic ? null : byType ? topic.title : hint;
         return `<a href="${safe(href)}" aria-label="${safe([label, hint, topic.title].filter(Boolean).join(' — '))}"
           ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
           ${!byType && label === kinds[kind] ? workArt(kind) : ''}
@@ -148,6 +145,12 @@ const classTopics = (() => {
           ${heading ? '<h3>' + workArt(k) + kinds[k] + '</h3>' : ''}
           <div class="course-links ${k === 'vpr' && !byType ? 'course-vpr' : ''}">${list.map(link).join('')}</div></div>`;
       }).join('');
+      const heading = byType ? topics.find(t => t.id === topic)?.title : kinds[kind];
+      const panel = topic ? `<div><a class="course-back" href="#/class/${grade}">${icon('arrow')}${safe(current.title)}</a>
+          <h2>${safe(heading)}</h2></div>${content}` :
+        `<h2>${safe(current.title)}</h2>
+          ${groups || '<p>Материалы пока не добавлены.</p>'}
+          ${!byType && current.slidesLocked ? '<small>' + icon('lock') + ' Презентация пока закрыта</small>' : ''}`;
       box.innerHTML = `${gradeTint(grade)}<div class="course-mode">
         <button data-mode="topic" aria-pressed="${!byType}">По темам</button>
         <button data-mode="type" aria-pressed="${byType}" ${types.length ? '' : 'disabled'}>По видам работ</button></div>
@@ -156,22 +159,26 @@ const classTopics = (() => {
         <div class="course-layout"><div class="course-menu">${options.map(o => {
           return `<button data-choice="${o.id}" aria-pressed="${o === current}">${art(o.id)}${safe(o.title)}</button>`;
         }).join('')}</div>
-        <div class="course-body" aria-live="polite"><h2>${safe(current.title)}</h2>
-          ${groups || '<p>Материалы пока не добавлены.</p>'}
-          ${!byType && current.slidesLocked ? '<small>' + icon('lock') + ' Презентация пока закрыта</small>' : ''}
+        <div class="course-body" aria-live="polite">${panel}
         </div></div>`;
       box.querySelector('select').onchange = e => {
         state[mode] = e.target.value;
+        if (topic) return leave();
         draw();
         box.querySelector('select').focus({preventScroll:true});
       };
     };
+    function leave() {
+      save();
+      location.hash = '/class/' + grade;
+    }
     box.onclick = e => {
-      const button = e.target.closest('button');
+      const button = e.target.closest('button[data-mode],button[data-choice]');
       if (!button) return;
       const {mode, choice} = button.dataset;
       if (mode) state.mode = mode;
       else state[state.mode === 'type' ? 'type' : 'topic'] = choice;
+      if (topic) return leave();
       draw();
       box.querySelector(mode ? '[data-mode="' + mode + '"]' : '[data-choice="' + choice + '"]').focus({preventScroll:true});
     };
@@ -199,17 +206,12 @@ const classTopics = (() => {
     if (section === 'slides' && topic.slidesLocked) {
       return {
         title: `Презентация – ${topic.title}, ${grade} класс`,
-        html: `${crumb([[`${grade} класс`, `#/class/${grade}`], ['Презентация']])}
-          <div class="topic-page">
-            <h1>${safe(topic.title)}</h1>
-            ${navigation(grade, topic, section)}
-            <section class="shelf"><h2>${icon('lock')} Тема ещё не изучена</h2></section>
-          </div>`
+        html: detail(grade, topic.id, section, `<p>${icon('lock')} Тема ещё не изучена</p>`)
       };
     }
     if (section === 'slides') return topic.slidesPdf ? slidesPage(grade, topic) : null;
 
-    const {label, empty, iconName = section, field = section} = sections[section];
+    const {label, empty, field = section} = sections[section];
     const entries = topic[field] ?? [];
     const groups = topic.groups?.[section];
     const lettered = section === 'reports' && topic.letteredReports;
@@ -227,12 +229,7 @@ const classTopics = (() => {
     }
     return {
       title: `${label} – ${topic.title}, ${grade} класс`,
-      html: `${crumb([[`${grade} класс`, `#/class/${grade}`], [label]])}
-        <div class="topic-page">
-          <h1>${safe(topic.title)}</h1>
-          ${navigation(grade, topic, section)}
-          <section class="shelf"><h2><span class="topic-icon topic-link--${section}">${icon(iconName)}</span>${label}</h2>${content}</section>
-        </div>`
+      html: detail(grade, topic.id, section, `<div class="topic-page">${content}</div>`)
     };
   }
 
@@ -240,10 +237,9 @@ const classTopics = (() => {
     const title = `${topic.title}, ${grade} класс`;
     return {
       title: `Презентация – ${title}`,
-      html: `${crumb([[`${grade} класс`, `#/class/${grade}`], ['Презентация']])}
-        <div class="slides-page">
-          <h1>${safe(topic.title)}</h1>
-          ${navigation(grade, topic, 'slides')}
+      html: classPage(grade, `<div class="slides-page">
+          <a class="course-back" href="#/class/${grade}">${icon('arrow')}К материалам класса</a>
+          <h2>${safe(topic.title)}</h2>
           <section class="slides-viewer" data-slides-pdf="${safe(topic.slidesPdf)}" aria-label="${safe(`Слайды – ${title}`)}">
             <div class="slides-toolbar">
               <form class="slides-tools" aria-label="Номер слайда">
@@ -271,7 +267,7 @@ const classTopics = (() => {
             </div>
           </section>
           <dialog class="slides-dialog" aria-label="Полноэкранный просмотр слайдов"></dialog>
-        </div>`
+        </div>`)
     };
   }
 
@@ -308,5 +304,5 @@ const classTopics = (() => {
       });
   }
 
-  return {catalog, page, practiceNavigation, mount};
+  return {catalog, page, detail, mount};
 })();
