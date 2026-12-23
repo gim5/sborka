@@ -339,6 +339,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="class-topics/slides.css">
   <link rel="stylesheet" href="trainers/turtle.css">
   <link rel="stylesheet" href="trainers/files.css">
+  <link rel="stylesheet" href="trainers/graph-paths.css">
   <link rel="stylesheet" href="trainers/powers.css">
   <link rel="stylesheet" href="trainers/python/catalog.css">
   <link rel="stylesheet" href="trainers/recursion.css">
@@ -395,6 +396,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="practice/number-systems.js"></script>
 <script src="practice/logic.js"></script>
 <script src="trainers/turtle.js"></script>
+<script src="trainers/graph-paths.js"></script>
 <script src="trainers/powers.js"></script>
 <script src="trainers/python/catalog.js?v=2"></script>
 <script src="trainers/recursion.js"></script>
@@ -885,6 +887,7 @@ function task(number, sourceIndex) {
 
 function trainerIcon(name){
   const shapes={
+    paths: '<path d="M8 16 16 8m4 0 8 8m0 4-8 8m-4 0-8-8M18 10v16"/><circle cx="6" cy="18" r="4"/><circle cx="18" cy="6" r="4"/><circle cx="30" cy="18" r="4"/><circle cx="18" cy="30" r="4"/>',
     turtle: '<path fill="currentColor" fill-opacity=".22" d="M3 23a11 11 0 0 1 22 0Z"/><path d="M24 18v-5a6 6 0 1 1 6 6h-1q0 6-5 6H8l-1 4h5l2-4m4 0 2 4h4l-1-4M9 13l5 4 5-4m-5 4v6"/><circle cx="31" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
     files: '<path fill="currentColor" fill-opacity=".16" d="M7 3h14l8 8v22H7Z"/><path d="M21 3v9h8M14 18l-4 4 4 4m8-8 4 4-4 4m-3-10-3 12"/>',
     powers: '<path stroke-width="3.6" d="M4 15a7 7 0 0 1 14 0c0 6-12 8-14 15h15"/><path stroke-width="3" d="M23 5v10m0-5a4.5 4.5 0 0 1 9 0v5"/>',
@@ -903,6 +906,7 @@ function trainerPage(){
     ['Python', '/train/turtle', 'blue', trainerIcon('turtle'), 'Черепашка', 'Постройте рисунок командами Python'],
     ['Python', '/train/files', 'blue', trainerIcon('files'), 'Файлы в Python', 'Прочитайте файл и обработайте числа'],
     ['ОГЭ', '/class/9/lessons/oge6', 'blue', icon('terminal'), 'Как выполняется программа', 'ОГЭ № 6 – проследите за значениями переменных'],
+    ['ОГЭ', '/train/graph-paths', 'blue', trainerIcon('paths'), 'Пути в графе', 'ОГЭ № 9 – постройте граф и найдите все пути'],
     ['ЕГЭ', '/ege/sound', 'peach', trainerIcon('sound'), 'Звук и каналы связи', 'ЕГЭ № 7 – рассчитайте время передачи'],
     ['ЕГЭ', '/ege/recursion', 'peach', recursionTrainer.icon, 'Рекурсия', 'ЕГЭ № 16 – вычислите значение функции'],
     ['ЕГЭ', '/ege/robot', 'peach', trainerIcon('robot'), 'Робот и монеты', 'ЕГЭ № 18 – найдите максимум и минимум'],
@@ -1016,6 +1020,7 @@ function render(focus=false){
       if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#filelab'));
     }).catch(error=>{console.error(error);const box=main.querySelector('#filelab');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
   }
+  else if(route==='/train/graph-paths'){html=crumb([['Тренажёры','#/train'],['Пути в графе']])+graphPaths.page();tab='train';title='Пути в графе';}
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
   else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
   else html='<h1>Страница не найдена</h1><a class="return" href="#/">Вернуться на главную</a>';
@@ -1039,6 +1044,7 @@ function render(focus=false){
   mountLessonView(main);
   if(preparation.matches(route)) preparation.mount(main, route);
   if(route==='/train/turtle') turtleTrainer.mount(main);
+  if(route==='/train/graph-paths') graphPaths.mount(main);
   if(route==='/train/powers') powersTrainer.mount(main);
   if(egeVariant.matches(route)) egeVariant.mount(main, render);
   document.querySelectorAll('header nav a[data-nav]').forEach(el=>{if(el.dataset.nav===tab)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
