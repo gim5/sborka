@@ -66,7 +66,7 @@ const classTopics = (() => {
           !topic[sections[id].field || id]?.length && !topic.groups?.[id]?.some(g => g.items.length)) continue;
       rows.push({...item, kind: id === 'practice' && topic.practiceTitle ? 'trainers' : id});
     }
-    for (const lab of topic.labs || []) rows.push({...lab, kind: 'labs', external: true});
+    for (const lab of topic.labs || []) rows.push({...lab, kind: 'labs', external: !lab.href.startsWith('#/')});
     if (topic.test) rows.push({...topic.test, kind: 'test'});
     for (const [number, hint, task] of topic.vpr || []) {
       const path = task ? 'tasks/' + task : 'sections/topic-' + number;
