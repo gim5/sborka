@@ -16,10 +16,16 @@ const softwareTest = (() => {
       </div>`;
   }
 
+  function saveAttempt() {
+    try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
+  }
+
   function mount(main) {
     panel = main.querySelector('[data-test5-body]');
     message = main.querySelector('[data-test5-alert]');
-    state ||= JSON.parse(sessionStorage.getItem(key) || '{}');
+    if (!state) {
+      try { state = JSON.parse(sessionStorage.getItem(key)) || {}; } catch { state = {}; }
+    }
     panel.inert = busy;
     render();
     if (busy) message.textContent = 'Ждём ответ сервера…';
@@ -36,26 +42,53 @@ const softwareTest = (() => {
     return node;
   }
 
+  async function request(finish, fallback) {
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), fallback ? 15000 : 7000);
+    const op = finish ? 'finish' : 'start';
+    const args = finish ? {ticket:state.token, answers:state.answers} : {};
+    const url = fallback ? new URL('/functions/v1/software5',base) : base+'rpc/'+op+'_software5';
+    try {
+      const response = await fetch(url,{
+        method:'POST', signal:controller.signal,
+        headers:fallback ? {'Content-Type':'text/plain'} : {apikey,'Content-Type':'application/json'},
+        body:JSON.stringify(fallback ? {op,...args} : args)
+      });
+      if (!response.ok) throw new Error('HTTP '+response.status);
+      const data=await response.json();
+      if (finish ? !Number.isInteger(data?.score) || !Number.isInteger(data?.grade)
+                 : !data?.token || data.questions?.length!==10) throw new Error('Invalid response');
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function send(finish) {
+    if (busy) return;
     busy = true;
     panel.inert = true;
     message.textContent = finish ? 'Проверяем работу…' : 'Загружаем задания…';
+    let data;
     try {
-      const response = await fetch(base + 'rpc/' + (finish ? 'finish_software5' : 'start_software5'), {
-        method: 'POST', headers: {apikey, 'Content-Type':'application/json'},
-        body: JSON.stringify(finish ? {ticket:state.token, answers:state.answers} : {}),
-        signal: AbortSignal.timeout(20000)
-      });
-      if (!response.ok) throw Error();
-      const data = await response.json();
-      state = finish ? {result:data} : {...data, answers:{}, index:0, started:Date.now()};
-      render();
-    } catch {
-      message.textContent = 'Нет связи с сервером. Проверь интернет и повтори отправку.';
+      try {
+        data = await request(finish,false);
+      } catch {
+        message.textContent = 'Пробуем резервное подключение…';
+        data = await request(finish,true);
+      }
+    } catch (error) {
+      const reason = error.message?.startsWith('HTTP') ? ' ('+error.message+')' : '';
+      message.textContent = (finish ? 'Не удалось проверить работу' : 'Не удалось загрузить задания') +
+        reason + '. Попробуй другую сеть и повтори попытку.' +
+        (state.questions ? ' Твои ответы сохранены в этой вкладке.' : '');
+      return;
     } finally {
       busy = false;
       panel.inert = false;
     }
+    state = finish ? {result:data} : {...data, answers:{}, index:0, started:Date.now()};
+    render();
   }
 
   function complete(q) {
@@ -66,7 +99,7 @@ const softwareTest = (() => {
   }
 
   function render() {
-    sessionStorage.setItem(key, JSON.stringify(state));
+    saveAttempt();
     if (!panel.isConnected) return;
     panel.replaceChildren();
     message.textContent = '';
@@ -75,7 +108,10 @@ const softwareTest = (() => {
     if (result) {
       add(panel,'output','Оценка «' + result.grade + '»');
       add(panel,'p','Баллы — ' + result.score + ' из 10');
-      const back = add(panel,'a','Вернуться в 7 класс');
+      const actions = add(panel,'div','');
+      actions.className='test5-result';
+      add(actions,'button','Пройти заново',()=>send(false)).className='primary';
+      const back = add(actions,'a','Вернуться в 7 класс');
       back.href = '#/class/7';
       back.className = 'return';
       return;
@@ -104,7 +140,7 @@ const softwareTest = (() => {
     function save() {
       questions.forEach((q,i)=>nav.children[i].classList.toggle('done',!!complete(q)));
       status.textContent = 'Заполнено заданий — ' + questions.filter(complete).length + ' из 10';
-      sessionStorage.setItem(key,JSON.stringify(state));
+      saveAttempt();
     }
     save();
     const q = questions[index];
@@ -167,6 +203,9 @@ const softwareTest = (() => {
       const warning=missing.length?'Не заполнены задания № '+missing.join(', ')+'. Они принесут 0 баллов. ':'';
       if (confirm(warning+'Сдать работу? Изменить ответы после сдачи нельзя.')) send(true);
     }).className='primary';
+    add(panel,'button','Начать заново',()=>{
+      if (confirm('Начать новый вариант? Ответы в текущей попытке будут удалены.')) send(false);
+    }).className='test5-reset';
   }
 
   return {route, title, page, mount};
