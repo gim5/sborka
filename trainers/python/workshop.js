@@ -322,6 +322,13 @@ export function mount(root, standalone) {
     strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + 20;
     get('.progress').textContent = 'Выполнено ' + count() + ' из ' + cards.length;
   }
+  function updateFullscreenLabel() {
+    const button = get('[data-do="full"]');
+    if (!button) return;
+    button.title = document.fullscreenElement === root ? 'Свернуть' : 'На весь экран';
+    button.setAttribute('aria-label', button.title);
+  }
+  document.addEventListener('fullscreenchange', updateFullscreenLabel);
   function draw(i) {
     stop?.();
     index = i;
@@ -360,7 +367,7 @@ export function mount(root, standalone) {
       (cards === reserve ? '<b>Доп</b>' : '<b>' + (standalone ? '❄ ' : active.number + '　') + active.title + '</b>') +
       extraControls() +
       notes +
-      '<button data-do="full" aria-label="Полный экран" title="Полный экран">' +
+      '<button data-do="full" aria-label="На весь экран" title="На весь экран">' +
       icon('full') +
       '</button></div>' + (standalone ? '<div class="winter-lights" aria-live="polite"></div>' : '') + '<div class="steps"></div><div class="row meta"><span>Карточка ' +
       (i + 1) +
@@ -381,6 +388,7 @@ export function mount(root, standalone) {
       (i ? btn('prev', '← Назад') : '') +
       btn('next', i === cards.length - 1 ? (standalone ? 'К урокам →' : 'К курсу →') : 'Далее →', !card.questions && !card.cases) +
       '</div>';
+    updateFullscreenLabel();
     navigation();
     const area = get('.source textarea');
     if (area) {
@@ -560,9 +568,9 @@ export function mount(root, standalone) {
         draw(index);
         break;
       case 'full':
-        if (document.fullscreenElement) document.exitFullscreen();
-        else
-          root.requestFullscreen?.().catch(() => (get('.warning').textContent = 'Полный экран недоступен.'));
+        if (document.fullscreenElement === root) document.exitFullscreen();
+        else if (!document.fullscreenEnabled || !root.requestFullscreen) get('.warning').textContent = 'Полный экран недоступен.';
+        else root.requestFullscreen().catch(() => (get('.warning').textContent = 'Полный экран недоступен.'));
         break;
       case 'notes': {
         const dialog = get('dialog');
@@ -612,5 +620,6 @@ export function mount(root, standalone) {
   return () => {
     stop?.();
     document.removeEventListener('keydown', keys);
+    document.removeEventListener('fullscreenchange', updateFullscreenLabel);
   };
 }
