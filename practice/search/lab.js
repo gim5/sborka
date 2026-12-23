@@ -1,6 +1,6 @@
 export function mount(host) {
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=5',import.meta.url)}">
+root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=6',import.meta.url)}">
 <header><a href="#/class/10" aria-label="Вернуться в 10 класс">← 10 класс</a>
 <h1>Лабораторная работа № 1. Поисковые запросы</h1>
 <button id="clear" title="Начать заново" aria-label="Начать заново">↻</button></header>
@@ -171,15 +171,24 @@ function surname(){
 function studentName(){
   return [surname(),s.student?.trim()].filter(Boolean).join(' ')||'Имя не указано';
 }
-const surnameField=()=>`<label class="surname">Фамилия для имени файла<input data-k="surname" autocomplete="family-name" required maxlength="60" placeholder="Фамилия" value="${esc(s.surname)}"></label>`;
+const surnameField=()=>`<label class="surname">Фамилия<input data-k="surname" autocomplete="family-name" required maxlength="60" placeholder="Фамилия" value="${esc(s.surname)}"></label>`;
 const downloadButton='<button class="download current" data-pdf>Скачать отчёт</button><p role="status" id="pdf-status"></p>';
+function submission(){
+  return `<div class="submission">
+    <h2>Общий отчёт</h2>
+    <p>Отправь учителю один PDF с лабораторной работой, самостоятельной и самопроверкой.</p>
+    ${surnameField()}
+    <label>Имя и класс${field('student','Например, Анна, 10А')}</label>
+    ${downloadButton}
+  </div>`;
+}
 function report(){
   const score=tasks.reduce((n,_,i)=>n+task(i,'score'),0);
   return `<p class="report">${esc(studentName())}</p>
-  <p>Верно решено заданий: ${score} из 10. В зачёт идут только проверенные ответы. Учитель проверит результаты поиска и выводы.</p>
+  <h2>1. Лабораторная работа</h2>
   <p>${names.slice(1,5).every((_,i)=>completed(i+1))?'Все этапы выполнены.':'Осталось проверить или заполнить этапы '+names.slice(1,5).map((_,i)=>completed(i+1)?null:i+1).filter(Boolean).join(', ')+'.'}</p>
   <p class="reminder">Ответы сохраняются в браузере. На общем компьютере после печати или сохранения PDF нажми ↻ и подтверди сброс.</p>
-  ${surnameField()}${downloadButton}<button data-print>Печать</button>
+  <button data-print>Печать</button>
   ${[1,2,3].map(p=>`<section><h2>${names[p]}</h2>
   Предположение: ${esc(s['h'+p]||'не выбрано')}
   <table><tr><th>Страницы</th><th>Яндекс</th><th>Google</th></tr>
@@ -189,6 +198,8 @@ function report(){
   }).join('')}</tr>`).join('')}</table>
   ${engines.map((name,e)=>{const k='e'+p+e,o=calc(k);return `<p>${name}: ${!s[k+'Check']?'нет проверки':!o.ok?'проверь данные':o.missing?'нет данных для расчёта':'расчёт верен'}</p>${notice(k)}`}).join('')}</section>`).join('')}
   ${summary.map((q,i)=>`<section class="report"><b>${q}</b><p>${esc(s['note'+i]||'нет данных')}</p></section>`).join('')}
+  <h2>2. Самостоятельная работа и самопроверка</h2>
+  <p>Верно решено заданий: ${score} из 10. Проверено ответов: ${tasks.filter((_,i)=>s['t'+i+'Check']).length} из 10.</p>
   ${tasks.map((_,i)=>(i%5===0?`<h2>${names[i?6:5]}</h2>`:'')+task(i,true)).join('')}`;
 }
 function completed(i){
@@ -204,20 +215,18 @@ function conclusions(){
     return `<td>${!s[k+'Check']||!c.ok?`<button data-page="${p}">К шагу ${p}</button>`:c.missing?'Нет данных':c.t>0?c.delta:'Не определено'}</td>`;
   }).join('')}</tr>`).join('')}</table>
   <details><summary>Сравнить число страниц на диаграммах</summary>${[1,2,3].map(chart).join('')}</details>
-  ${summary.map((q,i)=>note('note'+i,q)).join('')}
-  ${field('student','Имя и класс для отчёта')}
-  ${surnameField()}${downloadButton}`;
+  ${summary.map((q,i)=>note('note'+i,q)).join('')}`;
 }
 function render(){
   const p=Number.isInteger(s.page)&&s.page>=1&&s.page<=7?s.page:s.page===0&&s.fourSteps?0:1;
-  $('nav').innerHTML=[1,2,3,4,5,6].map(i=>`<button data-page="${i}" ${completed(i)?'data-done':''} ${p===i?'class="current" aria-current="step"':''}>${i<=4?i+". ":""}${names[i]}</button>`).join('');
+  $('nav').innerHTML=[1,2,3,4,5,6].map(i=>`<button data-page="${i}" ${completed(i)?'data-done':''} ${p===i?'class="current" aria-current="step"':''}>${i}. ${names[i]}</button>`).join('');
   $('article').innerHTML=p===0?intro():p<4?experiment(p):p===4?conclusions():p===7?report():
     `<h2>${names[p]}</h2><p>Считай данные точными. Запиши решения в тетрадь.</p>`+Array.from({length:5},(_,i)=>task(i+(p===6?5:0))).join('');
+  if(p===6)$('article').insertAdjacentHTML('beforeend',submission());
   const next=[1,2,3,4,5,6,7,4][p];
   const back=p===7?6:p-1;
   $('footer').innerHTML=(p>1?`<button data-page="${back}">Назад</button>`:'')+
-    (p===4?'<button data-page="7">Открыть отчёт</button>':'')+
-    `<button class="current" data-page="${next}">${p===6?'Открыть отчёт':p===7?'К выводам':names[next]+' →'}</button>`+
+    `<button class="${p===6?'preview':'current'}" data-page="${next}">${p===6?'Предпросмотр отчёта':p===7?'К выводам':names[next]+' →'}</button>`+
     (p===1?'<div class="extras"><button data-page="0">Разминка</button></div>':'');
 }
 function invalidate(k){
@@ -236,10 +245,8 @@ root.addEventListener('input',({target:f})=>{
     if(!/^-?\d{0,15}$/.test(value)){f.value=s[k]||'';return}
   }
   s[k]=value;
-  if(k==='surname'){
+  if(k==='surname'||k==='student'){
     f.setCustomValidity('');
-    const name=$('article > p.report');
-    if(name)name.textContent=studentName();
   }
   invalidate(k);
   if(k.startsWith('e'))$('#result'+k[2]).textContent='';
@@ -250,7 +257,7 @@ root.addEventListener('input',({target:f})=>{
       box.querySelectorAll('[data-num]').forEach(x=>{if(!s[x.dataset.k])x.value=''});
     }
   }
-  $('nav [aria-current]')?.removeAttribute('data-done');
+  if(k!=='surname'&&k!=='student')$('nav [aria-current]')?.removeAttribute('data-done');
   save();
 });
 root.addEventListener('focusout',({target:f})=>{
@@ -278,13 +285,20 @@ root.addEventListener('click',async ({target:b})=>{
       input.focus();
       return;
     }
+    const student=$('[data-k="student"]');
+    if(!student.value.trim()){
+      student.setCustomValidity('Введи имя и класс.');
+      student.reportValidity();
+      student.focus();
+      return;
+    }
     const status=$('#pdf-status');
     b.disabled=true;
     try{
       const data=document.createElement('div');
       data.innerHTML=report();
       data.querySelectorAll('button,.reminder,.surname,#pdf-status').forEach(n=>n.remove());
-      const {download}=await import('./report.js?v=1');
+      const {download}=await import('./report.js?v=2');
       await download(data,$('h1').textContent,prefix);
     }catch(error){
       console.error(error);

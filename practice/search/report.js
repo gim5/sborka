@@ -76,6 +76,10 @@ function pages(root,title){
   function render(node){
     for(const child of node.childNodes){
       if(child.nodeType===3){if(child.textContent.trim())paragraph(child.textContent);continue}
+      if(child.tagName==="H2"&&child.textContent.startsWith("2. ")){
+        next();
+        paragraph(root.querySelector("p.report").textContent,true);
+      }
       if(child.tagName==="SECTION"){
         if(child.querySelector('table')&&y>480)next();
         render(child);
