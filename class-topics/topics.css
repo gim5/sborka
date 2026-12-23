@@ -281,3 +281,49 @@ main:has([data-virtual-pc]) .crumb { margin-bottom: 12px; }
   .course-mode button { flex: 1; padding: 8px 4px; }
   .course-links a { gap: 10px; padding: 14px; }
 }
+
+/* Compact class directory */
+main:has(> .grade-catalog) { padding-top: 16px; }
+.grade-catalog .grade-banner {
+  min-height: 96px;
+  padding: 14px 18% 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.grade-catalog .grade-banner img { width: 16%; right: 1%; height: 100%; top: 50%; }
+.grade-switch { display: flex; align-items: center; gap: 4px; }
+.grade-switch h1 { font-size: clamp(26px, 2.6vw, 38px); margin-right: 16px; }
+.grade-switch a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  font-weight: 650;
+  background: #ffffff40;
+}
+.grade-switch a:hover { background: #ffffff88; }
+.grade-switch a[aria-current] { background: var(--open-bg, #203128); color: white; }
+.course { margin-top: 16px; }
+.course i.work-art { background-image: url(../class-art/work.webp); background-size: 300% 300%; }
+@media (min-width: 801px) {
+  .course { display: grid; grid-template-rows: max-content 1fr; grid-template-columns: minmax(286px,32%) minmax(0,1fr); gap: 12px clamp(24px,4vw,60px); }
+  .course-layout { display: contents; }
+  .course-mode { margin: 0; width: 100%; }
+  .course-mode button { flex: auto; padding-inline: 5px; }
+  .course-menu { grid-column: 1; align-self: start; }
+  .course-body { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-top: 7px; }
+}
+@media (max-width: 960px) {
+  .grade-catalog .grade-banner { flex-direction: column; align-items: start; gap: 8px; padding: 10px 12px; }
+  .grade-catalog .grade-banner img { width: 24%; }
+  .grade-exam { width: auto; font-size: .88rem; padding: 8px 10px; }
+}
+@media (max-width: 580px) {
+  .grade-switch h1 { position: absolute; clip-path: inset(100%); width: 1px; overflow: hidden; }
+  .grade-switch a { width: clamp(38px,10.5vw,44px); }
+  .grade-catalog .grade-banner img { height: 48%; top: 24%; width: 18%; }
+  .grade-exam { width: 100%; }
+  .course-mode { margin-bottom: 10px; }
+}
