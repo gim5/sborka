@@ -103,7 +103,8 @@ const softwareTest = (() => {
     if (!panel.isConnected) return;
     panel.replaceChildren();
     message.textContent = '';
-    if (state.questions && window.scrollY > 0) panel.scrollIntoView({block:'start'});
+    panel.classList.remove('test5-active');
+    if (window.scrollY > 0) window.scrollTo(0,0);
     const {questions, index, answers, result} = state;
     if (result) {
       add(panel,'output','Оценка «' + result.grade + '»');
@@ -127,7 +128,17 @@ const softwareTest = (() => {
       state.index = i;
       render();
     }
-    const nav = add(panel,'nav','');
+    panel.classList.add('test5-active');
+    const task = add(panel,'section','');
+    task.className='exercise-card test5-task';
+    const side = add(panel,'aside','');
+    side.className='exercise-card test5-side';
+    const status = add(side,'p','');
+    status.className='test5-status';
+    const progress = add(side,'progress','');
+    progress.max=questions.length;
+    progress.setAttribute('aria-label','Заполнено заданий');
+    const nav = add(side,'nav','');
     nav.className='exercise-index bank-index';
     nav.setAttribute('aria-label','Задания теста');
     questions.forEach((q,i)=>{
@@ -135,22 +146,23 @@ const softwareTest = (() => {
       button.className='exercise-step';
       if (i===index) button.setAttribute('aria-current','step');
     });
-    const status = add(panel,'p','');
-    status.className='exercise-meta';
     function save() {
       questions.forEach((q,i)=>nav.children[i].classList.toggle('done',!!complete(q)));
-      status.textContent = 'Заполнено заданий — ' + questions.filter(complete).length + ' из 10';
+      progress.value=questions.filter(complete).length;
+      status.textContent = 'Заполнено ' + progress.value + ' из ' + questions.length;
       saveAttempt();
     }
     save();
     const q = questions[index];
-    add(panel,'h2',q.prompt);
-    if (q.root) add(panel,'strong',q.root);
+    const heading=add(task,'h2',q.prompt);
+    heading.tabIndex=-1;
+    if (document.activeElement===document.body) heading.focus({preventScroll:true});
+    if (q.root) add(task,'strong',q.root);
     if (['single','multiple'].includes(q.type)) {
       const multi = q.type==='multiple';
-      if (multi) add(panel,'p','Выбери ровно два ответа.');
+      if (multi) add(task,'p','Выбери ровно два ответа.');
       for (const opt of q.options) {
-        const label = add(panel,'label',opt.text);
+        const label = add(task,'label',opt.text);
         const input = document.createElement('input');
         label.prepend(input);
         input.name='choice';
@@ -171,12 +183,15 @@ const softwareTest = (() => {
         };
       }
     } else {
-      add(panel,'p','Используй каждый вариант один раз.');
+      add(task,'p','Используй каждый вариант один раз.');
       const order=q.type==='ordering';
       const items=q.items || q.options.map((_,i)=>({id:i,text:'Шаг '+(i+1)}));
       const value=answers[q.id] ||= order?[]:{};
       const selects=items.map(item=>{
-        const select=add(add(panel,'label',item.text),'select','');
+        const row=add(task,'label','');
+        row.className='test5-pair';
+        add(row,'span',item.text);
+        const select=add(row,'select','');
         select.add(new Option('Выбери вариант',''));
         for (const opt of q.options) select.add(new Option(opt.text,opt.id));
         select.value=value[item.id] || '';
@@ -194,7 +209,7 @@ const softwareTest = (() => {
       }
       refresh();
     }
-    const footer=add(panel,'div','');
+    const footer=add(task,'div','');
     footer.className='test5-actions';
     add(footer,'button','Назад',()=>go(index-1)).disabled=index===0;
     if (index<9) add(footer,'button','Далее →',()=>go(index+1)).className='primary';
@@ -203,7 +218,7 @@ const softwareTest = (() => {
       const warning=missing.length?'Не заполнены задания № '+missing.join(', ')+'. Они принесут 0 баллов. ':'';
       if (confirm(warning+'Сдать работу? Изменить ответы после сдачи нельзя.')) send(true);
     }).className='primary';
-    add(panel,'button','Начать заново',()=>{
+    add(side,'button','Начать заново',()=>{
       if (confirm('Начать новый вариант? Ответы в текущей попытке будут удалены.')) send(false);
     }).className='test5-reset';
   }

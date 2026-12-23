@@ -44,3 +44,48 @@
   border:0; font-size:.94rem;
 }
 .software-test button.test5-reset:hover { color:var(--orange); }
+
+/* Keep the question above the fold at typical classroom zoom levels. */
+main:has(.software-test) { padding-block:20px 32px; }
+main:has(.software-test) .crumb { margin:0 0 12px; }
+.software-test.bank-page { max-width:100%; }
+.software-test h1 { font-size:clamp(1.45rem,2.4vw,2.1rem); letter-spacing:-.045em; margin-bottom:18px; }
+.software-test > article:not(:has(.test5-active)) { max-width:800px; }
+.software-test > article:has(.test5-active) { padding:0; border:0; background:none; }
+.software-test:has(.test5-active) .test5-title { display:none; }
+.software-test .test5-active {
+  display:grid; grid-template-columns:minmax(0,1fr) 302px; gap:18px; align-items:start;
+}
+.software-test .test5-task, .software-test .test5-side { min-width:0; padding:20px; }
+.software-test .test5-task h2 { font-size:clamp(1.2rem,1.8vw,1.5rem); line-height:1.28; margin:0 0 12px; }
+.software-test .test5-task h2:focus { outline:none; }
+.software-test .test5-task p { color:var(--muted); margin:4px 0 10px; }
+.software-test .test5-task label { padding:10px 14px; min-height:46px; margin-top:8px; }
+.software-test label.test5-pair {
+  display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:12px;
+  align-items:center; padding:5px 6px 5px 14px; overflow-wrap:anywhere;
+}
+.software-test .test5-pair select { min-width:0; min-height:44px; margin:0; padding:8px; }
+.software-test .test5-side .exercise-index { grid-template-columns:repeat(5,minmax(0,1fr)); margin:0; padding:0; }
+.software-test .test5-status { margin:0; font-weight:600; }
+.software-test progress { display:block; width:100%; height:6px; margin:10px 0 18px; accent-color:#bed6ad; }
+.software-test .test5-actions { margin-top:16px; }
+.software-test .test5-actions button:not(.exercise-step) { min-height:44px; padding:10px 18px; }
+@media(max-width:980px) {
+  .software-test .test5-active { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .software-test .test5-side .exercise-index { grid-template-columns:repeat(10,minmax(0,1fr)); }
+  .software-test .test5-task, .software-test .test5-side { padding:14px; }
+  .software-test .test5-actions {
+    position:sticky; bottom:0; z-index:1; background:var(--panel);
+    padding:10px 0 max(10px,env(safe-area-inset-bottom)); margin:6px 0 -10px;
+  }
+  .software-test label { scroll-margin-bottom:82px; }
+}
+@media(max-width:620px) {
+  main:has(.software-test) { padding-block:12px 24px; }
+  main:has(.test5-active) .crumb { gap:5px; font-size:.8rem; }
+  .software-test:has(.test5-active) h1 { font-size:1.25rem; margin-bottom:12px; }
+  .software-test .test5-side .exercise-index { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .software-test label.test5-pair { grid-template-columns:minmax(0,1fr); gap:5px; padding:8px; }
+  .software-test .test5-actions button:not(.exercise-step) { padding:10px 12px; }
+}
