@@ -38,3 +38,9 @@
   .software-test h1 { font-size:clamp(1.65rem,7vw,2.4rem); }
   .software-test button:not(.exercise-step) { padding:12px; }
 }
+.software-test .test5-result { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+.software-test button.test5-reset:not(.exercise-step) {
+  margin:16px auto 0; padding:10px; background:transparent; color:var(--muted);
+  border:0; font-size:.94rem;
+}
+.software-test button.test5-reset:hover { color:var(--orange); }
