@@ -8,7 +8,7 @@ const recursionTrainer = (() => {
     <path d="M5 17h47M11 12h3m4 0h3m4 0h3"/>
     <path d="M39 32a11 11 0 1 0-5 10M39 24v9h-9" fill="none" stroke-width="4"/>
     <rect x="24" y="30" width="5" height="5" fill="#ef8732"/></g></svg>`;
-  const page = () => `${crumb([['Тренажёры','#/train'],['Рекурсия']])}<section id="rec16"></section>`;
+  const page = () => `<section id="rec16"></section>`;
   const key = 'sborka.recursion.v1';
   const frac = (a,b) => `<span class="rfrac"><span>${a}</span><span>${b}</span></span>`;
   const code = s => `<pre>${safe(s)}</pre>`;
@@ -140,6 +140,24 @@ const recursionTrainer = (() => {
 
   function mount(main) {
     const root = main.querySelector('#rec16');
+    let disposed = false, cleanup;
+    function openLesson() {
+      cleanup?.();
+      root.textContent = 'Загрузка занятия…';
+      import('./recursion-lab.js').then(({start}) => {
+        if (!disposed) cleanup = start(root, () => {
+          cleanup();
+          cleanup = archive(main, openLesson);
+        });
+      }).catch(() => {
+        if (!disposed) cleanup = archive(main, openLesson);
+      });
+    }
+    openLesson();
+    return () => { disposed = true; cleanup?.(); };
+  }
+  function archive(main, openLesson) {
+    const root = main.querySelector('#rec16');
     const bank = topicExercises(16);
     paths['Доп'] = bank.map((_,i)=>recursionOrder[i] ?? i+1);
     const tabs = Object.keys(paths);
@@ -245,7 +263,7 @@ const recursionTrainer = (() => {
       const result=check()&&finished();
       const score=result?path().filter(i=>state.done[state.tab+'-'+i][0]===String(exercise(i).answer)).length:0;
       const formula=l?.formula===first?first.split('<br>').map((s,i)=>'<span class="'+(i?'rule':'base')+'">'+s+'</span>').join('<br>'):l?.formula;
-      root.innerHTML=`<div class="rrow"><h1>ЕГЭ № 16 – Рекурсия</h1>
+      root.innerHTML=`<div class="rrow">${btn('← К занятию','lab')}<h1>Материалы № 16</h1>
         <a href="#/ege/16">Банк задач</a>
         <button data-do="reset" title="Сбросить прогресс" aria-label="Сбросить прогресс">↻</button>
         ${document.fullscreenEnabled?btn(document.fullscreenElement?'Свернуть':'На весь экран','full'):''}</div>
@@ -309,6 +327,7 @@ const recursionTrainer = (() => {
     root.onclick=e=>{
       const a=e.target.closest('[data-do]')?.dataset.do;
       if(!a)return;
+      if(a==='lab')return openLesson();
       if(a.startsWith('tab-'))return select(a.slice(4),0);
       if(a==='prev')return select(state.tab,state.pos-1);
       if(a==='next')return state.pos+1<path().length?select(state.tab,state.pos+1):select(tabs[tabs.indexOf(state.tab)+1],0);
@@ -361,7 +380,7 @@ const recursionTrainer = (() => {
     };
     document.addEventListener('fullscreenchange',screen);
     select(state.tab,state.pos);
-    return ()=>{stop();document.removeEventListener('fullscreenchange',screen);};
+    return ()=>{stop();root.onclick=root.onchange=root.onsubmit=null;document.removeEventListener('fullscreenchange',screen);};
   }
   return {page,mount,icon};
 })();
