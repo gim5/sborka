@@ -117,6 +117,11 @@ const classTopics = (() => {
     const draw = () => {
       const byType = state.mode === 'type' && types.length > 0;
       const mode = byType ? 'type' : 'topic';
+      const art = id => {
+        if (!byType) return topicArt(id);
+        const i = Object.keys(kinds).indexOf(id);
+        return `<i class="work-art" aria-hidden="true" style="background-position:${i % 3 * 50}% ${Math.floor(i / 3) * 50}%"></i>`;
+      };
       const options = byType ? types.map(id => ({id, title: kinds[id]})) : topics;
       const current = options.find(o => o.id === state[mode]) ||
         options.find(o => byType || rows.some(r => r.topic === o)) || options[0];
@@ -144,10 +149,10 @@ const classTopics = (() => {
       box.innerHTML = `${gradeTint(grade)}<div class="course-mode">
         <button data-mode="topic" aria-pressed="${!byType}">По темам</button>
         <button data-mode="type" aria-pressed="${byType}" ${types.length ? '' : 'disabled'}>По видам работ</button></div>
-        <div class="course-picker">${topicArt(current.id)}<select aria-label="${byType ? 'Вид работы' : 'Тема'}">${options.map(o =>
+        <div class="course-picker">${art(current.id)}<select aria-label="${byType ? 'Вид работы' : 'Тема'}">${options.map(o =>
           `<option value="${o.id}" ${o === current ? 'selected' : ''}>${safe(o.title)}</option>`).join('')}</select></div>
         <div class="course-layout"><div class="course-menu">${options.map(o => {
-          return `<button data-choice="${o.id}" aria-pressed="${o === current}">${topicArt(o.id)}${safe(o.title)}</button>`;
+          return `<button data-choice="${o.id}" aria-pressed="${o === current}">${art(o.id)}${safe(o.title)}</button>`;
         }).join('')}</div>
         <div class="course-body" aria-live="polite"><h2>${safe(current.title)}</h2>
           ${groups || '<p>Материалы пока не добавлены.</p>'}
