@@ -43,69 +43,132 @@ const classTopics = (() => {
     return topic ? navigation(grade, topic, 'practice', currentValue) : '';
   }
 
-  const topicIcons = {
-    'information-processes': 'graph', 'information-representation': 'binary', computer: 'chip',
-    'programs-and-data': 'folder', 'text-documents': 'file', 'computer-graphics': 'grid',
-    'multimedia-presentations': 'presentation',
-    'internet-safety': 'shield', 'information-space': 'folder', modeling: 'graph',
-    'algorithms-and-programs': 'code', control: 'sliders', spreadsheets: 'sheet',
-    'it-in-society': 'globe', 'computer-hardware': 'chip', software: 'terminal',
-    'computer-networks': 'globe', 'information-security': 'shield', information: 'file',
-    'number-systems': 'binary', 'data-encoding': 'music', logic: 'circuit',
-    'algorithm-theory': 'code', python: 'snake',
-    'programming-language': 'terminal', 'algorithm-analysis': 'graph'
+  const artwork = [
+    'information-processes information it-in-society', 'information-representation number-systems',
+    'computer', 'programs-and-data software', 'computer-networks information-space',
+    'text-documents', 'computer-graphics', 'internet-safety information-security',
+    'computer-hardware algorithms-and-programs', 'programming-language python',
+    'modeling', 'logic', 'spreadsheets', 'multimedia-presentations data-encoding',
+    'control', 'algorithm-analysis algorithm-theory'
+  ];
+  const kinds = {
+    lessons: 'Уроки', slides: 'Презентации', labs: 'Лабораторные работы',
+    trainers: 'Тренажёры', practice: 'Практика', test: 'Тесты',
+    questions: 'Вопросы и задания', reports: 'Сообщения', vpr: 'Подготовка к ВПР'
   };
 
-  function vprLinks(grade, topic) {
-    if (!topic.vpr?.length) return '';
-    const links = topic.vpr.map(([number, label, taskId]) => {
-      const path = taskId ? `tasks/${taskId}` : `sections/topic-${number}`;
-      const name = `ВПР № ${number}`;
-      return `<a class="topic-action topic-vpr" href="#/vpr/${grade}/${path}" title="${safe(label)}"
-        aria-label="${safe(name + ' – ' + label)}">${name}</a>`;
-    });
-    return links.join('');
+  function resources(grade, topic) {
+    const rows = [];
+    for (const item of materialLinks(grade, topic)) {
+      const id = item.id;
+      if (item.locked) continue;
+      if (id !== 'slides' && !(id === 'practice' && topic.practice) &&
+          !topic[sections[id].field || id]?.length && !topic.groups?.[id]?.some(g => g.items.length)) continue;
+      rows.push({...item, kind: id === 'practice' && topic.practiceTitle ? 'trainers' : id});
+    }
+    for (const lab of topic.labs || []) rows.push({...lab, kind: 'labs', external: true});
+    if (topic.test) rows.push({...topic.test, kind: 'test'});
+    for (const [number, hint, task] of topic.vpr || []) {
+      const path = task ? 'tasks/' + task : 'sections/topic-' + number;
+      rows.push({kind: 'vpr', label: 'ВПР № ' + number, hint, href: '#/vpr/' + grade + '/' + path});
+    }
+    return rows.map(row => ({...row, topic}));
   }
 
-  function catalogCard(grade, topic) {
-    const items = materialLinks(grade, topic);
-    const slides = items.find(({id}) => id === 'slides');
-    const available = items.filter(({id}) => {
-      if (id === 'slides') return false;
-      if (id === 'practice' && topic.practice) return true;
-      return topic[sections[id].field || id]?.length || topic.groups?.[id]?.some(group => group.items.length);
+  // Map the warm midtones to the grade palette and keep cream highlights.
+  function gradeTint(grade) {
+    const colors = {
+      8: ['382b45','69517b','9778b4','c7b5df'],
+      9: ['213548','375e80','638fb8','a6d1f8'],
+      10: ['29382d','48634c','799568','b8d2a6'],
+      11: ['502f21','8e4727','d57239','f0a181']
+    }[grade];
+    if (!colors) return '';
+    const ramp = [...colors,'fff0d6','fff8eb'];
+    const curves = ['R','G','B'].map((channel, i) => {
+      const values = ramp.map(hex => parseInt(hex.slice(2*i,2*i+2),16)/255);
+      return `<feFunc${channel} type="table" tableValues="${values.join(' ')}"/>`;
     });
-    const lessons = available.find(({id}) => id === 'lessons');
-    const vpr = vprLinks(grade, topic);
-    const extra = available.filter(({id}) => id !== 'lessons');
-    for (const lab of topic.labs || []) extra.push({...lab, iconName: 'terminal', external: true});
-    if (topic.test) extra.unshift({...topic.test, iconName: 'questions'});
-    const action = ({label, href, iconName, external}, modifier = '', content = icon(iconName) + label, hint = '') => `
-      <a class="topic-action${modifier}" href="${safe(href)}" aria-label="${safe(label + ' – ' + topic.title)}"${hint ? ` title="${safe(hint)}"` : ''}${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>
-        ${content}
-      </a>`;
-    const powerpoint = '<img src="class-topics/powerpoint.svg" width="24" height="23" alt="">';
-    const slidesHint = slides?.locked ? 'Презентация пока закрыта' : 'Презентация пока не добавлена';
-    return `<article class="topic-card">
-      <span class="topic-symbol">${icon(topicIcons[topic.id] || 'grid')}</span>
-      <h3>${safe(topic.title)}</h3>
-      ${slides && !slides.locked ? action(slides, ' topic-presentation', powerpoint, 'Презентация') : `
-        <button class="topic-action topic-presentation" type="button" aria-label="${slidesHint}" title="${slidesHint}" disabled>${slides?.locked ? icon('lock') : powerpoint}</button>`}
-      ${lessons ? action(lessons, ' topic-lessons') : `
-        <button class="topic-action topic-lessons" type="button" title="Уроки пока не добавлены" disabled>${icon('lessons')}Уроки</button>`}
-      ${extra.length || vpr ? `<details class="topic-extra">
-        <summary class="topic-action topic-more">${icon('arrow')}Ещё</summary>
-        <div>${extra.map(item => action(item)).join('')}${vpr}</div>
-      </details>` : `<button class="topic-action topic-more" type="button" title="Дополнительных материалов пока нет" disabled>${icon('arrow')}Ещё</button>`}
-    </article>`;
+    return `<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+      <filter id="grade-tint" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>${curves.join('')}</feComponentTransfer>
+      </filter></svg>`;
+  }
+
+  function topicArt(id) {
+    const i = artwork.findIndex(ids => ids.split(' ').includes(id));
+    if (i < 0) return '';
+    return `<i style="background-position:${i % 4 * 100 / 3}% ${Math.floor(i / 4) * 100 / 3}%" aria-hidden="true"></i>`;
   }
 
   function catalog(grade) {
-    const cards = classMaterials[grade].map(topic => catalogCard(grade, topic)).join('');
-    return `<section class="shelf">
-      <h2>Темы</h2>
-      <div class="topic-list">${cards || '<p class="empty">Темы пока не добавлены.</p>'}</div>
-    </section>`;
+    return `<section class="course" data-course="${grade}" aria-label="Материалы класса"></section>`;
+  }
+
+  function mountCatalog(box) {
+    const grade = box.dataset.course;
+    const topics = classMaterials[grade];
+    const rows = topics.flatMap(t => resources(grade, t));
+    const types = Object.keys(kinds).filter(k => rows.some(r => r.kind === k));
+    const key = 'sborka.catalog.' + grade;
+    let state = {};
+    try { state = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
+    const draw = () => {
+      const byType = state.mode === 'type' && types.length > 0;
+      const mode = byType ? 'type' : 'topic';
+      const options = byType ? types.map(id => ({id, title: kinds[id]})) : topics;
+      const current = options.find(o => o.id === state[mode]) ||
+        options.find(o => byType || rows.some(r => r.topic === o)) || options[0];
+      if (!current) { box.textContent = 'Темы пока не добавлены.'; return; }
+      state[mode] = current.id;
+      try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
+      function link({topic, label, href, external, hint}) {
+        const match = label.match(/^Лабораторная работа №\s*(\d+)\.\s*/);
+        const title = match ? label.slice(match[0].length) : label;
+        const caption = byType ? topic.title : hint;
+        return `<a href="${safe(href)}" aria-label="${safe([label, hint, topic.title].filter(Boolean).join(' — '))}"
+          ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
+          ${match ? '<b>№ ' + match[1] + '</b>' : ''}
+          <span>${safe(title)}${caption ? '<small>' + safe(caption) + '</small>' : ''}</span>
+          ${icon('arrow')}</a>`;
+      }
+      const groups = (byType ? [current.id] : types).map(k => {
+        const list = rows.filter(r => r.kind === k && (byType || r.topic === current));
+        if (!list.length) return '';
+        if (byType) list.sort((a,b) => a.label.localeCompare(b.label, 'ru', {numeric:true}));
+        const heading = !byType && (list.length > 1 || list[0].label !== kinds[k]);
+        return `<div>${heading ? '<h3>' + kinds[k] + '</h3>' : ''}
+          <div class="course-links ${k === 'vpr' && !byType ? 'course-vpr' : ''}">${list.map(link).join('')}</div></div>`;
+      }).join('');
+      box.innerHTML = `${gradeTint(grade)}<div class="course-mode">
+        <button data-mode="topic" aria-pressed="${!byType}">По темам</button>
+        <button data-mode="type" aria-pressed="${byType}" ${types.length ? '' : 'disabled'}>По видам работ</button></div>
+        <div class="course-picker">${topicArt(current.id)}<select aria-label="${byType ? 'Вид работы' : 'Тема'}">${options.map(o =>
+          `<option value="${o.id}" ${o === current ? 'selected' : ''}>${safe(o.title)}</option>`).join('')}</select></div>
+        <div class="course-layout"><div class="course-menu">${options.map(o => {
+          return `<button data-choice="${o.id}" aria-pressed="${o === current}">${topicArt(o.id)}${safe(o.title)}</button>`;
+        }).join('')}</div>
+        <div class="course-body" aria-live="polite"><h2>${safe(current.title)}</h2>
+          ${groups || '<p>Материалы пока не добавлены.</p>'}
+          ${!byType && current.slidesLocked ? '<small>' + icon('lock') + ' Презентация пока закрыта</small>' : ''}
+        </div></div>`;
+      box.querySelector('select').onchange = e => {
+        state[mode] = e.target.value;
+        draw();
+        box.querySelector('select').focus({preventScroll:true});
+      };
+    };
+    box.onclick = e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      const {mode, choice} = button.dataset;
+      if (mode) state.mode = mode;
+      else state[state.mode === 'type' ? 'type' : 'topic'] = choice;
+      draw();
+      box.querySelector(mode ? '[data-mode="' + mode + '"]' : '[data-choice="' + choice + '"]').focus({preventScroll:true});
+    };
+    draw();
   }
 
   function entryList(entries, tag, lettered) {
@@ -206,6 +269,7 @@ const classTopics = (() => {
   }
 
   function mount(root) {
+    root.querySelectorAll("[data-course]").forEach(mountCatalog);
     const computer = root.querySelector('[data-virtual-pc]');
     if (computer) {
       import('../practice/virtual-pc.js').then(({mount}) => {
