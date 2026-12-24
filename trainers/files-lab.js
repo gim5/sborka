@@ -22,29 +22,35 @@ const controls = {
   19: [[90043, -10043, 10, 100, 12043, 1, 2], "4 100871949"],
   16: [[-115, -300, -200, -400, 50, 400, 700, 600], "4 34500"],
 };
-const read = `with open('17.txt') as f:
-    a = [int(line) for line in f]`;
-const pairs = `r = []
-for i in range(len(a) - 1):
-    x, y = a[i], a[i+1]
-    s = x + y`;
-const triples = `r = []
-for i in range(len(a) - 2):
-    w = a[i:i+3]
-    s = sum(w)`;
-const end = `        r.append(s)
-print(len(r), max(r))`;
+const openFile = "f = open('17.txt')";
+const read = `${openFile}
+a = [int(s) for s in f]
+f.close()`;
+const pairLoop = 'for i in range(len(a) - 1):';
+const pairs = `sum_par = []
+${pairLoop}`;
+const end = `        sum_par.append(a[i] + a[i+1])
+print(len(sum_par), max(sum_par))`;
+const tripleLoop = 'for i in range(len(a) - 2):';
+const triples = `sum_troek = []
+${tripleLoop}
+    troika = [a[i], a[i+1], a[i+2]]`;
+const tripleEnd = `        sum_troek.append(a[i] + a[i+1] + a[i+2])
+print(len(sum_troek), max(sum_troek))`;
 const data = [4,-7,8,2,5];
 const steps = [
-  {id:'read',kind:0,title:'Из файла в список',text:'В 17.txt каждое число занимает строку. Запусти пример. open открывает файл, цикл читает строки, int превращает текст в целое число. Когда блок with заканчивается, файл закрывается. Список a остаётся доступен.',code:`with open('17.txt') as f:
-    a = []
-    for line in f:
-        a.append(int(line))
+  {id:'read',kind:0,title:'Заполняем список циклом',text:'В файле 17.txt каждое число записано на отдельной строке. Открываем файл и создаём пустой список a. Цикл читает по одной строке s. Команда int(s) превращает её в число, а append добавляет это число в список. После чтения закрываем файл. Запусти программу.',code:`${openFile}
+a = []
+for s in f:
+    a.append(int(s))
+f.close()
 print(a)`},
-  {id:'sum',kind:2,title:'Проверь чтение',text:'Генератор списка справа заменяет цикл с append. Замени многоточие и выведи два числа через пробел — количество элементов и их сумму. Используй len и sum. Здесь и дальше пиши print самостоятельно.',code:read+'\nprint(...)',answer:'5 12',test:[[-2,3,1],'3 2']},
-  {id:'neighbors',kind:1,title:'Кто с кем в паре?',text:'Сначала берём 4 и −7, затем −7 и 8. Сдвигаемся на одну позицию. У последнего элемента нет правого соседа, поэтому останавливаемся на предпоследнем. Запусти код и найди последнюю пару.',code:read+'\n'+pairs+'\n    print(x, y, s)'},
-  {id:'fix',kind:2,title:'Верни пропущенную пару',text:'Собери суммы всех соседних пар. В границе цикла ошибка. Исправь её и выведи количество сумм и наибольшую из них. Метод append добавляет одно значение в список r. Одинаковые суммы учитывай каждый раз.',code:read+'\n'+pairs.replace('- 1','- 2')+'\n    r.append(s)\nprint(...)',answer:'4 10',test:[[-8,-2,-1],'2 -3']},
-  {id:'filter',kind:1,title:'Отбор по условию',text:'Оставим пары, где хотя бы одно число чётное. Оператор or допускает и два чётных. Пара 8 и 2 подходит один раз. В r попадут −3, 1, 10 и 7. Чтобы найти наименьшую сумму, замени max на min.',code:read+'\n'+pairs+'\n    if x % 2 == 0 or y % 2 == 0:\n'+end}
+  {id:'generator',kind:1,title:'Тот же список в одну строку',text:'Вместо пустого списка, цикла и append запишем генератор списка. В квадратных скобках сначала укажем, что добавить — int(s). Затем укажем, откуда брать строки — for s in f. Запусти код и сравни список с предыдущим. Дальше будем читать числа этим способом.',code:read+'\nprint(a)'},
+  {id:'sum',kind:2,title:'Проверь чтение',text:'Замени многоточие и выведи два числа через пробел — количество элементов списка и их сумму. Используй len и sum.',code:read+'\nprint(...)',answer:'5 12',test:[[-2,3,1],'3 2']},
+  {id:'neighbors',kind:1,title:'Почему len(a) − 1?',text:'Берём a[i] и его правого соседа a[i+1]. Сначала это 4 и −7, затем −7 и 8. Последняя пара — 2 и 5. Число 5 входит в неё вторым, а начать новую пару не может. Справа чисел уже нет. Поэтому из пяти чисел получаем четыре пары. range(len(a) - 1) даёт индексы 0, 1, 2, 3.',code:read+'\n'+pairLoop+'\n    print(a[i], a[i+1])'},
+  {id:'collect',kind:1,title:'Куда записывать суммы?',text:'До цикла создаём пустой список sum_par. Для каждой пары сразу добавляем в него сумму двух соседей. Пары 4 и −7, −7 и 8 дадут первые две суммы −3 и 1. После цикла len(sum_par) покажет количество пар, а max(sum_par) — наибольшую сумму. Запусти код.',code:read+'\n'+pairs+'\n    sum_par.append(a[i] + a[i+1])\nprint(sum_par)\nprint(len(sum_par), max(sum_par))'},
+  {id:'fix',kind:2,title:'Верни пропущенную пару',text:'В границе цикла ошибка. Исправь её, чтобы в sum_par попали суммы всех соседних пар. Выведи количество пар и максимальную сумму через пробел. Одинаковые суммы учитывай каждый раз.',code:read+'\n'+pairs.replace('- 1','- 2')+'\n    sum_par.append(a[i] + a[i+1])\nprint(...)',answer:'4 10',test:[[-8,-2,-1],'2 -3']},
+  {id:'filter',kind:1,title:'Сохраняем только подходящие суммы',data:[4,-7,3,8,2],text:'Оставим пары, где хотя бы одно число чётное. Теперь append стоит внутри if. Пара −7 и 3 не подходит, её сумма в sum_par не попадёт. Пара 8 и 2 подходит сразу по двум признакам, но её сумму запишем один раз. Убери # перед print и посмотри, какие пары проверяет программа.',code:read+'\n'+pairs+'\n    # print(a[i], a[i+1])\n    if a[i] % 2 == 0 or a[i+1] % 2 == 0:\n'+end}
 ];
 const examples = [
   [3,19,35,10,7], [-100,4,-3,100,2], [33,66,33,33,1],
@@ -52,14 +58,14 @@ const examples = [
   [9003,-1003,2003,9999,1003], [128,-100,1,100,283]
 ];
 const variants = [
-  'Если нужен максимум среди кратных 19, отбери их до цикла через max(v for v in a if v % 19 == 0). Сравнение x > m и проверка кратности x % m == 0 решают разные задачи.',
-  'Сумму кратных даёт sum(v for v in a if v % 100 == 0). Здесь требуется их количество. Сравни эти две записи на числах 100, 200 и 7.',
-  'Для пары 33 и 33 разность равна нулю. Убери x != y, запусти код и сравни количество пар. Затем восстанови пример.',
+  'Если нужен максимум среди кратных 19, отбери их до цикла через max([x for x in a if x % 19 == 0]). Сравнение x > m и проверка кратности x % m == 0 решают разные задачи.',
+  'Сумму кратных даёт sum([x for x in a if x % 100 == 0]). Здесь требуется их количество. Сравни эти две записи на числах 100, 200 и 7.',
+  'Для пары 33 и 33 разность равна нулю. Убери a[i] != a[i+1], запусти код и сравни количество пар. Затем восстанови пример.',
   'Если делитель должен ещё и оканчиваться на 7, добавь это условие при поиске m. Для самих чисел пары проверяй только признаки из условия пары.',
   'Для −19 последняя цифра равна 9, хотя −19 % 10 в Python даёт 1. Применяй abs до взятия остатка.',
   'Когда k — число подходящих элементов, «ни одного» означает k == 0, «не более двух» означает k <= 2, а «хотя бы один» означает k >= 1.',
   'Иногда в тройке ищут любое число с окончанием 3, а порог выбирают только из пятизначных с окончанием 3. Для разных требований нужны разные проверки.',
-  'Сумму отрицательных чисел всего файла даёт sum(v for v in a if v < 0). Минимум и максимум тройки пересчитывай внутри цикла.'
+  'Сумму отрицательных чисел всего файла даёт sum([x for x in a if x < 0]). Минимум и максимум тройки пересчитывай внутри цикла.'
 ];
 const goals = [
   'У одного или обоих чисел остаток при делении на 16 равен минимуму файла.',
@@ -73,60 +79,73 @@ const goals = [
 ];
 function block(group,title,text,code,practice,solo){
   steps.push({id:'guide'+group,kind:1,group,title,text,code:read+'\n'+code,data:examples[group-1],example:true});
-  steps.push({id:'bank'+practice,kind:2,group,title:'Практика. '+title,bank:practice,code:read+'\n'+(group<=2?pairs+'\n    if ...:\n'+end:group<=4?pairs+'\n':'')});
+  steps.push({id:'bank'+practice,kind:2,group,title:'Практика. '+title,bank:practice,code:read+'\n'+(group===1?'mina = min(a)\n':'')+(group<=2?pairs+'\n    if ...:\n'+end:group<=4?pairs+'\n':'')});
   steps.push({id:'bank'+solo,kind:3,group,title:'Самостоятельно. '+title,bank:solo,code:''});
 }
-block(1,'Остаток от деления','Минимум ищем один раз во всём файле. Сравниваем с ним остаток каждого числа отдельно. Например, при минимуме 3 пара 19 и 35 подходит, так как оба остатка равны 3. Сохраняем сумму исходных чисел.',
-`m = min(a)
+block(1,'Остаток от деления','До цикла пишем mina = min(a). Поиск минимума требует просмотра всего списка. Если вызывать min(a) внутри if, Python будет просматривать список заново для каждой пары. С переменной mina этот поиск выполняется всего один раз. В паре 19 и 35 оба остатка равны 3. В sum_par добавим одну сумму — 54.',
+`mina = min(a)
 ${pairs}
-    if x % 16 == m or y % 16 == m:
+    if a[i] % 16 == mina or a[i+1] % 16 == mina:
 ${end}`,20,24);
-block(2,'Знак и ограничение суммы','В Python True при сложении даёт 1, False даёт 0. Поэтому sum считает кратные 100, включая ноль. Если одно число отрицательно, минимум пары отрицателен. Обе проверки соединяем через and. При равенстве порогу пару пропускаем.',
-`k = sum(v % 100 == 0 for v in a)
+block(2,'Знак и ограничение суммы','Сначала собираем все кратные 100. Длина этого списка — нужное количество k. В цикле проверяем, отрицательно ли хотя бы одно число пары. Скобки объединяют две проверки знака. Ограничение суммы относится к обоим случаям.',
+`k = len([x for x in a if x % 100 == 0])
 ${pairs}
-    if min(x, y) < 0 and s < k:
+    if (a[i] < 0 or a[i+1] < 0) and a[i] + a[i+1] < k:
 ${end}`,3,23);
-block(3,'Кратность разности','Сначала отбираем положительные кратные 33 и находим среди них минимум. Модуль разности даёт abs. Ноль делится на любой ненулевой делитель, поэтому равные числа исключаем отдельно.',
-`m = min(v for v in a if v > 0 and v % 33 == 0)
+steps.push({id:'threshold',kind:1,title:'Как найти делитель до цикла?',data:[-35,0,70,12,35,105],text:'Нужен минимум среди положительных чисел, кратных 35. Сначала собери их обычным циклом и посмотри на список. Затем замени первые четыре строки после f.close() одной строкой из комментария. В обоих случаях минимум ищем только один раз.',code:read+`
+numbers = []
+for x in a:
+    if x > 0 and x % 35 == 0:
+        numbers.append(x)
+# numbers = [x for x in a if x > 0 and x % 35 == 0]
+print(numbers)
+m = min(numbers)
+print(m)`});
+block(3,'Кратность разности','Теперь отбираем положительные кратные 33. Список можно сразу передать в min. Модуль разности даёт abs. Ноль делится на любой ненулевой делитель, поэтому равные числа исключаем отдельно.',
+`m = min([x for x in a if x > 0 and x % 33 == 0])
 ${pairs}
-    if x != y and abs(x-y) % m == 0:
+    if a[i] != a[i+1] and abs(a[i] - a[i+1]) % m == 0:
 ${end}`,4,12);
 block(4,'Ровно одно двузначное','Для натуральных чисел границы от 10 до 99 включительно. Сравни два логических значения через !=. Они различаются, только когда условие верно для одного числа. Кратность проверяем у суммы.',
-`m = min(v for v in a if 10 <= v <= 99)
+`m = min([x for x in a if 10 <= x <= 99])
 ${pairs}
-    one = (10 <= x <= 99) != (10 <= y <= 99)
-    if one and s % m == 0:
+    one = (10 <= a[i] <= 99) != (10 <= a[i+1] <= 99)
+    if one and (a[i] + a[i+1]) % m == 0:
 ${end}`,11,33);
-block(5,'Два вида квадратов','Для 3 и 4 квадрат суммы равен 49, а сумма квадратов равна 25. В коде это s**2 и x**2 + y**2. Для последних двух цифр берём abs(v) % 100. Внимательно выбери, что добавить в r — сумму или сумму квадратов.',
-`m = max(v for v in a if abs(v) % 100 == 12)
+block(5,'Два вида квадратов','Для 3 и 4 квадрат суммы равен 49, а сумма квадратов равна 25. В первом случае пишем (a[i] + a[i+1])**2, во втором — a[i]**2 + a[i+1]**2. В этом примере квадрат нужен только для проверки. В sum_par добавляем саму сумму.',
+`m = max([x for x in a if abs(x) % 100 == 12])
 ${pairs}
-    one = (x % 100 == 12) != (y % 100 == 12)
-    if one and s**2 < m**2:
+    one = (a[i] % 100 == 12) != (a[i+1] % 100 == 12)
+    if one and (a[i] + a[i+1])**2 < m**2:
 ${end}`,37,36);
-block(6,'Тройки и число цифр','Срез a[i:i+3] берёт три числа, правая граница в срез не входит. Последнее начало — len(a) − 3. В тройке 5, 1000, 999 ровно одно четырёхзначное. Считаем такие числа внутри каждой тройки заново. «Не меньше» включает равенство.',
-`m = max(v for v in a if v % 100 == 15)
+steps.push({id:'three',kind:1,title:'Почему теперь len(a) − 2?',text:'Для тройки нужны два соседа справа. Последняя тройка — 8, 2, 5. Начать с 2 уже нельзя, справа осталась только 5. У самой 5 справа чисел нет. Поэтому исключаем две последние позиции как начало тройки. Из пяти чисел получаем три тройки с начальными индексами 0, 1, 2.',code:read+'\n'+tripleLoop+'\n    print(a[i], a[i+1], a[i+2])'});
+steps.push({id:'threeSum',kind:2,title:'От пар к тройкам',text:'Переделай программу для пар. Исправь границу цикла и добавь третье число к сумме. Сохрани суммы всех соседних троек в sum_troek. Выведи количество троек и самую большую сумму.',code:read+'\nsum_troek = []\n'+pairLoop+'\n    sum_troek.append(a[i] + a[i+1])\nprint(len(sum_troek), max(sum_troek))',answer:'3 15',test:[[-8,2,-1],'1 -7']});
+block(6,'Тройки и число цифр','На каждом шаге составляем список troika из трёх соседних чисел. Из него выбираем четырёхзначные и считаем их через len. В тройке 5, 1, 1000 такое число одно. Если сумма не меньше m, добавляем её в sum_troek.',
+`m = max([x for x in a if x % 100 == 15])
 ${triples}
-    k = sum(1000 <= abs(v) <= 9999 for v in w)
-    if k == 1 and s >= m:
-${end}`,32,29);
-block(7,'Два признака у одного числа','Число −1023 четырёхзначное и оканчивается на 3. Проверяем оба признака у одного v. Функция ok возвращает True или False. Используем её дважды. При поиске максимума сохраняем знак самого числа.',
-`def ok(v):
-    return 1000 <= abs(v) <= 9999 and abs(v) % 10 == 3
-m = max(v for v in a if ok(v))
+    k = len([x for x in troika if 1000 <= abs(x) <= 9999])
+    if k == 1 and a[i] + a[i+1] + a[i+2] >= m:
+${tripleEnd}`,32,29);
+block(7,'Два признака у одного числа','Число −1023 четырёхзначное и оканчивается на 3. Проверяем оба признака у одного числа. Функция ok возвращает True или False. Используем её для всего списка и для каждой тройки. При поиске максимума сохраняем знак числа.',
+`def ok(x):
+    return 1000 <= abs(x) <= 9999 and abs(x) % 10 == 3
+m = max([x for x in a if ok(x)])
 ${triples}
-    if sum(ok(v) for v in w) == 2 and s > m:
-${end}`,1,2);
-block(8,'Среднее и произведение','Среднее трёх чисел равно s / 3. Целочисленное деление исказит результат. Для произведения крайних по величине чисел вычисли min(w) * max(w). Если нужен модуль максимума, бери abs(max(r)). Для −8 и −2 это 2.',
-`m = max(v for v in a if abs(v) % 100 == 28)
+    k = len([x for x in troika if ok(x)])
+    if k == 2 and a[i] + a[i+1] + a[i+2] > m:
+${tripleEnd}`,1,2);
+block(8,'Среднее и произведение','Среднее трёх чисел получаем делением суммы на 3. Для произведения крайних по величине чисел вычисли min(troika) * max(troika). Если нужен модуль максимума, бери abs(max(sum_troek)). Для сумм −8 и −2 это 2.',
+`m = max([x for x in a if abs(x) % 100 == 28])
 ${triples}
-    k = sum(100 <= abs(v) <= 999 for v in w)
-    if k >= 1 and 0 < s / 3 < m:
-${end}`,8,18);
-steps.push({id:'metrics',group:8,kind:1,title:'Что записать в ответ?',text:'У одной тройки есть несколько характеристик. Для −2, −3, −4 сумма квадратов равна 29, произведение минимума и максимума равно 8. У всех чисел один знак, если минимум положителен или максимум отрицателен. Сравни вывод для каждой тройки.',code:read+`\n${triples}
-    q = sum(v**2 for v in w)
-    p = min(w) * max(w)
-    same = min(w) > 0 or max(w) < 0
-    print(w, q, p, same)`,data:[-2,-3,-4,1,2,3]});
+    k = len([x for x in troika if 100 <= abs(x) <= 999])
+    if k >= 1 and 0 < (a[i] + a[i+1] + a[i+2]) / 3 < m:
+${tripleEnd}`,8,18);
+steps.push({id:'metrics',group:8,kind:1,title:'Что записать в ответ?',text:'У одной тройки есть несколько характеристик. Для −2, −3, −4 сумма квадратов равна 29, произведение минимума и максимума равно 8. У всех чисел один знак, если минимум положителен или максимум отрицателен. Сравни вывод для каждой тройки.',code:read+`\n${tripleLoop}
+    troika = [a[i], a[i+1], a[i+2]]
+    q = sum([x**2 for x in troika])
+    p = min(troika) * max(troika)
+    same = min(troika) > 0 or max(troika) < 0
+    print(troika, q, p, same)`,data:[-2,-3,-4,1,2,3]});
 for(const bank of [19,16])steps.push({id:'bank'+bank,group:8,kind:3,title:'Итоговая задача '+(bank===19?1:2),bank,code:''});
 
 const logo = '<svg width="40" height="42" viewBox="0 0 40 42" aria-hidden="true"><path fill="#438ac0" d="M5 6h21l10 10v24H5z"/><path fill="#a4d9ff" d="M5 2h21l10 10v24H5z"/><path fill="#fff" d="M26 2v11h10"/><path stroke="#265881" stroke-width="3" d="M11 16h10M11 22h19M11 28h13"/></svg>';
@@ -139,7 +158,7 @@ const css = styles.replaceAll('#rec16','#file17')+`
 #file17 .pair p{overflow-wrap:anywhere}
 #file17 .rail button{min-width:0}
 #file17 .bar b{font-size:clamp(16px,3vw,23px)}
-@media(max-width:600px){#file17 .rail{display:grid;grid-template-columns:repeat(16,1fr);gap:0 4px}#file17 .bar{gap:4px}#file17 .tag{display:none}}
+@media(max-width:600px){#file17 .rail{display:grid;grid-template-columns:repeat(19,1fr);gap:0 4px}#file17 .bar{gap:4px}#file17 .tag{display:none}}
 `;
 const order=steps.map(t=>t.id);
 export function mount(root,bank,groups){
@@ -156,6 +175,39 @@ export function mount(root,bank,groups){
   const storage=window.sborkaStudy?.storage ?? localStorage;
   let state={i:order[0],code:{},done:{}}, stop;
   try {state=JSON.parse(storage.getItem(key)) || state;} catch {}
+  // Replace only untouched starter code from the first edition.
+  if(!state.indexedEdition){
+    const original = {
+    "read": "with open('17.txt') as f:\n    a = []\n    for line in f:\n        a.append(int(line))\nprint(a)",
+    "sum": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nprint(...)",
+    "neighbors": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    print(x, y, s)",
+    "fix": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 2):\n    x, y = a[i], a[i+1]\n    s = x + y\n    r.append(s)\nprint(...)",
+    "filter": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    if x % 2 == 0 or y % 2 == 0:\n        r.append(s)\nprint(len(r), max(r))",
+    "guide1": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nm = min(a)\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    if x % 16 == m or y % 16 == m:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank20": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    if ...:\n        r.append(s)\nprint(len(r), max(r))",
+    "guide2": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nk = sum(v % 100 == 0 for v in a)\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    if min(x, y) < 0 and s < k:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank3": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    if ...:\n        r.append(s)\nprint(len(r), max(r))",
+    "guide3": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nm = min(v for v in a if v > 0 and v % 33 == 0)\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    if x != y and abs(x-y) % m == 0:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank4": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n",
+    "guide4": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nm = min(v for v in a if 10 <= v <= 99)\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    one = (10 <= x <= 99) != (10 <= y <= 99)\n    if one and s % m == 0:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank11": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n",
+    "guide5": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nm = max(v for v in a if abs(v) % 100 == 12)\nr = []\nfor i in range(len(a) - 1):\n    x, y = a[i], a[i+1]\n    s = x + y\n    one = (x % 100 == 12) != (y % 100 == 12)\n    if one and s**2 < m**2:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank37": "with open('17.txt') as f:\n    a = [int(line) for line in f]\n",
+    "guide6": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nm = max(v for v in a if v % 100 == 15)\nr = []\nfor i in range(len(a) - 2):\n    w = a[i:i+3]\n    s = sum(w)\n    k = sum(1000 <= abs(v) <= 9999 for v in w)\n    if k == 1 and s >= m:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank32": "with open('17.txt') as f:\n    a = [int(line) for line in f]\n",
+    "guide7": "with open('17.txt') as f:\n    a = [int(line) for line in f]\ndef ok(v):\n    return 1000 <= abs(v) <= 9999 and abs(v) % 10 == 3\nm = max(v for v in a if ok(v))\nr = []\nfor i in range(len(a) - 2):\n    w = a[i:i+3]\n    s = sum(w)\n    if sum(ok(v) for v in w) == 2 and s > m:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank1": "with open('17.txt') as f:\n    a = [int(line) for line in f]\n",
+    "guide8": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nm = max(v for v in a if abs(v) % 100 == 28)\nr = []\nfor i in range(len(a) - 2):\n    w = a[i:i+3]\n    s = sum(w)\n    k = sum(100 <= abs(v) <= 999 for v in w)\n    if k >= 1 and 0 < s / 3 < m:\n        r.append(s)\nprint(len(r), max(r))",
+    "bank8": "with open('17.txt') as f:\n    a = [int(line) for line in f]\n",
+    "metrics": "with open('17.txt') as f:\n    a = [int(line) for line in f]\nr = []\nfor i in range(len(a) - 2):\n    w = a[i:i+3]\n    s = sum(w)\n    q = sum(v**2 for v in w)\n    p = min(w) * max(w)\n    same = min(w) > 0 or max(w) < 0\n    print(w, q, p, same)"
+};
+    for(const step of steps){
+      if(state.done[step.id]==null && state.code[step.id]===original[step.id]){
+        if(original[step.id]!=null)delete state.code[step.id];
+      }
+    }
+    state.indexedEdition=true;
+  }
   const save=()=>{try{storage.setItem(key,JSON.stringify(state));}catch{}};
   const get=s=>root.querySelector(s);
   root.classList.add('rLab');document.body.classList.add('recOpen');
@@ -178,12 +230,7 @@ export function mount(root,bank,groups){
     const navigation=render=>steps.map((t,j)=>render((t.group?t.group+'. ':'')+t.title,t.id,j+1)).join('');
     const kind=id=>steps[order.indexOf(id)].kind;
     const status=id=>state.done[id]!=null?'Решено':state.code[id]!=null?'Начато':'';
-    if(state.code[i]==null){
-      state.code[i]=sample;
-      if(i==='fix' && state.code.neighbors?.endsWith('    print(x, y, s)')){
-        state.code[i]=state.code.neighbors.replace('len(a) - 1','len(a) - 2').replace('    print(x, y, s)','    r.append(s)\nprint(...)');
-      }
-    }
+    if(state.code[i]==null)state.code[i]=sample;
     save();
 
     const menu=navigation((name,j,num)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':num}</span>${name} <small>${status(j)}</small></button>`);
