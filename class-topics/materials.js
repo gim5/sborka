@@ -28,6 +28,7 @@ const classMaterials = {
     },
     {
       id: 'computer',
+      labs: [{label: "Сборка компьютера", href: "#/train/pc"}],
       vpr: [[1, 'Устройства компьютера']],
       title: 'Компьютер – универсальное устройство обработки данных',
       slidesLocked: true,
@@ -198,6 +199,7 @@ const classMaterials = {
   10: [
     {
       id: 'computer-hardware',
+      labs: [{label: "Сборка компьютера", href: "#/train/pc"}],
       title: 'Устройство компьютера',
       slides: 'files/class-10/01-computer-hardware.ppt',
       practiceTasks: [],
