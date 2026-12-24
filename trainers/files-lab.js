@@ -131,6 +131,7 @@ for(const bank of [19,16])steps.push({id:'bank'+bank,group:8,kind:3,title:'Ит�
 
 const logo = '<svg width="40" height="42" viewBox="0 0 40 42" aria-hidden="true"><path fill="#438ac0" d="M5 6h21l10 10v24H5z"/><path fill="#a4d9ff" d="M5 2h21l10 10v24H5z"/><path fill="#fff" d="M26 2v11h10"/><path stroke="#265881" stroke-width="3" d="M11 16h10M11 22h19M11 28h13"/></svg>';
 const css = styles.replaceAll('#rec16','#file17')+`
+#file17.rLab .foot .primary{border-radius:12px}
 #file17 .rail button.started:before{opacity:.65;border-bottom:2px dashed var(--tone)}
 #file17 .fileInfo{font-size:16px;color:#b9c9de;overflow-wrap:anywhere}
 #file17 .fileInfo a,#file17 article a{color:#9ed4ff}
