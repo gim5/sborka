@@ -265,7 +265,8 @@ const classMaterials = {
       labs: [{label: 'Конструктор логических схем', href: '#/train/circuits'},
         {label: 'Лабораторная работа №1. Исследование запросов для поисковых систем', href: '#/class/10/lab/1'}],
       title: 'Логика',
-      slidesLocked: true,
+      slides: 'files/class-10/06-logic.ppt',
+      slidesPdf: 'files/class-10/06-logic.pdf',
       practice: '#/class/10/practice/logic',
       groups: logicTopicGroups
     }
