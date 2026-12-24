@@ -64,7 +64,7 @@ const icon=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 const logo=`<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#9c523c" d="M4 12 24 2l20 10v24L24 46 4 36Z"/><path fill="#ffb182" d="M4 12 24 2l20 10-20 11Z"/><path fill="#e88057" d="M4 12 24 23v23L4 36Z"/><path d="M14 24a11 11 0 1 1 5 10M13 16v9h9" fill="none" stroke="#43281f" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const kinds=['Теория','Разбор примера','Практика','Самостоятельная работа'];
 const tones=['#ffba88','#c5b2ff','#93caff','#ffd379'];
-const kind=j=>steps[j][7]?.final?3:steps[j][6]?2:[0,2,7].includes(j)?0:1;
+const kind=j=>j<0?0:steps[j][7]?.final?3:steps[j][6]?2:[0,2,7].includes(j)?0:1;
 function formulaView(task,base,rule){
   const [first,second,question]=task?task.formula.split('<br>'):['F(1) = '+base,'F(n) = '+rule];
   const row=(str,test,name)=>{
@@ -99,6 +99,9 @@ body.recWide{overflow:hidden}
 .rLab .formula{font:1.16em/1.65 Georgia,serif;margin:16px 0}
 .rLab .quotient{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.4;margin:8px 0}
 .rLab .quotient span:first-child{border-bottom:1px solid;padding:0 4px}
+.rLab .recIntro strong{color:#fff}
+.rLab .recIntro pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#191d25;color:#e3eaff;padding:14px;border:1px solid #ffffff19;border-radius:14px;font:clamp(14px,1.18vw,18px)/1.6 monospace}
+.rLab .recIntro pre span{color:#9edabe}
 .rLab .pair p{margin:12px 0}
 #rec16.rLab article{padding-top:clamp(18px,3vh,36px)}
 #rec16.rLab .desk output{font-size:.92em;font-weight:400;max-height:9em;overflow:auto}
@@ -205,10 +208,33 @@ body.recWide{overflow:hidden}
 }
 `;
 
+const intro = `<article class="recIntro"><small>Теория</small><h1>ЗАДАНИЕ № 16</h1>
+<div class="pair"><div>
+<p><strong>Функция</strong> — блок кода, который можно многократно вызывать для выполнения повторяющихся задач. Это улучшает структуру программы и повышает её удобство.</p>
+<p><strong>Синтаксис функции:</strong></p>
+<pre>def function_name(parameters):
+    <span># тело функции</span>
+    return result <span># Опционально, возвращает результат</span></pre>
+<p><strong>Рекурсивная функция</strong> — это функция, которая в процессе своего выполнения вызывает саму себя. Она решает задачу, разбивая её на более простые подзадачи того же типа, пока не достигнет базового случая, который можно решить напрямую.</p>
+</div><div>
+<p><strong>Ключевые компоненты</strong></p>
+<p><strong>Базовый случай</strong> — условие, при котором функция прекращает рекурсию и возвращает конкретное значение (без этого возникает бесконечная рекурсия).</p>
+<p><strong>Рекурсивный шаг</strong> — вызов функции с изменёнными аргументами, приближающимися к базовому случаю.</p>
+<pre>def factorial(n):
+    if n == 0:   <span># Базовый случай</span>
+        return 1
+    else:        <span># Рекурсивный шаг</span>
+        return n * factorial(n - 1)</pre>
+</div></div></article>`;
+
+// Keep the original indices for saved drafts and completed exercises.
+const contents = [['Функции и рекурсия'], ...steps];
+const navigation = render => contents.map(([name], index)=>render(name,index-1)).join('');
+
 export function start(root, archive) {
   const key='sborka.recursion.lab.v1';
   const storage=window.sborkaStudy?.storage ?? localStorage;
-  let state={i:0,code:{},done:{}}, stop;
+  let state={i:-1,code:{},done:{}}, stop;
   try {state=JSON.parse(storage.getItem(key)) || state;} catch {}
   const save=()=>{try{storage.setItem(key,JSON.stringify(state));}catch{}};
   const get=s=>root.querySelector(s);
@@ -223,34 +249,53 @@ export function start(root, archive) {
     stop?.();
     state.i=i;
     save();
-    const [title,text,base,rule,body,n,answers,task]=steps[i];
+    const [title,text,base,rule,body,n,answers,task]=contents[i+1];
     const expected=answers?.[task?0:n-1];
     const prompt=task?'Вывод программы':'Вызов для запуска: print(f('+n+'))';
     const success=task?'Верно. Ответ: '+expected+'.':'Все тесты пройдены. F('+n+') = '+expected+'.';
     const help=task?task.hint:steps[i===6?4:Math.max(0,i-1)][1];
     const sample=task?body:body===null?'':'def f(n):\n'+body;
     const passed=()=>state.done[i]===state.code[i] && state.done[i]!=null;
-    const menu=steps.map(([name],j)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':j+1}</span>${name}</button>`).join('');
+    const menu=navigation((name,j)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':j+2}</span>${name}</button>`);
     root.style.setProperty('--tone',tones[kind(i)]);
     root.innerHTML=`<style>${styles}</style>
       <div class="bar"><a href="#/train" title="К тренажёрам" aria-label="К тренажёрам">${logo}</a><b>Рекурсия</b><span class="tag">ЕГЭ № 16</span>
       <button id="contents" aria-label="Содержание урока" aria-haspopup="dialog">${icon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>
       ${'<button id="expand" aria-label="Полноэкранный режим" title="Полноэкранный режим">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'</button>'}</div>
       <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>${menu}<button id="archive">Другие уроки и задания →</button></dialog>
-      <div class="rail" role="navigation" aria-label="Этапы урока">${steps.map(([name],j)=>`<button title="${j+1}. ${kinds[kind(j)]} — ${name}" aria-label="${j+1}. ${name}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':''}" ${i===j?'aria-current="step"':''}></button>`).join('')}</div>
-      <article><div class="pair"><div><small>${kinds[kind(i)]}</small><h1>${title}</h1>
+      <div class="rail" role="navigation" aria-label="Этапы урока">${navigation((name,j)=>`<button title="${j+2}. ${kinds[kind(j)]} — ${name}" aria-label="${j+2}. ${name}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':''}" ${i===j?'aria-current="step"':''}></button>`)}</div>
+      ${i<0?intro:`<article><div class="pair"><div><small>${kinds[kind(i)]}</small><h1>${title}</h1>
       <div class="formula">${formulaView(task,base,rule)}</div>
       ${prose(text)}
       ${answers&&help?'<details><summary>Вспомнить правило</summary>'+help+'</details>':''}</div>
-      ${deskView()}</div></article>
-      <div class="foot">${i?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
+      ${deskView()}</div></article>`}
+      <div class="foot">${i>=0?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
     const area=get('textarea'), paint=get('.paint'), nums=get('.nums'), out=get('output'), primary=get('.primary');
+    if(i>=0)get('#back').onclick=()=>draw(i-1);
+    const dialog=get('dialog');
+    get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
+    get('#close').onclick=()=>dialog.close();
+    get('#archive').onclick=()=>{dialog.close();archive();};
+    root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>draw(+btn.dataset.step));
+    get('#expand').onclick=()=>{
+      if(document.fullscreenElement)return document.exitFullscreen();
+      if(root.classList.contains('wide'))return wide(false);
+      if(!document.fullscreenEnabled)return wide(true);
+      root.requestFullscreen().catch(()=>{if(root.classList.contains('rLab'))wide(true);});
+      fallback=setTimeout(()=>{if(!document.fullscreenElement&&root.isConnected&&root.classList.contains('rLab'))wide(true);},450);
+    };
+    if(i<0){
+      primary.textContent='Далее →';
+      primary.onclick=()=>draw(0);
+      root.scrollTop=0;window.scrollTo(0,0);
+      return;
+    }
     area.value=state.code[i]??sample;
     area.setSelectionRange(0,0);
     const highlight=bindEditor(root,area,paint,nums,task);
     function refresh(){
       primary.textContent=answers&&!passed()?'Проверить':i===steps.length-1?'Итоги':'Далее →';
-      get('dialog [aria-current] .index').textContent=passed()?'✓':i+1;
+      get('dialog [aria-current] .index').textContent=passed()?'✓':i+2;
       get('.rail [aria-current]').classList.toggle('solved',passed());
     }
     function message(text,cls=''){out.className=cls;out.textContent=text;}
@@ -304,23 +349,10 @@ export function start(root, archive) {
       get('#back').onclick=()=>draw(i);
     };
     get('#run').onclick=()=>run(false);
-    if(i)get('#back').onclick=()=>draw(i-1);
-    const dialog=get('dialog');
-    get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
-    get('#close').onclick=()=>dialog.close();
-    get('#archive').onclick=()=>{dialog.close();archive();};
-    root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>draw(+btn.dataset.step));
     get('#restore').onclick=()=>{
       if(area.value!==sample&&confirm('Вернуть исходный код этого шага? Текущая правка будет потеряна.')){
         area.value=sample;area.oninput();area.focus();
       }
-    };
-    get('#expand').onclick=()=>{
-      if(document.fullscreenElement)return document.exitFullscreen();
-      if(root.classList.contains('wide'))return wide(false);
-      if(!document.fullscreenEnabled)return wide(true);
-      root.requestFullscreen().catch(()=>{if(root.classList.contains('rLab'))wide(true);});
-      fallback=setTimeout(()=>{if(!document.fullscreenElement&&root.isConnected&&root.classList.contains('rLab'))wide(true);},450);
     };
     highlight();refresh();
     message(passed()?success:prompt,passed()?'ok':'');
