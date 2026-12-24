@@ -63,6 +63,7 @@ const ogeSixCourse = (() => {
     const storage=hub?.active?hub.storage:sessionStorage,key='six:blocks:v1:1';
     let d={i:0,answers:{}};
     try{d=JSON.parse(storage.getItem(key))||d;}catch{}
+    for(const answer of Object.values(d.answers))if(answer)answer.seen=true;
     let id=start??d.page??(d.i===0?'warm':d.i===two.length?'end':d.i);
     if(!main.includes(id)&&!extra.includes(id))id='warm';
     const save=()=>{d.page=id;d.i=typeof id==='number'?id:id==='end'?two.length:0;
@@ -70,7 +71,10 @@ const ogeSixCourse = (() => {
     const exams={20:'Задача 1. Модуль и остаток',21:'Задача 2. Наименьшее A',22:'Задача 3. Сколько значений A?'};
     const title=k=>exams[k]||models[k]?.[0]||two[k]?.title||'Итоги';
     const tasks=main.filter(k=>two[k]?.question);
-    const ok=k=>!!d.answers[k===3?'apples':k]?.ok;
+    const state=k=>d.answers[k===3?'apples':k];
+    const reading=k=>!models[k]&&!!two[k]?.rule;
+    const ok=k=>k==='end'?tasks.every(ok):!!state(k)?.ok;
+    const progress=k=>ok(k)?(reading(k)?'Изучено':k==='end'?'Завершено':'Решено'):state(k)?.seen?'Начато':'Не пройдено';
     const num=x=>String(x).replace('-','−');
     const lineIcon=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
     root.querySelector('h1').innerHTML=`<a href="${back}" aria-label="К урокам темы" title="К урокам темы">${logo}</a><b>Вычисления и параметр&nbsp;A</b><span class="tag">ОГЭ № 6</span>
@@ -79,7 +83,12 @@ const ogeSixCourse = (() => {
     const rail=root.querySelector('.sixbar');
     rail.setAttribute('role','navigation');
     rail.setAttribute('aria-label','Этапы урока');
-    const tone=k=>[20,21,22,'end'].includes(k)?'#ffda83':models[k]?'#ffb68a':two[k]?.rule?'#bea6ff':'#93ccff';
+    const types={
+      theory:['Теория','#ffb68a'],example:['Разбор примера','#bea6ff'],
+      practice:['Практика','#93ccff'],final:['Самостоятельная работа','#ffda83'],result:['Итоги','#86e4a6']
+    };
+    const kind=k=>k==='end'?'result':exams[k]?'final':reading(k)||['warm',9,13,15].includes(k)?'example':models[k]?'theory':'practice';
+    const tone=k=>types[kind(k)][1];
     const apple=`<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 13Q18 6 14 3" fill="none" stroke="#ffce8b" stroke-width="3"/><path d="M18 9Q19 1 30 2Q28 10 18 9" fill="#86e4a6"/><path d="M18 12C3 3 -2 23 10 33Q13 35 18 33Q24 35 27 32C38 17 30 5 18 12" fill="#ff766a"/><path d="M9 21Q8 16 13 15" fill="none" stroke="#ffd8b3" stroke-width="3" stroke-linecap="round"/></svg>`;
     function apples(v){
       const q=Math.floor(v/3),r=v%3;
@@ -110,11 +119,12 @@ const ogeSixCourse = (() => {
       const more=extra.includes(id),list=more?extra:main,i=list.indexOf(id);
       const q=two[id],m=models[id],st=d.answers[id===3?'apples':id]??={marks:[],value:'',tries:0};
 
-      const section=more?'Дополнительная практика':id==='warm'?'Разминка':i<7?'Вычисления':i<12?'Параметр A':id==='end'?'Итоги':'Самостоятельная работа';
+      st.seen=true;
+      const section=types[kind(id)][0],final=kind(id)==='final';
       root.style.setProperty('--tone',tone(id));
       const attrs=k=>`data-cmd="${k}" style="--tone:${tone(k)}" ${id===k?'aria-current="step"':''}`;
-      rail.innerHTML=list.map((k,j)=>`<button ${attrs(k)} class="${ok(k)?'solved':''}" title="${j+1}. ${title(k)}" aria-label="${j+1}. ${title(k)}"></button>`).join('');
-      const entry=k=>`<button ${attrs(k)}><span class="index">${ok(k)?'✓':(extra.includes(k)?extra:main).indexOf(k)+1}</span>${title(k)}</button>`;
+      rail.innerHTML=list.map((k,j)=>`<button ${attrs(k)} class="${ok(k)?'solved':state(k)?.seen?'started':''}" title="${j+1}. ${types[kind(k)][0]} — ${title(k)} — ${progress(k)}" aria-label="${j+1}. ${types[kind(k)][0]} — ${title(k)} — ${progress(k)}"></button>`).join('');
+      const entry=k=>`<button ${attrs(k)}><span class="index">${ok(k)?'✓':(extra.includes(k)?extra:main).indexOf(k)+1}</span><span>${title(k)}<small>${types[kind(k)][0]} — ${progress(k)}</small></span></button>`;
       menu.querySelector('nav').innerHTML=main.map(entry).join('')+
         '<details '+(more?'open':'')+'><summary>Дополнительная практика</summary>'+extra.map(entry).join('')+'</details><a href="#'+base+'">← Блок 1. '+titles[0]+'</a><a href="'+bank+'">Банк № 6 →</a><a href="'+back+'">К урокам темы →</a>';
       const prev=i?button(list[i-1],'← Назад'):more?button('end','← Итоги'):'<a href="'+back+'">← К теме</a>';
@@ -146,18 +156,18 @@ const ogeSixCourse = (() => {
         }else right='<div class="model"><strong>'+safe(m[3])+'</strong><p>'+(id==='warm'?'7 > 6　 и　 3 < 5':'(4; 9) → 9 + 2 ≠ 4')+'</p></div>';
       }else{
         left='<div><p>'+q.question+'</p>'+program(q)+'</div>';
-        right='<div><p>'+(q.matches?'Можно отметить пары для подсчёта.':id===12?'Запиши в тетради первые числа по возрастанию. Здесь все пары зависят от A.':'Можно отметить пары, для которых ответ зависит от A.')+'</p><div class="sixpairs">'+
+        right='<div><p>'+(final?'Пары чисел для запусков':q.matches?'Можно отметить пары для подсчёта.':id===12?'Запиши в тетради первые числа по возрастанию. Здесь все пары зависят от A.':'Можно отметить пары, для которых ответ зависит от A.')+'</p><div class="sixpairs">'+
           q.pairs.map(([s,t],j)=>'<button type="button" data-pair="'+j+'" aria-pressed="'+st.marks.includes(j)+'" '+(st.ok?'disabled':'')+'><span>'+(j+1)+'</span>('+num(s)+'; '+num(t)+')</button>').join('')+'</div>'+
-          (q.reason?'<p>Во всех запусках A одинаково.</p>':'')+'</div>';
+          (!final&&q.reason?'<p>Во всех запусках A одинаково.</p>':'')+'</div>';
       }
       area.innerHTML='<form><div class="sixcols"><div>'+heading+left+'</div><div class="work">'+right+'<div class="attempt">'+
         (m?'<p>'+m[5]+'</p>':'')+'<label>Ответ <input name="answer" inputmode="numeric" autocomplete="off" '+(st.ok?'readonly':'')+'></label> <span role="status"></span>'+
         (q?.extra?'<details><summary>Доп</summary>'+safe(q.extra[0])+'<details><summary>Сверить</summary>'+q.extra[1]+'</details></details>':'')+
-        '</div></div></div><footer>'+prev+(st.ok?forward:'<button class="primary">Проверить</button>')+'</footer></form>';
+        '</div></div></div><footer>'+prev+(m&&!st.ok?button(next,'Далее →'):'')+(st.ok?forward:'<button class="primary">Проверить</button>')+'</footer></form>';
       const form=area.querySelector('form'),input=form.elements.answer,status=form.querySelector('[role=status]');
       input.value=st.value;
       const explanation={warm:'7 > 6 верно, а 5 < 5 ложно. Вся связка И ложна.',3:'11 = 4 · 2 + 3. Каждый получил по 2 яблока, осталось 3.',9:'9 = 4 · 2 + 1. Второе сравнение верно.',0:'|1 − 6| = 5. При строгом сравнении 5 не подходит.',11:'При A = 5 исключаем 5. При A = 8 теряем 8. Значит, 5 ≤ A < 8.',13:'5 ≤ A < 8. Наибольшее целое – 7.',15:'1 ≤ A < 6. Подходят 1, 2, 3, 4 и 5.'};
-      status.textContent=st.ok?'Верно. '+(explanation[id]||q?.reason||(q?.matches?'Подходят пары № '+q.matches.flatMap((b,j)=>b?[j+1]:[]).join(', ')+'.':'')):'';
+      status.textContent=st.ok?final?'Верно.':'Верно. '+(explanation[id]||q?.reason||(q?.matches?'Подходят пары № '+q.matches.flatMap((b,j)=>b?[j+1]:[]).join(', ')+'.':'')):'';
       status.classList.toggle('correct',!!st.ok);
       const slider=form.querySelector('[type=range]');
       if(slider)slider.oninput=()=>{
@@ -192,14 +202,14 @@ const ogeSixCourse = (() => {
             default:return true;
           }
         });
-        const errors=st.marks.length?matches.flatMap((b,j)=>b!==st.marks.includes(j)?[j+1]:[]):[];
+        const errors=!final&&st.marks.length?matches.flatMap((b,j)=>b!==st.marks.includes(j)?[j+1]:[]):[];
         st.tries++;
         st.ok=!errors.length&&Number(val)===expected;
         save();
         if(!m)hub?.record('six','block2:'+id,val,st.ok);
         if(st.ok){render();area.querySelector('.primary').focus({preventScroll:true});return;}
-        const hints={1:'Сначала найди 3 · t. При расстоянии ровно 6 условие ложно.',4:'Остаток меньше 4. При s < 4 он равен s.',12:'Нужен максимум. Проверь, останутся ли два числа строго справа от границы.',14:'Выпиши t при s ≤ 5. Посчитай все целые границы, включая наименьшую.',20:'Для И проверь оба сравнения в каждой паре.',21:'Сначала исключи пары с t ≥ 5. На самой границе s > A ложно.',22:'Оставь пары с s ≤ 6. Прибавь 2 к каждому t и проверь границы для трёх НЕТ.'};
-        status.textContent=errors.length?'Проверь выбор пар № '+errors.join(', ')+'. '+(q.matches?'Учитывай, какой вывод требуется.':'Оставь только зависящие от A пары.'):
+        const hints={1:'Сначала найди 3 · t. При расстоянии ровно 6 условие ложно.',4:'Остаток меньше 4. При s < 4 он равен s.',12:'Нужен максимум. Проверь, останутся ли два числа строго справа от границы.',14:'Выпиши t при s ≤ 5. Посчитай все целые границы, включая наименьшую.'};
+        status.textContent=final?'Ответ неверный. Попробуй ещё раз.':errors.length?'Проверь выбор пар № '+errors.join(', ')+'. '+(q.matches?'Учитывай, какой вывод требуется.':'Оставь только зависящие от A пары.'):
           m?m[7]:hints[id]||q.hint;
         input.select();
       };
@@ -207,6 +217,7 @@ const ogeSixCourse = (() => {
     }
     function go(k){
       const dir=[...main,...extra].indexOf(k)<[...main,...extra].indexOf(id)?-1:1;
+      if(reading(id)&&k===extra[extra.indexOf(id)+1])state(id).ok=true;
       id=k;menu.close();render();
       const view=root.closest('.lesson-view');
       if(view)view.scrollTop=0;

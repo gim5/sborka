@@ -109,6 +109,8 @@
 .sl.sixlab.math6 .sixbar{display:flex;flex-wrap:nowrap;gap:5px;margin:6px 0 clamp(14px,3vh,36px)}
 .sl.sixlab.math6 .sixbar button{flex:1;min-width:0;min-height:28px;padding:10px 0;display:block}
 .math6 .sixbar button:before{content:'';display:block;border-radius:5px;background:var(--tone);height:7px;opacity:.28}
+.math6 .sixbar button.started:before{opacity:.65}
+.math6 .sixbar button.solved:before{background:#97e3ce}
 .math6 .sixbar button:is(.solved,:hover,[aria-current]):before{opacity:1}
 .math6 .sixbar button[aria-current]:before{box-shadow:0 0 0 2px var(--bg,#191c20),0 0 0 3px var(--tone)}
 .sl.sixlab.math6 dialog{background:#21242b;border-color:#454c58;padding:18px;width:min(470px,94vw);max-height:80vh;overflow:auto}
@@ -182,7 +184,7 @@
 .logic6 .menuTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
 .logic6 nav{display:block}
 .sl.sixlab.logic6 nav button,.logic6 nav a,.logic6 nav summary,.sl.sixlab.logic6 .review button{display:flex;width:100%;justify-content:start;text-align:left;font-size:16px;min-height:44px;align-items:center;gap:10px}
-.logic6 nav small,.logic6 .review small{display:block;font-size:12px;color:#a6afbf}
+.math6 nav small,.logic6 nav small,.logic6 .review small{display:block;font-size:12px;color:#a6afbf}
 .logic6 nav summary,.logic6 details summary{color:#a4d8ff;cursor:pointer}
 .logic6 .index{color:var(--tone);min-width:24px}
 .logic6 .stage{color:var(--tone);font-size:15px;font-weight:600;letter-spacing:.02em}
