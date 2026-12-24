@@ -1,6 +1,5 @@
 import {execute} from './python/runner.js';
 import {styles, icon, tones, kinds, deskView, bindEditor} from './recursion-lab.js';
-import {mount as archive} from './files.js';
 
 const controls = {
   20: [[1, 17, 5, 33, 6, 9, 1], "5 39"],
@@ -163,15 +162,6 @@ const css = styles.replaceAll('#rec16','#file17')+`
 const order=steps.map(t=>t.id);
 export function mount(root,bank,groups){
   const key='sborka.files.lab.v1';
-  let cleanup;
-  function showArchive(){
-    cleanup();
-    root.innerHTML='<button id="resume17">← К уроку ЕГЭ № 17</button><div id="filelab"></div>';
-    const unmount=archive(root.querySelector('#filelab'));
-    root.querySelector('#resume17').onclick=()=>{unmount();cleanup=mount(root,bank,groups);};
-    cleanup=unmount;
-  }
-
   const storage=window.sborkaStudy?.storage ?? localStorage;
   let state={i:order[0],code:{},done:{}}, stop;
   try {state=JSON.parse(storage.getItem(key)) || state;} catch {}
@@ -236,10 +226,10 @@ export function mount(root,bank,groups){
     const menu=navigation((name,j,num)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':num}</span>${name} <small>${status(j)}</small></button>`);
     root.style.setProperty('--tone',tones[kind(i)]);
     root.innerHTML=`<style>${css}</style>
-      <div class="bar"><a href="#/train" title="К тренажёрам" aria-label="К тренажёрам">${logo}</a><b>Файлы в Python</b><span class="tag">ЕГЭ № 17</span>
+      <div class="bar"><a href="#/class/11/lessons/python" title="К урокам Python" aria-label="К урокам Python">${logo}</a><b>Файлы в Python</b><span class="tag">ЕГЭ № 17</span>
       <button id="contents" aria-label="Содержание урока" aria-haspopup="dialog">${icon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>
       ${'<button id="expand" aria-label="Полноэкранный режим" title="Полноэкранный режим">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'</button>'}</div>
-      <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>${menu}<button id="results17">Итоги</button><button id="archive">Дополнительно. Методы чтения файла →</button></dialog>
+      <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>${menu}<button id="results17">Итоги</button></dialog>
       <div class="rail" role="navigation" aria-label="Этапы урока">${navigation((name,j,num)=>`<button title="${num}. ${kinds[kind(j)]} — ${name}" aria-label="${num}. ${name} ${status(j)}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':state.code[j]!=null?'started':''}" ${i===j?'aria-current="step"':''}></button>`)}</div>
 
       <article><div class="pair"><div><small>${task.group?'Прототип '+task.group+' из 8 / ':''}${kinds[task.kind]}</small>
@@ -256,7 +246,6 @@ export function mount(root,bank,groups){
     get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
     get('#close').onclick=()=>dialog.close();
     get('#results17').onclick=()=>{dialog.close();totals();};
-    get('#archive').onclick=()=>{dialog.close();showArchive();};
     root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>draw(btn.dataset.step));
     get('#expand').onclick=()=>{
       if(document.fullscreenElement)return document.exitFullscreen();
@@ -393,6 +382,5 @@ export function mount(root,bank,groups){
   document.addEventListener('fullscreenchange',screenChanged);
   draw(order.includes(state.i)?state.i:order[0]);
   document.addEventListener('keydown',keys);
-  cleanup=()=>{document.removeEventListener('fullscreenchange',screenChanged);wide(false);stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
-  return ()=>cleanup();
+  return ()=>{document.removeEventListener('fullscreenchange',screenChanged);wide(false);stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
 }

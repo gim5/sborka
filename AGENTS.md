@@ -8,6 +8,7 @@
 - `class-topics/materials.js` — класс, id темы и привязка материалов. См. также `class-topics/topics.js`. Примеры тематических файлов — `sound.js`, `logic.js`, `data-encoding.js` в той же папке.
 - `practice/bank.js` и тематические файлы в `practice/` — практика. Для экзаменационных банков проверь `preparation/banks.js`, для варианта ЕГЭ — `trainers/ege-variant.js`.
 - `trainers/` — тренажёры, включая `powers.js` и `turtle.js`. Ресурсы ищи по ссылкам в коде в `files/`, `class-art/` и `ege-assets/`.
+- «Файлы в Python» (`#/class/11/lessons/files`) и «Рекурсия» (`#/class/11/lessons/recursion`) находятся в уроках Python 11 класса (`#/class/11/lessons/python`). Код уроков — `trainers/files-lab.js`, `trainers/recursion.js` и `trainers/recursion-lab.js`. Ссылки кабинета — `accounts/materials.mjs`.
 
 ## Как вносить изменения
 

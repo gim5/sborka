@@ -1,3 +1,11 @@
+function pythonLesson(id, title) {
+  return {
+    card: () => `<a class="sl-card" href="#/class/11/lessons/${id}">
+      <img class="sl-logo" src="class-art/python-${id}.webp" alt="">
+      <strong>${title}</strong>${icon('arrow')}</a>`
+  };
+}
+
 const classMaterials = {
   7: [
     {
@@ -284,7 +292,8 @@ const classMaterials = {
     {
       id: 'python',
       title: 'Python',
-      lessons: [listLesson, dictionaryLesson, winterLesson, sieveLesson],
+      lessons: [listLesson, dictionaryLesson, winterLesson, sieveLesson,
+        pythonLesson('files', 'Файлы в Python'), pythonLesson('recursion', 'Рекурсия')],
       slides: 'files/class-11/11ux-4-python.ppt',
       practiceTasks: [],
       questions: [],

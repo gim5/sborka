@@ -340,7 +340,7 @@ export function start(root, archive) {
     const menu=navigation((name,j,num)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':num}</span>${name}</button>`);
     root.style.setProperty('--tone',tones[kind(i)]);
     root.innerHTML=`<style>${styles}</style>
-      <div class="bar"><a href="#/train" title="К тренажёрам" aria-label="К тренажёрам">${logo}</a><b>Рекурсия</b><span class="tag">ЕГЭ № 16</span>
+      <div class="bar"><a href="#/class/11/lessons/python" title="К урокам Python" aria-label="К урокам Python">${logo}</a><b>Рекурсия</b><span class="tag">ЕГЭ № 16</span>
       <button id="contents" aria-label="Содержание урока" aria-haspopup="dialog">${icon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>
       ${'<button id="expand" aria-label="Полноэкранный режим" title="Полноэкранный режим">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'</button>'}</div>
       <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>${menu}<button id="archive">Другие уроки и задания →</button></dialog>

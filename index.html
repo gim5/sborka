@@ -338,7 +338,6 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="class-topics/topics.css?v=13">
   <link rel="stylesheet" href="class-topics/slides.css">
   <link rel="stylesheet" href="trainers/turtle.css">
-  <link rel="stylesheet" href="trainers/files.css">
   <link rel="stylesheet" href="trainers/graph-paths.css">
   <link rel="stylesheet" href="trainers/powers.css">
   <link rel="stylesheet" href="trainers/python/catalog.css">
@@ -387,7 +386,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lesson-view.js?v=4"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=21"></script>
+<script src="class-topics/materials.js?v=22"></script>
 <script src="class-topics/topics.js?v=19"></script>
 <script src="practice/bank.js?v=2"></script>
 <script src="practice/software/test5.js?v=4"></script>
@@ -889,7 +888,6 @@ function trainerIcon(name){
   const shapes={
     paths: '<path d="M8 16 16 8m4 0 8 8m0 4-8 8m-4 0-8-8M18 10v16"/><circle cx="6" cy="18" r="4"/><circle cx="18" cy="6" r="4"/><circle cx="30" cy="18" r="4"/><circle cx="18" cy="30" r="4"/>',
     turtle: '<path fill="currentColor" fill-opacity=".22" d="M3 23a11 11 0 0 1 22 0Z"/><path d="M24 18v-5a6 6 0 1 1 6 6h-1q0 6-5 6H8l-1 4h5l2-4m4 0 2 4h4l-1-4M9 13l5 4 5-4m-5 4v6"/><circle cx="31" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
-    files: '<path fill="currentColor" fill-opacity=".16" d="M7 3h14l8 8v22H7Z"/><path d="M21 3v9h8M14 18l-4 4 4 4m8-8 4 4-4 4m-3-10-3 12"/>',
     powers: '<path stroke-width="3.6" d="M4 15a7 7 0 0 1 14 0c0 6-12 8-14 15h15"/><path stroke-width="3" d="M23 5v10m0-5a4.5 4.5 0 0 1 9 0v5"/>',
     sound: '<path stroke-width="3" d="M3 16v4m5-9v14m5-21v28m5-19v10m5-16v22m5-18v14m5-9v4"/>',
     robot: '<rect x="3" y="10" width="25" height="19" rx="6" fill="currentColor" fill-opacity=".16"/><path d="M15 10V6m-5 11v3m10-3v3m-8 4h5"/><circle cx="15" cy="4" r="2" fill="currentColor"/><circle cx="27" cy="26" r="7" fill="#44342f"/><path d="M27 23v6"/>',
@@ -904,11 +902,9 @@ let selectedTrainerFilter = 'Все';
 function trainerPage(){
   const cards = [
     ['Python', '/train/turtle', 'blue', trainerIcon('turtle'), 'Черепашка', 'Постройте рисунок командами Python'],
-    ['Python', '/train/files', 'blue', trainerIcon('files'), 'Файлы в Python', 'ЕГЭ № 17. Пары и тройки чисел'],
     ['ОГЭ', '/class/9/lessons/oge6', 'blue', icon('terminal'), 'Как выполняется программа', 'ОГЭ № 6 – проследите за значениями переменных'],
     ['ОГЭ', '/train/graph-paths', 'blue', trainerIcon('paths'), 'Пути в графе', 'ОГЭ № 9 – постройте граф и найдите все пути'],
     ['ЕГЭ', '/ege/sound', 'peach', trainerIcon('sound'), 'Звук и каналы связи', 'ЕГЭ № 7 – рассчитайте время передачи'],
-    ['ЕГЭ', '/ege/recursion', 'peach', recursionTrainer.icon, 'Рекурсия', 'ЕГЭ № 16 – вычислите значение функции'],
     ['ЕГЭ', '/ege/robot', 'peach', trainerIcon('robot'), 'Робот и монеты', 'ЕГЭ № 18 – найдите максимум и минимум'],
     ['Основы информатики', '/train/powers', 'logic-tile', trainerIcon('powers'), 'Степени двойки', 'Найдите значение или показатель степени'],
     ['Основы информатики', '/train/logic', 'logic-tile', trainerIcon('logic'), 'Логические элементы', 'Управляйте платформами с помощью логической схемы']
@@ -954,7 +950,13 @@ function render(focus=false){
   egeVariant.unmount();
   preparation.unmount();
   window.pythonUnmount?.();
-  const route=location.hash.slice(1)||'/';let html,tab='home',title='Главная';
+  const previous = location.hash.slice(1) || '/';
+  const route = new Map([
+    ['/train/files', '/class/11/lessons/files'],
+    ['/ege/recursion', '/class/11/lessons/recursion']
+  ]).get(previous) || previous;
+  if(route !== previous) history.replaceState(history.state, '', '#' + route);
+  let html,tab='home',title='Главная';
   const brand = document.querySelector(".brand");
   brand.classList.toggle("vpr-seven", /^\/vpr\/7(?:\/|$)/.test(route));
   brand.classList.toggle("grade-eight", /^\/(?:class|vpr)\/8(?:\/|$)/.test(route));
@@ -990,7 +992,7 @@ function render(focus=false){
   else if(topicPage){({html,title}=topicPage);}
   else if(preparation.matches(route)){({html,title}=preparation.page(route));tab='preparation';}
   else if(route==='/ege/sound'){title='Звук и каналы связи';tab='preparation';html=soundChannel.page();}
-  else if(route==='/ege/recursion'){title='ЕГЭ № 16 – Рекурсия';tab='train';html=recursionTrainer.page();}
+  else if(route==='/class/11/lessons/recursion'){title='ЕГЭ № 16 – Рекурсия';html=recursionTrainer.page();}
   else if(route==='/ege/robot'){title='Робот и монеты';tab='preparation';html=robotTrainer.page();}
   else if(route==='/ege'){html=ege();tab='preparation';title='Задания ЕГЭ';}
   else if(/^\/ege\/([1-9]|1\d|2[0-7])(?:\/[1-9]\d?)?$/.test(route)){const [, , topic, index]=route.split('/');const n=Number(topic);html=task(n,index ? Number(index) : undefined);tab='preparation';title='Задание '+n+' – '+topics[n-1];}
@@ -1013,8 +1015,8 @@ function render(focus=false){
     }).catch(error=>{console.error(error);const box=main.querySelector('#python-course');if(box)box.textContent='Не удалось открыть курс. Обнови страницу.'});
   }
   else if(route==='/train/turtle'){html=crumb([['Тренажёры','#/train'],['Черепашка']])+turtleTrainer.page();tab='train';title='Черепашка';}
-  else if(route==='/train/files'){
-    tab='train'; title='Файлы в Python';
+  else if(route==='/class/11/lessons/files'){
+    title='Файлы в Python';
     html='<section id="file17">Загрузка…</section>';
     import('./trainers/files-lab.js').then(({mount})=>{
       if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#file17'),examExercises[17],sequencePrototypes);
@@ -1039,7 +1041,7 @@ function render(focus=false){
   if(route===dictionaryLesson.route) dictionaryLesson.mount(main);
   if(sieveLesson.routes.includes(route)) window.pythonUnmount=sieveLesson.mount(main,route);
   if(route==='/ege/sound') soundChannel.mount(main);
-  if(route==='/ege/recursion') window.pythonUnmount=recursionTrainer.mount(main);
+  if(route==='/class/11/lessons/recursion') window.pythonUnmount=recursionTrainer.mount(main);
   if(route==='/ege/robot') robotTrainer.mount(main);
   mountLessonView(main);
   if(preparation.matches(route)) preparation.mount(main, route);

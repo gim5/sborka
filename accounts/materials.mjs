@@ -1,12 +1,12 @@
 export const materials = {
-  files: ['Файлы в Python', '#/train/files'],
+  files: ['Файлы в Python', '#/class/11/lessons/files'],
   powers: ['Степени двойки', '#/train/powers'],
   turtle: ['Черепашка', '#/train/turtle'],
   logic: ['Логические элементы', '#/train/logic'],
   python: ['Практикум Python', '#/python/stepik'],
   sound: ['Звук и каналы связи', '#/ege/sound'],
   robot: ['Робот и монеты', '#/ege/robot'],
-  recursion: ['Рекурсия', '#/ege/recursion']
+  recursion: ['Рекурсия', '#/class/11/lessons/recursion']
 };
 export async function fingerprint(login) {
   const bytes = new TextEncoder().encode('sborka:v1:' + login.trim().toUpperCase());

@@ -1,13 +1,6 @@
 'use strict';
 
 const recursionTrainer = (() => {
-  const icon = `<svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
-    <g stroke="#4c301f" stroke-width="3" stroke-linejoin="round">
-    <rect x="12" y="12" width="47" height="43" rx="5" fill="#ed873d"/>
-    <rect x="5" y="6" width="47" height="43" rx="5" fill="#fff1ce"/>
-    <path d="M5 17h47M11 12h3m4 0h3m4 0h3"/>
-    <path d="M39 32a11 11 0 1 0-5 10M39 24v9h-9" fill="none" stroke-width="4"/>
-    <rect x="24" y="30" width="5" height="5" fill="#ef8732"/></g></svg>`;
   const page = () => `<section id="rec16"></section>`;
   const key = 'sborka.recursion.v1';
   const frac = (a,b) => `<span class="rfrac"><span>${a}</span><span>${b}</span></span>`;
@@ -382,5 +375,5 @@ const recursionTrainer = (() => {
     select(state.tab,state.pos);
     return ()=>{stop();root.onclick=root.onchange=root.onsubmit=null;document.removeEventListener('fullscreenchange',screen);};
   }
-  return {page,mount,icon};
+  return {page,mount};
 })();
