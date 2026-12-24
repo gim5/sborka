@@ -1,0 +1,60 @@
+.net-lab{--warm:#ffab78;--sea:#95e7d0;line-height:1.45}
+.net-lab:fullscreen{overflow:auto;background:#191c20;padding:2vw}
+.net-lab button,.net-lab select,.net-lab input{font:inherit;color:inherit;background:#292e35;border:1px solid #444d58;border-radius:12px;padding:10px 13px;cursor:pointer}
+.net-lab input{cursor:text}
+.net-lab button:hover,.net-lab select:hover{border-color:var(--warm)}
+.net-lab :focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.net-head,.net-tabs,.net-actions,.net-select{display:flex;align-items:center;gap:8px}
+.net-head img{width:72px}
+.net-head h1{font-size:clamp(25px,3vw,44px);margin:0 auto 0 0;letter-spacing:-.05em}
+.net-head button{font-size:24px;line-height:1}
+.net-lab .net-tabs{width:100%;margin:12px 0 16px;flex-wrap:wrap;justify-content:flex-start}
+.net-tabs button{font-weight:600;font-size:15px;padding:9px 12px}
+.net-tabs [aria-pressed=true]{color:var(--warm);border-color:var(--warm);background:#40322d}
+.net-layout{display:grid;grid-template-columns:2fr minmax(310px,1fr);gap:16px}
+.net-board,.net-side{border-radius:22px;border:1px solid #414750;min-width:0}
+.net-board{position:relative;min-height:clamp(430px,55vh,650px);background:radial-gradient(#58708077 1px,transparent 1.5px) 0 0/18px 18px,linear-gradient(140deg,#2c4752,#182336);border-color:#47616c}
+.net-lab:fullscreen .net-board{min-height:68vh}
+.net-wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.net-board button{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;padding:4px;background:transparent;border:2px solid transparent;line-height:1.2}
+.net-board button[aria-pressed=true]{background:#563c30;border-color:var(--warm)}
+.net-board button img,.net-board button svg{width:clamp(65px,6.6vw,102px);height:clamp(50px,5.1vw,80px);object-fit:contain;filter:drop-shadow(0 5px 3px #101e3055)}
+.net-board span:not(.net-dot),.net-board small{background:#192637;padding:4px 8px;border-radius:7px;white-space:nowrap;font-weight:650}
+.net-board .net-lit span{color:var(--warm)}
+.net-dot{position:absolute;pointer-events:none;width:24px;height:17px;border-radius:4px;background:linear-gradient(35deg,transparent 47%,#923e26 48% 53%,transparent 54%) left top/50% 65% no-repeat,linear-gradient(-35deg,transparent 47%,#923e26 48% 53%,transparent 54%) right top/50% 65% no-repeat,#ffb26b;border:2px solid #542e24;box-shadow:0 0 16px #ffae65;transform:translate(-50%,-50%)}
+.net-side{display:flex;flex-direction:column;gap:14px;background:#23272c;padding:20px}
+.net-side h2{font-size:26px;letter-spacing:-.04em}
+.net-side p{font-size:17px}
+.net-help{background:#193b3c;color:#bcf4e3;padding:14px;border-radius:14px}
+.net-route,.net-side label{color:var(--sea);font-weight:650}
+.net-side label{display:grid;gap:6px;flex:1;min-width:0}
+.net-side select,.net-side input{width:100%;min-width:0;color:white}
+.net-result{color:#ffb694}
+.net-good{color:var(--sea)}
+.net-actions{margin-top:auto}
+.net-actions [data-send]{flex:1;background:var(--warm);color:#242126;font-weight:750}
+.net-actions [data-send]:hover{background:#ffc298}
+.net-actions [data-reset]{font-size:22px;line-height:1}
+@media(min-width:901px) and (max-height:850px){
+main:has(.net-lab){padding-top:16px}
+.net-head img{width:56px}
+.net-side{gap:10px;padding:16px}
+}
+@media(max-width:900px){
+.net-layout{grid-template-columns:1fr}
+.net-board{min-height:390px}
+.net-lab .net-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.net-tabs button{padding:7px 3px;font-size:14px;height:100%}
+}
+@media(max-width:580px){
+.net-head img{width:44px}
+.net-lab .net-tabs{grid-template-columns:repeat(2,1fr)}
+.net-board{min-height:330px}
+.net-board button{font-size:clamp(10px,3vw,14px);padding:1px}
+.net-board button svg,.net-board button img{width:56px;height:44px}
+.net-board span:not(.net-dot),.net-board small{padding:4px 2px}
+.net-layout{gap:10px}
+.net-side{padding:14px;gap:10px}
+.net-side p{font-size:16px}
+.net-head h1{font-size:22px}
+}
