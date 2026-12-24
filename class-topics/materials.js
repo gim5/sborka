@@ -54,6 +54,7 @@ const classMaterials = {
     },
     {
       id: 'computer-networks',
+      labs: [{label: "Конструктор сетей", href: "#/train/network"}],
       vpr: [[4, 'Адрес файла в сети'], [9, 'Скорость передачи']],
       title: 'Компьютерные сети',
       slidesLocked: true,
@@ -216,6 +217,7 @@ const classMaterials = {
     },
     {
       id: 'computer-networks',
+      labs: [{label: "Конструктор сетей", href: "#/train/network"}],
       title: 'Компьютерные сети',
       slides: 'files/class-10/03-1-computer-networks.ppt',
       practiceTasks: [],

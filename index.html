@@ -340,6 +340,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="trainers/turtle.css">
   <link rel="stylesheet" href="trainers/graph-paths.css">
   <link rel="stylesheet" href="trainers/pc.css">
+  <link rel="stylesheet" href="trainers/network.css">
   <link rel="stylesheet" href="trainers/powers.css">
   <link rel="stylesheet" href="trainers/python/catalog.css">
   <link rel="stylesheet" href="trainers/recursion.css">
@@ -387,7 +388,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lesson-view.js?v=4"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=23"></script>
+<script src="class-topics/materials.js?v=24"></script>
 <script src="class-topics/topics.js?v=19"></script>
 <script src="practice/bank.js?v=2"></script>
 <script src="practice/software/test5.js?v=4"></script>
@@ -398,6 +399,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="trainers/turtle.js"></script>
 <script src="trainers/graph-paths.js"></script>
 <script src="trainers/pc.js"></script>
+<script src="trainers/network.js"></script>
 <script src="trainers/powers.js"></script>
 <script src="trainers/python/catalog.js?v=2"></script>
 <script src="trainers/recursion.js"></script>
@@ -909,6 +911,7 @@ function trainerPage(){
     ['ЕГЭ', '/ege/sound', 'peach', trainerIcon('sound'), 'Звук и каналы связи', 'ЕГЭ № 7 – рассчитайте время передачи'],
     ['ЕГЭ', '/ege/robot', 'peach', trainerIcon('robot'), 'Робот и монеты', 'ЕГЭ № 18 – найдите максимум и минимум'],
     ["Основы информатики", "/train/pc", "peach", '<img src="trainers/pc.webp" width="48" alt="">', "Сборка компьютера", "Подберите комплектующие и запустите компьютер"],
+    ["Основы информатики", "/train/network", "peach", '<img src="trainers/network.webp" width="48" alt="">', "Конструктор сетей", "Соедините устройства и проследите путь пакета"],
     ['Основы информатики', '/train/powers', 'logic-tile', trainerIcon('powers'), 'Степени двойки', 'Найдите значение или показатель степени'],
     ['Основы информатики', '/train/logic', 'logic-tile', trainerIcon('logic'), 'Логические элементы', 'Управляйте платформами с помощью логической схемы']
   ];
@@ -1026,6 +1029,7 @@ function render(focus=false){
     }).catch(error=>{console.error(error);const box=main.querySelector('#file17');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
   }
   else if(route==="/train/pc"){html=crumb([["Тренажёры","#/train"],["Сборка компьютера"]])+'<section class="pc-lab"></section>';tab="train";title="Сборка компьютера"}
+  else if(route==="/train/network"){html=crumb([["Тренажёры","#/train"],["Конструктор сетей"]])+'<section class="net-lab"></section>';tab="train";title="Конструктор сетей"}
   else if(route==='/train/graph-paths'){html=crumb([['Тренажёры','#/train'],['Пути в графе']])+graphPaths.page();tab='train';title='Пути в графе';}
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
   else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
@@ -1052,6 +1056,7 @@ function render(focus=false){
   if(route==='/train/turtle') turtleTrainer.mount(main);
   if(route==='/train/graph-paths') graphPaths.mount(main);
   if(route==="/train/pc") pcLab.mount(main.querySelector(".pc-lab"));
+  if(route==="/train/network") networkLab.mount(main.querySelector(".net-lab"));
   if(route==='/train/powers') powersTrainer.mount(main);
   if(egeVariant.matches(route)) egeVariant.mount(main, render);
   document.querySelectorAll('header nav a[data-nav]').forEach(el=>{if(el.dataset.nav===tab)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
