@@ -156,3 +156,86 @@
 }
 .sl.sixlab.math6 footer button[data-cmd]:not(.primary){background:transparent;border:0;color:inherit}
 .sl.sixlab.math6 footer button[data-cmd]:not(.primary):hover{background:#30343b}
+
+/* Блок 1: компактная панель и рабочая область по образцу урока «Рекурсия». */
+.sl.sixlab.logic6{--edge:#383d46;max-width:1320px;margin-inline:auto;font-size:clamp(17px,1.37vw,21px);line-height:1.52}
+.lesson-view .sl.sixlab.logic6{max-width:none;font-size:calc(clamp(18px,2.4vh,24px) * var(--lesson-scale,1))}
+.sl.sixlab.logic6 .lesson-head{display:flex;flex-direction:row;align-items:center;margin:0;gap:8px}
+.sl.sixlab.logic6 .lesson-head h1{display:flex;align-items:center;gap:12px;flex:1;min-width:0;font:inherit;letter-spacing:normal;margin:0;max-width:none}
+.logic6 h1 b{font-size:clamp(19px,1.8vw,23px);line-height:1.15;letter-spacing:-.04em}
+.logic6 h1 a{display:flex;flex:none}
+.logic6 h1 svg.sl-logo{width:42px}
+.logic6 .tag{font-size:14px;border:1px solid var(--edge);padding:4px 8px;border-radius:8px;color:#c4c9d1;white-space:nowrap}
+.sl.sixlab.logic6 :is(.lesson-head,.sixbar,footer,dialog,.review) button{background:transparent;color:inherit;font-weight:400;border:0;box-shadow:none;padding:8px 12px}
+.sl.sixlab.logic6 .lesson-head button{font-size:16px;flex:none}
+.logic6 [data-cmd=open]{margin-left:auto}
+.logic6 .lesson-toggle span{display:none}
+.sl.sixlab.logic6 :is(.lesson-head,footer,dialog,.review) button:hover,.sl.sixlab.logic6 dialog button[aria-current]{background:#373d47}
+.sl.sixlab.logic6 .sixbar{display:flex;flex-wrap:nowrap;gap:5px;margin:6px 0 clamp(12px,2.4vh,28px)}
+.sl.sixlab.logic6 .sixbar button{flex:1;min-width:0;min-height:28px;padding:10px 0;display:block;border-radius:4px}
+.logic6 .sixbar button:before{content:'';display:block;border-radius:4px;background:var(--tone);height:6px;opacity:.28}
+.logic6 .sixbar button.started:before{opacity:.65}
+.logic6 .sixbar button:is(.solved,:hover,[aria-current]):before{opacity:1}
+.logic6 .sixbar button.solved:before{background:#97e3ce}
+.logic6 .sixbar button[aria-current]:before{box-shadow:0 0 0 2px var(--bg,#191c20),0 0 0 3px var(--tone)}
+.sl.sixlab.logic6 dialog{background:#21242b;border-color:#454c58;padding:18px;width:min(470px,94vw);max-height:80dvh;overflow:auto}
+.logic6 .menuTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:18px}
+.logic6 nav{display:block}
+.sl.sixlab.logic6 nav button,.logic6 nav a,.logic6 nav summary,.sl.sixlab.logic6 .review button{display:flex;width:100%;justify-content:start;text-align:left;font-size:16px;min-height:44px;align-items:center;gap:10px}
+.logic6 nav small,.logic6 .review small{display:block;font-size:12px;color:#a6afbf}
+.logic6 nav summary,.logic6 details summary{color:#a4d8ff;cursor:pointer}
+.logic6 .index{color:var(--tone);min-width:24px}
+.logic6 .stage{color:var(--tone);font-size:15px;font-weight:600;letter-spacing:.02em}
+.sl.sixlab.logic6 section h2{margin:7px 0 18px;font-size:clamp(29px,2.55vw,37px);letter-spacing:-.035em;line-height:1.15;overflow-wrap:anywhere}
+.sl.sixlab.logic6 .sixcols{grid-template-columns:minmax(0,45fr) minmax(0,55fr);align-items:start;gap:3.6%}
+.logic6 .sixcols>*{min-width:0}
+.logic6 .desk{border:1px solid #3b414b;border-radius:16px;overflow:hidden;background:#14161b;box-shadow:0 12px 30px #0002;min-width:0}
+.logic6 .desk-title{font-size:15px;color:#d9dce4;padding:12px 18px;background:#22262d;border-bottom:1px solid var(--edge);font-weight:600}
+.logic6 .desk-body{padding:clamp(12px,1.5vw,20px)}
+.logic6 .desk-body p{margin:0 0 12px;font-size:.92em;color:#d8dce2}
+.logic6 .formula,.logic6 pre{border:1px solid var(--edge);border-radius:15px;padding:16px;background:linear-gradient(110deg,#262a33aa,#21242a44),radial-gradient(ellipse at 0 0,#51658444,transparent 75%),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:auto,auto,23px 23px,23px 23px;margin:0 0 14px}
+.logic6 pre{font-size:clamp(15px,1.37vw,20px);line-height:1.5;overflow-x:auto;white-space:pre;overflow-wrap:normal}
+.lesson-view .logic6 pre{font-size:1em}
+.logic6 .worked{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.logic6 .formula{font-size:clamp(17px,1.6vw,23px);font-weight:600;color:#dcecff;overflow-wrap:anywhere}
+.logic6 table{width:100%;margin:0;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95em}
+.logic6 :is(th,td){padding:9px 5px;text-align:center;border-bottom:1px solid var(--edge)}
+.logic6 th{font-weight:500;color:#b1bac8;font-size:.86em}
+.logic6 .yes{color:#97e3ce;font-weight:600}.logic6 .no{color:#ffda91;font-weight:600}
+.logic6 .desk-body .sample-result{margin:12px 0 0;color:#dcecff;font-weight:600}
+.sl.sixlab.logic6 .sixpairs{gap:7px;margin:0}
+.sl.sixlab.logic6 .sixpairs button[data-pair]{min-width:0;min-height:48px;justify-content:center;white-space:nowrap;padding:8px 3px;font-size:clamp(14px,1.25vw,18px)}
+.logic6 .sixpairs button:disabled{cursor:default}
+.logic6 .marked{margin:10px 0 0;font-size:14px;color:#a6afbf}
+.logic6 .attempt{border-top:1px solid var(--edge);padding:14px clamp(12px,1.5vw,20px)}
+.logic6 .attempt label{display:flex;align-items:center;gap:12px;font-size:inherit;color:#e3e7ed}
+.sl.sixlab.logic6 .attempt input{width:min(7em,100%);font-size:inherit}
+.logic6 [role=status]{font-size:.92em;margin:10px 0 0;color:#ffda91}
+.logic6 [role=status]:empty{display:none}
+.logic6 [role=status].correct{color:#97e3ce}
+.sl.sixlab.logic6 footer{border-top:1px solid var(--edge);padding-top:14px;margin-top:22px;gap:8px}
+.sl.sixlab.logic6 footer :is(button,a){font:inherit}
+.sl.sixlab.logic6 footer .primary{font-weight:700;color:#122438;background:#a4d8ff;padding:12px 24px;margin-left:auto;border:0}
+.sl.sixlab.logic6 footer .primary:hover{background:#c9e8ff}
+.sl.sixlab.logic6 footer button[data-cmd]:not(.primary){background:transparent;border:0;color:inherit}
+.sl.sixlab.logic6 footer button[data-cmd]:not(.primary):hover{background:#30343b}
+.logic6 .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 22px}
+.logic6 .summary-grid>div{background:#242a33;border:1px solid var(--edge);border-radius:12px;padding:14px 16px}
+.logic6 .summary-grid strong,.logic6 .summary-grid span{display:block}
+.logic6 .summary-grid strong{font-size:clamp(24px,2.5vw,35px);color:#97e3ce}
+.logic6 .summary-grid span{color:#c4c9d1;font-size:.8em}
+.logic6 .review{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 12px;margin-bottom:12px}
+@media(max-width:850px){
+ .sl.sixlab.logic6{font-size:17px}
+ .sl.sixlab.logic6 .sixcols{grid-template-columns:minmax(0,1fr);gap:14px}
+ .sl.sixlab.logic6 .lesson-head,.sl.sixlab.logic6 .lesson-head h1{gap:6px}
+ .logic6 .tag,.logic6 [data-cmd=open] span{display:none}
+ .sl.sixlab.logic6 .lesson-head button{padding:6px;min-width:36px;width:36px}
+ .logic6 h1 svg.sl-logo{width:32px}
+ .sl.sixlab.logic6 .sixbar{gap:3px;margin-bottom:12px}
+ .logic6 pre{font-size:15px;padding:12px}
+ .logic6 .desk-title{padding:10px 12px}
+ .sl.sixlab.logic6 footer .primary{padding:10px 14px}
+ .logic6 .summary-grid{gap:6px}.logic6 .summary-grid>div{padding:9px 6px}
+}
+@media(max-width:370px){.logic6 h1 b{font-size:17px}.sl.sixlab.logic6 .sixpairs button[data-pair]{font-size:13px}.logic6 .desk-body{padding:10px}}

@@ -230,97 +230,157 @@ const ogeSixCourse = (() => {
       root.classList.add('math6');
       return mountMath(root,area,menu,hub,start);
     }
-    const pages=one, key='six:blocks:v1:'+block;
-    const storage=hub?.active?hub.storage:sessionStorage;
-    let data={i:0,answers:{}};
+    root.classList.add('logic6');
+    // Keep numeric IDs (including the old final page) and report keys stable.
+    const n=one.length, finalIds=[n-3,n-2,n-1];
+    const nestedPairs=[[2,6],[9,2],[5,4],[1,2],[8,7],[0,0],[4,2],[7,1],[3,5]];
+    function exercise(title,condition,pairs,test,target,labels=['ДА','НЕТ'],hint=''){
+      const matches=pairs.map(([s,t])=>labels[test(s,t)?0:1]===target);
+      return {title,condition,pairs,labels,matches,answer:matches.filter(Boolean).length,
+        question:`Сколько раз программа выведет «${target}»?`,hint};
+    }
+    const additions={nested:exercise('Упрости условие перед подсчётом','не ((s < 2 и s > 7) или t = 2)',nestedPairs,
+      (s,t)=>!((s<2&&s>7)||t===2),'ДА',['ДА','НЕТ'],'Может ли одно число быть одновременно меньше 2 и больше 7?')};
+    // The existing follow-up questions now live in a separate optional route within the lesson.
+    const variations={
+      1: ['s >= t',(s,t)=>s>=t,'НЕТ'],
+      3: ['s > t',(s,t)=>s>t,'ДА'],
+      5: ['s >= 5 и t <= 4',(s,t)=>s>=5&&t<=4,'ДА'],
+      7: ['s > 5 и t < 4',(s,t)=>s>5&&t<4,'НЕТ'],
+      9: ['не (s > 6 или t < 5)', (s,t)=>!(s>6||t<5),'ДА']
+    };
+    const extra=Object.keys(variations).map(k=>{
+      const id='extra-'+k,q=one[k],[condition,test,target]=variations[k];
+      additions[id]=exercise('Доп: '+q.title,condition,q.pairs,test,target,q.labels,'Проверь знак сравнения и обе ветви программы.');
+      return id;
+    });
+    const pages=[0,1,2,3,4,5,6,7,8,9,10,'nested',...finalIds,n];
+    const page=k=>one[k]??additions[k];
+    const key='six:blocks:v1:0',storage=hub?.active?hub.storage:sessionStorage;
+    let data={i:0,answers:{},read:{}};
     try { data=JSON.parse(storage.getItem(key)) || data; } catch {}
-    if(start!==undefined) data.i=start;
+    data.answers??={};data.read??={};
+    let id=start??data.page??data.i;
+    if(!pages.includes(id)&&!extra.includes(id))id=0;
+    const title=k=>k===n?'Итоги':finalIds.includes(k)?'Задача '+(finalIds.indexOf(k)+1):page(k).title;
+    const kind=k=>k===n?'result':finalIds.includes(k)?'final':k===0||k===2?'theory':page(k).rule?'example':'practice';
+    const kinds={theory:'Теория',example:'Разбор',practice:'Практика',final:'Самостоятельная работа',result:'Итоги'};
+    const tones={theory:'#ffb68a',example:'#bea6ff',practice:'#93ccff',final:'#ffda83',result:'#97e3ce'};
+    const tone=k=>tones[kind(k)];
+    const taskIds=pages.filter(k=>page(k)?.question);
+    const done=k=>k===n?taskIds.every(j=>data.answers[j]?.ok):!!(page(k)?.rule?data.read[k]:data.answers[k]?.ok);
+    const started=k=>!!(data.answers[k]?.value||data.answers[k]?.marks?.length||data.answers[k]?.tries||data.read[k]===false);
+    const stateLabel=k=>done(k)?(page(k)?.rule?'Изучено':'Решено'):started(k)?'Начато':'Не пройдено';
     function save(){
+      data.page=id;
+      if(typeof id==='number')data.i=id;
       try {storage.setItem(key,JSON.stringify(data));} catch {}
     }
-    function go(i){
-      data.i=i;
-      menu.close();
-      render();
-      root.scrollIntoView({block:'start'});
-      area.querySelector('h2').focus({preventScroll:true});
+    const lineIcon=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    const headerLogo=`<svg class="sl-logo" viewBox="0 0 80 80" aria-hidden="true"><rect x="3" y="7" width="74" height="70" rx="19" fill="#294866"/><rect x="3" y="3" width="74" height="69" rx="19" fill="#8acbff"/><path d="M39 34H18V55M41 34H62V55" fill="none" stroke="#294866" stroke-width="4" stroke-linecap="round"/><path d="M40 11 60 31 40 51 20 31Z" fill="#c98d4d" stroke="#294866" stroke-width="2" transform="translate(0 3)"/><path d="M40 11 60 31 40 51 20 31Z" fill="#ffda91" stroke="#294866" stroke-width="2"/><rect x="9" y="53" width="20" height="13" rx="3" fill="#e3f7fa" stroke="#294866" stroke-width="2"/><rect x="51" y="53" width="20" height="13" rx="3" fill="#d5b9ff" stroke="#294866" stroke-width="2"/></svg>`;
+    root.querySelector('h1').innerHTML=`<a href="${back}" aria-label="К урокам темы" title="К урокам темы">${headerLogo}</a><b>Ветвление и логика</b><span class="tag">ОГЭ № 6</span>
+      <button type="button" data-cmd="open" aria-label="Содержание урока" aria-haspopup="dialog">${lineIcon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>`;
+    menu.innerHTML=`<div class="menuTitle"><b>Содержание урока</b><button type="button" aria-label="Закрыть" data-cmd="close">${lineIcon('M5 5l14 14M19 5L5 19')}</button></div><nav></nav>`;
+    const rail=root.querySelector('.sixbar');rail.setAttribute('role','navigation');rail.setAttribute('aria-label','Этапы урока');
+    const num=x=>String(x).replace('-','−');
+    const attrs=k=>`data-cmd="${k}" style="--tone:${tone(k)}" ${id===k?'aria-current="step"':''}`;
+    const entry=k=>`<button type="button" ${attrs(k)}><span class="index">${done(k)?'✓':extra.includes(k)?extra.indexOf(k)+1:pages.indexOf(k)+1}</span><span>${safe(title(k))}<small>${stateLabel(k)}</small></span></button>`;
+    function nav(){
+      const list=extra.includes(id)?extra:pages;
+      rail.innerHTML=list.map((k,j)=>`<button type="button" ${attrs(k)} class="${done(k)?'solved':started(k)?'started':''}" title="${safe(`${j+1}. ${title(k)} — ${stateLabel(k)}`)}" aria-label="${safe(`${j+1}. ${title(k)} — ${stateLabel(k)}`)}"></button>`).join('');
+      menu.querySelector('nav').innerHTML=pages.map(entry).join('')+
+        `<details ${extra.includes(id)?'open':''}><summary>Дополнительная практика</summary>${extra.map(entry).join('')}</details><a href="#${base}-math">Блок 2: ${titles[1]} →</a><a href="${bank}">Банк № 6 →</a><a href="${back}">К урокам темы →</a>`;
     }
-    const taskIds=pages.flatMap((q,i)=>q.question?[i]:[]);
+    const tableRows=[['(9; 2)','9 > 2','ДА'],['(4; 4)','4 > 4','НЕТ'],['(−1; 0)','−1 > 0','НЕТ'],['(0; −3)','0 > −3','ДА']];
+    function worked(q){
+      if(id===0){
+        return `<div class="desk"><div class="desk-title">Таблица запусков</div><div class="desk-body"><div class="formula">если s &gt; t → ДА, иначе → НЕТ</div>
+          <table><thead><tr><th>Пара (s; t)</th><th>Подстановка</th><th>Вывод</th></tr></thead><tbody>${tableRows.map(([pair,sub,out])=>`<tr><td>${pair}</td><td>${safe(sub)}</td><td class="${out==='ДА'?'yes':'no'}">${out}</td></tr>`).join('')}</tbody></table><p class="sample-result">НЕТ: 2 запуска. ДА: 2 запуска.</p></div></div>`;
+      }
+      return `<div class="desk"><div class="desk-title">Разбираем по шагам</div><div class="desk-body"><pre class="worked">${q.steps.map((line,j)=>j===q.steps.length-1?'<b>'+safe(line)+'</b>':safe(line)).join('\n')}</pre></div></div>`;
+    }
+    function heading(k){return `<div class="stage">${extra.includes(k)?'Дополнительная практика':kinds[kind(k)]}</div><h2 tabindex="-1">${safe(title(k))}</h2>`;}
+    function move(delta){
+      const list=extra.includes(id)?extra:pages,i=list.indexOf(id);
+      if(delta>0&&page(id)?.rule){data.read[id]=true;save();}
+      if(list[i+delta]!==undefined)go(list[i+delta]);
+      else if(extra.includes(id))go(n);
+    }
     function render(){
-      const i=data.i,q=pages[i],n=pages.length;
-      const done=taskIds.filter(j=>data.answers[j]?.ok);
-      const pending=taskIds.filter(j=>!data.answers[j]?.ok);
-      const state=data.answers[i]??={marks:[],value:'',tries:0};
-      const final=i>=n-3;
-      root.querySelector('progress').value=(i+1)/(n+1);
-      root.querySelector('small').textContent=(i+1)+' / '+(n+1);
-      menu.querySelector('nav').innerHTML=pages.map((p,j)=>button(j,(data.answers[j]?.ok?'✓ ':'')+(j+1)+'　'+p.title,j===i?'current':'')).join('')+
-        button(n,'Итоги')+`<a href="#${base+(block?'':'-math')}">${titles[1-block]}</a><a href="${bank}">Банк № 6</a><a href="${back}">К урокам темы</a>`;
-      const prev=i?button('back','← Назад'):`<a href="${back}">← К теме</a>`;
-      const next=button('next',i===n-1?'Итоги →':'Далее →','primary');
-      if(!q){
-        const mistakes=done.filter(j=>data.answers[j].tries>1);
-        area.innerHTML=`<h2 tabindex="-1">Решено ${done.length} из ${taskIds.length}</h2>
-          <p>С первой попытки – ${done.length-mistakes.length}. Самостоятельно – ${done.filter(j=>j>=n-3).length} из 3.</p>
-          ${pending.length?'<p>Осталось решить</p>'+pending.map(j=>button(j,pages[j].title)).join(' '):''}
-          ${mistakes.length?'<p>Повтори приёмы</p>'+mistakes.map(j=>button(j,pages[j].title)).join(' '):''}
-          <footer>${prev}<a class="primary" href="${block?bank:'#'+base+'-math'}">${block?'Банк № 6':titles[1]} →</a></footer>`;
-      } else if(q.rule){
-        area.innerHTML=`<h2 tabindex="-1">${q.title}</h2><div class="sixcols"><div><p>${q.rule}</p>${scene({0:'launch',4:'and',6:'or',8:'not'}[i])}<aside>${q.conclusion}</aside></div>
-          <pre>${q.steps.map((line,j)=>j===q.steps.length-1?'<b>'+safe(line)+'</b>':safe(line)).join('\n')}</pre></div><footer>${prev}${next}</footer>`;
-      } else {
-        const reason=q.reason||'Подходят пары '+(q.matches.flatMap((v,j)=>v?[j+1]:[]).join(', ')||'– ни одной')+'.';
-        area.innerHTML=`<form><h2 tabindex="-1">${q.question}</h2><div class="sixcols"><div>${program(q)}
-          ${q.reason?'<p>A одинаково для всех запусков.</p>':''}</div>
-          <div><div class="sixpairs" aria-label="Пары чисел">${q.pairs.map(([s,t],j)=>
-            `<button type="button" data-pair="${j}" aria-pressed="${state.marks.includes(j)}" aria-label="Пара ${j+1} (${s}, ${t})"><span>${j+1}</span>(${s}; ${t})</button>`).join('')}</div>
-          <label>Ответ <input name="answer" autocomplete="off" inputmode="numeric" value="${safe(state.value)}" ${state.ok?'readonly':''}></label>
-          <div role="status">${state.ok?'<b>Верно.</b> '+safe(reason):state.error||''}</div>
-          ${q.extra?`<aside><strong>Доп</strong> ${safe(q.extra[0])}${state.ok?'<br>Ответ – '+q.extra[1]:''}</aside>`:''}</div></div>
-          <footer>${prev}${state.ok?next:button('next','Пропустить')+'<button class="primary">Проверить</button>'}</footer></form>`;
-        const form=area.querySelector('form'),input=form.elements.answer;
-        input.oninput=()=>{
-          state.value=input.value;
-          state.error='';
-          area.querySelector('[role=status]').textContent='';
-          save();
-        };
+      const q=page(id),more=extra.includes(id),list=more?extra:pages,i=list.indexOf(id),final=finalIds.includes(id);
+      if(q?.rule&&data.read[id]===undefined)data.read[id]=false;
+      root.style.setProperty('--tone',tone(id));nav();
+      const prev=i?button('back','← Назад'):more?button(n,'← Итоги'):`<a href="${back}">← К теме</a>`;
+      const nextLabel=list[i+1]===n||i===list.length-1?'Итоги':'Далее →';
+      const next=button('next',nextLabel,'primary');
+      if(id===n){
+        const solved=taskIds.filter(done),pending=taskIds.filter(k=>!done(k)),mistakes=solved.filter(k=>data.answers[k].tries>1);
+        area.innerHTML=`${heading(id)}<div class="summary-grid"><div><strong>${solved.length} из ${taskIds.length}</strong><span>Основные задания</span></div><div><strong>${finalIds.filter(done).length} из ${finalIds.length}</strong><span>Самостоятельно</span></div><div><strong>${solved.length-mistakes.length}</strong><span>С первой попытки</span></div></div>
+          ${pending.length?`<h3>Осталось решить</h3><div class="review">${pending.map(entry).join('')}</div>`:'<p>Все основные задания решены. Теперь можно перейти к блоку 2.</p>'}
+          ${mistakes.length?`<h3>Повтори после ошибок</h3><div class="review">${mistakes.map(entry).join('')}</div>`:''}
+          <details><summary>Дополнительная практика</summary><div class="review">${extra.map(entry).join('')}</div></details>
+          <footer>${prev}<a href="${bank}">Банк № 6 →</a>${pending.length?button(pending[0],'Продолжить','primary'):`<a class="primary" href="#${base}-math">Блок 2 →</a>`}</footer>`;
+      }else if(q.rule){
+        area.innerHTML=`<div class="sixcols"><div>${heading(id)}<p>${safe(q.rule)}</p>${scene({0:"launch",4:"and",6:"or",8:"not"}[id])}<aside>${safe(q.conclusion)}${id===0?' В тетради удобно чертить три столбца: пара, подстановка, вывод.':''}</aside></div>${worked(q)}</div><footer>${prev}${next}</footer>`;
+      }else{
+        const st=data.answers[id]??={marks:[],value:'',tries:0};st.marks??=[];
+        const reason='Подходят пары '+(q.matches.flatMap((v,j)=>v?[j+1]:[]).join(', ')||'— ни одной')+'.';
+        area.innerHTML=`<form><div class="sixcols"><div>${heading(id)}<p>${safe(q.question)}</p>${program(q)}</div>
+          <div class="desk"><div class="desk-title">${q.pairs.length} запусков программы</div><div class="desk-body"><p>${final?'Реши задачу самостоятельно.':'Можно отмечать подходящие пары, чтобы не сбиться при подсчёте.'}</p>
+          <div class="sixpairs" aria-label="Пары чисел">${q.pairs.map(([s,t],j)=>`<button type="button" data-pair="${j}" aria-pressed="${st.marks.includes(j)}" aria-label="Пара ${j+1}: ${s}, ${t}" ${st.ok?'disabled':''}><span>${j+1}</span>(${num(s)}; ${num(t)})</button>`).join('')}</div>
+          ${!final?`<div class="marked" aria-live="polite">Отмечено: ${st.marks.length}</div>`:''}</div><div class="attempt"><label for="six-answer">Ответ <input id="six-answer" name="answer" autocomplete="off" inputmode="numeric" value="${safe(st.value)}" ${st.ok?'readonly':''}></label>
+          <div role="status" class="${st.ok?'correct':''}">${st.ok?'<b>Верно.</b> '+safe(reason):safe(st.error||'')}</div></div></div></div>
+          <footer>${prev}${st.ok?next:'<button type="submit" class="primary">Проверить</button>'}</footer></form>`;
+        const form=area.querySelector('form'),input=form.elements.answer,status=form.querySelector('[role=status]');
+        input.oninput=()=>{st.value=input.value;st.error='';status.textContent='';save();};
         form.onsubmit=e=>{
           e.preventDefault();
-          if(state.ok) return go(i+1);
-          const val=state.value.trim().replace('−','-');
-          if(!/^-?\d+$/.test(val)){
-            area.querySelector('[role=status]').textContent='Введи целое число.';
-            return input.focus();
-          }
-          state.tries++;
-          state.ok=Number(val)===q.answer;
-          state.error=state.ok?'':'Пока неверно. '+(final?'Проверь решение.':q.hint);
+          if(st.ok)return move(1);
+          const val=st.value.trim().replace('−','-');
+          if(!/^-?\d+$/.test(val)){status.textContent='Введи целое число.';input.focus();return;}
+          st.tries++;st.ok=Number(val)===q.answer;
+          st.error=st.ok?'':'Пока неверно. '+(final?'Проверь решение.':q.hint);
           save();
-          hub?.record('six','block'+(block+1)+':'+i,val,state.ok);
-          render();
-          area.querySelector(state.ok?'.primary':'input').focus({preventScroll:true});
+          if(!more)hub?.record('six','block1:'+id,val,st.ok);
+          render();area.querySelector(st.ok?'.primary':'input').focus({preventScroll:true});
         };
       }
       save();
     }
+    function go(k){
+      if(!pages.includes(k)&&!extra.includes(k))return;
+      if(menu.open)menu.close();id=k;render();
+      const view=root.closest('.lesson-view');
+      if(view)view.scrollTop=0;
+      else if(root.getBoundingClientRect().top<0)root.scrollIntoView({block:'start'});
+      area.querySelector('h2').focus({preventScroll:true});
+    }
     root.onclick=e=>{
-      const el=e.target.closest('button');
-      if(!el)return;
+      const el=e.target.closest('button');if(!el)return;
       if(el.hasAttribute('data-pair')){
-        const j=Number(el.dataset.pair),marks=data.answers[data.i].marks;
-        if(marks.includes(j)) marks.splice(marks.indexOf(j),1);
-        else marks.push(j);
-        el.setAttribute('aria-pressed',marks.includes(j));
-        save();
-        return;
+        const j=Number(el.dataset.pair),st=data.answers[id];if(st.ok)return;
+        st.marks=st.marks.includes(j)?st.marks.filter(x=>x!==j):[...st.marks,j];
+        el.setAttribute('aria-pressed',String(st.marks.includes(j)));
+        const count=area.querySelector('.marked');if(count)count.textContent='Отмечено: '+st.marks.length;
+        save();return;
       }
       const c=el.dataset.cmd;
-      if(c==='open')menu.showModal();
+      if(c==='open'){menu.showModal();menu.querySelector('[aria-current]')?.scrollIntoView({block:'center'});}
       else if(c==='close')menu.close();
-      else if(c)go(c==='next'?data.i+1:c==='back'?data.i-1:Number(c));
+      else if(c==='next')move(1);
+      else if(c==='back')move(-1);
+      else if(c!==undefined)go(isNaN(c)?c:Number(c));
     };
+    const keys=e=>{
+      if(!root.isConnected||menu.open||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('input,textarea,select,button,a,summary,[contenteditable]'))return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();
+        const list=extra.includes(id)?extra:pages,at=list.indexOf(id),next=list[at+(e.key==='ArrowRight'?1:-1)];
+        if(next!==undefined)go(next);
+      }
+    };
+    document.addEventListener('keydown',keys);
     render();
+    window.pythonUnmount=()=>document.removeEventListener('keydown',keys);
   }
   function lesson(suffix,block,start){
     const title=titles[block],route=base+suffix;
