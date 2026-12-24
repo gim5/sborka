@@ -904,7 +904,7 @@ let selectedTrainerFilter = 'Все';
 function trainerPage(){
   const cards = [
     ['Python', '/train/turtle', 'blue', trainerIcon('turtle'), 'Черепашка', 'Постройте рисунок командами Python'],
-    ['Python', '/train/files', 'blue', trainerIcon('files'), 'Файлы в Python', 'Прочитайте файл и обработайте числа'],
+    ['Python', '/train/files', 'blue', trainerIcon('files'), 'Файлы в Python', 'ЕГЭ № 17. Пары и тройки чисел'],
     ['ОГЭ', '/class/9/lessons/oge6', 'blue', icon('terminal'), 'Как выполняется программа', 'ОГЭ № 6 – проследите за значениями переменных'],
     ['ОГЭ', '/train/graph-paths', 'blue', trainerIcon('paths'), 'Пути в графе', 'ОГЭ № 9 – постройте граф и найдите все пути'],
     ['ЕГЭ', '/ege/sound', 'peach', trainerIcon('sound'), 'Звук и каналы связи', 'ЕГЭ № 7 – рассчитайте время передачи'],
@@ -1015,10 +1015,10 @@ function render(focus=false){
   else if(route==='/train/turtle'){html=crumb([['Тренажёры','#/train'],['Черепашка']])+turtleTrainer.page();tab='train';title='Черепашка';}
   else if(route==='/train/files'){
     tab='train'; title='Файлы в Python';
-    html=crumb([['Тренажёры','#/train'],[title]])+'<section class="file-lesson" data-lesson><h1>Файлы в Python</h1><div id="filelab">Загрузка…</div></section>';
-    import('./trainers/files.js?v=2').then(({mount})=>{
-      if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#filelab'));
-    }).catch(error=>{console.error(error);const box=main.querySelector('#filelab');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
+    html='<section id="file17">Загрузка…</section>';
+    import('./trainers/files-lab.js').then(({mount})=>{
+      if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#file17'),examExercises[17],sequencePrototypes);
+    }).catch(error=>{console.error(error);const box=main.querySelector('#file17');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
   }
   else if(route==='/train/graph-paths'){html=crumb([['Тренажёры','#/train'],['Пути в графе']])+graphPaths.page();tab='train';title='Пути в графе';}
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
