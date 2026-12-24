@@ -4,6 +4,35 @@ const ogeSixCourse = (() => {
   const bank = '#/oge/sections/6';
   const titles = ['Ветвление и логика','Вычисления и параметр A'];
   const button = (cmd,label,cls='') => `<button type="button" class="${cls}" data-cmd="${cmd}">${label}</button>`;
+  const scenes = {
+    launch: [0,'Ретрокомпьютер считывает карточку и печатает результат'],
+    and: [1,'Для И нужны два замкнутых выключателя'],
+    or: [2,'Для ИЛИ достаточно одного замкнутого выключателя'],
+    not: [3,'Инвертор меняет сигнал на противоположный'],
+    fruit: [4,'Корзины для раздачи яблок поровну'],
+    limit: [5,'Передвижная граница разделяет предметы на две группы'],
+    yes: [6,'Сортировщик отделяет пары с готовым ДА'],
+    no: [7,'Сортировщик отделяет пары с готовым НЕТ']
+  };
+  function scene(key) {
+    if (!key) return '';
+    const [n,alt] = scenes[key];
+    const x = n%2 ? 537 : 55;
+    const y = [74,435,792,1151][Math.floor(n/2)];
+    // Brass contact posts join the levers to the terminals in the lit circuits.
+    const posts = key === 'and' ? [[144,171],[292,171]] : key === 'or' ? [[258,177]] : [];
+    const contacts = posts.map(([cx,cy]) => `<rect x="${cx-8}" y="${cy}" width="16" height="23" rx="4" fill="url(#six-brass)"/>`).join('');
+    return `<svg class="six-scene" role="img" aria-label="${alt}" viewBox="0 0 432 307">
+      <image href="class-art/oge6-lab.webp" x="-${x}" y="-${y}" width="1024" height="1536"/>
+      ${contacts ? `<defs><linearGradient id="six-brass"><stop stop-color="#80502d"/><stop offset=".35" stop-color="#ffce88"/><stop offset="1" stop-color="#774124"/></linearGradient></defs>${contacts}` : ''}
+    </svg>`;
+  }
+  const artStyle = `<style>
+    .sixlab svg.six-scene{display:block;width:min(100%,36vh,360px);height:auto;overflow:hidden;
+      margin:0 auto .8em;border-radius:16px;box-shadow:0 4px 14px #0003}
+    .sixlab.math6 svg.six-scene{width:min(100%,29vh,300px)}
+    @media(max-width:850px){.sixlab svg.six-scene{width:min(100%,280px)}}
+  </style>`;
   function program(q) {
     const vars = q.condition.includes('A')?'s, t, A':'s, t';
     return `<pre>алг
@@ -107,9 +136,10 @@ const ogeSixCourse = (() => {
       if(m){
         const range=id===3?[0,15,8]:axes[id];
         left='<div><p>'+m[1]+'</p><div class="formula">'+safe(m[2])+'</div><p>'+m[4]+'</p></div>';
+        left+=scene({11:'limit',13:'yes',15:'no'}[id]);
         if(range){
           const v=(id===3?st.fruit:st.slider)??range[2],label=id===0?'x':id===3?'Яблок':'A';
-          if(id===3)left='<p>'+m[1]+'</p><div class="division">'+division(v)+'</div><p>'+m[4]+'</p>';
+          if(id===3)left=scene('fruit')+'<p>'+m[1]+'</p><div class="division">'+division(v)+'</div><p>'+m[4]+'</p>';
           const rows=filters[id]?.map((pair,j)=>'<span>'+pair+' → '+(j<(id===13?1:2)?id===13?'ДА':'НЕТ':(id===13?'t = '+pair.split('; ')[1]:'s = '+pair.split('; ')[0]))+'</span>').join('');
           right='<div class="model">'+(rows?'<div class="filter">'+rows+'</div>':'')+
             '<div class="drawing">'+graph(v)+'</div><label>'+label+' = <output>'+num(v)+'</output><input type="range" min="'+range[0]+'" max="'+range[1]+'" value="'+v+'" aria-label="'+label+'"></label></div>';
@@ -236,7 +266,7 @@ const ogeSixCourse = (() => {
           ${mistakes.length?'<p>Повтори приёмы</p>'+mistakes.map(j=>button(j,pages[j].title)).join(' '):''}
           <footer>${prev}<a class="primary" href="${block?bank:'#'+base+'-math'}">${block?'Банк № 6':titles[1]} →</a></footer>`;
       } else if(q.rule){
-        area.innerHTML=`<h2 tabindex="-1">${q.title}</h2><div class="sixcols"><div><p>${q.rule}</p><aside>${q.conclusion}</aside></div>
+        area.innerHTML=`<h2 tabindex="-1">${q.title}</h2><div class="sixcols"><div><p>${q.rule}</p>${scene({0:'launch',4:'and',6:'or',8:'not'}[i])}<aside>${q.conclusion}</aside></div>
           <pre>${q.steps.map((line,j)=>j===q.steps.length-1?'<b>'+safe(line)+'</b>':safe(line)).join('\n')}</pre></div><footer>${prev}${next}</footer>`;
       } else {
         const reason=q.reason||'Подходят пары '+(q.matches.flatMap((v,j)=>v?[j+1]:[]).join(', ')||'– ни одной')+'.';
@@ -295,7 +325,7 @@ const ogeSixCourse = (() => {
   function lesson(suffix,block,start){
     const title=titles[block],route=base+suffix;
     return {title,route,card:()=>start!==undefined?'':`<a class="sl-card o6-card" href="#${route}">${logo}<strong>ОГЭ № 6 / Блок ${block+1} – ${title}</strong>${icon('arrow')}</a>`,
-      page:()=>`<div data-lesson class="sl sixlab"><h1>${title}</h1>
+      page:()=>`<div data-lesson class="sl sixlab">${artStyle}<h1>${title}</h1>
         <div class="sixbar">${button('open','Содержание')}<progress max="1" aria-label="Положение в блоке"></progress><small></small></div>
         <section></section><dialog aria-label="Содержание">${button('close','Закрыть')}<nav></nav></dialog></div>`,
       mount:main=>mount(main,block,start)};
