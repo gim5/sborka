@@ -64,8 +64,9 @@ const icon=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" st
 const logo=`<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#9c523c" d="M4 12 24 2l20 10v24L24 46 4 36Z"/><path fill="#ffb182" d="M4 12 24 2l20 10-20 11Z"/><path fill="#e88057" d="M4 12 24 23v23L4 36Z"/><path d="M14 24a11 11 0 1 1 5 10M13 16v9h9" fill="none" stroke="#43281f" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 const kinds=['Теория','Разбор примера','Практика','Самостоятельная работа'];
 const tones=['#ffba88','#c5b2ff','#93caff','#ffd379'];
-const kind=j=>j<0?0:steps[j][7]?.final?3:steps[j][6]?2:[0,2,7].includes(j)?0:1;
+const kind=j=>j<0?(j===-1?0:1):steps[j][7]?.final?3:steps[j][6]?2:[0,2,7].includes(j)?0:1;
 function formulaView(task,base,rule){
+  if(task?.mutual)return '<div class="mutualRule">'+task.mutual+'</div>';
   const [first,second,question]=task?task.formula.split('<br>'):['F(1) = '+base,'F(n) = '+rule];
   const row=(str,test,name)=>{
     const [value,condition]=str.split(' = ')[1].split(' при ');
@@ -99,6 +100,12 @@ body.recWide{overflow:hidden}
 .rLab .formula{font:1.16em/1.65 Georgia,serif;margin:16px 0}
 .rLab .quotient{display:inline-grid;text-align:center;vertical-align:middle;line-height:1.4;margin:8px 0}
 .rLab .quotient span:first-child{border-bottom:1px solid;padding:0 4px}
+.rLab .traceButtons{display:flex;gap:8px;flex-wrap:wrap}
+.rLab .traceButtons button{background:#293546;color:#edf4ff;border:1px solid #536478;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+.rLab .traceButtons button:disabled{opacity:.45}
+.rLab .traceRow{min-height:2em;line-height:2;padding:0 6px;font:clamp(13px,1.3vw,19px)/2 monospace;overflow-wrap:anywhere}
+.rLab .traceRow[aria-current],.rLab .recExample mark{background:#22473f;color:#aff5d8;border-radius:5px}
+.rLab .recExample .formula,.rLab .mutualRule{font-size:clamp(16px,1.55vw,23px);line-height:1.6;overflow-wrap:anywhere}
 .rLab .recIntro strong{color:#fff}
 .rLab .recIntro pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#191d25;color:#e3eaff;padding:14px;border:1px solid #ffffff19;border-radius:14px;font:clamp(14px,1.18vw,18px)/1.6 monospace}
 .rLab .recIntro pre span{color:#9edabe}
@@ -228,9 +235,82 @@ const intro = `<article class="recIntro"><small>Теория</small><h1>ЗАДА
 </div></div></article>`;
 
 // Keep the original indices for saved drafts and completed exercises.
-const contents = [['Функции и рекурсия'], ...steps];
-const navigation = render => contents.map(([name], index)=>render(name,index-1)).join('');
+const mutual='F(1) = G(1) = 1<br>При n > 1<br>F(n) = F(n − 1) + 3 · G(n − 1)<br>G(n) = F(n − 1) − 2 · G(n − 1)';
+const examples={
+  [-1]:['Функции и рекурсия'],
+  [-2]:['Как возвращается результат?'],
+  [-3]:['Взаимная рекурсия',
+    'Функции f и g вызывают друг друга. Для G(2) нужны оба начальных значения. Получаем 1 − 2 · 1 = −1. Каждый вызов уменьшает n на единицу, поэтому обе цепочки доходят до 1. Запусти программу, чтобы узнать G(17).',null,null,
+`def f(n):
+    if n == 1:
+        return 1
+    return f(n - 1) + 3 * g(n - 1)
 
+def g(n):
+    if n == 1:
+        return 1
+    return f(n - 1) - 2 * g(n - 1)
+
+print(g(17))`,null,null,{mutual}],
+  [-4]:['Две функции в двух списках',
+    'Найди сумму цифр G(17). В обеих формулах нужны только значения с индексом n − 1. Списки позволяют вычислить каждую пару один раз. Сначала запусти код с print(g[17]). Затем замени последнюю строку на print(sum(map(int, str(g[17])))). Функция str даёт строку, map превращает каждую цифру в число, а sum складывает числа.',null,null,
+`f = [0] * 18
+g = [0] * 18
+f[1] = g[1] = 1
+for n in range(2, 18):
+    f[n] = f[n - 1] + 3 * g[n - 1]
+    g[n] = f[n - 1] - 2 * g[n - 1]
+print(g[17])`,null,null,{mutual}],
+  [-5]:['Как сократить разность?',
+    'F(n) = n + F(n − 1)',
+    'Раскроем большее значение до меньшего. Мы уже знаем это правило по примеру со списком.',
+    'F(6) = 6 + 5 + 4 + F(3)<br>F(6) − F(3) = 6 + 5 + 4 = 15',
+    'Для другого правила F(n) = n + F(n − 2), уменьшаем аргумент на два. Сокращение сработает, если так можно дойти до меньшего аргумента.',
+    'F(12) − F(8) = 12 + 10 + F(8) − F(8) = 22'],
+  [-6]:['Как сократить дробь?',
+    'F(n) = n · F(n − 1)',
+    'Раскроем числитель до F(2022). Все значения функции положительны, поэтому на общий множитель можно разделить.',
+    'F(2025) = 2025 · 2024 · 2023 · F(2022)',
+    'После сокращения остаются три множителя. Само значение F(2022) вычислять не нужно.',
+    fraction('F(2025)','F(2022)')+' = 2025 · 2024 · 2023 = 8 291 467 800'],
+  [-7]:['Если в числителе разность',
+    'F(n) = n · F(n − 1)',
+    'Вынесем общий множитель за скобки. Сокращать дробь можно только после того, как этот множитель выделен во всём числителе.',
+    'F(8) − 3 · F(7) = (8 − 3) · F(7)',
+    'Так как F(7) = 7 · F(6), делим весь числитель на F(6). При сложении действуем так же, сохраняя знак и коэффициенты.',
+    fraction('F(8) − 3 · F(7)','F(6)')+' = (8 − 3) · 7 = 35']
+};
+const order=[-1,-2,0,1,2,3,4,5,6,7,-3,-4,-5,8,9,10,11,-6,12,13,-7,14,15,16,17];
+const card=id=>examples[id]??steps[id];
+const navigation=render=>order.map((id,index)=>render(card(id)[0],id,index+1)).join('');
+function explanation(id){
+  const [title,rule,a,x,b,y]=card(id);
+  const content=id===-2?`<div class="pair"><div><p>В примере с факториалом вызов factorial(4) ждёт результата factorial(3). Умножение выполняется при возврате из вызова.</p>
+<pre id="traceCode"></pre><p>Здесь базовый случай — 0! = 1. В следующем примере отсчёт закончится на 1, потому что так задана функция.</p></div>
+<div><div class="formula" id="traceRows"></div><p id="traceInfo" aria-live="polite"></p>
+<div class="traceButtons"><button id="prevFrame">Назад на шаг</button><button id="nextFrame">Следующий шаг</button></div></div></div>`:
+    `<div class="pair"><div><div class="formula">${rule}</div><p>${a}</p></div><div><div class="formula">${x}</div><p>${b}</p><div class="formula">${y}</div></div></div>`;
+  return `<article class="recIntro recExample"><small>${id===-2?'Разбор примера':'Аналитический способ'}</small><h1>${title}</h1>${content}</article>`;
+}
+function trace(get){
+  const lines=['def factorial(n):','    if n == 0:','        return 1','    else:','        return n * factorial(n - 1)'];
+  let frame=0;
+  function show(){
+    const n=Math.abs(4-frame), values=[1,1,2,6,24];
+    get('#traceCode').innerHTML=lines.map((s,k)=>k===(n?4:2)?'<mark>'+s+'</mark>':s).join('\n');
+    get('#traceRows').innerHTML=values.map((_,j)=>{
+      const m=4-j;
+      const result=m?m+' · '+(frame+j>=8?values[m-1]+' = '+values[m]:'factorial('+(m-1)+')'):'1';
+      return '<div class="traceRow" '+(m===n?'aria-current="true"':'')+'>'+(j<=frame?'factorial('+m+') = '+result:'')+'</div>';
+    }).join('');
+    get('#traceInfo').textContent=(frame+1)+' / 9 — '+(frame<4?'Вызов с n = '+n+' ждёт factorial('+(n-1)+').':frame===4?'Базовый случай. Возвращаем 1.':frame===8?'Готово. factorial(4) возвращает 24.':'Возвращаем '+values[n]+' в factorial('+(n+1)+').');
+    get('#prevFrame').disabled=!frame;
+    get('#nextFrame').textContent=frame===8?'Сначала':'Следующий шаг';
+  }
+  get('#prevFrame').onclick=()=>{frame=Math.max(0,frame-1);show();};
+  get('#nextFrame').onclick=()=>{frame=(frame+1)%9;show();};
+  show();
+}
 export function start(root, archive) {
   const key='sborka.recursion.lab.v1';
   const storage=window.sborkaStudy?.storage ?? localStorage;
@@ -247,31 +327,32 @@ export function start(root, archive) {
   }
   function draw(i) {
     stop?.();
+    const pos=order.indexOf(i);
     state.i=i;
     save();
-    const [title,text,base,rule,body,n,answers,task]=contents[i+1];
+    const [title,text,base,rule,body,n,answers,task]=card(i);
     const expected=answers?.[task?0:n-1];
     const prompt=task?'Вывод программы':'Вызов для запуска: print(f('+n+'))';
     const success=task?'Верно. Ответ: '+expected+'.':'Все тесты пройдены. F('+n+') = '+expected+'.';
     const help=task?task.hint:steps[i===6?4:Math.max(0,i-1)][1];
     const sample=task?body:body===null?'':'def f(n):\n'+body;
     const passed=()=>state.done[i]===state.code[i] && state.done[i]!=null;
-    const menu=navigation((name,j)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':j+2}</span>${name}</button>`);
+    const menu=navigation((name,j,num)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':num}</span>${name}</button>`);
     root.style.setProperty('--tone',tones[kind(i)]);
     root.innerHTML=`<style>${styles}</style>
       <div class="bar"><a href="#/train" title="К тренажёрам" aria-label="К тренажёрам">${logo}</a><b>Рекурсия</b><span class="tag">ЕГЭ № 16</span>
       <button id="contents" aria-label="Содержание урока" aria-haspopup="dialog">${icon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>
       ${'<button id="expand" aria-label="Полноэкранный режим" title="Полноэкранный режим">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'</button>'}</div>
       <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>${menu}<button id="archive">Другие уроки и задания →</button></dialog>
-      <div class="rail" role="navigation" aria-label="Этапы урока">${navigation((name,j)=>`<button title="${j+2}. ${kinds[kind(j)]} — ${name}" aria-label="${j+2}. ${name}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':''}" ${i===j?'aria-current="step"':''}></button>`)}</div>
-      ${i<0?intro:`<article><div class="pair"><div><small>${kinds[kind(i)]}</small><h1>${title}</h1>
+      <div class="rail" role="navigation" aria-label="Этапы урока">${navigation((name,j,num)=>`<button title="${num}. ${kinds[kind(j)]} — ${name}" aria-label="${num}. ${name}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':''}" ${i===j?'aria-current="step"':''}></button>`)}</div>
+      ${i===-1?intro:i<0&&!task?explanation(i):`<article><div class="pair"><div><small>${kinds[kind(i)]}</small><h1>${title}</h1>
       <div class="formula">${formulaView(task,base,rule)}</div>
       ${prose(text)}
       ${answers&&help?'<details><summary>Вспомнить правило</summary>'+help+'</details>':''}</div>
       ${deskView()}</div></article>`}
-      <div class="foot">${i>=0?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
+      <div class="foot">${pos>0?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
     const area=get('textarea'), paint=get('.paint'), nums=get('.nums'), out=get('output'), primary=get('.primary');
-    if(i>=0)get('#back').onclick=()=>draw(i-1);
+    if(pos>0)get('#back').onclick=()=>draw(order[pos-1]);
     const dialog=get('dialog');
     get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
     get('#close').onclick=()=>dialog.close();
@@ -284,9 +365,10 @@ export function start(root, archive) {
       root.requestFullscreen().catch(()=>{if(root.classList.contains('rLab'))wide(true);});
       fallback=setTimeout(()=>{if(!document.fullscreenElement&&root.isConnected&&root.classList.contains('rLab'))wide(true);},450);
     };
-    if(i<0){
+    if(i<0&&!task){
+      if(i===-2)trace(get);
       primary.textContent='Далее →';
-      primary.onclick=()=>draw(0);
+      primary.onclick=()=>draw(order[pos+1]);
       root.scrollTop=0;window.scrollTo(0,0);
       return;
     }
@@ -295,7 +377,7 @@ export function start(root, archive) {
     const highlight=bindEditor(root,area,paint,nums,task);
     function refresh(){
       primary.textContent=answers&&!passed()?'Проверить':i===steps.length-1?'Итоги':'Далее →';
-      get('dialog [aria-current] .index').textContent=passed()?'✓':i+2;
+      get('dialog [aria-current] .index').textContent=passed()?'✓':pos+1;
       get('.rail [aria-current]').classList.toggle('solved',passed());
     }
     function message(text,cls=''){out.className=cls;out.textContent=text;}
@@ -340,7 +422,7 @@ export function start(root, archive) {
     }
     primary.onclick=()=>{
       if(answers&&!passed())return run(true);
-      if(i<steps.length-1)return draw(i+1);
+      if(i<steps.length-1)return draw(order[pos+1]);
       const missing=steps.findIndex((s,j)=>s[6]&&state.done[j]==null);
       if(missing>=0){draw(missing);get('output').textContent='Осталось выполнить это задание.';return;}
       get('article').innerHTML='<small>Рекурсия</small><h1>Урок завершён</h1><p>Решено 11 задач, включая три самостоятельные из банка ЕГЭ № 16. Для больших аргументов заполняй список от известных значений. При вычитании ищи общее слагаемое, при делении — общий множитель.</p>';
@@ -362,7 +444,7 @@ export function start(root, archive) {
     if(e.key==='Escape'&&!get('dialog').open)wide(false);
     if(e.target.closest('textarea,select,input,button')||e.altKey||e.ctrlKey)return;
     if(e.key==='ArrowLeft')get('#back')?.click();
-    if(e.key==='ArrowRight'&&state.i<steps.length-1)draw(state.i+1);
+    if(e.key==='ArrowRight'&&state.i!==order.at(-1))draw(order[order.indexOf(state.i)+1]);
   }
   const screenChanged=()=>wide(false);
   document.addEventListener('fullscreenchange',screenChanged);
