@@ -102,6 +102,7 @@ const classMaterials = {
     },
     {
       id: 'logic',
+      labs: [{label: 'Конструктор логических схем', href: '#/train/circuits'}],
       vpr: [[5, 'Логические высказывания'], [6, 'Таблицы истинности'], [10, 'Таблицы истинности для трёх и четырёх переменных']],
       title: 'Элементы математической логики',
       slidesLocked: true,
@@ -261,7 +262,8 @@ const classMaterials = {
     {
       id: 'logic',
       lessons: [logicLesson],
-      labs: [{label: 'Лабораторная работа №1. Исследование запросов для поисковых систем', href: '#/class/10/lab/1'}],
+      labs: [{label: 'Конструктор логических схем', href: '#/train/circuits'},
+        {label: 'Лабораторная работа №1. Исследование запросов для поисковых систем', href: '#/class/10/lab/1'}],
       title: 'Логика',
       slidesLocked: true,
       practice: '#/class/10/practice/logic',
