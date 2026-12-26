@@ -93,25 +93,6 @@ main:has(.bank-heading, .trainer-filters, .python-catalog-grid) .crumb { margin-
 }
 .bank-heading .variant-group-link:hover { background: #ffffff12; }
 main:has(.bank-heading) .exam { min-height: 86px; padding: 12px; }
-.trainer-filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-.trainer-filters button {
-  font: inherit;
-  font-weight: 580;
-  color: inherit;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 6px 15px;
-  min-height: var(--control-size);
-  cursor: pointer;
-}
-.trainer-filters button:hover { border-color: var(--orange); }
-.trainer-filters button[aria-pressed="true"] { color: var(--inset); background: var(--orange); }
-.trainer-grid { gap: var(--catalog-gap); }
-.trainer-grid .portal { min-height: 92px; gap: 14px; padding: 14px 16px; }
-.trainer-grid .portal[hidden] { display: none; }
-.trainer-grid .tile { width: 52px; height: 52px; }
-.trainer-grid .portal strong { font-size: 1.15rem; }
 .python-catalog-grid { gap: var(--catalog-gap); }
 .python-catalog-grid .python-catalog-card { border-radius: var(--catalog-radius); }
 .python-catalog-card .python-catalog-art { height: clamp(155px, 17vw, 235px); object-fit: contain; }
@@ -131,9 +112,6 @@ main:has(.bank-heading) .exam { min-height: 86px; padding: 12px; }
   .bank-heading:has(.variant-launchers) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .bank-heading :is(h1, .variant-launchers) { grid-column: 1 / -1; max-width: none; }
   .bank-heading .variant-group-link { width: 100%; text-align: center; }
-  .trainer-filters button { padding-inline: 11px; font-size: .92rem; }
-  .trainer-grid .portal { padding: 12px; }
-  .trainer-grid .tile { width: 44px; height: 44px; }
   .python-catalog-card .python-catalog-art { height: 128px; }
   .bank-heading .variant-launch { padding: 9px 7px; }
   .bank-heading .variant-launch strong { font-size: .92rem; }
@@ -220,4 +198,64 @@ main:has(.bank-heading) .exam { min-height: 86px; padding: 12px; }
 @media (max-width: 360px) {
   .grade-catalog .grade-banner img { display: none; }
   .grade-catalog .grade-switch { width: 100%; justify-content: space-between; }
+}
+
+/* Каталог тренажёров */
+.trainer-catalog { --accent: #8bd5ff; }
+.trainer-heading {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:var(--s4); margin-bottom:var(--s6);
+}
+.trainer-heading h1 { margin:0; font-size:clamp(2rem,4vw,3rem); }
+.trainer-filters button { padding-inline:var(--s3); }
+.trainer-filters button:not([aria-pressed=true]) { border-color:var(--line); }
+.trainer-filters button:hover { border-color:var(--accent); }
+.trainer-select { display:none; }
+.trainer-status { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+.trainer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--catalog-gap); }
+.trainer-grid .ui-card {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:var(--s4);
+  padding:var(--s4); align-items:center; transition:border-color var(--fast),background-color var(--fast);
+}
+.trainer-grid [data-category="Основы"] { --accent:var(--grade10); }
+.trainer-grid [data-category="Python"] { --accent:#81e7ba; }
+.trainer-grid [data-category="ОГЭ"] { --accent:var(--oge); }
+.trainer-grid [data-category="ЕГЭ"] { --accent:var(--ege); }
+.trainer-grid .icon { width:18px; height:18px; color:var(--accent); }
+.trainer-picture {
+  width:clamp(70px,7vw,88px); aspect-ratio:1; display:grid; place-items:center;
+  border-radius:var(--card-radius);
+  background-color:color-mix(in srgb,var(--accent) 10%,var(--panel));
+  background-image:linear-gradient(#ffffff0c 1px,transparent 1px),linear-gradient(90deg,#ffffff0c 1px,transparent 1px);
+  background-size:14px 14px; background-position:center;
+}
+.trainer-art {
+  width:94%; height:auto; aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 3px 3px #0005);
+  transition:transform var(--fast);
+}
+span.trainer-art { background:url("trainers/catalog.webp") no-repeat; background-size:300% 300%; }
+.trainer-copy { display:grid; gap:var(--s1); }
+.trainer-copy small { color:var(--accent); font-size:.875rem; font-weight:580; }
+.trainer-copy strong { font-size:var(--subheading); line-height:1.2; font-weight:650; }
+@media(hover:hover) {
+  .trainer-grid a:hover { background:color-mix(in srgb,var(--accent) 5%,var(--panel)); }
+  .trainer-grid a:hover .trainer-art { transform:translateY(-2px); }
+}
+@media(max-width:850px) {
+  .trainer-grid { grid-template-columns:minmax(0,1fr); }
+  .trainer-heading { margin-bottom:var(--s4); gap:var(--s3); }
+  .trainer-grid .ui-card { padding:var(--s3); gap:var(--s3); }
+}
+@media(max-width:550px) {
+  .trainer-heading .trainer-filters { width:100%; display:grid; grid-template-columns:1fr 1.45fr 1.35fr 1fr 1fr; gap:4px; }
+  .trainer-heading .trainer-filters button { padding-inline:2px; font-size:.9rem; }
+  .trainer-grid .ui-card { grid-template-columns:auto minmax(0,1fr); }
+  .trainer-grid .icon { display:none; }
+  .trainer-picture { width:62px; }
+  .trainer-copy strong { font-size:1.0625rem; }
+}
+@media(max-width:374px) {
+  .trainer-heading .trainer-filters { display:none; }
+  .trainer-select { display:block; width:100%; }
+  .trainer-picture { width:52px; }
 }
