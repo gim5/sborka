@@ -48,91 +48,16 @@ const logicLesson = (() => {
   };
 
   function note(text) {
-    return `<details class="ll-note"><summary>${icon('book')} В тетрадь</summary>${text}</details>`;
+    return `<details class="logicx-note"><summary>${icon('book')} В тетрадь</summary>${text}</details>`;
   }
   function choices(key, names, current = 0) {
     return names.map((name,i) => `<button data-${key}="${i}" aria-pressed="${current === i}">${name}</button>`).join('');
   }
-  function examples() {
-    return `<div class="ll-row ll-nav">
-        <button data-back aria-label="Предыдущий пример">←</button><span data-position></span>
-        <button data-forward aria-label="Следующий пример">→</button>
-      </div>
-      <div class="ll-panel ll-example">
-        <svg viewBox="0 0 300 210" role="img" aria-label="Иллюстрация к примеру"></svg>
-        <div><h2 tabindex="-1"></h2><p>Это высказывание?</p>
-          <div class="ll-row">${choices('claim',['Да','Нет'], -1)}</div>
-          <div class="ll-row" data-truth hidden>${choices('value',['Ложь (0)','Истина (1)'], -1)}</div>
-          <div role="status"></div>
-          <button data-continue hidden>Дальше →</button>
-        </div>
-      </div>
-      ${note(`<p><b>Логическое высказывание</b> – это повествовательное предложение, про которое можно однозначно сказать, истинно оно или ложно.</p>
-        <p><b>Алгебра логики</b> – это математический аппарат, с помощью которого записывают, вычисляют, упрощают и преобразуют логические высказывания.</p>`)}
-      <p class="ll-muted">Джордж Буль разработал основы алгебры логики. &nbsp; <b>0</b> – ложь, <b>1</b> – истина.</p>`;
-  }
-
   function select(root, key, index) {
     root.querySelectorAll(`[data-${key}]`).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===index));
   }
-  function mountExamples(root) {
-    const panel = root.querySelector('.ll-example');
-    const status = panel.querySelector('[role=status]');
-    const truth = panel.querySelector('[data-truth]');
-    const labels = {score:'Итог матча. Синие 68, красные 66', shape:'Синий квадрат', book:'Аня говорит «Мне интересна история!»',
-      city:'Город', math:'X + Y = 36'};
-    let index;
-    function show(i) {
-      index = i;
-      const [scene, phrase] = statements[i];
-      root.querySelector('[data-position]').textContent = `Пример ${i+1} из ${statements.length}`;
-      root.querySelector('[data-back]').disabled = i===0;
-      root.querySelector('[data-forward]').disabled = i===statements.length-1;
-      next.hidden = true;
-      select(root,'claim',-1);
-      select(root,'value',-1);
-      truth.hidden = true;
-      status.textContent = '';
-      panel.querySelector('h2').textContent = phrase;
-      const picture = panel.querySelector('svg');
-      picture.innerHTML = scenes[scene];
-      picture.setAttribute('aria-label',labels[scene]);
-    }
-    const next = panel.querySelector('[data-continue]');
-    root.querySelector('[data-back]').onclick=()=>show(index-1);
-    root.querySelector('[data-forward]').onclick=()=>show(index+1);
-    next.onclick=()=>{
-      if (index+1<statements.length) {
-        show(index+1);
-        panel.querySelector('h2').focus();
-      }
-      else root.closest('.ll').querySelector('[data-jump="1"]').click();
-    };
-    root.querySelectorAll('[data-claim]').forEach((button,i)=>button.onclick=()=>{
-      select(root,'claim',i);
-      select(root,'value',-1);
-      const [,,value,why] = statements[index];
-      const correct = (value === null) === (i === 1);
-      window.sborkaStudy?.record('quiz','Высказывания '+(index+1),button.textContent,correct);
-      button.classList.toggle('ll-wrong',!correct);
-      next.hidden = !correct || value!==null;
-      truth.hidden = !correct || value === null;
-      status.textContent = truth.hidden ? (correct ? 'Верно. ' : 'Проверь свой выбор. ') + why : 'Каково его значение?';
-    });
-    root.querySelectorAll('[data-value]').forEach((button,i)=>button.onclick=()=>{
-      select(root,'value',i);
-      const [,,value,why] = statements[index];
-      button.classList.toggle('ll-wrong',value!==i);
-      window.sborkaStudy?.record('quiz','Истинность '+(index+1),button.textContent,value===i);
-      next.hidden = value!==i;
-      status.textContent = (value === i ? 'Верно. ' : 'Проверь ещё раз. ') + why;
-    });
-    show(0);
-  }
-
-  // Черта остаётся видимой, а голосом читается вся область отрицания.
   function negate(value) {
-    return `<span class="ll-bar"><span class="ll-sr">НЕ (</span>${value}<span class="ll-sr">)</span></span>`;
+    return `<span class="logicx-bar"><span class="logicx-sr">НЕ (</span>${value}<span class="logicx-sr">)</span></span>`;
   }
 
   const operations = [
@@ -213,81 +138,10 @@ const logicLesson = (() => {
     });
     render();
   }
-  function lab() {
-    return `<div class="ll-operation"></div>`;
-  }
-  function notation(op) {
-    return `        <div class="ll-signs">
-          <div><small>Обозначения</small>${op.formula}, ${op.other}</div>
-          <div><small>Python</small><code>${op.python}</code></div>
-          <div><small>C++</small><code>${op.cpp}</code></div>
-        </div>
-        ${op.identity ? `<p class="ll-identity">${op.identity}</p>` : ''}
-        ${op.expansion ? `<details><summary>Через НЕ, И, ИЛИ</summary>${op.expansion}</details>` : ''}`;
-  }
-
-  function lamp(area, op, bits) {
-    const rows = bits.length===1 ? [[0],[1]] : pairs;
-    area.innerHTML = `<div class="ll-title"><h2>${op.name}</h2></div>
-      <div class="ll-panel ll-lab">
-        <div>
-          <div class="ll-board">
-            <div class="ll-switches">${op.switches.map(label=>
-              `<button role="switch" aria-label="Выключатель ${label}"><b>${label}</b><span></span><em></em></button>`).join('')}
-            </div>
-            <div class="ll-light">${bulb}<strong></strong></div>
-          </div>
-          <div class="ll-equation" aria-live="polite"></div>
-          <p>${op.rule}</p>
-        </div>
-        ${table([...op.switches,op.formula],rows.map(r=>[...r,op.calc(...r)]))}
-      </div>${notation(op)}`;
-    const buttons = area.querySelectorAll('[role=switch]');
-    const light = area.querySelector('.ll-light');
-    function update() {
-      const result = op.calc(...bits);
-      buttons.forEach((button,j)=>{
-        button.setAttribute('aria-checked',!!bits[j]);
-        button.querySelector('em').textContent = bits[j] ? 'Вкл' : 'Выкл';
-      });
-      light.classList.toggle('ll-glow',!!result);
-      light.querySelector('strong').textContent = result ? 'Горит' : 'Не горит';
-      const expression = op.formula.replace('A',bits[0]).replace('B',bits[1]);
-      area.querySelector('.ll-equation').innerHTML = `${expression} = ${result}`;
-      area.querySelectorAll('tbody tr').forEach((tr,j)=>
-        tr.classList.toggle('ll-active',rows[j].every((v,k)=>v===bits[k])));
-    }
-    buttons.forEach((button,j)=>button.onclick=()=>{
-      bits[j] = 1-bits[j];
-      update();
-    });
-    update();
-  }
-
-  function mountLab(root) {
-    const area = root.querySelector('.ll-operation');
-    const values = operations.map(op=>op.switches ? op.switches.map(()=>0) : [1,0]);
-    return i=>{
-      const op=operations[i], bits=values[i];
-      if(op.switches) return lamp(area,op,bits);
-      area.innerHTML=`<div class="ll-title"><h2>${op.name}</h2><strong>${op.formula}</strong></div>
-        <div class="ll-panel ll-lab"><div><p class="ll-task">${op.task}</p>
-        <div class="ll-row">${inputs(['A','B'])}</div><div data-facts></div>
-        <p aria-live="polite" data-answer></p><p>${op.rule}</p></div>
-        ${table(['A','B',op.formula],pairs.map(r=>[...r,op.calc(...r)]))}</div>${notation(op)}`;
-      mountBits(area,bits,(a,b)=>{
-        const j=a*2+b;
-        area.querySelector('[data-facts]').innerHTML=bits.map((v,k)=>`<p>${'AB'[k]} = ${v}　${op.facts[k][v]}</p>`).join('');
-        area.querySelector('[data-answer]').textContent=op.ask+' '+(op.calc(a,b)?'Да':'Нет')+'. '+(op.reasons?.[j]||'');
-        area.querySelectorAll('tbody tr').forEach((r,k)=>r.classList.toggle('ll-active',k===j));
-      });
-    };
-  }
-
   function expressions() {
-    return `<div class="ll-panel" data-demo>
+    return `<div class="demo" data-demo>
         <h2>Порядок действий</h2>
-        <ol class="ll-order" start="0">
+        <div class="pair"><ol class="logicx-order" start="0">
           <li>Скобки</li>
           <li>Отрицание (НЕ)</li>
           <li>Логическое умножение (И)</li>
@@ -295,40 +149,40 @@ const logicLesson = (() => {
           <li>Импликация</li>
           <li>Эквивалентность</li>
         </ol>
-        <h3>Вычисли по шагам</h3>
+        <div><h3>Вычисли по шагам</h3>
         <p>Пусть A = 0, B = 1 и C = 0. Найди значение ${negate('A')} · B + C.</p>
         <div data-walk aria-live="polite" aria-atomic="true"></div>
-        <button data-step>Следующий шаг</button>
+        </div></div>
       </div>
-      <div class="ll-panel" data-demo hidden>
+      <div class="demo" data-demo hidden>
         <h2>Как опровергнуть фразу?</h2>
         <p>«Свет включён и дверь открыта».</p>
-        <div class="ll-row">${inputs(['A – свет включён','B – дверь открыта'])}</div>
-        <div class="ll-equation" aria-live="polite"></div>
+        <div class="logicx-row">${inputs(['A – свет включён','B – дверь открыта'])}</div>
+        <div class="logicx-equation" aria-live="polite"></div>
         <p>Достаточно, чтобы не выполнялось хотя бы одно условие.</p>
         <details><summary>Отрицание</summary><p>«Свет выключен или дверь закрыта».</p>
-          <p class="ll-identity">${negate('A · B')} = ${negate('A')} + ${negate('B')}</p>
+          <p class="logicx-identity">${negate('A · B')} = ${negate('A')} + ${negate('B')}</p>
           <p>А если в исходной фразе стоит «или»?</p>
-          <p class="ll-identity">${negate('A + B')} = ${negate('A')} · ${negate('B')}</p>
+          <p class="logicx-identity">${negate('A + B')} = ${negate('A')} · ${negate('B')}</p>
         </details>
       </div>
-      <div class="ll-panel" data-demo hidden>
+      <div class="demo" data-demo hidden>
         <h2>Как вернуть исходное значение?</h2>
         <p>Применим одну операцию дважды. На втором шаге берём результат первого. Если при любом выборе входов снова получаем A, операция обратима в этом смысле.</p>
-        <div class="ll-row">${choices('undo',['НЕ','XOR','И'])}</div>
-        <div class="ll-reverse"></div>
+        <div class="logicx-row">${choices('undo',['НЕ','XOR','И'])}</div>
+        <div class="logicx-reverse"></div>
         ${note(`<p>Двойное отрицание &nbsp; ${negate(negate('A'))} = A</p>
           <p>Дважды XOR с одним и тем же B &nbsp; (A ⊕ B) ⊕ B = A</p>`)}
       </div>
-      <div class="ll-panel" data-demo hidden>
+      <div class="demo" data-demo hidden>
         <h2>Сколько операций с двумя переменными?</h2>
         <p>Меняй последний столбец. Получится ли собрать ИЛИ?</p>
-        <div class="ll-count">
+        <div class="pair">
           ${table(['A','B','F'],pairs.map(([a,b],i)=>[a,b,`<button data-out="${i}" aria-pressed="false" aria-label="F при A = ${a}, B = ${b}">0</button>`]))}
-          <div><div class="ll-equation" aria-live="polite"></div>
+          <div><div class="logicx-equation" aria-live="polite"></div>
             <details><summary>Сколько вариантов?</summary>
               <p>Четыре строки. В каждой независимо выбираем 0 или 1.</p>
-              <p class="ll-identity">2 · 2 · 2 · 2 = 2⁴ = 16</p>
+              <p class="logicx-identity">2 · 2 · 2 · 2 = 2⁴ = 16</p>
               <p>Любую из этих операций можно выразить через НЕ, И, ИЛИ.</p>
             </details>
           </div>
@@ -344,11 +198,11 @@ const logicLesson = (() => {
       ['1', 'Ответ получен. Что изменится, если взять A = 1?']
     ];
     let step = 0;
-    const advance = root.querySelector('[data-step]');
+    const advance = {};
     function renderStep() {
       const [formula, hint] = steps[step];
       root.querySelector('[data-walk]').innerHTML =
-        `<p class="ll-equation">${formula}</p><p>${hint}</p>`;
+        `<p class="logicx-equation">${formula}</p><p>${hint}</p>`;
       advance.textContent = ['Выполнить НЕ','Выполнить И','Выполнить ИЛИ','Сначала'][step];
     }
     advance.onclick = () => {
@@ -358,14 +212,14 @@ const logicLesson = (() => {
     renderStep();
     const [, negative, reverse, count] = demos;
     mountBits(negative,[1,1],(a,b)=>{
-      negative.querySelector('.ll-equation').innerHTML = `A · B = ${a*b}　 ${negate('A · B')} = ${1-a*b}`;
+      negative.querySelector('.logicx-equation').innerHTML = `A · B = ${a*b}　 ${negate('A · B')} = ${1-a*b}`;
     });
-    const example = reverse.querySelector('.ll-reverse');
+    const example = reverse.querySelector('.logicx-reverse');
     function explain(i) {
       select(reverse,'undo',i);
       const op = operations[[0,3,1][i]];
       const bits = [[1],[1,1],[1,0]][i];
-      example.innerHTML = `<div class="ll-row">${inputs(i ? ['A','B'] : ['A'])}
+      example.innerHTML = `<div class="logicx-row">${inputs(i ? ['A','B'] : ['A'])}
         ${i ? '<span>На обоих шагах берём одно и то же B.</span>' : ''}</div>
         <div aria-live="polite"></div>`;
       mountBits(example,bits,(a,b)=>{
@@ -376,7 +230,7 @@ const logicLesson = (() => {
           b ? 'XOR с 1 дважды меняет значение на противоположное.' : 'XOR с 0 оба раза оставляет значение без изменения.',
           'И с нулём всегда даёт 0. Если A = 1 и B = 0, единицу уже не вернуть.'
         ][i];
-        example.querySelector('[aria-live]').innerHTML = `<div class="ll-steps">
+        example.querySelector('[aria-live]').innerHTML = `<div class="logicx-steps">
           <div><small>Шаг 1</small>${step(a)} = ${first}</div>
           <div><small>Шаг 2</small>${step(first)} = ${last}</div></div>
           <p><b>${a===last?'Получили исходное A.':'Исходное A потеряно.'}</b> ${why}</p>`;
@@ -388,7 +242,7 @@ const logicLesson = (() => {
     const outputs = count.querySelectorAll('[data-out]');
     function identify() {
       const column = Array.from(outputs,button=>button.textContent).join('');
-      count.querySelector('.ll-equation').innerHTML = `${column} → ${names[parseInt(column,2)]}`;
+      count.querySelector('.logicx-equation').innerHTML = `${column} → ${names[parseInt(column,2)]}`;
     }
     outputs.forEach(button=>button.onclick=()=>{
       button.textContent = 1-Number(button.textContent);
@@ -396,6 +250,7 @@ const logicLesson = (() => {
       identify();
     });
     identify();
+    return advance;
   }
 
   function practice() {
@@ -419,7 +274,7 @@ const logicLesson = (() => {
         return `<p><b>${op.name}</b> &nbsp; ${op.formula}<br>Результат 1 при ${rows.length===2?'A':'AB'} = ${inputs}.</p>`;
       }).join('')}
       <div data-laws-note></div>
-    </details><h2>Самостоятельно в тетради</h2><ol class="ll-tasks">${tasks.map(([task,solution])=>
+    </details><h2>Самостоятельно в тетради</h2><ol class="logicx-tasks">${tasks.map(([task,solution])=>
       `<li>${task}<details><summary>Сверить</summary>${solution}</details></li>`).join('')}</ol>`;
   }
 
@@ -469,217 +324,318 @@ const logicLesson = (() => {
     'Эквивалентность','Импликация','Тождества','Тождества','Число операций',
     'Обратимость','Порядок действий','Импликация','Исключающее ИЛИ','Отрицание фразы'];
 
-  function checkup() {
-    return `<div class="ll-row ll-numbers">${choices('question',quiz.map((_,i)=>i+1))}</div>
-      <div class="ll-panel">${quiz.map(([question,options,answer],i)=>{
-        const many = options && answer.length>1;
-        return `<form data-test="${i}" hidden>
-          <h2 tabindex="-1">${question}</h2>
-          ${options ? `<p>${many?'Выбери все верные ответы.':'Выбери один ответ.'}</p>
-            ${options.map((option,j)=>`<label><input type="${many?'checkbox':'radio'}" name="choice" value="${j}">${option}</label>`).join('')}` :
-            '<label>Ответ <input name="number" inputmode="numeric" autocomplete="off"></label>'}
-          <div role="status"></div><button class="ll-primary">Проверить</button>
-        </form>`;
-      }).join('')}
-      <div data-result hidden><h2 tabindex="-1">Проверка завершена</h2><p></p><p data-review></p><button>Пройти ещё раз</button></div></div>`;
-  }
-  function mountQuiz(root) {
-    const forms = root.querySelectorAll('form');
-    const buttons = root.querySelectorAll('[data-question]');
-    const result = root.querySelector('[data-result]');
-    const solved = new Set(), mistakes = new Set();
-    const saved = recall('quiz');
-    let current = 0;
-    function save() {
-      const drafts = Array.from(forms,form=>Array.from(form.querySelectorAll('input'),
-        input=>input.name==='number' ? input.value : input.checked));
-      remember('quiz',{current,drafts,solved:[...solved],mistakes:[...mistakes]});
-    }
-    function show(i,focus=true) {
-      current = i;
-      select(root,'question',i);
-      buttons.forEach((button,j)=>{
-        if (i===j) button.setAttribute('aria-current','step');
-        else button.removeAttribute('aria-current');
-      });
-      forms.forEach((form,j)=>form.hidden=i!==j);
-      result.hidden = i!==quiz.length;
-      result.querySelector('p').textContent = `С первой попытки решено ${quiz.length-mistakes.size} из ${quiz.length}.`;
-      const review = [...new Set([...mistakes].map(j=>topics[j]))];
-      result.querySelector('[data-review]').textContent = review.length
-        ? 'Повтори ' + (review.length===1 ? 'тему' : 'темы') + ' «' + review.join('», «') + '».'
-        : 'Все задания решены с первой попытки.';
-      if (focus) {
-        save();
-        (forms[i] || result).querySelector('h2').focus();
-      }
-    }
-    result.querySelector('button').onclick=()=>{
-      remember('quiz',null);
-      root.innerHTML = checkup();
-      mountQuiz(root);
-      root.querySelector('h2').focus();
-    };
-    buttons.forEach((button,i)=>{
-      button.setAttribute('aria-label',`Задание ${i+1}`);
-      button.onclick=()=>show(i);
-    });
-    forms.forEach((form,i)=>{
-      const [,options,answer,reason] = quiz[i];
-      const message = form.querySelector('[role=status]');
-      const submit = form.querySelector('button');
-      const draft = saved?.drafts?.[i];
-      form.querySelectorAll('input').forEach((input,j)=>{
-        if (input.name==='number') input.value = typeof draft?.[j]==='string' ? draft[j] : '';
-        else input.checked = draft?.[j]===true;
-      });
-      form.oninput = save;
-      function complete() {
-        solved.add(i);
-        message.textContent = 'Верно. ' + reason;
-        form.querySelectorAll('input').forEach(input=>input.disabled=true);
-        buttons[i].classList.add('ll-solved');
-        buttons[i].setAttribute('aria-label',`Задание ${i+1}, решено`);
-        submit.textContent = 'Дальше';
-        if (solved.size===quiz.length) forms.forEach(item=>item.querySelector('button').textContent='Итог');
-      }
-      if (Array.isArray(saved?.mistakes) && saved.mistakes.includes(i)) {
-        mistakes.add(i);
-        message.textContent = 'Попробуй ещё раз. ' + reason;
-      }
-      if (Array.isArray(saved?.solved) && saved.solved.includes(i)) complete();
-      form.onsubmit = event=>{
-        event.preventDefault();
-        if (solved.has(i)) {
-          if (solved.size===quiz.length) return show(quiz.length);
-          let next = (i+1)%quiz.length;
-          while (solved.has(next)) next = (next+1)%quiz.length;
-          show(next);
-          return;
-        }
-        const data = new FormData(form);
-        let correct;
-        if (options) {
-          const selected = data.getAll('choice').map(Number);
-          if (!selected.length) {
-            message.textContent = 'Выбери ответ.';
-            return;
-          }
-          correct = selected.length===answer.length && selected.every(n=>answer.includes(n));
-        } else {
-          const value = data.get('number').trim();
-          if (!/^\d+$/.test(value)) {
-            message.textContent = 'Введи целое число.';
-            return;
-          }
-          correct = Number(value)===Number(answer);
-        }
-        window.sborkaStudy?.record('quiz','Логика '+(i+1),options?data.getAll('choice').map(x=>Number(x)+1).join(', '):data.get('number'),correct);
-        if (!correct) {
-          mistakes.add(i);
-          save();
-          message.textContent = 'Попробуй ещё раз. ' + reason;
-          return;
-        }
-        complete();
-        save();
-        submit.focus();
-      };
-    });
-    const start = saved?.current;
-    show(Number.isInteger(start) && (forms[start] || (start===quiz.length && solved.size===quiz.length)) ? start : 0,false);
-  }
-
   const labels=[sections[0],...operations.map(op=>op.tab),'Порядок действий','Отрицание фразы','Обратимость','Сколько операций?',sections[3],sections[4]];
   const group=i=>i===0?0:i<9?1:i<13?2:i-10;
+const glyph=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+  const styles=`#logic10.deck{max-width:1160px;margin:auto;padding:0 2%;font-size:clamp(17px,1.45vw,22px);line-height:1.55}
+#logic10.deck.wide{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9999}
+
+#logic10.deck:fullscreen,#logic10.deck.wide{max-width:none;padding:0 5vw}
+.deck .bar,.deck .foot,.deck .tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.deck .bar{padding:12px 0;border-bottom:1px solid #41454b;font-size:16px}
+.deck .bar a,.deck .foot a{color:inherit;text-decoration:none}
+#logic10.deck button,.deck select{background:transparent;color:#d4d8df;font:inherit;padding:8px 12px;border:0;cursor:pointer;min-height:44px}
+#logic10.deck button:hover,.deck select:hover{background:#30343b}
+#logic10.deck article{border:0;background:none;box-shadow:none;padding:clamp(24px,6vh,76px) 0 24px}
+.deck small{color:#ffbd83;font-weight:600;letter-spacing:.04em}
+#logic10.deck h1{font-size:clamp(28px,3vw,46px);margin:8px 0 18px;line-height:1.13;letter-spacing:-.03em}
+.deck .pair{display:grid;grid-template-columns:42fr 58fr;gap:4%;align-items:start}
+.deck .pair>*{min-width:0}
+.deck .formula{font:1.16em/1.65 Georgia,serif;margin:16px 0}
+#logic10.deck .primary{background:#ffb46f;color:#281b10;font-weight:700;padding:12px 24px}
+#logic10.deck{max-width:1320px;padding-inline:1%;--edge:#383d46}
+#logic10.deck.wide{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:9999}
+
+#logic10.deck:fullscreen,#logic10.deck.wide{padding:1vh 4vw;max-width:none}
+.deck .bar{border:0;gap:12px;padding:14px 0 6px}
+.deck .bar b{font-size:23px;letter-spacing:-.04em}
+.deck .tag{font-size:14px;color:#c4c9d1;border:1px solid var(--edge);border-radius:8px;padding:3px 8px}
+.deck .bar a,.deck .tools,.deck .terminal,.deck .menuTitle,#logic10.deck button{display:flex;align-items:center;gap:8px}
+#logic10.deck button:hover{box-shadow:none}
+#logic10.deck .primary:hover{background:#ffc88f}
+#logic10.deck #contents{margin-left:auto}
+.deck .rail{display:flex;gap:5px}
+#logic10.deck .rail button{display:block;flex:1;padding:9px 0;min-height:26px;border-radius:4px}
+.deck .rail button:before{content:"";display:block;height:6px;border-radius:3px;background:var(--tone);opacity:.28}
+.deck .rail button:is(.solved,:hover,[aria-current]):before{opacity:1}
+.deck .rail button[aria-current]:before{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--tone)}
+#logic10.deck article{padding:22px 0 20px}
+.deck .pair{grid-template-columns:45fr 55fr;gap:3.6%;align-items:stretch}
+.deck small{font-size:15px;color:var(--tone);letter-spacing:.02em}
+#logic10.deck h1{font-size:clamp(29px,2.55vw,37px);margin:7px 0 20px}
+.deck .formula{background:linear-gradient(110deg,#262a33aa,#21242a44),radial-gradient(ellipse at 0 0,#51658444,transparent 75%),linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:auto,auto,23px 23px,23px 23px;padding:16px;border:1px solid #ffffff0f;border-radius:15px;font-size:clamp(21px,1.88vw,28px)}
+.deck .foot{border-top:1px solid var(--edge);padding-top:14px}
+.deck dialog{background:#21242b;border:1px solid #454c58;color:#f4f4f6;padding:18px;border-radius:18px;width:min(470px,94vw);max-height:80vh;overflow:auto}
+.deck dialog::backdrop{background:#08090bc9}
+.deck .menuTitle{justify-content:space-between;margin-bottom:8px}
+#logic10.deck dialog button{text-align:left;font-size:16px;width:100%}
+#logic10.deck dialog #close{width:auto}
+.deck dialog button[aria-current]{background:#373d47!important}
+.deck .index{color:var(--tone);min-width:26px}
+@media(max-width:800px){
+#logic10.deck{padding:0}
+.deck .bar{gap:6px}
+.deck .bar b{font-size:19px}
+.deck .bar a svg{width:32px}
+.deck .bar button span{display:none}
+#logic10.deck .bar button{padding:8px}
+.deck .rail{gap:3px}
+#logic10.deck article{padding-top:8px}
+
+}#logic10{color:#f4f4f6;--bg:#181b20;color-scheme:dark}
+#logic10 [hidden]{display:none!important}
+#logic10 .bar a svg{width:40px;height:44px;color:#ffbb74;filter:drop-shadow(0 2px 6px #ffae5238)}
+#logic10 button{border-radius:10px;justify-content:center;box-shadow:none}
+#logic10 dialog button{justify-content:flex-start}
+#logic10 article{min-height:clamp(335px,53vh,590px);overflow-wrap:anywhere}
+#logic10 h2{font-size:clamp(26px,2.55vw,37px);letter-spacing:-.03em;line-height:1.18;margin:7px 0 20px}
+#logic10 .foot .primary{margin-left:auto}
+#logic10 .logicx-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#logic10 .logicx-bar{display:inline-block;border-top:1.5px solid;padding-top:2px;line-height:1.14}
+#logic10 .logicx-row,#logic10 .logicx-steps{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+#logic10 .logicx-equation,#logic10 .logicx-identity{font:1.45em/1.6 Georgia;color:#ffcf99}
+#logic10 .formula{text-align:center;font-size:1.65em;color:#ffce99}
+#logic10 .bench{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:18px;background:radial-gradient(ellipse at 10% 12%,#38405155,transparent 65%),#20242c;border:1px solid var(--edge);border-radius:18px;padding:22px}
+#logic10 .lamp{text-align:center}
+#logic10 .lamp svg{display:block;width:94px;margin:12px auto;color:#687183}
+#logic10 .lamp.on svg{color:#ffd183;filter:drop-shadow(0 0 22px #ffc26170)}
+#logic10 .bench .logicx-row{justify-content:center}
+#logic10 button:is([data-bit],[data-out],[data-undo]){background:#303845;border:1px solid #495363;min-width:44px}
+#logic10 button[aria-pressed=true]{color:#a7f4ce;background:#21483f;border-color:#639e89}
+#logic10 table{border-collapse:collapse;text-align:center;width:100%;font-size:1.14em}
+#logic10 :is(th,td){padding:10px 4px;border-bottom:1px solid #414957;text-align:center}
+#logic10 th{color:#ffd29e}
+#logic10 tr.active td{background:#294843;color:#a6f6d4;font-weight:bold}
+#logic10 :is(summary,select){cursor:pointer;color:#a9d2ff}
+#logic10 summary{padding:9px 0}
+#logic10 summary svg{width:20px;vertical-align:middle}
+#logic10 :is(input,select){font:inherit;accent-color:#ffb46f}
+#logic10 :is(select,input[type=text]){padding:8px 12px;background:#232832;border:1px solid #4a5464;border-radius:10px;max-width:100%}
+#logic10 label{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;border-bottom:1px solid var(--edge)}
+#logic10 label:has(:checked){color:#ffd09b}
+#logic10 [role=status]{color:#ffb9a2;margin-top:14px}
+#logic10 [role=status].ok{color:#99edc6}
+#logic10 .scene{max-width:265px;width:100%;display:block;margin:auto;text-anchor:middle;fill:#1d2735}
+#logic10 mark{background:#ffc790;color:#201820}
+#logic10 .logicx-tasks li{margin-block:14px}
+#logic10 .rail button.visited:before{opacity:.6}
+#logic10 .rail button[aria-current]:before{opacity:1}
+#logic10 .rail button.solved:before{background:#99edc6;opacity:1}
+#logic10 :focus-visible{outline:2px solid #ffd09b;outline-offset:2px}
+@media(max-width:800px){
+#logic10 .pair{grid-template-columns:100%;gap:16px}
+#logic10 .bench{padding:12px;gap:8px}
+#logic10 .bar b{flex:1;min-width:0;font-size:17px}
+#logic10 .bar a svg{width:29px}
+#logic10 article{min-height:0}
+#logic10 .rail button{min-width:0;min-height:44px}
+#logic10 .scene{max-width:190px}
+#logic10 .logicx-tasks{padding-left:22px}
+#logic10 .logicx-tasks table{font-size:.87em}
+}
+`;
   function page(){
-    return `<div class="ll ld" data-lesson>
-      <style>
-      .ll.ld{--gold:#ffcb83;--ink:#f6f5f2;--edge:#374152;background:#151b25;color:var(--ink);border-radius:24px;padding:clamp(12px,3vw,34px);max-width:1180px;margin:auto}
-      .ll.ld .lesson-head,.ld .ld-tools,.ld footer,.ld .ll-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-      .ll.ld h1{font-size:clamp(19px,2.4vw,27px);margin:0 auto 0 0;display:flex;align-items:center;gap:12px}
-      .ld h1 a{display:flex;align-items:center;gap:8px;color:var(--gold);text-decoration:none}
-      .ld h1 svg{width:34px;height:38px;filter:drop-shadow(0 3px 7px #f7aa3240)}
-      .ll.ld button,.ld dialog a{background:#242d3b;color:var(--ink);border:1px solid #404b5d;border-radius:12px;min-height:44px;padding:9px 15px;font:inherit;cursor:pointer}
-      .ll.ld button:hover,.ll.ld button:focus-visible{border-color:var(--gold);background:#333d4b}
-      .ll.ld button[aria-pressed=true],.ll.ld .ld-go,.ll.ld .ll-primary{background:var(--gold);color:#271e14;border-color:transparent;font-weight:650}
-      .ld .ld-tools{margin:12px 0}.ld .ld-tools nav{flex:1;display:flex;gap:4px;min-width:0}
-      .ll.ld nav button{min-width:0;flex:1;padding:0;border:none;background:none;display:grid;align-items:center}
-      .ld nav button:before{content:"";height:5px;border-radius:8px;background:#475265}
-      .ld nav button.seen:before{background:#988bb7}.ld nav button:hover:before{background:#b4d7ff}
-      .ld nav button[aria-current=step]:before{height:9px;background:var(--gold);box-shadow:0 0 12px #ffbf663d}
-      .ll.ld section[hidden],.ll.ld [hidden]{display:none!important}
-      .ll.ld section{font-size:clamp(17px,1.65vw,21px);line-height:1.48}
-      .ll.ld h2{color:var(--ink);font-size:clamp(25px,3vw,35px);line-height:1.2;letter-spacing:-.025em;margin:8px 0 18px}
-      .ll.ld .ll-panel{background:transparent;border:0;padding:0;box-shadow:none}
-      .ll.ld .ll-lab,.ll.ld .ll-example{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(18px,4vw,55px);align-items:center}
-      .ll.ld .ll-board{border-radius:20px;background:radial-gradient(ellipse at 75% 45%,#ffc56c18,transparent 58%),radial-gradient(#414959 1px,transparent 1px) 0 0/19px 19px,#1c2431;border:1px solid var(--edge);padding:24px;min-height:180px;display:flex;align-items:center;justify-content:space-around}
-      .ll.ld .ll-light svg{width:88px;height:100px;color:#778298}.ll.ld .ll-glow svg{color:#ffd47d;filter:drop-shadow(0 0 19px #ffc65988)}
-      .ll.ld .ll-light,.ll.ld .ll-switches{display:grid;justify-items:center;gap:10px}
-      .ll.ld [aria-checked=true]{background:#80dfbe;color:#10271e}
-      .ll.ld table{width:100%;border-collapse:collapse;font-size:1.16em;background:#1d2634;border-radius:16px;overflow:hidden}
-      .ll.ld :is(th,td){text-align:center;padding:11px 6px;border:0;border-bottom:1px solid var(--edge);background:transparent;color:var(--ink)}
-      .ll.ld th,.ll.ld .ll-title strong,.ll.ld .ll-equation,.ll.ld [data-answer]{color:var(--gold)}
-      .ll.ld .ll-active td{background:#344a49;color:#abf2d6;font-weight:700}
-      .ll.ld .ll-signs{display:flex;flex-wrap:wrap;gap:20px;margin-top:18px}
-      .ll.ld .ll-signs>div{flex:1;background:transparent;border:none;padding:0;min-width:130px}
-      .ll.ld small,.ll.ld .ll-muted{color:#bbc6d6}.ll.ld small{display:block}
-      .ll.ld code{color:#c6dfff;background:transparent}
-      .ld footer{justify-content:space-between;border-top:1px solid var(--edge);padding-top:16px;margin-top:22px}
-      .ld footer button:last-child{margin-left:auto}
-      .ld dialog{width:min(510px,94%);max-height:85dvh;background:#1a222f;color:var(--ink);border:1px solid var(--edge);border-radius:22px;padding:22px}
-      .ld dialog::backdrop{background:#050a14bb}.ld dialog button{margin:3px}.ld dialog form{float:right}
-      .ld dialog a{display:block;margin-top:18px;text-decoration:none}
-      .ll.ld .ll-bar{border-top:1.5px solid currentColor;display:inline-block;padding-top:1px}.ll.ld .ll-wrong{outline:2px solid #f88887}.ll.ld .ll-solved{border-color:#86dcb6}
-      @media(max-width:720px){.ll.ld .ll-lab,.ll.ld .ll-example{grid-template-columns:1fr}.ll.ld .ld-tools nav{flex-basis:100%}.ld .ld-tools{gap:0}.ll.ld .ll-board{padding:10px}.ll.ld h1{width:100%}.ll.ld section{overflow-wrap:anywhere}.ll.ld .ll-signs{gap:9px}}
-      </style>
-      <h1><a href="#/class/10/lessons/logic" aria-label="К занятиям по логике">‹ ${bulb}</a>${title}</h1>
-      <div class="ld-tools"><button data-menu>☰　Содержание</button>
-      <nav aria-label="Карточки">${labels.map((l,i)=>`<button data-jump="${i}" aria-label="${l}"></button>`).join('')}</nav></div>
-      <dialog><form method="dialog"><button aria-label="Закрыть">×</button></form><h2>Содержание</h2><p>Ты научишься отличать высказывания от других фраз, строить таблицы истинности и вычислять логические выражения.</p>
-      ${labels.map((l,i)=>`${i===1||i===9||i===13?'<br>':''}<button data-jump="${i}">${l}</button>`).join('')}
-      <a href="#/class/10/lessons/logic">← К занятиям по логике</a></dialog>
-      ${[examples,lab,expressions,practice,checkup].map(fn=>`<section hidden>${fn()}</section>`).join('')}
-      <footer><button data-prev>← Назад</button><button class="ld-go" data-next>Далее →</button></footer></div>`;
+    const items=labels.map((name,i)=>{
+      const tone=['#ffba88','#ffba88','#c5b2ff','#93caff','#ffd379'][group(i)];
+      return `data-jump="${i}" style="--tone:${tone}" aria-label="${name}"`;
+    });
+    const menu=items.map((attrs,i)=>`<button ${attrs}><span class="index">${i+1}</span>${labels[i]}</button>`).join('');
+    return `<div id="logic10" class="deck"><style>${styles}</style>
+      <div class="bar"><a href="#/class/10/lessons/logic" title="К занятиям по логике" aria-label="К занятиям по логике">${bulb}</a><b>${title}</b>
+      <button id="contents" aria-label="Содержание урока" aria-haspopup="dialog">${glyph('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>
+      ${'<button id="expand" aria-label="Полноэкранный режим" title="Полноэкранный режим">'+glyph('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'</button>'}</div>
+      <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${glyph('M5 5l14 14M19 5L5 19')}</button></div>${menu}<div data-options></div><button id="archive">К занятиям по логике →</button></dialog>
+
+      <nav class="rail" aria-label="Карточки">${items.map(attrs=>`<button ${attrs}></button>`).join('')}</nav>
+      <article>
+        <section class="pair" hidden>
+          <div><h1>Высказывания</h1><div data-definition><p><b>Логическое высказывание</b> – это повествовательное предложение, про которое можно однозначно сказать, истинно оно или ложно.</p>
+          <p>0 – ложь, 1 – истина.</p>
+          <p><b>Алгебра логики</b> – это математический аппарат, с помощью которого записывают, вычисляют, упрощают и преобразуют логические высказывания.</p>
+          <p>Джордж Буль разработал основы алгебры логики.</p></div></div>
+          <div><svg class="scene" viewBox="0 0 300 210" role="img"></svg><div data-claim></div></div>
+        </section>
+        <section hidden></section>
+        <section hidden>${expressions()}</section>
+        <section hidden>${practice()}</section>
+        <section hidden></section>
+      </article>
+      <div class="foot"><button id="back">← Назад</button><button class="primary">Далее →</button></div>
+    </div>`;
+  }
+
+  function operation(area,op,bits){
+    const rows=bits.length===1?[[0],[1]]:pairs;
+    area.innerHTML=`<div class="pair"><div><h1>${['Инверсия','Конъюнкция','Дизъюнкция'][operations.indexOf(op)]||op.name}</h1>
+      ${op.switches?'<p>'+['Операция НЕ','Операция И – логическое умножение','Операция ИЛИ – логическое сложение'][operations.indexOf(op)]+'</p>':''}
+      <div class="formula">${op.formula}　<span style="color:#c3cede;font-size:.73em">${op.other}</span></div>
+      <p>${op.task||''}</p><p>${op.rule}</p>
+      ${op.identity&&op.identity!=='Эквивалентность'?`<p class="logicx-identity">${op.identity}</p>`:''}
+      ${op.expansion?`<details><summary>Через НЕ, И, ИЛИ</summary>${op.expansion}</details>`:''}
+      <details><summary>Python и C++</summary><p>Python　<code>${op.python}</code></p><p>C++　<code>${op.cpp}</code></p></details></div>
+      <div class="bench"><div><div class="logicx-row">${inputs(op.switches||['A','B'])}</div>
+      <div class="lamp">${op.switches?bulb:''}<div aria-live="polite"></div></div></div>
+      ${table([...(op.switches||['A','B']),op.formula],rows.map(r=>[...r,op.calc(...r)]))}</div></div>`;
+    const indicator=area.querySelector('.lamp');
+    mountBits(area,bits,(a,b)=>{
+      const value=op.calc(a,b),j=bits.length===1?a:2*a+b;
+      indicator.classList.toggle('on',!!value);
+      indicator.lastElementChild.innerHTML=op.switches?
+        `<b>F = ${value}</b><br>${value?'Горит':'Не горит'}`:
+        bits.map((v,k)=>`<p>${'AB'[k]} – ${op.facts[k][v]}</p>`).join('')+
+        `<b>${op.ask} ${value?'Да':'Нет'}</b><p>${op.reasons?.[j]||''}</p>`;
+      area.querySelectorAll('tbody tr').forEach((row,k)=>row.classList.toggle('active',k===j));
+    });
   }
   function mount(main){
-    const lesson=main.querySelector('.ld'), panels=lesson.querySelectorAll('section');
-    for(const [i,slot] of [[0,'statements'],[2,'laws']]){
-      const source=panels[i].querySelector('.ll-note');
-      panels[3].querySelector('[data-'+slot+'-note]').append(...Array.from(source.children).filter(el=>el.tagName!=='SUMMARY').map(el=>el.cloneNode(true)));
+    const root=main.querySelector('#logic10'), get=s=>root.querySelector(s);
+    const panels=root.querySelectorAll('section'),menu=get('dialog'),primary=get('.primary'),back=get('#back');
+    const visited=new Set(recall('visited')||[]);
+    const bits=operations.map(op=>op.switches?.map(()=>0)||[1,0]);
+    const state=recall('quiz')||{current:0,drafts:[],solved:[],mistakes:[]};
+    const save=()=>remember('quiz',state);
+    let current,example=recall('example')||0;
+    const walk=mountExpressions(panels[2]);
+    get('[data-statements-note]').innerHTML=get('[data-definition]').innerHTML;
+    get('[data-laws-note]').innerHTML=get('[data-demo] .logicx-order').outerHTML+get('.logicx-note').innerHTML.replace(/<summary[\s\S]*?<\/summary>/,'');
+    function list(items,index){
+      return `<select aria-label="Выбрать задание">${items.map((item,k)=>`<option value="${k}" ${k===index?'selected':''}>${item}</option>`).join('')}</select>`;
     }
-    mountExamples(panels[0]);
-    const labAt=mountLab(panels[1]);
-    mountExpressions(panels[2]);
-    mountQuiz(panels[4]);
-    const menu=lesson.querySelector('dialog'),prev=lesson.querySelector('[data-prev]'),next=lesson.querySelector('[data-next]');
-    const seen=new Set(recall('visited')||[]);
-    let current;
+    function feedback(ok,text){
+      const out=get('section:not([hidden]) [role=status]');
+      out.classList.toggle('ok',ok);
+      out.textContent=text;
+    }
+    function showExample(){
+      const [scene,phrase,value,reason]=statements[example];
+      get('.scene').innerHTML=scenes[scene];
+      get('.scene').setAttribute('aria-label',scene==='score'?'Синие 68, красные 66':phrase);
+      get('[data-claim]').innerHTML=
+        `<h2>${phrase}</h2>${['Не высказывание','Ложное высказывание','Истинное высказывание'].map((t,j)=>`<label><input type="radio" name="claim" value="${j}">${t}</label>`).join('')}<div role="status"></div>`;
+
+      remember('example',example);
+      primary.textContent='Проверить';
+      primary.onclick=()=>{
+        const choice=get('[name=claim]:checked');
+        if(!choice)return feedback(false,'Выбери ответ.');
+        const ok=+choice.value===(value===null?0:value+1);
+        window.sborkaStudy?.record('quiz','Высказывания '+(example+1),choice.parentNode.textContent,ok);
+        feedback(ok,(ok?'Верно. ':'Проверь свой выбор. ')+reason);
+        if(ok){
+          get('[data-claim]').querySelectorAll('input').forEach(el=>el.disabled=true);
+          primary.textContent='Далее →';
+          primary.onclick=()=>{if(example<statements.length-1){example++;open(0);}else open(1);};
+        }
+      };
+    }
+    function test(){
+      const i=state.current,area=panels[4];
+      if(i===quiz.length&&state.solved.length===quiz.length){
+        const review=[...new Set(state.mistakes.map(j=>topics[j]))];
+        area.innerHTML=`<h1>Проверка завершена</h1><p>С первой попытки решено ${quiz.length-state.mistakes.length} из ${quiz.length}.</p><p>${review.length?'Повтори темы: '+review.join(', '):'Все задания решены с первой попытки.'}</p>`;
+        primary.textContent='Пройти ещё раз';
+        primary.onclick=()=>{Object.assign(state,{current:0,drafts:[],solved:[],mistakes:[]});save();open(14);};
+        return;
+      }
+      const [question,options,answer,reason]=quiz[i],many=options&&answer.length>1;
+      area.innerHTML=
+        `<form><h1>${question}</h1>${options?`<p>${many?'Выбери все верные ответы.':'Выбери один ответ.'}</p>`+options.map((t,k)=>`<label><input type="${many?'checkbox':'radio'}" name="choice" value="${k}"><span>${t}</span></label>`).join(''):'<label>Ответ <input name="number" type="text" inputmode="numeric"></label>'}<div role="status"></div></form>`;
+      const form=area.querySelector('form'),fields=[...form.querySelectorAll('input')];
+
+      fields.forEach((f,j)=>{if(options)f.checked=!!state.drafts[i]?.[j];else f.value=state.drafts[i]?.[j]||'';});
+      form.oninput=()=>{state.drafts[i]=fields.map(f=>options?f.checked:f.value);save();feedback(false,'');};
+      function passed(){
+        fields.forEach(f=>f.disabled=true);
+        feedback(true,'Верно. '+reason);
+        const done=state.solved.length===quiz.length;
+        primary.textContent=done?'Итоги':'Далее →';
+        primary.onclick=()=>{
+          let j=(i+1)%quiz.length;
+          if(!done)while(state.solved.includes(j))j=(j+1)%quiz.length;
+          state.current=done?quiz.length:j;save();open(14);
+        };
+      }
+      if(state.solved.includes(i))return passed();
+      primary.textContent='Проверить';
+      primary.onclick=()=>form.requestSubmit();
+      form.onsubmit=e=>{
+        e.preventDefault();
+        const value=options?fields.filter(f=>f.checked).map(f=>+f.value):fields[0].value.trim();
+        if(options?!value.length:!/^\d+$/.test(value))return feedback(false,options?'Выбери ответ.':'Введи целое число.');
+        const ok=options?value.length===answer.length&&value.every(n=>answer.includes(n)):+value===+answer;
+        window.sborkaStudy?.record('quiz','Логика '+(i+1),options?value.map(n=>n+1).join(', '):value,ok);
+        if(ok){state.solved.push(i);save();open(14);primary.focus();}
+        else{if(!state.mistakes.includes(i))state.mistakes.push(i);save();feedback(false,'Попробуй ещё раз. '+reason);}
+      };
+    }
     function open(i){
       if(!labels[i])return;
-      current=i;
+      current=i;visited.add(i);
       const g=group(i);
-      panels.forEach((p,j)=>p.hidden=j!==g);
-      if(g===1)labAt(i-1);
-      panels[2].querySelectorAll('[data-demo]').forEach((el,j)=>el.hidden=j!==i-9);
-      seen.add(i);
-      lesson.querySelectorAll('[data-jump]').forEach(b=>{
-        const j=Number(b.dataset.jump);
-        b.classList.toggle('seen',seen.has(j));
-        b.setAttribute('aria-current',j===i?'step':'false');
-        if(menu.contains(b))b.setAttribute('aria-pressed',String(i===j));
+      panels.forEach((p,k)=>p.hidden=k!==g);
+      back.hidden=!i&&!example;
+      back.onclick=()=>{
+        if(!i){example--;open(0);}
+        else if(i===14&&state.current>0){state.current--;save();open(14);}
+        else open(i-1);
+      };
+      primary.textContent='Далее →';primary.onclick=()=>open(i+1);
+      if(!g)showExample();
+      if(g===1)operation(panels[1],operations[i-1],bits[i-1]);
+      if(g===2)panels[2].querySelectorAll('[data-demo]').forEach((el,k)=>el.hidden=k!==i-9);
+      if(i===9){
+        const sync=()=>{
+          primary.textContent=walk.textContent==='Сначала'?'Далее →':walk.textContent;
+          primary.onclick=()=>{
+            if(walk.textContent==='Сначала'){walk.onclick();open(10);}
+            else{walk.onclick();sync();}
+          };
+        };
+        sync();
+      }
+      if(g===4)test();
+      root.querySelectorAll('[data-jump]').forEach(b=>{
+        const j=+b.dataset.jump,done=j===14&&state.solved.length===quiz.length;
+        b.classList.toggle('visited',visited.has(j));
+        b.classList.toggle('solved',done);
+        if(i===j)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+        b.setAttribute('aria-label',labels[j]+(done?', решено':visited.has(j)?', открыто':''));
+        if(menu.contains(b))b.querySelector('.index').textContent=done?'✓':j+1;
       });
-      prev.hidden=i===0;next.hidden=i===labels.length-1;
-      remember('section',g);remember('deck',i);remember('visited',[...seen]);
+      remember('deck',i);remember('visited',[...visited]);remember('section',g);
       if(menu.open)menu.close();
-      if(lesson.getBoundingClientRect().top<0)lesson.scrollIntoView({block:'start'});
-      lesson.scrollTop=0;
+      root.scrollTop=0;
+      if(root.getBoundingClientRect().top<0)root.scrollIntoView();
     }
-    lesson.querySelector('[data-menu]').onclick=()=>menu.showModal();
-    lesson.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>open(Number(b.dataset.jump)));
-    prev.onclick=()=>open(current-1);next.onclick=()=>open(current+1);
-    const saved=recall('deck');
-    open(Number.isInteger(saved)&&labels[saved]?saved:([0,1,9,13,14][recall('section')]||0));
+    get('#contents').onclick=()=>{const opts=get('[data-options]');
+      opts.innerHTML='<label>Высказывания'+list(statements.map((_,j)=>'Пример '+(j+1)),example)+'</label><label>Проверка'+list(quiz.map((_,j)=>'Задание '+(j+1)+(state.solved.includes(j)?' ✓':'')),state.current)+'</label>';
+      const [examples,questions]=opts.querySelectorAll('select');
+      examples.onchange=()=>{example=+examples.value;open(0);};
+      questions.onchange=()=>{state.current=+questions.value;save();open(14);};
+      menu.showModal();menu.querySelector('[aria-current]').scrollIntoView({block:'center'});};
+    get('#close').onclick=()=>menu.close();
+    get('#archive').onclick=()=>{menu.close();location.hash='/class/10/lessons/logic';};
+    root.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>open(+b.dataset.jump));
+    const expand=get('#expand');
+    function wide(on){
+      root.classList.toggle('wide',on);
+      expand.title=on?'Свернуть':'Полноэкранный режим';
+      expand.setAttribute('aria-label',expand.title);
+    }
+    root.onfullscreenchange=()=>wide(document.fullscreenElement===root);
+    expand.onclick=async()=>{
+      if(document.fullscreenElement===root)return document.exitFullscreen();
+      if(root.classList.contains('wide'))return wide(false);
+      try{await root.requestFullscreen();}catch{wide(true);}
+    };
+    root.onkeydown=e=>{
+      if(menu.open)return;
+      if(e.key==='Escape')wide(false);
+      if(e.target.closest('input,select,textarea')||e.altKey||e.ctrlKey)return;
+      if(e.key==='ArrowRight')open(current+1);
+      if(e.key==='ArrowLeft')open(current-1);
+    };
+    open(recall('deck')??[0,1,9,13,14][recall('section')]??0);
   }
-  return {title, route, card, page, mount};
+  return {title,route,card,page,mount};
 })();
