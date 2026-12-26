@@ -593,6 +593,7 @@ d[c] = old + 1</pre>
           });
         } catch { if(cancel===stopRun)finish('Не удалось загрузить Python. Повтори запуск.'); }
       }
+      lessonUI.editor(code,run);
       run.onclick=()=>launch(false);
       test.onclick=()=>launch(true);
     }

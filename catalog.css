@@ -259,3 +259,63 @@ span.trainer-art { background:url("trainers/catalog.webp") no-repeat; background
   .trainer-select { display:block; width:100%; }
   .trainer-picture { width:52px; }
 }
+
+/* Уроки программирования */
+#main .lesson-position {
+  float:right; margin:4px 0 0 10px; height:44px;
+  display:flex; align-items:center;
+  color:var(--muted); font-size:.875rem; font-variant-numeric:tabular-nums;
+}
+#main :is(.rLab,.sixlab) .lesson-steps { width:auto; }
+#main :is(.rLab,.sixlab) .menuTitle {
+  position:sticky; top:0; z-index:2; background:var(--panel);
+}
+#main :is(.rLab,.sixlab) dialog { padding-top:0; background:var(--panel); scroll-padding-top:64px; }
+#main :is(.rLab,.sixlab) dialog :is(button,summary) {
+  min-height:var(--control-size); overflow-wrap:anywhere; text-align:left;
+}
+#main :is(.rLab,.sixlab) dialog button[aria-current] { box-shadow:inset 3px 0 var(--tone,var(--focus)); }
+#main :is(.rLab,.sixlab) dialog button:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
+#main .sixlab :is([data-cmd=open],.sixlinks a) { min-width:44px; min-height:44px; justify-content:center; }
+#main .sixlab [data-cmd=open] { display:inline-flex; align-items:center; gap:var(--s2); }
+#main .rLab .tools button { min-height:44px; min-width:44px; justify-content:center; }
+#main .rLab .tools { row-gap:0; }
+#main .rLab .desk { min-width:0; }
+#main .rLab .editor { grid-template-columns:2.5em minmax(0,1fr); }
+#main .rLab .editor :is(.paint,.nums,textarea) { font-family:var(--mono); tab-size:4; }
+#main .rLab .editor:focus-within { outline:2px solid var(--focus); outline-offset:2px; }
+#main .rLab .editor textarea:focus { outline:none; box-shadow:none; }
+#main :is(.rLab,.sv,.dict) [data-running], #main .dict [data-stop] { color:var(--error); }
+#main .rLab #run[data-running] { color:var(--error); }
+#main .rLab .desk output, #main .sv-editor pre, #main .dict [role=status] {
+  font:var(--body)/1.5 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere;
+}
+#main .rLab output.ok { color:var(--success); }
+#main .rLab output.error { color:var(--error); }
+#main :is(.sv-editor,.dict,.lc-entry) textarea {
+  font:var(--body)/1.55 var(--mono); tab-size:4; max-width:100%;
+}
+#main .sv-editor button, #main .dict :is([data-run],[data-stop],[data-test]) { min-height:44px; }
+#main #file17 div.fileInfo { display:flex; flex-wrap:wrap; align-items:center; gap:var(--s1) var(--s4); }
+#main #file17 .fileInfo :is(summary,a) { min-height:44px; padding-block:10px; cursor:pointer; color:#9ed4ff; }
+#main #file17 .fileInfo a { text-decoration:underline; text-underline-offset:.2em; }
+#main #file17 .file-preview[open] { flex-basis:100%; min-width:0; }
+#main #file17 .file-lines { padding:var(--s3); background:var(--inset); border-radius:var(--radius); }
+#main #file17 .file-lines pre { margin:var(--s2) 0 0; color:var(--text); font:1rem/1.45 var(--mono); }
+@media(max-width:480px) {
+  #main .rLab .tools { gap:3px; padding-inline:6px; }
+  #main .rLab .tools button { padding-inline:5px; font-size:.9rem; }
+  #main .rLab .tools > svg { width:18px; }
+  #main .rLab .tools { font-size:.875rem; }
+  #main .rLab .editor { grid-template-columns:2em minmax(0,1fr); }
+  #main .sixlab .sixlinks { flex-wrap:wrap; }
+}
+#main .sixlab .six-actions { display:flex; flex-wrap:wrap; gap:var(--s2); margin-bottom:var(--s3); }
+#main .sixlab .six-actions button { background:var(--raised); border-radius:var(--radius); }
+#main .sixlab .six-actions [data-cmd=reset] { color:var(--error); }
+#main .sixlab .sixlinks a:last-child { margin-left:auto; }
+#main .rLab dialog .index + span { min-width:0; line-height:1.35; }
+#main .rLab dialog .index + span small { display:block; font-size:.875rem; margin-top:3px; }
+#main .rLab dialog .step-status:not(:empty) { color:var(--text); padding-left:6px; }
+#main .rLab .rail button.started:not([aria-current])::before { opacity:.65; }
+#main :is(.dict,.sv,.lc) :is(.sl-tabs,.sv-bar) button { min-height:var(--control-size); }

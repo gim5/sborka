@@ -2,6 +2,7 @@
 function mountLessonView(main) {
   const lesson = main.querySelector('[data-lesson]');
   if (!lesson) return;
+  if (lesson.matches('.sv,.dict,.lc')) lessonUI.tabs(lesson);
   const title = lesson.querySelector('h1');
   const head = document.createElement('div');
   head.className = 'lesson-head';

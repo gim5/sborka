@@ -319,14 +319,9 @@ export function start(root, archive) {
   const save=()=>{try{storage.setItem(key,JSON.stringify(state));}catch{}};
   const get=s=>root.querySelector(s);
   root.classList.add('rLab');document.body.classList.add('recOpen');
-  let fallback;
-  function wide(on){
-    clearTimeout(fallback);
-    root.classList.toggle('wide',on);
-    document.body.classList.toggle('recWide',on);
-  }
+  const screenMode=lessonUI.display(root);
   function draw(i) {
-    stop?.();
+    stop?.();stop=null;
     const pos=order.indexOf(i);
     state.i=i;
     save();
@@ -337,14 +332,14 @@ export function start(root, archive) {
     const help=task?task.hint:steps[i===6?4:Math.max(0,i-1)][1];
     const sample=task?body:body===null?'':'def f(n):\n'+body;
     const passed=()=>state.done[i]===state.code[i] && state.done[i]!=null;
-    const menu=navigation((name,j,num)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':num}</span>${name}</button>`);
+    const menu=navigation((name,j,num)=>menuItem('step',j,num,name,kind(j),j===i,state.done[j]!=null,state.code[j]!=null));
     root.style.setProperty('--tone',tones[kind(i)]);
     root.innerHTML=`<style>${styles}</style>
       <div class="bar"><a href="#/class/11/lessons/python" title="К урокам Python" aria-label="К урокам Python">${logo}</a><b>Рекурсия</b><span class="tag">ЕГЭ № 16</span>
       <button id="contents" aria-label="Содержание урока" aria-haspopup="dialog">${icon('M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1')}<span>Содержание</span></button>
       ${'<button id="expand" aria-label="Полноэкранный режим" title="Полноэкранный режим">'+icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')+'</button>'}</div>
       <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>${menu}<button id="archive">Другие уроки и задания →</button></dialog>
-      <div class="rail" role="navigation" aria-label="Этапы урока">${navigation((name,j,num)=>`<button title="${num}. ${kinds[kind(j)]} — ${name}" aria-label="${num}. ${name}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':''}" ${i===j?'aria-current="step"':''}></button>`)}</div>
+      <div class="rail" role="navigation" aria-label="Этапы урока">${navigation((name,j,num)=>`<button title="${num}. ${kinds[kind(j)]} — ${name}" aria-label="${num}. ${name}" style="--tone:${tones[kind(j)]}" data-step="${j}" class="${state.done[j]!=null?'solved':state.code[j]!=null?'started':''}" ${i===j?'aria-current="step"':''}></button>`)}</div>
       ${i===-1?intro:i<0&&!task?explanation(i):`<article><div class="pair"><div><small>${kinds[kind(i)]}</small><h1>${title}</h1>
       <div class="formula">${formulaView(task,base,rule)}</div>
       ${prose(text)}
@@ -355,17 +350,11 @@ export function start(root, archive) {
     if(pos>0)get('#back').onclick=()=>draw(order[pos-1]);
     const dialog=get('dialog');
     lessonUI.steps(root.querySelector('.rail'));
-    get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
+    get('#contents').onclick=()=>lessonUI.contents(dialog);
     get('#close').onclick=()=>dialog.close();
     get('#archive').onclick=()=>{dialog.close();archive();};
     root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>draw(+btn.dataset.step));
-    get('#expand').onclick=()=>{
-      if(document.fullscreenElement)return document.exitFullscreen();
-      if(root.classList.contains('wide'))return wide(false);
-      if(!document.fullscreenEnabled)return wide(true);
-      root.requestFullscreen().catch(()=>{if(root.classList.contains('rLab'))wide(true);});
-      fallback=setTimeout(()=>{if(!document.fullscreenElement&&root.isConnected&&root.classList.contains('rLab'))wide(true);},450);
-    };
+    screenMode.bind();
     if(i<0&&!task){
       if(i===-2)trace(get);
       primary.textContent='Далее →';
@@ -378,28 +367,22 @@ export function start(root, archive) {
     const highlight=bindEditor(root,area,paint,nums,task);
     function refresh(){
       primary.textContent=answers&&!passed()?'Проверить':i===steps.length-1?'Итоги':'Далее →';
-      get('dialog [aria-current] .index').textContent=passed()?'✓':pos+1;
-      get('.rail [aria-current]').classList.toggle('solved',passed());
+      markStep(root,pos+1,passed(),state.code[i]!=null);
     }
     function message(text,cls=''){out.className=cls;out.textContent=text;}
-    function cancel(){stop?.();stop=null;primary.disabled=get('#run').disabled=false;}
+    function cancel(){stop?.();stop=null;busy(false);}
     area.oninput=()=>{
       cancel();state.code[i]=area.value;delete state.done[i];save();highlight();refresh();
       message(prompt);
     };
-    area.onkeydown=e=>{
-      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();get('#run').click();return;}
-      if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){
-        e.preventDefault();
-        const line=area.value.slice(0,area.selectionStart).split('\n').pop();
-        area.setRangeText(e.key==='Tab'?'    ':'\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),area.selectionStart,area.selectionEnd,'end');
-        area.oninput();
-      }
-    };
+    const busy=lessonUI.execution(root,area,primary,()=>run(false),()=>{
+      cancel();
+      message('Выполнение остановлено.');
+    });
     function run(check){
       if(!area.value.trim())return message(task?'Напиши программу и выведи результат через print.':'Напиши функцию def f(n): и её тело.','error');
       if(area.value.includes('...'))return message('Замени многоточие своим выражением.','error');
-      primary.disabled=get('#run').disabled=true;
+      busy(true);
       message('Подготовка Python…');
       const cases=task?['']:check?answers.map((_,j)=>j+1):[n];
       stop=execute(task?area.value:area.value+'\n\nprint(f(int(input())))',cases.map(String),data=>{
@@ -431,7 +414,6 @@ export function start(root, archive) {
       primary.onclick=()=>{location.hash='/ege/16';};
       get('#back').onclick=()=>draw(i);
     };
-    get('#run').onclick=()=>run(false);
     get('#restore').onclick=()=>{
       if(area.value!==sample&&confirm('Вернуть исходный код этого шага? Текущая правка будет потеряна.')){
         area.value=sample;area.oninput();area.focus();
@@ -442,19 +424,37 @@ export function start(root, archive) {
     root.scrollTop=0;window.scrollTo(0,0);
   }
   function keys(e){
-    if(e.key==='Escape'&&!get('dialog').open)wide(false);
-    if(e.target.closest('textarea,select,input,button')||e.altKey||e.ctrlKey)return;
+    if(root.querySelector('dialog[open]'))return;
+    if(e.target.closest('textarea,select,input,button,summary,a,pre')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
     if(e.key==='ArrowLeft')get('#back')?.click();
     if(e.key==='ArrowRight'&&state.i!==order.at(-1))draw(order[order.indexOf(state.i)+1]);
   }
-  const screenChanged=()=>wide(false);
-  document.addEventListener('fullscreenchange',screenChanged);
   draw(state.i);
   document.addEventListener('keydown',keys);
-  return ()=>{document.removeEventListener('fullscreenchange',screenChanged);wide(false);stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
+  return ()=>{screenMode.destroy();stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
 }
 
 export {styles, icon, tones, kinds};
+
+function stepStatus(solved, started) {
+  return solved ? 'Решено' : started ? 'Начато' : '';
+}
+
+export function menuItem(key,id,num,name,kind,current,solved,started) {
+  return `<button data-${key}="${id}" style="--tone:${tones[kind]}" ${current?'aria-current="step"':''}>
+    <span class="index">${solved?'✓':num}</span>
+    <span>${name}<small>${kinds[kind]} <span class="step-status">${stepStatus(solved,started)}</span></small></span></button>`;
+}
+
+export function markStep(root,num,solved,started) {
+  const item=root.querySelector('dialog [aria-current]');
+  item.querySelector('.index').textContent=solved?'✓':num;
+  item.querySelector('.step-status').textContent=stepStatus(solved,started);
+  const marker=root.querySelector('.rail [aria-current]');
+  marker.classList.toggle('solved',solved);
+  marker.classList.toggle('started',!solved && started);
+}
+
 export function deskView(){return `<div class="desk"><div class="tools"><svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="#79bdff" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><path fill="#ffd476" transform="rotate(180 12 12)" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><circle cx="9" cy="3" r="1"/><circle cx="15" cy="21" r="1"/></svg>main.py<button id="restore" title="Восстановить исходный код" aria-label="Восстановить исходный код">${icon('M3 4v6h6M3 10a9 9 0 1 1 2 8')}</button><button id="run" title="Запустить (Ctrl + Enter)">${icon('M6 4l13 8-13 8Z')}Запустить</button></div>
       <div class="editor"><div class="nums" aria-hidden="true"></div><div class="paint" aria-hidden="true"></div><textarea aria-label="Код Python" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off"></textarea></div>
       <div class="terminal">${icon('M4 5l7 7-7 7M13 18h7')}Терминал</div><output aria-live="polite"></output></div>`;}

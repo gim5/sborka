@@ -1,4 +1,4 @@
-import {styles, icon, tones, kinds, deskView, bindEditor} from '../recursion-lab.js';
+import {styles, icon, tones, kinds, deskView, bindEditor, menuItem, markStep} from '../recursion-lab.js?v=52';
 import {cards as practiceCards, reserve} from './winter.js';
 import {execute} from './runner.js';
 
@@ -108,10 +108,7 @@ export function mount(root,logo) {
   const done=c=>c.cases && data[c.id]?.done;
   root.classList.add('rLab');
   document.body.classList.add('recOpen');
-  function wide(on){
-    root.classList.toggle('wide',on);
-    document.body.classList.toggle('recWide',on);
-  }
+  const screenMode=lessonUI.display(root);
   const art = index=>`<span class="station-art" style="--station:${index*100/3}%" aria-hidden="true"></span>`;
   const introduction = `<div class="intro"><div>
     <small>Письма, подарки и Python</small>
@@ -122,7 +119,7 @@ export function mount(root,logo) {
     <p class="mission-end">В финале – программа последнего рейса.</p>
     </div><img src="${hero}" alt="Заснеженная новогодняя почта, сани с подарками, красный почтовый ящик и тёплый свет в окнах" width="1360" height="907"></div>`;
   function draw(c){
-    stop?.();
+    stop?.();stop=null;
     current=c;
     const set=reserve.includes(c)?reserve:cards;
     const i=set.indexOf(c), d=data[c.id]??={};
@@ -130,7 +127,7 @@ export function mount(root,logo) {
     const input=c.cases?.[0][0]||c.input||'';
     data.mailStep=c.id;
     if(set===cards)data.mailMain=c.id;
-    const menu=list=>list.map(x=>`<button data-id="${x.id}" style="--tone:${tones[kind(x)]}" ${x===c?'aria-current="step"':''}><span class="index">${done(x)?'✓':list.indexOf(x)+1}</span>${x.title}</button>`).join('');
+    const menu=list=>list.map((x,j)=>menuItem('id',x.id,j+1,x.title,kind(x),x===c,!!done(x),data[x.id]?.code!=null)).join('');
     root.style.setProperty('--tone',tones[kind(c)]);
     const stage = station(c);
     root.innerHTML=`<style>${skin}</style>
@@ -141,7 +138,7 @@ export function mount(root,logo) {
       ${menu(cards)}<h3>Доп</h3>${menu(reserve)}
       <details><summary>Конспект</summary>${cards.filter(x=>x.scheme).map(x=>'<h3>'+x.title+'</h3>'+scheme(x)+'<pre>'+esc(x.code)+'</pre>').join('')}</details>
       <button id="reset">Сбросить прогресс урока</button></dialog>
-      <div class="rail" role="navigation" aria-label="Этапы урока">${set.map((x,j)=>`<button title="${j+1}. ${x.title}" aria-label="${j+1}. ${x.title}" data-id="${x.id}" class="${done(x)?'solved':''}" style="--tone:${tones[kind(x)]}" ${x===c?'aria-current="step"':''}></button>`).join('')}</div>
+      <div class="rail" role="navigation" aria-label="Этапы урока">${set.map((x,j)=>`<button title="${j+1}. ${x.title}" aria-label="${j+1}. ${x.title}" data-id="${x.id}" class="${done(x)?'solved':data[x.id]?.code!=null?'started':''}" style="--tone:${tones[kind(x)]}" ${x===c?'aria-current="step"':''}></button>`).join('')}</div>
       <article>${c===intro?introduction:`<div class="pair"><div><div class="stagecap">${art(stage.index)}<span><small>${stage.title}</small><small>${set===reserve?'Доп':kinds[kind(c)]}</small></span></div><h1>${c.title}</h1>
       ${c.scheme?scheme(c):''}${c.text.split('\n').map(x=>'<p>'+esc(x).replace(/\x60([^\x60]+)\x60/g,'<code>$1</code>')+'</p>').join('')}
       ${c.cases?`<p class="format"><b>Ввод</b> ${c.format}</p><p class="format"><b>Вывод</b> ${c.result}</p>`:''}</div>
@@ -149,7 +146,7 @@ export function mount(root,logo) {
       <div class="foot">${i?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
     const dialog=get('dialog'),primary=get('.primary');
     lessonUI.steps(root.querySelector('.rail'));
-    get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'})};
+    get('#contents').onclick=()=>lessonUI.contents(dialog);
     get('#close').onclick=()=>dialog.close();
     root.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>draw(steps.find(x=>x.id===b.dataset.id)));
     get('#reset').onclick=()=>{
@@ -157,12 +154,7 @@ export function mount(root,logo) {
         data={};draw(cards[0]);
       }
     };
-    get('#expand').onclick=()=>{
-      if(document.fullscreenElement)return document.exitFullscreen();
-      if(root.classList.contains('wide'))return wide(false);
-      if(!document.fullscreenEnabled)return wide(true);
-      root.requestFullscreen().catch(()=>{if(root.isConnected)wide(true)});
-    };
+    screenMode.bind();
     if(c===intro){
       primary.textContent='Начать смену →';
       primary.onclick=()=>draw(cards[1]);
@@ -173,11 +165,10 @@ export function mount(root,logo) {
     area.value=d.code??sample;
     const paint=bindEditor(root,area,get('.paint'),get('.nums'),{mail:true});
     const message=(v,cls='')=>{out.textContent=v;out.className=cls};
-    const cancel=()=>{stop?.();stop=null;primary.disabled=run.disabled=false};
+    const cancel=()=>{stop?.();stop=null;busy(false)};
     function refresh(){
       primary.textContent=c.cases&&!done(c)?'Проверить':i===set.length-1?'Итоги':'Далее →';
-      get('.rail [aria-current]').classList.toggle('solved',!!done(c));
-      get('dialog [aria-current] .index').textContent=done(c)?'✓':i+1;
+      markStep(root,i+1,!!done(c),d.code!=null);
     }
     let stdin;
     if(input){
@@ -188,24 +179,19 @@ export function mount(root,logo) {
       stdin.oninput=()=>{cancel();d.input=stdin.value;message('');save()};
     }
     area.oninput=()=>{cancel();d.code=area.value;delete d.done;paint();refresh();message('');save()};
-    area.onkeydown=e=>{
-      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run.click();return}
-      if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){
-        e.preventDefault();
-        const line=area.value.slice(0,area.selectionStart).split('\n').pop();
-        area.setRangeText(e.key==='Tab'?'    ':'\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),area.selectionStart,area.selectionEnd,'end');
-        area.oninput();
-      }
-    };
+    const busy=lessonUI.execution(root,area,primary,()=>test(false),()=>{
+      cancel();
+      message('Выполнение остановлено.');
+    });
     function test(check){
       const code=area.value;
       if(!code.trim())return message('Напиши программу и выведи результат через print().','error');
       if(code.includes('...'))return message('Замени многоточие выражением.','error');
-      run.disabled=primary.disabled=true;
+      busy(true);
       message('Загрузка Python…');
       const inputs=check?c.cases.map(x=>x[0]):[stdin?.value||''];
       stop=execute(code,inputs.map(x=>x?x+'\n':''),r=>{
-        if(r.loading||r.running)return;
+        if(r.loading||r.running)return message(r.running?'Выполнение…':'Загрузка Python…');
         cancel();
         if(r.error)return message(r.error,'error');
         const j=r.results.findIndex((v,n)=>v.kind||check&&v.output.trim()!==c.cases[n][1]);
@@ -220,7 +206,6 @@ export function mount(root,logo) {
         d.done=true;d.code=code;save();refresh();message('Верно! Все тесты пройдены.','ok');
       });
     }
-    run.onclick=()=>test(false);
     primary.onclick=()=>{
       if(c.cases&&!done(c))return test(true);
       if(set[i+1])return draw(set[i+1]);
@@ -243,12 +228,11 @@ export function mount(root,logo) {
   }
   function keys(e){
     if(get('dialog').open||e.target.closest('textarea,input')||e.ctrlKey||e.altKey)return;
-    if(e.key==='Escape')wide(false);
     const set=cards.includes(current)?cards:reserve;
     if(e.key==='ArrowLeft')get('#back')?.click();
     if(e.key==='ArrowRight'&&set[set.indexOf(current)+1])draw(set[set.indexOf(current)+1]);
   }
   draw(steps.find(c=>c.id===(data.mailStep||previous[data.last]))||cards[0]);
   document.addEventListener('keydown',keys);
-  return ()=>{stop?.();wide(false);document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys)};
+  return ()=>{stop?.();screenMode.destroy();document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys)};
 }
