@@ -3,7 +3,8 @@
 const egeVariant = createExamVariant();
 
 function createExamVariant(oge = null) {
-  const exam = oge ? 'ОГЭ' : 'КЕГЭ';
+  const exam = oge ? 'ОГЭ' : 'КЕГЭ'; // Идентификатор в сохранённых файлах
+  const examTitle = oge ? 'ОГЭ' : 'ЕГЭ';
   const names = () => oge ? oge.topics : topics;
   const pool = n => oge ? oge.pools[n - 1] : topicExercises(n);
   const base = oge ? '/oge/variant' : '/ege/variant';
@@ -175,17 +176,14 @@ function createExamVariant(oge = null) {
   }
 
   function launcher() {
-    const card = (mode, title, iconName, intro, resume) => {
-      const saved = loadAttempt(mode);
-      const subtitle = !saved ? intro : saved.endedAt || expired(saved) ? 'Открыть результат' : resume;
-      return `<a class="variant-launch" href="${url(mode)}"><span class="variant-launch-icon">${icon(iconName)}</span>
-        <span><strong>${title}</strong><small>${subtitle}</small></span>${icon('arrow')}</a>`;
-    };
+    const card = (mode, title, iconName, intro) =>
+      `<a class="variant-launch" href="${url(mode)}"><span class="variant-launch-icon">${icon(iconName)}</span>
+        <span><strong>${title}</strong><small>${intro}</small></span>${icon('arrow')}</a>`;
     return `<div class="variant-launchers">
-      ${card(trainingMode, 'Тренировка', 'grid', 'Без таймера', 'Продолжить тренировку')}
-      ${card(soloMode, 'Пробник ' + exam, 'file', 'С таймером', 'Продолжить пробник')}
-    </div><a class="variant-group-link" href="${setupUrl()}">Пробник для группы</a>
-      <a class="variant-group-link" href="#${archiveRoute}">${oge ? 'Мои пробники' : 'Прошедшие пробники'}</a>`;
+      ${card(trainingMode, 'Тренировка', 'grid', 'Без таймера')}
+      ${card(soloMode, 'Пробник', 'file', 'С таймером')}
+    </div><a class="variant-group-link" href="#${archiveRoute}">${oge ? "<span>Учителю</span>Мои варианты" : "Архив пробников"}</a>
+      <a class="variant-group-link exam-teacher" href="${setupUrl()}"><span>Учителю</span>Пробник для группы</a>`;
   }
 
   function answeredCount(attempt) {
@@ -218,7 +216,7 @@ function createExamVariant(oge = null) {
 
   function startPage(group) {
     return `<section class="variant-wrap variant-intro">
-      <p class="exam-subject">Информатика</p><h1>${group ? 'Групповой пробник ' + exam : oge ? 'Пробник ОГЭ' : 'Станция КЕГЭ'}</h1>
+      <p class="exam-subject">Информатика</p><h1>${group ? 'Групповой пробник ' + examTitle : 'Пробник ' + examTitle}</h1>
       <div class="variant-facts"><span><strong>${numberOfTasks()}</strong> заданий</span><span><strong>${group?.minutes ?? duration}</strong> минут</span></div>
       <p class="variant-note">Вы сможете переходить между заданиями, скачивать файлы и менять ответы до сдачи. Таймер начнётся после запуска и продолжит идти при закрытии страницы.</p>
       ${oge ? oge.instructions : ''}
@@ -257,7 +255,7 @@ function createExamVariant(oge = null) {
       class="${attempt.answers[i].some(value => value.trim()) ? 'filled' : ''}" ${n === i + 1 ? 'aria-current="page"' : ''}>${i + 1}</a>`).join('');
     return `<section class="variant-station">
       <div class="variant-toolbar">
-        <div><h1>${training ? 'Тренировочный вариант' : 'Пробник ' + exam}</h1><p data-progress aria-live="polite">Заполнено ${answeredCount(attempt)} из ${numberOfTasks()}</p></div>
+        <div><h1>${training ? 'Тренировочный вариант' : 'Пробник ' + examTitle}</h1><p data-progress aria-live="polite">Заполнено ${answeredCount(attempt)} из ${numberOfTasks()}</p></div>
         ${training ? '' : `<div class="variant-clock"><span>Осталось времени</span><time data-time role="timer">${timeText(attempt.deadline - Date.now())}</time></div>`}
         <button type="button" class="variant-secondary" data-finish>${training ? 'Завершить вариант' : 'Сдать работу'}</button>
       </div>
@@ -397,7 +395,7 @@ function createExamVariant(oge = null) {
     return `<section class="variant-wrap variant-intro">
       <p class="exam-subject">Для преподавателя</p><h1>Пробник для группы</h1>
       <div class="variant-facts"><span><strong>${numberOfTasks()}</strong> заданий</span><span><strong>${group.minutes}</strong> минут</span></div>
-      <h2>${safe(name || 'Вариант ' + exam)}</h2>
+      <h2>${safe(name || 'Вариант ' + examTitle)}</h2>
       ${volatileStorage.has(libraryKey) ? '<p>Хранилище недоступно. Скачайте вариант до закрытия страницы.</p>' : ''}
       <div class="variant-actions"><button class="variant-secondary" data-backup>Скачать вариант</button>
       <a class="variant-secondary" href="${libraryUrl}">${oge ? 'Мои пробники' : 'Личные варианты'}</a></div>
@@ -517,7 +515,7 @@ function createExamVariant(oge = null) {
     }
     const mode = routeData(route);
     const { organizer, group, training, invalid, part } = mode;
-    const title = organizer ? 'Пробник для группы' : training ? 'Тренировочный вариант' : oge ? 'Пробник ОГЭ' : 'Станция КЕГЭ';
+    const title = organizer ? 'Пробник для группы' : training ? 'Тренировочный вариант' : oge ? 'Пробник ОГЭ' : 'Пробник ЕГЭ';
     const breadcrumbs = crumb([oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]);
     if (invalid) {
       return { title, html: breadcrumbs + '<h1>Вариант недоступен</h1><p>Проверьте ссылку или попросите преподавателя прислать новую.</p>' };

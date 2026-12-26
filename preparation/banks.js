@@ -2,7 +2,7 @@
 
 const preparation = (() => {
   const banks = [
-    { title: 'ЕГЭ', grade: '11', path: '/ege', description: 'Задания по номерам и тренировочный вариант' },
+    { title: 'ЕГЭ', grade: '11', path: '/ege', description: 'Задания по номерам, тренировка и пробник' },
     { title: 'ОГЭ', grade: '9', path: '/oge', file: 'oge', description: 'Задания по номерам, тренировка и пробник' },
     { title: 'ВПР за 7 класс', grade: '7', path: '/vpr/7', file: 'vpr-7', description: 'Задания по 15 темам' },
     { title: 'ВПР за 8 класс', grade: '8', path: '/vpr/8', file: 'vpr-8', description: 'Задания по 12 темам' }
@@ -23,10 +23,15 @@ const preparation = (() => {
   function examCard({ path, grade, title, description }) {
     return `<a class="portal preparation-card" data-grade="${grade}" href="#${safe(path)}">
       <svg class="grade-block" viewBox="0 0 56 60" aria-hidden="true">
-        <path fill="currentColor" d="M2 12 21 2l33 11v35L35 58 2 47Z"/>
-        <path fill="#fff" opacity=".3" d="M2 12 21 2l33 11-19 10Z"/>
-        <path fill="#000" opacity=".24" d="M35 23 54 13v35L35 58Z"/>
-        <text transform="translate(18.5 39) skewY(18.435)" text-anchor="middle" fill="var(--bg)" font-size="23" font-weight="750">${grade}</text>
+        <path fill="currentColor" d="M2 14Q2 11 5 10L19 3Q21 2 24 3L51 12Q54 13 54 16V45Q54 48 51 49L37 57Q35 58 32 57L5 48Q2 47 2 44Z"/>
+        <path fill="white" opacity=".34" d="M3 12 21 3 53 14 35 23Z"/>
+        <path fill="black" opacity=".27" d="M35 23 54 14V45Q54 48 51 49L35 57Z"/>
+        <path fill="none" stroke="white" opacity=".6" stroke-width="1.6" d="M4 13 35 23 52 15M35 23V55"/>
+        <g transform="translate(6 17) skewY(18)">
+          <rect width="25" height="27" rx="4" fill="var(--bg)" opacity=".88"/>
+          <text x="12.5" y="20" text-anchor="middle" fill="currentColor" font-size="18" font-weight="750">${grade}</text>
+        </g>
+        <path stroke="var(--bg)" opacity=".45" stroke-width="2" stroke-linecap="round" d="M41 39l8-4m-8 9 8-4m-8 9 8-4"/>
       </svg>
       <span><strong>${safe(title)}</strong><small>${safe(description)}</small></span>
       ${icon('arrow')}
@@ -43,7 +48,7 @@ const preparation = (() => {
     if (!bank) {
       return {
         title: 'Подготовка',
-        html: `${crumb([['Подготовка']])}<h1>Подготовка по информатике</h1>
+        html: `<h1>Подготовка</h1>
           <div class="portals">${banks.map(examCard).join('')}</div>`
       };
     }
@@ -238,13 +243,14 @@ const preparation = (() => {
     const { answer } = task;
     const answerField = answer.type === 'robot' ? robotEditor(answer) : answer.type === 'short' ? `<div class="preparation-answer">
       ${answer.hint ? '<small>' + safe(answer.hint) + '</small>' : ''}
-      <label for="${inputId}">Ответ</label><input id="${inputId}" name="${inputId}" autocomplete="off">
+      <label for="${inputId}">Введи ответ</label><input id="${inputId}" name="${inputId}" autocomplete="off">
+      ${inVariant ? '' : '<button class="preparation-button" type="submit" disabled>Проверить ответ</button>'}
       <output aria-live="polite" for="${inputId}"></output></div>` : '';
     return `<article class="exercise-card">
       <h2>${safe(label)}</h2>${task.source ? `<p class="exercise-meta">${safe(task.source)}</p>` : ''}
       <div class="exercise-content">${task.body}${task.reference === 'conversion' ? conversionTable() : ''}</div>
       ${taskFiles(task)}
-      ${answerField}${bank.file === 'oge' ? '' : answerDetails(answer, inVariant)}</article>`;
+      ${answerField}${bank.file === 'oge' ? '' : answerDetails(answer, true)}</article>`;
   }
 
   function exerciseNavigation(bank, data, section, id) {
@@ -253,18 +259,16 @@ const preparation = (() => {
     const step = (taskId, direction, label) => taskId ?
       `<a class="exercise-step ${direction}" href="${url(taskId)}" aria-label="${label}">${icon('arrow')}</a>` : '';
     const currentNumber = data.tasks[id].number ?? index + 1;
+    const consecutive = section.taskIds.every((key, i) => (data.tasks[key].number ?? i + 1) === i + 1);
     const choices = section.taskIds.map((taskId, position) => {
       const { source, number = position + 1 } = data.tasks[taskId];
       const label = safe(source ? `Задача ${number} – ${source}` : `Задача ${number}`);
       return `<a href="${url(taskId)}" aria-label="${label}"${source ? ` title="${safe(source)}"` : ''}${position === index ? ' aria-current="page"' : ''}>${number}</a>`;
     }).join('');
-    const controls = `<div class="exercise-controls">
-      <details class="exercise-selector"><summary>${bank.file.startsWith('vpr-') ? `Задача ${currentNumber}` : `Задача ${currentNumber} из ${section.taskIds.length}`}</summary>
-      <div class="exercise-index" aria-label="Выбор задачи">${choices}</div></details>
-      <div class="exercise-steps" aria-label="Соседние задачи">
-        ${step(section.taskIds[index - 1], 'previous', 'Предыдущая задача')}
-        ${step(section.taskIds[index + 1], 'next', 'Следующая задача')}
-      </div></div>`;
+    const controls = examUI.controls(consecutive ? `Задача ${currentNumber} из ${section.taskIds.length}` : `Задача ${currentNumber}`,
+      `<div class="exercise-index" aria-label="Выбор задачи">${choices}</div>`,
+      step(section.taskIds[index - 1], 'previous', 'Предыдущая задача') +
+      step(section.taskIds[index + 1], 'next', 'Следующая задача'));
     const sectionIndex = data.sections.indexOf(section);
     const numberLink = (neighbor, direction) => {
       if (!neighbor) return '';
@@ -284,16 +288,16 @@ const preparation = (() => {
     const numberedTask = section && (bank.file === 'oge' || bank.file.startsWith('vpr-'));
     if (section && !numberedTask) trail.push([safe(section.title), `#${bank.path}/sections/${section.id}`]);
     const card = taskCard(bank, task, { inputId: 'practice-answer', label: 'Условие' });
-    const content = task.answer.type === 'robot' ? `<form data-task="${id}">${card}</form>` : task.answer.type === 'short' ? `<form data-task="${id}">${card}
-      <button class="preparation-button" type="submit">Проверить ответ</button></form>` : card;
+    const content = task.answer.type === 'robot' ? `<form data-task="${id}">${card}</form>` : task.answer.type === 'short' ? `<form data-task="${id}">${card}</form>` : card;
     if (numberedTask) {
-      const label = `Задание № ${safe(section.number)}`;
-      const lesson = bank.file === 'oge' && section.id === '6' ? ogeSix.launch() : '';
-      const mark = task.starred ? '*' : '';
+      const trainer = bank.file === 'oge' && section.id === '6' ? ogeSix.launch(true) : '';
       const { controls, pager } = exerciseNavigation(bank, data, section, id);
-      return `${crumb([...trail, [label]])}<div class="exam-task">
-        <div class="exam-task-heading${lesson ? ' exam-training-head' : ''}"><div><p class="exam-subject">${label}${mark}</p><h1>${safe(section.title)}</h1></div>${lesson}</div>
-        ${controls}${content}${pager}</div>`;
+      const links = data.sections.map(item => {
+        const label = safe(`№ ${item.number} – ${item.title}`);
+        return `<a href="#${bank.path}/sections/${item.id}" title="${label}" aria-label="${label}"${item === section ? ' aria-current="page"' : ''}>${safe(String(item.number))}</a>`;
+      }).join('');
+      return examUI.workspace({title:bank.title, path:bank.path, links, trainer, controls, content, tail:pager,
+        number: section.number + (task.starred ? '*' : ''), name:section.title});
     }
     return `${crumb([...trail, [safe(task.title)]])}<div class="exam-task"><h1>${safe(task.title)}</h1>${content}</div>`;
   }
@@ -399,6 +403,8 @@ const preparation = (() => {
       if (Array.isArray(saved)) fields.forEach((f,i)=>{f.value=saved[i]??'';});
       if (fields.length) form.addEventListener('input',()=>hub.storage.setItem(draftKey,JSON.stringify(fields.map(f=>f.value))));
     }
+    const response = form.elements.namedItem('practice-answer');
+    if (form.dataset.task && response) examUI.bindAnswer(form, response, form.querySelector('output'));
     if (bank.file === 'vpr-8' && form.dataset.task) {
       const answer = data.tasks[form.dataset.task].answer;
       const output = form.querySelector('output');
@@ -553,6 +559,7 @@ const preparation = (() => {
         station.mount(target, () => mount(root, location.hash.slice(1)));
       } else {
         target.innerHTML = view(bank, data, route);
+        examUI.enhance(target);
         bind(bank, target, data);
       }
       const title = target.querySelector('h1').textContent;
