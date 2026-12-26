@@ -1,7 +1,6 @@
 :root {
   --catalog-gap: clamp(10px, 1.25vw, 18px);
   --catalog-radius: 14px;
-  --control-size: 44px;
 }
 .menu-toggle { display: none; }
 .header nav a { min-height: var(--control-size); display: flex; align-items: center; }
@@ -14,8 +13,8 @@
     place-items: center;
     width: var(--control-size);
     height: var(--control-size);
-    border-radius: 10px;
-    border: 1px solid #474e55;
+    border-radius: var(--radius);
+    border: 1px solid var(--control-line);
     background: var(--panel);
     color: inherit;
     cursor: pointer;
@@ -89,7 +88,7 @@ main:has(.bank-heading, .trainer-filters, .python-catalog-grid) .crumb { margin-
   margin: 0;
   text-decoration: none;
   border: 1px solid #ffffff36;
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 6px 10px;
 }
 .bank-heading .variant-group-link:hover { background: #ffffff12; }
@@ -101,13 +100,13 @@ main:has(.bank-heading) .exam { min-height: 86px; padding: 12px; }
   color: inherit;
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: 10px;
+  border-radius: var(--radius);
   padding: 6px 15px;
   min-height: var(--control-size);
   cursor: pointer;
 }
 .trainer-filters button:hover { border-color: var(--orange); }
-.trainer-filters button[aria-pressed="true"] { color: #281d19; background: var(--orange); }
+.trainer-filters button[aria-pressed="true"] { color: var(--inset); background: var(--orange); }
 .trainer-grid { gap: var(--catalog-gap); }
 .trainer-grid .portal { min-height: 92px; gap: 14px; padding: 14px 16px; }
 .trainer-grid .portal[hidden] { display: none; }

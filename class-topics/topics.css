@@ -13,11 +13,7 @@
   --logo-shadow: #5e7850;
 }
 
-.grade-catalog { --accent: #b8d2a6; }
-.grade-7 { --accent: #e6b5b8; }
-.grade-8 { --accent: #c7b5df; }
-.grade-9 { --accent: #a6d1f8; }
-.grade-11 { --accent: var(--orange); }
+.grade-catalog { --accent: var(--grade10); }
 .grade-banner {
   position: relative;
   isolation: isolate;
@@ -46,7 +42,7 @@
   filter: drop-shadow(4px 10px 8px #11182730);
 }
 .grade-exam, .topic-action {
-  min-height: 44px;
+  min-height: var(--control-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -68,7 +64,7 @@
   gap: 12px 18px;
   padding: 15px 20px;
   border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--panel));
-  border-radius: 16px;
+  border-radius: var(--card-radius);
   background: linear-gradient(105deg, color-mix(in srgb, var(--accent) 10%, var(--panel)), var(--panel) 70%);
 }
 .topic-symbol {
@@ -81,7 +77,7 @@
   color: var(--accent);
 }
 .topic-symbol .icon { width: 30px; height: 30px; }
-.topic-card h3 { margin: 0; font-size: 1.15rem; font-weight: 620; line-height: 1.35; overflow-wrap: anywhere; }
+.topic-card h3 { margin: 0; overflow-wrap: anywhere; }
 .topic-action { border: 0; color: var(--accent); background: #ffffff0a; }
 .topic-presentation { grid-row: 1; grid-column: 3; padding: 0; background: var(--accent); }
 .topic-presentation img { display: block; }
@@ -252,8 +248,8 @@ main:has([data-virtual-pc]) .crumb { margin-bottom: 12px; }
 .course { margin-top: 24px; }
 .course button,.course select { font: inherit; color: inherit; border: 0; cursor: pointer; }
 .course button { min-height: 46px; border-radius: 12px; background: transparent; padding: 10px 16px; }
-.course-mode { display: flex; padding: 4px; background: var(--panel); width: fit-content; margin: 0 0 18px auto; border-radius: 16px; }
-.course-mode button[aria-pressed=true] { background: var(--accent); color: #191c20; font-weight: 650; }
+.course-mode { display: flex; padding: 4px; background: var(--panel); width: fit-content; margin: 0 0 18px auto; border-radius: var(--card-radius); }
+.course-mode button[aria-pressed=true] { background: var(--accent); color: var(--bg); font-weight: 650; }
 .course-layout { display: grid; grid-template-columns: minmax(270px,32%) minmax(0,1fr); gap: clamp(24px,4vw,60px); align-items: start; }
 .course-menu,.course-links { display: grid; gap: 8px; }
 .course-menu button { display: flex; gap: 14px; align-items: center; text-align: left; line-height: 1.36; font-weight: 550; }
@@ -332,7 +328,7 @@ main:has(> .grade-catalog) { padding-top: 16px; }
 .work-group {
   background: var(--panel);
   border: 1px solid #ffffff14;
-  border-radius: 16px;
+  border-radius: var(--card-radius);
 }
 .work-group h3 {
   display: flex;
@@ -356,7 +352,7 @@ main:has(> .grade-catalog) { padding-top: 16px; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--control-size);
   color: var(--accent);
   text-decoration: none;
 }

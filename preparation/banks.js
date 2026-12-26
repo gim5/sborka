@@ -357,7 +357,9 @@ const preparation = (() => {
       : answer.accepted.some(expected => normalize(expected, answer.ignoreCase) === value));
     if (read() !== value) return false;
     window.sborkaStudy?.record('bank',id.startsWith('vpr')?id:'ОГЭ '+id,input.value,correct);
-    input.parentElement.querySelector('output').textContent = correct ? 'Верно' : value ? 'Неверно' : 'Ответ пропущен';
+    const output = input.parentElement.querySelector('output');
+    output.dataset.result = correct ? 'correct' : value ? 'retry' : 'empty';
+    output.textContent = correct ? 'Верно' : value ? 'Неверно' : 'Ответ пропущен';
     return correct;
   }
 
@@ -434,6 +436,7 @@ const preparation = (() => {
         try {
           await check(input, data.tasks[form.dataset.task].answer, form.dataset.task);
         } catch {
+          input.parentElement.querySelector('output').dataset.result = 'retry';
           input.parentElement.querySelector('output').textContent = 'Проверка недоступна. Откройте сайт по HTTPS.';
         }
         lessonUI.reveal(form.querySelector('output'));
