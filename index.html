@@ -378,7 +378,8 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="interaction.js"></script>
 <script src="project.js?v=5"></script>
 <script src="class-topics/sound.js?v=10"></script>
-<script src="class-topics/logic-lesson.js?v=8"></script>
+<script src="class-topics/logic-lesson.js?v=9"></script>
+<script src="class-topics/logic-laws.js?v=1"></script>
 <script src="class-topics/lesson-quiz.js"></script>
 <script src="class-topics/dictionaries.js"></script>
 <script src="class-topics/lists.js"></script>
@@ -390,7 +391,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lesson-view.js?v=4"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=26"></script>
+<script src="class-topics/materials.js?v=27"></script>
 <script src="class-topics/topics.js?v=20"></script>
 <script src="practice/bank.js?v=2"></script>
 <script src="practice/software/test5.js?v=4"></script>
@@ -1001,6 +1002,7 @@ function render(focus=false){
   else if(route===soundLesson.route){title=soundLesson.title;html=soundLesson.page();}
   else if(route===logicLesson.route){title=logicLesson.title;html=logicLesson.page();}
   else if(route===expressionsLesson.route){title=expressionsLesson.title;html=expressionsLesson.page();}
+  else if(route===lawsLesson.route){title=lawsLesson.title;html=lawsLesson.page();}
   else if(sixLesson){title=sixLesson.title;html=sixLesson.page();}
   else if(route===graphLesson.route){title=graphLesson.title;html=graphLesson.page();}
   else if(route===listLesson.route){title=listLesson.title;html=listLesson.page();}
@@ -1058,6 +1060,7 @@ function render(focus=false){
   soundLesson.mount(main);
   if(route===logicLesson.route) logicLesson.mount(main);
   if(route===expressionsLesson.route) expressionsLesson.mount(main);
+  if(route===lawsLesson.route) lawsLesson.mount(main);
   if(sixLesson) sixLesson.mount(main);
   if(route===graphLesson.route) graphLesson.mount(main);
   if(route===listLesson.route) listLesson.mount(main);
