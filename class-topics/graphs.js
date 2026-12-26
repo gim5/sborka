@@ -1,7 +1,7 @@
 const graphLesson = (() => {
   const title = 'Ориентированный и взвешенный граф';
   const route = '/class/9/lessons/directed-weighted-graph';
-  const back = '#/class/9/lessons/modeling';
+  const back = '#/class/9';
   const tabs = ['Вес ребра', 'Матрица', 'Направление', 'Кратчайший путь', 'Домашнее задание', 'Проверка'];
   const labels = ['Дом', 'Библиотека', 'Кафе', 'Музей', 'Школа'];
   const letters = 'ДБКМШ';
@@ -149,7 +149,7 @@ const graphLesson = (() => {
   }
 
   function page() {
-    return crumb([['9 класс','#/class/9'],['Моделирование как метод познания',back],['Урок']])+`
+    return crumb([['9 класс','#/class/9'],['Моделирование как метод познания']])+`
       <div class="sl gr" data-lesson><h1>${title}</h1>
       <div class="sl-tabs">${tabs.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join('')}</div>
       <section>
