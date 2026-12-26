@@ -148,6 +148,7 @@ export function mount(root,logo) {
       ${deskView()}</div>`}</article>
       <div class="foot">${i?'<button id="back">← Назад</button>':''}<button class="primary"></button></div>`;
     const dialog=get('dialog'),primary=get('.primary');
+    lessonUI.steps(root.querySelector('.rail'));
     get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'})};
     get('#close').onclick=()=>dialog.close();
     root.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>draw(steps.find(x=>x.id===b.dataset.id)));

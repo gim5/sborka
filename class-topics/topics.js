@@ -154,8 +154,8 @@ const classTopics = (() => {
       box.innerHTML = `${gradeTint(grade)}<div class="course-mode">
         <button data-mode="topic" aria-pressed="${!byType}">По темам</button>
         <button data-mode="type" aria-pressed="${byType}" ${types.length ? '' : 'disabled'}>По видам работ</button></div>
-        <div class="course-picker">${art(current.id)}<select aria-label="${byType ? 'Вид работы' : 'Тема'}">${options.map(o =>
-          `<option value="${o.id}" ${o === current ? 'selected' : ''}>${safe(o.title)}</option>`).join('')}</select></div>
+        <div class="course-picker">${art(current.id)}<label class="picker-label"><span aria-hidden="true">${safe(current.title)}</span><select aria-label="${byType ? 'Вид работы' : 'Тема'}">${options.map(o =>
+          `<option value="${o.id}" ${o === current ? 'selected' : ''}>${safe(o.title)}</option>`).join('')}</select></label></div>
         <div class="course-layout"><div class="course-menu">${options.map(o => {
           return `<button data-choice="${o.id}" aria-pressed="${o === current}">${art(o.id)}${safe(o.title)}</button>`;
         }).join('')}</div>

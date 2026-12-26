@@ -147,3 +147,30 @@ nav button:is([data-page="5"],[data-page="6"]):not(.current){border-color:var(--
 .submission h2{margin:0}
 .submission p{margin:8px 0}
 .preview{margin-left:auto}
+
+@media screen {
+  header {display:grid;grid-template-columns:auto 1fr auto;gap:12px}
+  header a {display:flex;align-items:center;min-height:44px;font-size:15px}
+  h1 {margin:0;text-align:center;text-wrap:balance}
+  h1 span {display:block;font-size:14px;letter-spacing:normal;color:var(--accent);margin-bottom:4px}
+  button,input,select {min-height:44px}
+  #clear {min-width:44px}
+  .sheet input {font-size:16px;padding:8px;scroll-margin-block:14px}
+  .sheet button,nav button,small,.sheet table {font-size:14px;line-height:1.35}
+  .entry button {min-width:78px}
+  .entry input {flex:1 1 110px}
+  .entry {flex-wrap:wrap}
+  .sheet :is(th,td) {overflow-wrap:anywhere}
+  @media(max-width:680px){
+    header {gap:4px 10px;grid-template-columns:1fr auto}
+    header h1 {grid-row:2;grid-column:1/-1;text-align:left;font-size:21px}
+    header h1 span {margin-bottom:3px}
+    nav {gap:6px;margin-block:12px}
+    nav button {padding:5px 2px;text-wrap:balance}
+    .entry button {width:100%;min-width:0}
+    .entry input {padding:5px 3px}
+    .sheet th:first-child {width:26%}
+    .sheet tbody th strong {min-width:0}
+    .sheet button {white-space:normal;overflow-wrap:anywhere}
+  }
+}

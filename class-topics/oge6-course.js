@@ -159,6 +159,7 @@ const ogeSixCourse = (() => {
     function nav(list){
       const inExtra=u.extra.includes(id);
       rail.innerHTML=list.map((k,j)=>`<button data-cmd="${k}" class="${ok(k)?'solved':state(k)?.seen?'started':''}" style="--tone:${types[kind(k)][1]}" ${id===k?'aria-current="step"':''} aria-label="${j+1}. ${safe(title(k))} ${progress(k)}" title="${safe(title(k))}">${j+1}</button>`).join('');
+      lessonUI.steps(rail);
       menu.querySelector('nav').innerHTML=pages.map(entry).join('')+`<details ${inExtra?'open':''}><summary>Доп</summary>${u.extra.map(entry).join('')}</details>${bankLinks(u)}`;
       history.replaceState(history.state,'',url(u,id));
       save();
