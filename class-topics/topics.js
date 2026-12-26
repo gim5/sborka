@@ -46,6 +46,11 @@ const classTopics = (() => {
       if (item.locked) continue;
       if (id !== 'slides' && !(id === 'practice' && topic.practice) &&
           !topic[sections[id].field || id]?.length && !topic.groups?.[id]?.some(g => g.items.length)) continue;
+      const lesson = id === 'lessons' && topic.lessons?.length === 1 && topic.lessons[0];
+      if (lesson?.route && lesson.title && !topic.groups?.lessons?.length) {
+        item.href = '#' + lesson.route;
+        item.label = lesson.title;
+      }
       rows.push({...item, kind: id === 'practice' && topic.practiceTitle ? 'trainers' : id});
     }
     for (const lab of topic.labs || []) rows.push({...lab, kind: 'labs', external: !lab.href.startsWith('#/')});
@@ -101,6 +106,7 @@ const classTopics = (() => {
     let state = {};
     try { state = JSON.parse(sessionStorage.getItem(key)) || {}; } catch {}
     const {topic, kind} = box.dataset;
+    if (!topic && history.state?.catalog?.grade === grade) state = {...history.state.catalog};
     const content = box.innerHTML;
     if (topic) {
       state.topic = topic;
@@ -108,6 +114,7 @@ const classTopics = (() => {
       if (!types.includes(kind)) state.mode = 'topic';
     }
     const save = () => {
+      if (!topic) history.replaceState({...history.state, catalog: {...state, grade}}, '');
       try { sessionStorage.setItem(key, JSON.stringify(state)); } catch {}
     };
     const draw = () => {
@@ -129,9 +136,9 @@ const classTopics = (() => {
         const generic = byType && (label === kinds[kind] || kind === 'slides');
         const title = generic ? topic.title : match ? label.slice(match[0].length) : label;
         const caption = generic ? null : byType ? topic.title : hint;
-        return `<a href="${safe(href)}" aria-label="${safe([label, hint, topic.title].filter(Boolean).join(' — '))}"
+        return `<a href="${safe(href)}" aria-label="${safe([...new Set([label, hint, topic.title].filter(Boolean))].join(' — '))}"
           ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
-          ${!byType && label === kinds[kind] ? workArt(kind) : ''}
+          ${!byType && (label === kinds[kind] || kind === 'slides') ? workArt(kind) : ''}
           ${match ? '<b>№ ' + match[1] + '</b>' : ''}
           <span>${safe(title)}${caption ? '<small>' + safe(caption) + '</small>' : ''}</span>
           ${icon('arrow')}</a>`;
@@ -140,7 +147,7 @@ const classTopics = (() => {
         const list = rows.filter(r => r.kind === k && (byType || r.topic === current));
         if (!list.length) return '';
         if (byType) list.sort((a,b) => a.label.localeCompare(b.label, 'ru', {numeric:true}));
-        const heading = !byType && (list.length > 1 || list[0].label !== kinds[k]);
+        const heading = !byType && (list.length > 1 || (k !== 'slides' && list[0].label !== kinds[k]));
         return `<div class="${byType ? '' : 'work-group'}">
           ${heading ? '<h3>' + workArt(k) + kinds[k] + '</h3>' : ''}
           <div class="course-links ${k === 'vpr' && !byType ? 'course-vpr' : ''}">${list.map(link).join('')}</div></div>`;
@@ -149,9 +156,9 @@ const classTopics = (() => {
       const panel = topic ? `<div><a class="course-back" href="#/class/${grade}">${icon('arrow')}${safe(current.title)}</a>
           <h2>${safe(heading)}</h2></div>${content}` :
         `<h2>${safe(current.title)}</h2>
-          ${groups || '<p>Материалы пока не добавлены.</p>'}
-          ${!byType && current.slidesLocked ? '<small>' + icon('lock') + ' Презентация пока закрыта</small>' : ''}`;
-      box.innerHTML = `${gradeTint(grade)}<div class="course-mode">
+          ${groups || (current.slidesLocked ? '' : '<p>Материалы пока не добавлены.</p>')}
+          ${!byType && current.slidesLocked ? '<small class="locked-material">' + icon('lock') + ' Презентация пока закрыта</small>' : ''}`;
+      box.innerHTML = `${gradeTint(grade)}<div class="course-mode" role="group" aria-label="Группировка материалов">
         <button data-mode="topic" aria-pressed="${!byType}">По темам</button>
         <button data-mode="type" aria-pressed="${byType}" ${types.length ? '' : 'disabled'}>По видам работ</button></div>
         <div class="course-picker">${art(current.id)}<label class="picker-label"><span aria-hidden="true">${safe(current.title)}</span><select aria-label="${byType ? 'Вид работы' : 'Тема'}">${options.map(o =>
@@ -172,6 +179,16 @@ const classTopics = (() => {
       save();
       location.hash = '/class/' + grade;
     }
+    box.onkeydown = e => {
+      const button = e.target.closest('button[data-choice],button[data-mode]');
+      if (!button) return;
+      const keys = button.dataset.mode ? ['ArrowLeft','ArrowRight'] : ['ArrowUp','ArrowDown'];
+      const buttons = [...button.parentElement.querySelectorAll('button:enabled')];
+      const index = buttons.indexOf(button);
+      if (!keys.includes(e.key) || index < 0) return;
+      e.preventDefault();
+      buttons[(index + (e.key === keys[0] ? -1 : 1) + buttons.length) % buttons.length].focus();
+    };
     box.onclick = e => {
       const button = e.target.closest('button[data-mode],button[data-choice]');
       if (!button) return;
