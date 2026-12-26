@@ -31,6 +31,18 @@ const ogeSixCourse = (() => {
       margin:0 auto .8em;border-radius:16px;box-shadow:0 4px 14px #0003}
     .sixlab.math6 svg.six-scene{width:min(100%,29vh,300px)}
     @media(max-width:850px){.sixlab svg.six-scene{width:min(100%,280px)}}
+    .sixlab .sixpaper table{width:100%;border-collapse:collapse;font:600 clamp(17px,2vw,30px)/1.35 monospace;font-variant-numeric:tabular-nums}
+    .sixlab .sixpaper :is(th,td){padding:.26em .15em;text-align:center;white-space:nowrap;border-bottom:1px solid #394451}
+    .sixlab .sixpaper th{color:#afbaca;font-weight:400}
+    .sixlab .sixpaper td:first-of-type{color:#8fddff}
+    .sixlab .sixpaper td:last-child{color:#ffda91}
+    .sixlab .sixpaper tr:nth-child(6){border-top:2px solid #8595ab;background:#ffffff06}
+    .sixlab .sixpaper tr:last-child{background:#ffffff06}
+    @media(max-width:850px){
+      .sixlab .sixpaper>div{display:contents}
+      .sixlab .sixpaper aside{order:1}
+      .sixlab .sixpaper table{font-size:clamp(14px,4.4vw,21px)}
+    }
   </style>`;
   function program(q) {
     const vars = q.condition.includes('A')?'s, t, A':'s, t';
@@ -83,6 +95,7 @@ const ogeSixCourse = (() => {
     title,condition,question,answer,hint,reason,pairs:sample,labels:['ДА','НЕТ']
   });
   Object.assign(additions,{
+    notebook:{title:'Частное и остаток в тетради',rule:'Вычисли оба выражения в каждой строке. Запиши результаты в тетрадь.'},
     code:example('Как программа выбирает ответ','цел объявляет целые переменные. ввод записывает в них числа пары. Если условие истинно, выполняется ветвь «то», иначе – «иначе». Слово «все» завершает ветвление.',
       ['алг','нач','  цел s, t','  ввод s, t','  если s > t','    то вывод "ДА"','    иначе вывод "НЕТ"','  все','кон'],'Какой ответ дадут пары (8; 3) и (5; 5)? Объясни выбор ветви.'),
     rules:example('Когда условие ложно?','И требует двух истинных частей. Для ИЛИ достаточно одной. НЕ меняет истину на ложь и наоборот.',
@@ -101,7 +114,7 @@ const ogeSixCourse = (() => {
   });
   const units=[
     {title:'Ветвление и логика',route:base,steps:['code',0,1,2,3,4,5,6,7,8,9,'rules',10,'nested'],exam:[11,12,13],extra,bank:[1,2,3,11]},
-    {title:'Вычисления',route:base+'-math',steps:['warm',0,1,2,3,4,5,6,7,8,9,10,'both'],exam:['calc1','calc2',20],extra:['calcMore'],bank:[4,5,6,7,8,9,10]},
+    {title:'Вычисления',route:base+'-math',steps:['warm',0,1,2,3,4,'notebook',5,6,7,8,9,10,'both'],exam:['calc1','calc2',20],extra:['calcMore'],bank:[4,5,6,7,8,9,10]},
     {title:'Параметр A',route:base+'-parameter',steps:[11,'bounds',12,13,14,15,'repeats',16,17,18,19,'shift'],exam:['par1',21,22],extra:['parMore'],bank:[12,13,14,15,16,17,18,19,20,21,22]}
   ];
   const bankIds='6-2027-2 6-2027-1 6-task-1 6-2027-5 6-task-3 6-2027-3 6-2027-4 6-task-7 6-task-5 6-2027-6 6-task-9 6-2026-3 6-2026-1 6-2026-2 6-task-8 6-task-4 6-2027-7 6-task-6 6-task-2 6-2027-8 6-task-10 6-2027-9'.split(' ');
@@ -137,7 +150,7 @@ const ogeSixCourse = (() => {
     };
     const num=x=>String(x).replace('-','−');
     const title=k=>k==='end'?'Итоги':u.exam.includes(k)?'Задача '+(u.exam.indexOf(k)+1):model(k)?.[0]||qFor(k).title;
-    const kind=k=>k==='end'?'result':u.exam.includes(k)?'final':reading(k)||model(k)?'example':'practice';
+    const kind=k=>k==='notebook'?'practice':k==='end'?'result':u.exam.includes(k)?'final':reading(k)||model(k)?'example':'practice';
     const types={example:['Разбор','#bea6ff'],practice:['Практика','#93ccff'],final:['Самостоятельная работа','#ffda83'],result:['Итоги','#97e3ce']};
     const progress=k=>ok(k)?(reading(k)?'Изучено':'Решено'):state(k)?.seen?'Начато':'';
     const entry=k=>`<button data-cmd="${k}" ${id===k?'aria-current="step"':''}><span class="index">${ok(k)?'✓':(u.extra.includes(k)?u.extra:pages).indexOf(k)+1}</span><span>${safe(title(k))}<small>${types[kind(k)][0]} ${progress(k)}</small></span></button>`;
@@ -155,7 +168,7 @@ const ogeSixCourse = (() => {
       const q=Math.floor(v/3),r=v%3;
       return `<div class="children">${['Аня','Боря','Вера'].map(name=>`<div><b>${name}</b><div class="fruit" aria-label="Яблок у ребёнка – ${q}">${apple.repeat(q)||'0'}</div></div>`).join('')}</div>
         <div class="rest">Осталось <b>${r}</b>${apple.repeat(r)}</div>
-        <div class="identity">${v} = 3 · <b>${q}</b> + <em>${r}</em></div>`;
+        <div class="identity">${v} : 3 = <b>${q}</b> (ост. <em>${r}</em>)</div>`;
     }
     function division(v){
       return `<div><b>div(${v}, 3) = ${Math.floor(v/3)}</b>Сколько получил каждый</div><div><em>mod(${v}, 3) = ${v%3}</em>Сколько осталось</div>`;
@@ -212,6 +225,15 @@ const ogeSixCourse = (() => {
       const forward=button('next',next==='end'?'Итоги →':'Далее →','primary');
       const heading=`<div class="stage" ${id==='end'?'hidden':''}>${more?'Доп':types[kind(id)][0]}</div><h2 tabindex="-1">${safe(title(id))}</h2>`;
       if(id==='end'){area.innerHTML=heading+summary();return}
+      if(id==='notebook'){
+        const pairs=[[17,5],[24,6],[3,7],[0,4],[4,3],[-6,3],[-4,3]];
+        const rows=pairs.map(([a,b],j)=>`<tr><th scope="row">${j+1})</th><td>div(${num(a)}, ${b})</td><td>mod(${num(a)}, ${b})</td></tr>`).join('');
+        area.innerHTML=`${heading}<div class="sixcols sixpaper">
+          <div><p>${q.rule}</p><aside>Сравни строки 5 и 7. Что изменится, если у делимого поменять знак?</aside></div>
+          <table aria-label="Примеры на деление"><tbody>${rows}</tbody></table>
+          </div><footer>${prev}${forward}</footer>`;
+        return;
+      }
       if(reading(id)){
         const art=logic?scene({0:'launch',4:'and',6:'or',8:'not'}[id]):'';
         area.innerHTML=`<div class="sixcols"><div>${heading}<p>${safe(q.rule)}</p>${art}${['code','rules'].includes(id)?'<p>'+safe(q.conclusion)+'</p>':''}<aside><b>В тетрадь</b><br>${safe(({code:"Условие истинно → то. Условие ложно → иначе.",rules:"И – оба условия. ИЛИ – хотя бы одно. НЕ – противоположное значение."})[id]||q.conclusion)}${logic&&id===0?' В тетради запиши пару, подстановку и вывод.':''}</aside></div>${worked(q)}</div><footer>${prev}${forward}</footer>`;
@@ -258,7 +280,7 @@ const ogeSixCourse = (() => {
         <footer>${prev}${m&&!st.ok?button('next','Далее →'):''}${submitted?button('retry','Заново'):''}${action}</footer></form>`;
       const form=area.querySelector('form'),input=form.elements.answer,status=form.querySelector('[role=status]');
       input.value=st.value;
-      const explanation={warm:'7 > 6 верно, а 5 < 5 ложно. Вся связка И ложна.',3:'11 = 4 · 2 + 3. Каждый получил по 2 яблока, осталось 3.',9:'9 = 4 · 2 + 1. Второе сравнение верно.',0:'|1 − 6| = 5. При строгом сравнении 5 не подходит.',11:'При A = 5 исключаем 5. При A = 8 теряем 8. Значит, 5 ≤ A < 8.',13:'5 ≤ A < 8. Наибольшее целое – 7.',15:'1 ≤ A < 6. Подходят 1, 2, 3, 4 и 5.'};
+      const explanation={warm:'7 > 6 верно, а 5 < 5 ложно. Вся связка И ложна.',3:'11 : 4 = 2 (ост. 3). Каждый получил по 2 яблока, осталось 3.',9:'9 : 4 = 2 (ост. 1). Второе сравнение верно.',0:'|1 − 6| = 5. При строгом сравнении 5 не подходит.',11:'При A = 5 исключаем 5. При A = 8 теряем 8. Значит, 5 ≤ A < 8.',13:'5 ≤ A < 8. Наибольшее целое – 7.',15:'1 ≤ A < 6. Подходят 1, 2, 3, 4 и 5.'};
       const reason=m?explanation[id]:q.reason||'Номера подходящих пар – '+(q.matches.flatMap((b,j)=>b?[j+1]:[]).join(', ')||'ни одной')+'.';
       status.textContent=st.ok?'Верно. '+reason:submitted?'Ошибка. '+reason:st.error||'';
       status.classList.toggle('correct',!!st.ok);
