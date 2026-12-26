@@ -1,6 +1,6 @@
 const soundLesson = (() => {
   const title = 'Кодирование звуковой и видеоинформации';
-  const topicUrl = '#/class/10/lessons/data-encoding';
+  const topicUrl = '#/class/10';
   const route = '/class/10/lessons/sound';
   const names = ['Оцифровка','Объём звука','MIDI','Видео','Проверка'];
   const logo = `<svg class="sl-logo" viewBox="0 0 84 84" aria-hidden="true">
@@ -32,7 +32,7 @@ const soundLesson = (() => {
   const fmt = n => n.toLocaleString('ru-RU',{maximumFractionDigits:4});
   const play = label => `<button data-play="${label}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2 1L13 7 2 13Z"/></svg>${label}</button>`;
   function page() {
-    return crumb([['10 класс','#/class/10'],['Кодирование данных',topicUrl],['Урок']])+`<div class="sl" data-lesson data-sound-lesson>
+    return crumb([['10 класс','#/class/10'],['Кодирование данных']])+`<div class="sl" data-lesson data-sound-lesson>
       <h1>${safe(title)}</h1>
       <div class="sl-tabs">${names.map((name,i)=>`<button data-step="${i}">${name}</button>`).join('')}</div>
       <section>

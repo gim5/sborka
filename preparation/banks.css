@@ -28,29 +28,8 @@
   margin-top: 20px;
 }
 
-.preparation-answer input {
-  width: min(100%, 16rem);
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--muted);
-  border-radius: 8px;
-  background: #181b1e;
-  color: inherit;
-  font: inherit;
-}
-
-.preparation-button {
-  margin-top: 14px;
-  min-height: 44px;
-  padding: 9px 16px;
-  border: 1px solid #ffc09f;
-  border-radius: 8px;
-  background: #ffc09f;
-  color: #251b17;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-}
+.preparation-answer input { width: min(100%, 16rem); }
+.preparation-button { margin-top: 14px; }
 
 .preparation-result:empty {
   margin: 0;
@@ -112,10 +91,10 @@
   }
 }
 
-.preparation-card { --accent: #ff996c; }
-.preparation-card[data-grade="9"] { --accent: #80bdf5; }
-.preparation-card[data-grade="7"] { --accent: #f3a5cc; }
-.preparation-card[data-grade="8"] { --accent: #b69aff; }
+.preparation-card { --accent: var(--ege); }
+.preparation-card[data-grade="9"] { --accent: var(--oge); }
+.preparation-card[data-grade="7"] { --accent: var(--vpr7); }
+.preparation-card[data-grade="8"] { --accent: var(--vpr8); }
 
 .grade-block {
   width: clamp(42px, 5vw, 56px);
@@ -157,15 +136,15 @@
   }
 }
 
-.oge { --orange: #89c5fa; --bank-hover: #293d51; }
-.vpr-eight { --orange: #c5aff5; --bank-hover: #39324b; }
-.vpr-seven { --orange: #f3a5cc; --bank-hover: #482d40; }
+.oge { --bank-hover: #293d51; }
+.vpr-eight { --bank-hover: #39324b; }
+.vpr-seven { --bank-hover: #482d40; }
 
 [data-preparation-bank] :is(.exercise-content a, .exercise-answer summary, .exam-pager a) {
   color: var(--orange);
 }
 [data-preparation-bank] .exercise-selector summary::marker { color: var(--orange); }
-[data-preparation-bank] :is(.preparation-button, .exercise-index a[aria-current]) {
+[data-preparation-bank] .exercise-index a[aria-current] {
   background: var(--orange);
   border-color: var(--orange);
   color: #181b1e;
@@ -393,17 +372,11 @@
 .vpr-eight .truth-scroll { max-width: 100%; overflow-x: auto; }
 .vpr-eight .truth-scroll .vpr-grid { table-layout: fixed; width: min(100%, 540px); }
 
-.vpr-eight .preparation-button {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #201830;
-  cursor: pointer;
-}
-.vpr-eight .preparation-button:hover { background: #dac9ff; }
+
 .vpr-eight .preparation-answer small { flex-basis: 100%; color: #d3cede; }
 .vpr-eight .preparation-answer input:focus, .vpr-robot textarea:focus { outline: 2px solid var(--orange); }
 .vpr-eight output:not(:empty) { display: block; margin-block: .6em; color: #ffb79b; }
-.vpr-eight output[data-result="correct"] { color: #8de0ad; }
+.vpr-eight output[data-result="correct"] { color: var(--success); }
 .vpr-eight .exercise-answer summary, .vpr-robot summary { color: #dac9ff; cursor: pointer; }
 .vpr-robot { display: grid; gap: .8rem; margin-top: 1.5rem; }
 .vpr-robot select, .vpr-robot textarea {
@@ -416,3 +389,52 @@
 }
 .vpr-robot textarea { box-sizing: border-box; width: 100%; resize: vertical; font-family: monospace; line-height: 1.5; }
 .vpr-robot .preparation-button { justify-self: start; margin-top: 0; }
+
+/* Общий экран задания */
+#main .ege-workspace :is(.ege-home, h1 span, .exam-next) { color: var(--orange); }
+.ege-workspace .ege-mobile .ege-home { min-width: 0; overflow-wrap: anywhere; }
+.ege-workspace .ege-mobile > button { flex: none; }
+.ege-workspace .ege-task-heading .variant-launch {
+  width: fit-content; margin: 0; padding: 8px 14px; min-height: var(--control-size);
+  background: var(--panel); color: var(--orange); border: 1px solid currentColor; border-radius: var(--radius);
+}
+.ege-task-heading .variant-launch:hover { filter: brightness(1.15); }
+.ege-task-heading .variant-launch :is(.sl-logo,.variant-launch-icon) { display:none; }
+.ege-workspace .ege-task-heading .exercise-controls { flex-basis:100%; }
+.ege-workspace .exercise-index a, .ege-workspace .exercise-step { min-height:var(--control-size); }
+.ege-workspace .exercise-step { min-width:var(--control-size); }
+.ege-workspace .exercise-index a[aria-current] { background:var(--orange); color:var(--bg); }
+.ege-workspace :is(.exercise-card, .exercise-content, .exercise-meta) { min-width:0; overflow-wrap:anywhere; }
+.ege-workspace .exercise-content { overflow-x:auto; max-width:100%; }
+.ege-workspace .exercise-content img { max-width:100%; height:auto; }
+.ege-workspace .exercise-meta { font-size:var(--small); }
+.ege-workspace .exercise-meta:empty { display:none; }
+.ege-workspace .preparation-answer {
+  padding-top:var(--s4); border-top:1px solid var(--line); align-items:flex-start;
+}
+.ege-workspace .preparation-answer :is(label,small) { flex-basis:100%; }
+.ege-workspace .preparation-answer input { flex:1 1 200px; }
+.ege-workspace .preparation-answer button { margin:0; }
+.ege-workspace output:not(:empty) { line-height:var(--leading); }
+.exam-next { display:flex; align-items:center; gap:var(--s2); width:fit-content; margin:var(--s3) 0 0 auto; min-height:var(--control-size); font-weight:600; }
+.exam-next:hover { text-decoration:underline; }
+.exam-next svg { width:20px; height:20px; }
+.ege-task .exam-zoom { font-size:var(--small); margin-bottom:var(--s3); padding:var(--s2) var(--s3); }
+.exam-view.ui-dialog { width:min(1200px,96vw); max-height:96dvh; }
+.exam-view[open] { display:grid; grid-template-rows:auto minmax(0,1fr); gap:var(--s3); }
+.exam-view .exam-scroll { overflow:auto; max-height:75dvh; }
+.exam-view .exam-scroll .exercise-content { min-width: min(660px,85vw); overflow:visible; }
+.exam-view .ui-button { padding:var(--s2); }
+.exam-view .ui-button:last-child { margin-left:auto; }
+.exam-view output { min-width:4ch; }
+#main .bank-heading .variant-group-link { min-height:44px; display:flex; flex-direction:column; justify-content:center; text-align:center; font-size:var(--small); }
+.bank-heading .exam-teacher span { font-size:.875rem; font-weight:650; color:var(--orange); }
+#main .bank-heading .variant-launch small { font-size:.875rem; }
+.preparation-card .grade-block { filter:drop-shadow(0 5px 3px #0004); }
+@media(max-width:480px) {
+  #main .ege-workspace .ege-mobile { gap:8px; font-size:.9rem; }
+  .ege-workspace .ege-mobile > button { padding-inline:8px; }
+  .ege-workspace .ege-mobile .ege-home { font-size:.9rem; }
+  .ege-task .ege-task-heading h1 { font-size:clamp(1.32rem,6vw,1.65rem); line-height:1.2; overflow-wrap:anywhere; }
+  .ege-workspace :is(.ege-check,.preparation-answer) button { width:100%; }
+}
