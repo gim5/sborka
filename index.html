@@ -329,7 +329,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="practice/software/test5.css?v=4">
   <link rel="stylesheet" href="class-topics/sound.css?v=6">
   <link rel="stylesheet" href="class-topics/logic-lesson.css?v=6">
-  <link rel="stylesheet" href="class-topics/oge6.css?v=4">
+  <link rel="stylesheet" href="class-topics/oge6.css?v=5">
   <link rel="stylesheet" href="class-topics/graphs.css?v=4">
   <link rel="stylesheet" href="class-topics/dictionaries.css">
   <link rel="stylesheet" href="class-topics/lists.css">
@@ -375,7 +375,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
     <nav id="site-nav" aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
-<script src="project.js"></script>
+<script src="project.js?v=5"></script>
 <script src="class-topics/sound.js?v=10"></script>
 <script src="class-topics/logic-lesson.js?v=6"></script>
 <script src="class-topics/lesson-quiz.js"></script>
@@ -383,8 +383,8 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lists.js"></script>
 <script src="class-topics/winter.js"></script>
 <script src="class-topics/sieve.js"></script>
-<script src="class-topics/oge6.js?v=3"></script>
-<script src="class-topics/oge6-course.js?v=3"></script>
+<script src="class-topics/oge6.js?v=5"></script>
+<script src="class-topics/oge6-course.js?v=5"></script>
 <script src="class-topics/graphs.js?v=8"></script>
 <script src="class-topics/lesson-view.js?v=4"></script>
 <script src="class-topics/logic.js"></script>
@@ -908,7 +908,7 @@ let selectedTrainerFilter = 'Все';
 function trainerPage(){
   const cards = [
     ['Python', '/train/turtle', 'blue', trainerIcon('turtle'), 'Черепашка', 'Постройте рисунок командами Python'],
-    ['ОГЭ', '/class/9/lessons/oge6', 'blue', icon('terminal'), 'Как выполняется программа', 'ОГЭ № 6 – проследите за значениями переменных'],
+    ['ОГЭ', '/class/9/lessons/algorithms-and-programs', 'blue', icon('terminal'), 'ОГЭ № 6. Анализ программы', 'Ветвление, вычисления и параметр A'],
     ['ОГЭ', '/train/graph-paths', 'blue', trainerIcon('paths'), 'Пути в графе', 'ОГЭ № 9 – постройте граф и найдите все пути'],
     ['ЕГЭ', '/ege/sound', 'peach', trainerIcon('sound'), 'Звук и каналы связи', 'ЕГЭ № 7 – рассчитайте время передачи'],
     ['ЕГЭ', '/ege/robot', 'peach', trainerIcon('robot'), 'Робот и монеты', 'ЕГЭ № 18 – найдите максимум и минимум'],
@@ -972,7 +972,7 @@ function render(focus=false){
   brand.classList.toggle("grade-nine", /^\/(?:class\/9|oge)(?:\/|$)/.test(route));
   const grade = /^\/class\/(\d+)$/.exec(route)?.[1];
   const practiceBank = practiceBanks.find(bank => bank.matches(route));
-  const sixLesson = ogeSixCourse.lessons.find(item => item.route === route);
+  const sixLesson = ogeSixCourse.resolve(route);
   const topicPage = classTopics.page(route);
   if(route==='/')html=home();
   else if(grade && Object.hasOwn(gradeArt,grade)){html=classPage(grade);title=grade+' класс';}

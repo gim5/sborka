@@ -5,7 +5,7 @@ const ogeSix = (() => {
     <path d="M40 11 61 32 40 53 19 32Z" fill="#ffda91" stroke="#203c60" stroke-width="4"/>
     <path d="M7 54h19v13H7zM54 54h19v13H54z" fill="#f3f5ef" stroke="#203c60" stroke-width="4"/></svg>`;
   const back = '#/class/9/lessons/algorithms-and-programs';
-  const launch = () => `<a class="variant-launch o6-launch" href="${back}">${logo}<strong>ОГЭ № 6 – два блока</strong>${icon('arrow')}</a>`;
+  const launch = () => `<a class="variant-launch o6-launch" href="${back}">${logo}<strong>ОГЭ № 6. Анализ программы</strong>${icon('arrow')}</a>`;
   const example = (title,rule,steps,conclusion) => ({title,rule,steps,conclusion});
   const task = (title,condition,pairs,test,target,hint,extra,labels=['ДА','НЕТ']) => {
     const matches = pairs.map(([s,t])=>labels[test(s,t)?0:1]===target);
