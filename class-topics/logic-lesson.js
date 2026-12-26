@@ -106,7 +106,7 @@ const logicLesson = (() => {
         show(index+1);
         panel.querySelector('h2').focus();
       }
-      else root.closest('.ll').querySelector('[data-section="1"]').click();
+      else root.closest('.ll').querySelector('[data-jump="1"]').click();
     };
     root.querySelectorAll('[data-claim]').forEach((button,i)=>button.onclick=()=>{
       select(root,'claim',i);
@@ -214,8 +214,7 @@ const logicLesson = (() => {
     render();
   }
   function lab() {
-    return `<div class="ll-row ll-sub">${choices('operation', operations.map(op=>op.tab))}</div>
-      <div class="ll-operation"></div>`;
+    return `<div class="ll-operation"></div>`;
   }
   function notation(op) {
     return `        <div class="ll-signs">
@@ -267,86 +266,26 @@ const logicLesson = (() => {
 
   function mountLab(root) {
     const area = root.querySelector('.ll-operation');
-    const progress = operations.map(op=>op.switches ? op.switches.map(()=>0) : {step:0, solved:new Set()});
-    function show(i) {
-      select(root,'operation',i);
-      const op = operations[i];
-      const state = progress[i];
-      if (op.switches) return lamp(area, op, state);
-      const rows = pairs;
-      const row = op.order[state.step];
-      const values = rows[row];
-      const answer = op.calc(...values);
-      const why = op.reasons?.[row] || op.rule;
-      area.innerHTML = `<div class="ll-title"><h2>${op.name}</h2><strong>${op.formula}</strong></div>
-        <div class="ll-panel ll-lab">
-          <div>
-            <p class="ll-task">${op.task}</p>
-            ${values.map((v,k)=>`<p class="ll-fact"><b>${'AB'[k]} = ${v}</b> ${op.facts[k][v]}</p>`).join('')}
-            <h3>${op.ask}</h3>
-            <div class="ll-row">${choices('guess',['Да','Нет'],-1)}
-              <button data-more hidden>${state.step<rows.length-1?'Дальше →':'Следующая тема →'}</button>
-            </div>
-            <p role="status"></p>
-          </div>
-          <div class="ll-table">
-            ${table(['A','B',op.formula],
-              rows.map((r,j)=>[...r,state.solved.has(j)?op.calc(...r):'?']))}
-            <button data-cover>Показать таблицу</button>
-            <button data-repeat hidden>Ещё раз</button>
-          </div>
-        </div>
-        ${notation(op)}`;
-      const cells = area.querySelectorAll('tbody td:last-child');
-      cells[row].parentElement.classList.add('ll-active');
-      const status = area.querySelector('[role=status]');
-      const more = area.querySelector('[data-more]');
-      const cover = area.querySelector('[data-cover]');
-      const repeat = area.querySelector('[data-repeat]');
-      repeat.onclick=()=>{
-        state.step = 0;
-        state.solved.clear();
-        show(i);
-      };
-      let visible = false;
-      cover.onclick=()=>{
-        visible = !visible;
-        cells.forEach((cell,j)=>cell.textContent = visible || state.solved.has(j) ? op.calc(...rows[j]) : '?');
-        cover.textContent = visible ? 'Скрыть ответы' : 'Показать таблицу';
-      };
-      more.onclick=()=>{
-        if (state.step<rows.length-1) {
-          state.step++;
-          show(i);
-        } else if (i+1<operations.length) show(i+1);
-        else return root.closest('.ll').querySelector('[data-section="2"]').click();
-        const heading = area.querySelector('h2');
-        heading.tabIndex = -1;
-        heading.focus();
-      };
-      area.querySelectorAll('[data-guess]').forEach((button,j)=>button.onclick=()=>{
-        select(area,'guess',j);
-        const correct = answer===1-j;
-        window.sborkaStudy?.record('quiz','Операции '+(i+1)+'-'+row,1-j,correct);
-        button.classList.toggle('ll-wrong',!correct);
-        status.textContent = (correct?'Верно. ':'Попробуй ещё раз. ') + why;
-        more.hidden = !correct;
-        if (correct) {
-          state.solved.add(row);
-          cells[row].textContent = answer;
-          cover.hidden = state.solved.size===rows.length;
-          repeat.hidden = !cover.hidden;
-        }
+    const values = operations.map(op=>op.switches ? op.switches.map(()=>0) : [1,0]);
+    return i=>{
+      const op=operations[i], bits=values[i];
+      if(op.switches) return lamp(area,op,bits);
+      area.innerHTML=`<div class="ll-title"><h2>${op.name}</h2><strong>${op.formula}</strong></div>
+        <div class="ll-panel ll-lab"><div><p class="ll-task">${op.task}</p>
+        <div class="ll-row">${inputs(['A','B'])}</div><div data-facts></div>
+        <p aria-live="polite" data-answer></p><p>${op.rule}</p></div>
+        ${table(['A','B',op.formula],pairs.map(r=>[...r,op.calc(...r)]))}</div>${notation(op)}`;
+      mountBits(area,bits,(a,b)=>{
+        const j=a*2+b;
+        area.querySelector('[data-facts]').innerHTML=bits.map((v,k)=>`<p>${'AB'[k]} = ${v}　${op.facts[k][v]}</p>`).join('');
+        area.querySelector('[data-answer]').textContent=op.ask+' '+(op.calc(a,b)?'Да':'Нет')+'. '+(op.reasons?.[j]||'');
+        area.querySelectorAll('tbody tr').forEach((r,k)=>r.classList.toggle('ll-active',k===j));
       });
-      if (state.solved.has(row)) area.querySelectorAll('[data-guess]')[1-answer].click();
-    }
-    root.querySelectorAll('[data-operation]').forEach((button,i)=>button.onclick=()=>show(i));
-    show(0);
+    };
   }
 
   function expressions() {
-    return `<div class="ll-row ll-sub">${choices('topic',['Порядок действий','Отрицание фразы','Обратимость','Сколько операций?'])}</div>
-      <div class="ll-panel" data-demo>
+    return `<div class="ll-panel" data-demo>
         <h2>Порядок действий</h2>
         <ol class="ll-order" start="0">
           <li>Скобки</li>
@@ -398,10 +337,6 @@ const logicLesson = (() => {
   }
   function mountExpressions(root) {
     const demos = root.querySelectorAll('[data-demo]');
-    root.querySelectorAll('[data-topic]').forEach((button,i)=>button.onclick=()=>{
-      select(root,'topic',i);
-      demos.forEach((demo,j)=>demo.hidden=i!==j);
-    });
     const steps = [
       ['<mark>НЕ 0</mark> · 1 + 0', 'Сначала инверсия. НЕ 0 даёт 1.'],
       ['<mark>1 · 1</mark> + 0', 'Теперь И. Оба значения равны 1, получаем 1.'],
@@ -655,41 +590,96 @@ const logicLesson = (() => {
     show(Number.isInteger(start) && (forms[start] || (start===quiz.length && solved.size===quiz.length)) ? start : 0,false);
   }
 
-  function page() {
-    return crumb([['10 класс','#/class/10'],['Логика','#/class/10/lessons/logic'],['Урок']])+
-      `<div class="ll" data-lesson>
-        <h1>${title}</h1>
-        <p data-goal>Ты научишься отличать высказывания от других фраз, строить таблицы истинности и вычислять логические выражения.</p>
-        <div class="ll-row ll-tabs">${choices('section',sections)}</div>
-        ${[examples,lab,expressions,practice,checkup].map(content=>`<section hidden>${content()}</section>`).join('')}
-      </div>`;
+  const labels=[sections[0],...operations.map(op=>op.tab),'Порядок действий','Отрицание фразы','Обратимость','Сколько операций?',sections[3],sections[4]];
+  const group=i=>i===0?0:i<9?1:i<13?2:i-10;
+  function page(){
+    return `<div class="ll ld" data-lesson>
+      <style>
+      .ll.ld{--gold:#ffcb83;--ink:#f6f5f2;--edge:#374152;background:#151b25;color:var(--ink);border-radius:24px;padding:clamp(12px,3vw,34px);max-width:1180px;margin:auto}
+      .ll.ld .lesson-head,.ld .ld-tools,.ld footer,.ld .ll-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+      .ll.ld h1{font-size:clamp(19px,2.4vw,27px);margin:0 auto 0 0;display:flex;align-items:center;gap:12px}
+      .ld h1 a{display:flex;align-items:center;gap:8px;color:var(--gold);text-decoration:none}
+      .ld h1 svg{width:34px;height:38px;filter:drop-shadow(0 3px 7px #f7aa3240)}
+      .ll.ld button,.ld dialog a{background:#242d3b;color:var(--ink);border:1px solid #404b5d;border-radius:12px;min-height:44px;padding:9px 15px;font:inherit;cursor:pointer}
+      .ll.ld button:hover,.ll.ld button:focus-visible{border-color:var(--gold);background:#333d4b}
+      .ll.ld button[aria-pressed=true],.ll.ld .ld-go,.ll.ld .ll-primary{background:var(--gold);color:#271e14;border-color:transparent;font-weight:650}
+      .ld .ld-tools{margin:12px 0}.ld .ld-tools nav{flex:1;display:flex;gap:4px;min-width:0}
+      .ll.ld nav button{min-width:0;flex:1;padding:0;border:none;background:none;display:grid;align-items:center}
+      .ld nav button:before{content:"";height:5px;border-radius:8px;background:#475265}
+      .ld nav button.seen:before{background:#988bb7}.ld nav button:hover:before{background:#b4d7ff}
+      .ld nav button[aria-current=step]:before{height:9px;background:var(--gold);box-shadow:0 0 12px #ffbf663d}
+      .ll.ld section[hidden],.ll.ld [hidden]{display:none!important}
+      .ll.ld section{font-size:clamp(17px,1.65vw,21px);line-height:1.48}
+      .ll.ld h2{color:var(--ink);font-size:clamp(25px,3vw,35px);line-height:1.2;letter-spacing:-.025em;margin:8px 0 18px}
+      .ll.ld .ll-panel{background:transparent;border:0;padding:0;box-shadow:none}
+      .ll.ld .ll-lab,.ll.ld .ll-example{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(18px,4vw,55px);align-items:center}
+      .ll.ld .ll-board{border-radius:20px;background:radial-gradient(ellipse at 75% 45%,#ffc56c18,transparent 58%),radial-gradient(#414959 1px,transparent 1px) 0 0/19px 19px,#1c2431;border:1px solid var(--edge);padding:24px;min-height:180px;display:flex;align-items:center;justify-content:space-around}
+      .ll.ld .ll-light svg{width:88px;height:100px;color:#778298}.ll.ld .ll-glow svg{color:#ffd47d;filter:drop-shadow(0 0 19px #ffc65988)}
+      .ll.ld .ll-light,.ll.ld .ll-switches{display:grid;justify-items:center;gap:10px}
+      .ll.ld [aria-checked=true]{background:#80dfbe;color:#10271e}
+      .ll.ld table{width:100%;border-collapse:collapse;font-size:1.16em;background:#1d2634;border-radius:16px;overflow:hidden}
+      .ll.ld :is(th,td){text-align:center;padding:11px 6px;border:0;border-bottom:1px solid var(--edge);background:transparent;color:var(--ink)}
+      .ll.ld th,.ll.ld .ll-title strong,.ll.ld .ll-equation,.ll.ld [data-answer]{color:var(--gold)}
+      .ll.ld .ll-active td{background:#344a49;color:#abf2d6;font-weight:700}
+      .ll.ld .ll-signs{display:flex;flex-wrap:wrap;gap:20px;margin-top:18px}
+      .ll.ld .ll-signs>div{flex:1;background:transparent;border:none;padding:0;min-width:130px}
+      .ll.ld small,.ll.ld .ll-muted{color:#bbc6d6}.ll.ld small{display:block}
+      .ll.ld code{color:#c6dfff;background:transparent}
+      .ld footer{justify-content:space-between;border-top:1px solid var(--edge);padding-top:16px;margin-top:22px}
+      .ld footer button:last-child{margin-left:auto}
+      .ld dialog{width:min(510px,94%);max-height:85dvh;background:#1a222f;color:var(--ink);border:1px solid var(--edge);border-radius:22px;padding:22px}
+      .ld dialog::backdrop{background:#050a14bb}.ld dialog button{margin:3px}.ld dialog form{float:right}
+      .ld dialog a{display:block;margin-top:18px;text-decoration:none}
+      .ll.ld .ll-bar{border-top:1.5px solid currentColor;display:inline-block;padding-top:1px}.ll.ld .ll-wrong{outline:2px solid #f88887}.ll.ld .ll-solved{border-color:#86dcb6}
+      @media(max-width:720px){.ll.ld .ll-lab,.ll.ld .ll-example{grid-template-columns:1fr}.ll.ld .ld-tools nav{flex-basis:100%}.ld .ld-tools{gap:0}.ll.ld .ll-board{padding:10px}.ll.ld h1{width:100%}.ll.ld section{overflow-wrap:anywhere}.ll.ld .ll-signs{gap:9px}}
+      </style>
+      <h1><a href="#/class/10/lessons/logic" aria-label="К занятиям по логике">‹ ${bulb}</a>${title}</h1>
+      <div class="ld-tools"><button data-menu>☰　Содержание</button>
+      <nav aria-label="Карточки">${labels.map((l,i)=>`<button data-jump="${i}" aria-label="${l}"></button>`).join('')}</nav></div>
+      <dialog><form method="dialog"><button aria-label="Закрыть">×</button></form><h2>Содержание</h2><p>Ты научишься отличать высказывания от других фраз, строить таблицы истинности и вычислять логические выражения.</p>
+      ${labels.map((l,i)=>`${i===1||i===9||i===13?'<br>':''}<button data-jump="${i}">${l}</button>`).join('')}
+      <a href="#/class/10/lessons/logic">← К занятиям по логике</a></dialog>
+      ${[examples,lab,expressions,practice,checkup].map(fn=>`<section hidden>${fn()}</section>`).join('')}
+      <footer><button data-prev>← Назад</button><button class="ld-go" data-next>Далее →</button></footer></div>`;
   }
-  function mount(main) {
-    const lesson = main.querySelector('.ll');
-    const panels = lesson.querySelectorAll('section');
-    const tabs = lesson.querySelectorAll('[data-section]');
-    for (const [i,slot] of [[0,'statements'],[2,'laws']]) {
-      const source = panels[i].querySelector('.ll-note');
-      panels[3].querySelector('[data-'+slot+'-note]').append(...Array.from(source.children)
-        .filter(el=>el.tagName!=='SUMMARY').map(el=>el.cloneNode(true)));
+  function mount(main){
+    const lesson=main.querySelector('.ld'), panels=lesson.querySelectorAll('section');
+    for(const [i,slot] of [[0,'statements'],[2,'laws']]){
+      const source=panels[i].querySelector('.ll-note');
+      panels[3].querySelector('[data-'+slot+'-note]').append(...Array.from(source.children).filter(el=>el.tagName!=='SUMMARY').map(el=>el.cloneNode(true)));
     }
-    function openSection(i) {
-      lesson.querySelector('[data-goal]').hidden = i !== 0;
-      remember('section',i);
-      select(lesson,'section',i);
-      panels.forEach((panel,j)=>panel.hidden=i!==j);
-    }
-    tabs.forEach((button,i)=>button.onclick=()=>{
-      openSection(i);
-      button.focus();
-    });
-    const section = recall('section');
-    openSection(Number.isInteger(section) && tabs[section] ? section : 0);
     mountExamples(panels[0]);
-    mountLab(panels[1]);
+    const labAt=mountLab(panels[1]);
     mountExpressions(panels[2]);
     mountQuiz(panels[4]);
-
+    const menu=lesson.querySelector('dialog'),prev=lesson.querySelector('[data-prev]'),next=lesson.querySelector('[data-next]');
+    const seen=new Set(recall('visited')||[]);
+    let current;
+    function open(i){
+      if(!labels[i])return;
+      current=i;
+      const g=group(i);
+      panels.forEach((p,j)=>p.hidden=j!==g);
+      if(g===1)labAt(i-1);
+      panels[2].querySelectorAll('[data-demo]').forEach((el,j)=>el.hidden=j!==i-9);
+      seen.add(i);
+      lesson.querySelectorAll('[data-jump]').forEach(b=>{
+        const j=Number(b.dataset.jump);
+        b.classList.toggle('seen',seen.has(j));
+        b.setAttribute('aria-current',j===i?'step':'false');
+        if(menu.contains(b))b.setAttribute('aria-pressed',String(i===j));
+      });
+      prev.hidden=i===0;next.hidden=i===labels.length-1;
+      remember('section',g);remember('deck',i);remember('visited',[...seen]);
+      if(menu.open)menu.close();
+      if(lesson.getBoundingClientRect().top<0)lesson.scrollIntoView({block:'start'});
+      lesson.scrollTop=0;
+    }
+    lesson.querySelector('[data-menu]').onclick=()=>menu.showModal();
+    lesson.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>open(Number(b.dataset.jump)));
+    prev.onclick=()=>open(current-1);next.onclick=()=>open(current+1);
+    const saved=recall('deck');
+    open(Number.isInteger(saved)&&labels[saved]?saved:([0,1,9,13,14][recall('section')]||0));
   }
   return {title, route, card, page, mount};
 })();
