@@ -191,7 +191,15 @@ def sieve(n):
         return `<g stroke="${j===1?'#ffc280':'#8de6d1'}"><polyline points="${pts.join(' ')}" fill="none" stroke-width="3" stroke-dasharray="${j===1?'none':'6 4'}"/>${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>`;
       }).join('')}</svg><div class="sv-tools"><b>Перебор</b><b>Решето</b></div>`;
     }
-    function cancel(){version++; stop?.();stop=null;}
+    function cancel(){
+      version++; stop?.(); stop=null;
+      for(const button of root.querySelectorAll('[data-running]')){
+        button.removeAttribute('data-running');
+        button.textContent='Запустить';
+        const test=button.parentElement.querySelector('[data-action^="test"]');
+        if(test)test.disabled=false;
+      }
+    }
     function draw(){
       cancel();
       const i=data.tab??0;
@@ -203,15 +211,7 @@ def sieve(n):
       body.querySelectorAll('[data-id]').forEach(el=>{if(data[el.dataset.id]!==undefined) el.value=data[el.dataset.id];});
       if(lab) measurements();
       body.querySelectorAll('.sv-editor textarea').forEach(el=>{
-        el.onkeydown=e=>{
-          if(e.key!=='Enter' || e.isComposing)return;
-          const line=el.value.slice(0,el.selectionStart).split('\n').at(-1);
-          const indent=line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':'');
-          if(!indent)return;
-          e.preventDefault();
-          el.setRangeText('\n'+indent,el.selectionStart,el.selectionEnd,'end');
-          el.dispatchEvent(new Event('input',{bubbles:true}));
-        };
+        lessonUI.editor(el,el.closest('.sv-editor').querySelector('[data-action^="run"]'));
       });
     }
     async function run(id,test){
@@ -220,13 +220,19 @@ def sieve(n):
       const source=get('[data-id=src'+id+']').value;
       const out=get('#out'+id);
       if(!source.trim()){out.textContent='Введи программу.';return;}
+      const runButton=get('[data-action="run'+id+'"]');
+      runButton.dataset.running='';
+      runButton.textContent='Остановить';
+      const check=get('[data-action="test'+id+'"]');
+      if(check)check.disabled=true;
       const tests=test?jobs[id][3]:[get('[data-id=in'+id+']').value];
       out.textContent='Загрузка Python…';
       try {
         const {execute}=await import('../trainers/python/runner.js');
         if(token!==version)return;
         stop=execute(source,tests.map(s=>s+'\n'),r=>{
-          if(r.loading||r.running)return;
+          if(token!==version || r.loading || r.running)return;
+          cancel();
           if(r.error){out.textContent=r.error;return;}
           if(test) window.sborkaStudy?.record('sieve',id,source,r.results.length===tests.length && r.results.every((res,j)=>{
             const bounds=tests[j].split(' ').map(Number);
@@ -247,7 +253,7 @@ def sieve(n):
           get('[data-tab="'+id+'"]').classList.add('solved');
           save();
         });
-      } catch {out.textContent='Не удалось запустить Python. Попробуй ещё раз.';}
+      } catch {if(token!==version)return;cancel();out.textContent='Не удалось запустить Python. Попробуй ещё раз.';}
     }
     root.oninput=e=>{
       const el=e.target, id=el.dataset.id;
@@ -269,6 +275,11 @@ def sieve(n):
       const b=e.target.closest('button');
       if(!b)return;
       const a=b.dataset.action;
+      if(b.hasAttribute('data-running')){
+        cancel();
+        b.closest('.sv-editor').querySelector('pre').textContent='Выполнение остановлено.';
+        return;
+      }
       if(b.hasAttribute('data-reset')){
         if(!confirm('Сбросить '+(lab?'работу № 41':'урок')+'? Код и ответы этого раздела будут удалены.'))return;
         data={};

@@ -1,5 +1,5 @@
 import {execute} from './python/runner.js';
-import {styles, icon, tones, kinds, deskView, bindEditor} from './recursion-lab.js';
+import {styles, icon, tones, kinds, deskView, bindEditor, menuItem, markStep} from './recursion-lab.js?v=52';
 
 const controls = {
   20: [[1, 17, 5, 33, 6, 9, 1], "5 39"],
@@ -201,14 +201,9 @@ export function mount(root,bank,groups){
   const save=()=>{try{storage.setItem(key,JSON.stringify(state));}catch{}};
   const get=s=>root.querySelector(s);
   root.classList.add('rLab');document.body.classList.add('recOpen');
-  let fallback;
-  function wide(on){
-    clearTimeout(fallback);
-    root.classList.toggle('wide',on);
-    document.body.classList.toggle('recWide',on);
-  }
+  const screenMode=lessonUI.display(root);
   function draw(i) {
-    stop?.();
+    stop?.();stop=null;
     const pos=order.indexOf(i);
     state.i=i;
     const task=steps[pos], item=bank[task.bank-1];
@@ -223,7 +218,7 @@ export function mount(root,bank,groups){
     if(state.code[i]==null)state.code[i]=sample;
     save();
 
-    const menu=navigation((name,j,num)=>`<button data-step="${j}" style="--tone:${tones[kind(j)]}" ${j===i?'aria-current="step"':''}><span class="index">${state.done[j]!=null?'✓':num}</span>${name} <small>${status(j)}</small></button>`);
+    const menu=navigation((name,j,num)=>menuItem('step',j,num,name,kind(j),j===i,state.done[j]!=null,state.code[j]!=null));
     root.style.setProperty('--tone',tones[kind(i)]);
     root.innerHTML=`<style>${css}</style>
       <div class="bar"><a href="#/class/11/lessons/python" title="К урокам Python" aria-label="К урокам Python">${logo}</a><b>Файлы в Python</b><span class="tag">ЕГЭ № 17</span>
@@ -234,7 +229,14 @@ export function mount(root,bank,groups){
 
       <article><div class="pair"><div><small>${task.group?'Прототип '+task.group+' из 8 / ':''}${kinds[task.kind]}</small>
       <h1>${task.title}</h1>
-      <div class="fileInfo">${item?'<a download="17.txt" href="'+item.files[0].path+'">17.txt ↓</a> &nbsp; '+item.source:'17.txt &nbsp; '+(task.data||data).join(', ')+' (по одному числу в строке)'}</div>
+      <div class="fileInfo">
+        <details class="file-preview">
+          <summary>Просмотр 17.txt</summary>
+          <div class="file-lines" role="status"></div>
+        </details>
+        <a download="17.txt" href="${item ? item.files[0].path : 'data:text/plain;charset=utf-8,'+encodeURIComponent((task.data||data).join('\n')+'\n')}" aria-label="Скачать 17.txt">Скачать</a>
+        ${item ? '<span>'+item.source+'</span>' : '<span>'+(task.data||data).join(', ')+' (по одному числу в строке)</span>'}
+      </div>
       ${task.text?'<p>'+task.text+'</p>':''}
       ${task.example?'<p><b>Учебный пример.</b> '+goals[task.group-1]+' Найди количество подходящих '+(task.group<6?'пар':'троек')+' и наибольшую сумму.</p><details><summary>Как меняется условие</summary><p>'+variants[task.group-1]+'</p></details>':item?.body||''}
       ${graded&&item?'<p class="fileInfo">Файл уже подключён. Выведи оба числа через пробел. Проверка запустит код и на другом файле.</p>':''}
@@ -244,49 +246,55 @@ export function mount(root,bank,groups){
     if(pos>0)get('#back').onclick=()=>draw(order[pos-1]);
     const dialog=get('dialog');
     lessonUI.steps(root.querySelector('.rail'));
-    get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
+    get('#contents').onclick=()=>lessonUI.contents(dialog);
     get('#close').onclick=()=>dialog.close();
     get('#results17').onclick=()=>{dialog.close();totals();};
     root.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>draw(btn.dataset.step));
-    get('#expand').onclick=()=>{
-      if(document.fullscreenElement)return document.exitFullscreen();
-      if(root.classList.contains('wide'))return wide(false);
-      if(!document.fullscreenEnabled)return wide(true);
-      root.requestFullscreen().catch(()=>{if(root.classList.contains('rLab'))wide(true);});
-      fallback=setTimeout(()=>{if(!document.fullscreenElement&&root.isConnected&&root.classList.contains('rLab'))wide(true);},450);
+    const preview=get('.file-preview');
+    preview.ontoggle=async()=>{
+      if(!preview.open || preview.dataset.loaded)return;
+      const lines=get('.file-lines');
+      preview.dataset.loaded='true';
+      lines.textContent='Загрузка…';
+      try {
+        let values=task.data||data;
+        if(item){
+          const response=await fetch(item.files[0].path);
+          if(!response.ok)throw Error();
+          values=(await response.text()).trim().split(/\r\n|[\r\n]/);
+        }
+        const pre=document.createElement('pre');
+        pre.textContent=values.slice(0,12).join('\n');
+        lines.textContent=values.length>12?'Первые 12 строк из '+values.length:'Содержимое файла';
+        lines.append(pre);
+      } catch {
+        delete preview.dataset.loaded;
+        lines.textContent='Не удалось открыть файл. Закрой и открой просмотр ещё раз.';
+      }
     };
-
+    screenMode.bind();
     area.value=state.code[i]??sample;
     area.setSelectionRange(0,0);
     const highlight=bindEditor(root,area,paint,nums,{mail:true});
     function refresh(){
       primary.textContent=graded&&!passed()?'Проверить':pos===steps.length-1?'Итоги':'Далее →';
-      get('dialog [aria-current] .index').textContent=passed()?'✓':pos+1;
-      get('dialog [aria-current] small').textContent=status(i);
-      get('.rail [aria-current]').classList.toggle('solved',passed());
+      markStep(root,pos+1,passed(),state.code[i]!=null);
     }
     function message(text,cls=''){out.className=cls;out.textContent=text;}
-    function cancel(){stop?.();stop=null;primary.disabled=get('#run').disabled=false;}
+    function cancel(){stop?.();stop=null;busy(false);}
     area.oninput=()=>{
       cancel();state.code[i]=area.value;delete state.done[i];save();highlight();refresh();
       message(prompt);
     };
-    area.onkeydown=e=>{
-      if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();get('#run').click();return;}
-      if(e.key==='Enter'||e.key==='Tab'&&!e.shiftKey){
-        e.preventDefault();
-        const line=area.value.slice(0,area.selectionStart).split('\n').pop();
-        area.setRangeText(e.key==='Tab'?'    ':'\n'+line.match(/^ */)[0]+(line.trimEnd().endsWith(':')?'    ':''),area.selectionStart,area.selectionEnd,'end');
-        area.oninput();
-      }
-    };
-
-
+    const busy=lessonUI.execution(root,area,primary,()=>run(false),()=>{
+      cancel();
+      message('Выполнение остановлено.');
+    });
     async function run(check){
       const code=area.value;
       if(!code.trim())return message('Напиши программу и выведи результат через print.','error');
       if(/(^|[^.])\.\.\./m.test(code))return message('Замени многоточие своим кодом.','error');
-      primary.disabled=get('#run').disabled=true;
+      busy(true);
       const request=new AbortController();
       stop=()=>request.abort();
       message('Подготовка файла…');
@@ -338,7 +346,6 @@ export function mount(root,bank,groups){
       totals();
     };
 
-    get('#run').onclick=()=>run(false);
     get('#restore').onclick=()=>{
       if(area.value!==sample&&confirm('Вернуть исходный код этого шага? Текущая правка будет потеряна.')){
         area.value=sample;area.oninput();area.focus();
@@ -350,7 +357,7 @@ export function mount(root,bank,groups){
   }
 
   function totals(){
-    stop?.();
+    stop?.();stop=null;
     const tasks=steps.filter(t=>t.kind>=2);
     const count=list=>list.filter(t=>state.done[t.id]!=null).length+' из '+list.length;
     get('article').innerHTML='<h1>Итоги</h1><p>Решено '+count(tasks)+'. Самостоятельно — '+count(tasks.filter(t=>t.kind===3))+'.</p>'+Array.from({length:8},(_,j)=>{
@@ -373,15 +380,12 @@ export function mount(root,bank,groups){
     root.scrollTop=0;window.scrollTo(0,0);
   }
   function keys(e){
-    if(e.key==='Escape'&&!get('dialog').open)wide(false);
-    if(get('dialog').open)return;
-    if(e.target.closest('textarea,select,input,button')||e.altKey||e.ctrlKey)return;
+    if(root.querySelector('dialog[open]')||!get('.desk'))return;
+    if(e.target.closest('textarea,select,input,button,summary,a,pre')||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
     if(e.key==='ArrowLeft')get('#back')?.click();
     if(e.key==='ArrowRight'&&state.i!==order.at(-1))draw(order[order.indexOf(state.i)+1]);
   }
-  const screenChanged=()=>wide(false);
-  document.addEventListener('fullscreenchange',screenChanged);
   draw(order.includes(state.i)?state.i:order[0]);
   document.addEventListener('keydown',keys);
-  return ()=>{document.removeEventListener('fullscreenchange',screenChanged);wide(false);stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
+  return ()=>{screenMode.destroy();stop?.();root.classList.remove('rLab');document.body.classList.remove('recOpen');document.removeEventListener('keydown',keys);};
 }

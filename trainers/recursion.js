@@ -137,7 +137,7 @@ const recursionTrainer = (() => {
     function openLesson() {
       cleanup?.();
       root.textContent = 'Загрузка занятия…';
-      import('./recursion-lab.js').then(({start}) => {
+      import('./recursion-lab.js?v=52').then(({start}) => {
         if (!disposed) cleanup = start(root, () => {
           cleanup();
           cleanup = archive(main, openLesson);

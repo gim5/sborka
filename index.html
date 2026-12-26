@@ -342,7 +342,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="trainers/ege-variant.css?v=2">
   <link rel="stylesheet" href="preparation/banks.css?v=14">
 <link rel="stylesheet" href="project.css">
-  <link rel="stylesheet" href="catalog.css?v=6">
+  <link rel="stylesheet" href="catalog.css?v=52">
 <style>
 #main:has(#search-lab){padding-top:12px}
 @media print {
@@ -368,21 +368,21 @@ main:has(.ege-workspace) { padding-top: 22px; }
     <nav id="site-nav" aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
-<script src="interaction.js"></script>
+<script src="interaction.js?v=52"></script>
 <script src="project.js?v=5"></script>
 <script src="class-topics/sound.js?v=11"></script>
 <script src="class-topics/logic-lesson.js?v=9"></script>
 <script src="class-topics/logic-laws.js?v=1"></script>
 <script src="class-topics/logic-synthesis.js?v=1"></script>
 <script src="class-topics/lesson-quiz.js"></script>
-<script src="class-topics/dictionaries.js"></script>
+<script src="class-topics/dictionaries.js?v=52"></script>
 <script src="class-topics/lists.js"></script>
-<script src="class-topics/winter.js"></script>
-<script src="class-topics/sieve.js"></script>
+<script src="class-topics/winter.js?v=52"></script>
+<script src="class-topics/sieve.js?v=52"></script>
 <script src="class-topics/oge6.js?v=6"></script>
-<script src="class-topics/oge6-course.js?v=6"></script>
+<script src="class-topics/oge6-course.js?v=52"></script>
 <script src="class-topics/graphs.js?v=9"></script>
-<script src="class-topics/lesson-view.js?v=4"></script>
+<script src="class-topics/lesson-view.js?v=52"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
 <script src="class-topics/materials.js?v=28"></script>
@@ -401,7 +401,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="trainers/circuits.js"></script>
 <script src="trainers/powers.js"></script>
 <script src="trainers/python/catalog.js?v=2"></script>
-<script src="trainers/recursion.js"></script>
+<script src="trainers/recursion.js?v=52"></script>
 <script src="trainers/robot.js"></script>
 <script src="trainers/sound-channel.js"></script>
 <link rel="stylesheet" href="preparation/ege-figures.css">
@@ -959,7 +959,7 @@ function render(focus=false){
   else if(route==='/class/11/lessons/files'){
     title='Файлы в Python';
     html='<section id="file17">Загрузка…</section>';
-    import('./trainers/files-lab.js').then(({mount})=>{
+    import('./trainers/files-lab.js?v=52').then(({mount})=>{
       if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#file17'),examExercises[17],sequencePrototypes);
     }).catch(error=>{console.error(error);const box=main.querySelector('#file17');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
   }

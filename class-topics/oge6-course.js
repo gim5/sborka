@@ -154,13 +154,13 @@ const ogeSixCourse = (() => {
     const types={example:['Разбор','#bea6ff'],practice:['Практика','#93ccff'],final:['Самостоятельная работа','#ffda83'],result:['Итоги','#97e3ce']};
     const progress=k=>ok(k)?(reading(k)?'Изучено':'Решено'):state(k)?.seen?'Начато':'';
     const entry=k=>`<button data-cmd="${k}" ${id===k?'aria-current="step"':''}><span class="index">${ok(k)?'✓':(u.extra.includes(k)?u.extra:pages).indexOf(k)+1}</span><span>${safe(title(k))}<small>${types[kind(k)][0]} ${progress(k)}</small></span></button>`;
-    root.querySelector('h1').innerHTML=`<a href="${back}" aria-label="Все занятия № 6">${logo}</a><b>${index+1}. ${u.title}</b><button data-cmd="open" aria-label="Содержание урока">☰ <span>Содержание</span></button>`;
-    root.querySelector('.sixlinks').innerHTML=`<a href="${back}">ОГЭ № 6</a>${units.map((a,i)=>`<a href="#${a.route}" aria-label="${a.title}" ${i===index?'aria-current="page"':''}>${i+1}</a>`).join('')}<a href="${bank}">Банк</a><button data-cmd="copy">Ссылка</button><button data-cmd="reset" aria-label="Пройти занятие заново" title="Пройти занятие заново">↻</button>`;
+    root.querySelector('h1').innerHTML=`<a href="${back}" aria-label="Все занятия № 6">${logo}</a><b>${index+1}. ${u.title}</b><button data-cmd="open" aria-label="Содержание урока"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></svg><span>Содержание</span></button>`;
+    root.querySelector('.sixlinks').innerHTML=`<a href="${back}">ОГЭ № 6</a>${units.map((a,i)=>`<a href="#${a.route}" aria-label="${a.title}" ${i===index?'aria-current="page"':''}>${i+1}</a>`).join('')}<a href="${bank}">Банк</a>`;
     function nav(list){
       const inExtra=u.extra.includes(id);
       rail.innerHTML=list.map((k,j)=>`<button data-cmd="${k}" class="${ok(k)?'solved':state(k)?.seen?'started':''}" style="--tone:${types[kind(k)][1]}" ${id===k?'aria-current="step"':''} aria-label="${j+1}. ${safe(title(k))} ${progress(k)}" title="${safe(title(k))}">${j+1}</button>`).join('');
       lessonUI.steps(rail);
-      menu.querySelector('nav').innerHTML=pages.map(entry).join('')+`<details ${inExtra?'open':''}><summary>Доп</summary>${u.extra.map(entry).join('')}</details>${bankLinks(u)}`;
+      menu.querySelector('nav').innerHTML=pages.map(entry).join('')+`<details ${inExtra?'open':''}><summary>Дополнительные задания</summary>${u.extra.map(entry).join('')}</details>${bankLinks(u)}`;
       history.replaceState(history.state,'',url(u,id));
       save();
     }
@@ -364,10 +364,10 @@ const ogeSixCourse = (() => {
     root.onclick=async e=>{
       const el=e.target.closest('[data-cmd]'),c=el?.dataset.cmd;
       if(!c)return;
-      if(c==='open'){menu.showModal();menu.querySelector('[aria-current]')?.scrollIntoView({block:'center'})}
+      if(c==='open')lessonUI.contents(menu);
       else if(c==='close')menu.close();
       else if(c==='copy'){
-        try{await navigator.clipboard.writeText(location.href);el.textContent='Готово';setTimeout(()=>el.textContent='Ссылка',1400)}
+        try{await navigator.clipboard.writeText(location.href);el.textContent='Готово';setTimeout(()=>el.textContent='Скопировать ссылку',1400)}
         catch{prompt('Скопируй ссылку на карточку',location.href)}
       }else if(c==='reset'||c==='retry'){
         const full=c==='reset';
@@ -396,7 +396,8 @@ const ogeSixCourse = (() => {
     return {title:name+' – '+u.title,page:()=>`<div data-lesson class="sl sixlab ${index?'math6':'logic6'}">${artStyle}
       <h1>${u.title}</h1><nav class="sixlinks" aria-label="Занятия"></nav>
       <div class="sixbar" role="navigation" aria-label="Карточки"></div>
-      <section></section><dialog aria-label="Содержание"><div class="menuTitle"><b>Содержание</b>${button('close','Закрыть')}</div><nav></nav></dialog></div>`,
+      <section></section><dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание урока</b>${button('close','Закрыть')}</div><div class="six-actions"><button data-cmd="copy">Скопировать ссылку</button>
+      <button data-cmd="reset">Начать заново</button></div><nav></nav></dialog></div>`,
       mount:main=>mount(main,index,start)};
   }
   return {resolve,lessons:[{route:back.slice(1),card:ogeSix.launch}]};

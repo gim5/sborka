@@ -13,7 +13,7 @@ const winterLesson = {
     return `<a class="sl-card" href="#${this.route}">${this.logo}<strong>${this.title}</strong>${icon('arrow')}</a>`;
   },
   page() {
-    import('../trainers/python/winter-lab.js').then(({mount}) => {
+    import('../trainers/python/winter-lab.js?v=52').then(({mount}) => {
         const root = document.querySelector('#mailLab');
         if (root && !root.dataset.ready) {
           root.dataset.ready = '1';
