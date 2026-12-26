@@ -168,7 +168,7 @@ const ogeSixCourse = (() => {
       const q=Math.floor(v/3),r=v%3;
       return `<div class="children">${['Аня','Боря','Вера'].map(name=>`<div><b>${name}</b><div class="fruit" aria-label="Яблок у ребёнка – ${q}">${apple.repeat(q)||'0'}</div></div>`).join('')}</div>
         <div class="rest">Осталось <b>${r}</b>${apple.repeat(r)}</div>
-        <div class="identity">${v} = 3 · <b>${q}</b> + <em>${r}</em></div>`;
+        <div class="identity">${v} : 3 = <b>${q}</b> (ост. <em>${r}</em>)</div>`;
     }
     function division(v){
       return `<div><b>div(${v}, 3) = ${Math.floor(v/3)}</b>Сколько получил каждый</div><div><em>mod(${v}, 3) = ${v%3}</em>Сколько осталось</div>`;
@@ -280,7 +280,7 @@ const ogeSixCourse = (() => {
         <footer>${prev}${m&&!st.ok?button('next','Далее →'):''}${submitted?button('retry','Заново'):''}${action}</footer></form>`;
       const form=area.querySelector('form'),input=form.elements.answer,status=form.querySelector('[role=status]');
       input.value=st.value;
-      const explanation={warm:'7 > 6 верно, а 5 < 5 ложно. Вся связка И ложна.',3:'11 = 4 · 2 + 3. Каждый получил по 2 яблока, осталось 3.',9:'9 = 4 · 2 + 1. Второе сравнение верно.',0:'|1 − 6| = 5. При строгом сравнении 5 не подходит.',11:'При A = 5 исключаем 5. При A = 8 теряем 8. Значит, 5 ≤ A < 8.',13:'5 ≤ A < 8. Наибольшее целое – 7.',15:'1 ≤ A < 6. Подходят 1, 2, 3, 4 и 5.'};
+      const explanation={warm:'7 > 6 верно, а 5 < 5 ложно. Вся связка И ложна.',3:'11 : 4 = 2 (ост. 3). Каждый получил по 2 яблока, осталось 3.',9:'9 : 4 = 2 (ост. 1). Второе сравнение верно.',0:'|1 − 6| = 5. При строгом сравнении 5 не подходит.',11:'При A = 5 исключаем 5. При A = 8 теряем 8. Значит, 5 ≤ A < 8.',13:'5 ≤ A < 8. Наибольшее целое – 7.',15:'1 ≤ A < 6. Подходят 1, 2, 3, 4 и 5.'};
       const reason=m?explanation[id]:q.reason||'Номера подходящих пар – '+(q.matches.flatMap((b,j)=>b?[j+1]:[]).join(', ')||'ни одной')+'.';
       status.textContent=st.ok?'Верно. '+reason:submitted?'Ошибка. '+reason:st.error||'';
       status.classList.toggle('correct',!!st.ok);
