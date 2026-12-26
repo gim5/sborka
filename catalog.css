@@ -146,3 +146,42 @@ main:has(.bank-heading) .exam { min-height: 86px; padding: 12px; }
   main:has(.bank-heading) .exam { min-height: 72px; }
   main:has(.bank-heading) .exam-name { font-size: .95rem; }
 }
+
+/* Single tab stop, with local horizontal scrolling on narrow screens. */
+#main :is(#file17,#rec16,#logic10,#mailLab,.sl.sixlab) .lesson-steps {
+  display:flex; flex-wrap:nowrap; gap:6px; padding:4px;
+  min-width:0; max-width:100%; overflow-x:auto; scrollbar-width:thin;
+}
+#main :is(#file17,#rec16,#logic10,#mailLab,.sl.sixlab) .lesson-steps button {
+  flex:1 0 26px; min-height:44px; min-width:0; justify-content:center;
+}
+#main .lesson-steps button:focus-visible {outline:2px solid #ffe59a;outline-offset:1px}
+#main :is(#file17,#rec16,#logic10,#mailLab,.sl.sixlab) :is(#contents,#expand,#close,.bar button,.sixlinks button) {
+  min-height:44px; min-width:44px; justify-content:center;
+}
+.course .picker-label {
+  position:relative; flex:1; min-width:0; background:var(--panel); border-radius:12px;
+  display:flex; align-items:center; min-height:48px; padding:10px 34px 10px 12px;
+  overflow-wrap:anywhere; line-height:1.35;
+}
+.picker-label::after {content:"";position:absolute;right:14px;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.course .picker-label select {position:absolute;inset:0;height:100%;opacity:0}
+.picker-label:focus-within {outline:2px solid var(--accent)}
+#main .preparation-answer output:not(:empty) {flex-basis:100%;display:block}
+#main :is(.exercise-content,.rLab,.sixlab,.deck) pre:not(.paint,.nums),
+#main .exercise-content pre code {
+  max-width:100%; min-width:0; white-space:pre; overflow-wrap:normal; overflow-x:auto; tab-size:4;
+}
+@media(max-width:680px){
+  #main :is(.exercise-card,.course,.sixlab) :is(input,textarea,select){font-size: max(16px,1rem);max-width:100%}
+  #main .course-links a {gap:8px;padding-inline:12px}
+  #main .course-links b {white-space:normal;text-wrap:balance}
+  #main .grade-switch a {min-height:44px}
+  #main .exercise-step {min-width:44px;min-height:44px}
+}
+#main #py-workshop :is(.question-code,.sample pre,.reading pre) {
+  display:block; white-space:pre; overflow-x:auto; overflow-wrap:normal; max-width:100%; tab-size:4;
+}
+@media (pointer:coarse) {
+  #main :is(#file17,#rec16,#logic10,#mailLab,.sl.sixlab) .lesson-steps button {flex-basis:38px}
+}

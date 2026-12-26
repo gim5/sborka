@@ -602,6 +602,7 @@ const glyph=path=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" s
         b.setAttribute('aria-label',labels[j]+(done?', решено':visited.has(j)?', открыто':''));
         if(menu.contains(b))b.querySelector('.index').textContent=done?'✓':j+1;
       });
+      lessonUI.steps(root.querySelector('.rail'));
       remember('deck',i);remember('visited',[...visited]);remember('section',g);
       if(menu.open)menu.close();
       root.scrollTop=0;

@@ -385,6 +385,11 @@ const preparation = (() => {
       return;
     }
     if (!form) return;
+    if (form.dataset.task) {
+      const result = form.querySelector('output');
+      result.setAttribute('aria-atomic', 'true');
+      form.addEventListener('input', () => { result.textContent = ''; });
+    }
     const draftKey = 'answers:'+bank.file+':'+(form.dataset.task || form.dataset.variant);
     if (hub?.active) {
       const fields = [...form.querySelectorAll('input[name="practice-answer"],input[name^="answer-"],textarea[name^="answer-"]')];
@@ -396,10 +401,10 @@ const preparation = (() => {
       const answer = data.tasks[form.dataset.task].answer;
       const output = form.querySelector('output');
       const report = message => {
-        output.textContent = message;
+        if (output.textContent !== message) output.textContent = message;
+        lessonUI.reveal(output);
         output.dataset.result = message.startsWith('Верно') ? 'correct' : 'retry';
       };
-      form.addEventListener('input', () => { output.textContent = ''; });
       if (answer.type === 'robot') {
         const {program,part} = form.elements;
         const drafts = (hub?.active && JSON.parse(hub.storage.getItem(draftKey))) || ['', ''];
@@ -431,6 +436,7 @@ const preparation = (() => {
         } catch {
           input.parentElement.querySelector('output').textContent = 'Проверка недоступна. Откройте сайт по HTTPS.';
         }
+        lessonUI.reveal(form.querySelector('output'));
         return;
       }
       const variant = data.variants.find(item => item.id === form.dataset.variant);

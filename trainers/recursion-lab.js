@@ -354,6 +354,7 @@ export function start(root, archive) {
     const area=get('textarea'), paint=get('.paint'), nums=get('.nums'), out=get('output'), primary=get('.primary');
     if(pos>0)get('#back').onclick=()=>draw(order[pos-1]);
     const dialog=get('dialog');
+    lessonUI.steps(root.querySelector('.rail'));
     get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
     get('#close').onclick=()=>dialog.close();
     get('#archive').onclick=()=>{dialog.close();archive();};

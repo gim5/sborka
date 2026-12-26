@@ -157,7 +157,7 @@ const css = styles.replaceAll('#rec16','#file17')+`
 #file17 .pair p{overflow-wrap:anywhere}
 #file17 .rail button{min-width:0}
 #file17 .bar b{font-size:clamp(16px,3vw,23px)}
-@media(max-width:600px){#file17 .rail{display:grid;grid-template-columns:repeat(19,1fr);gap:0 4px}#file17 .bar{gap:4px}#file17 .tag{display:none}}
+@media(max-width:600px){#file17 .bar{gap:4px}#file17 .tag{display:none}}
 `;
 const order=steps.map(t=>t.id);
 export function mount(root,bank,groups){
@@ -243,6 +243,7 @@ export function mount(root,bank,groups){
     const area=get('textarea'), paint=get('.paint'), nums=get('.nums'), out=get('output'), primary=get('.primary');
     if(pos>0)get('#back').onclick=()=>draw(order[pos-1]);
     const dialog=get('dialog');
+    lessonUI.steps(root.querySelector('.rail'));
     get('#contents').onclick=()=>{dialog.showModal();get('dialog [aria-current]').scrollIntoView({block:'center'});};
     get('#close').onclick=()=>dialog.close();
     get('#results17').onclick=()=>{dialog.close();totals();};
