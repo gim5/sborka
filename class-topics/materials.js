@@ -158,7 +158,7 @@ const classMaterials = {
     {
       id: 'modeling',
       title: 'Моделирование как метод познания',
-      lessons: [graphLesson, countPathsLesson],
+      lessons: [graphLesson, countPathsLesson, ...modelLessons],
       slidesLocked: true,
       practiceTasks: [],
       questions: [],

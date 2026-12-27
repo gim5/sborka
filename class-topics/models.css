@@ -1,0 +1,338 @@
+.models {
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  --blue: #94d4ff;
+}
+.models .mr {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.models .mr > :last-child {
+  margin-left: auto;
+}
+.models .sl-logo {
+  width: 60px;
+  height: 60px;
+}
+.models h1 {
+  flex: 1 1 270px;
+  font-size: 1.15em;
+  margin: 0;
+}
+.models h2 {
+  font-size: clamp(25px, 2.6vw, 36px);
+  line-height: 1.15;
+  margin: 12px 0 20px;
+  outline: none;
+}
+.models nav {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0;
+}
+.models nav button {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  height: 44px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.models nav button:before {
+  content: '';
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: #737f92;
+}
+.models nav .started:before {
+  background: #ffbf78;
+}
+.models nav .passed:before {
+  background: #85e6bc;
+}
+.models nav [aria-current]:before {
+  outline: 2px solid white;
+  outline-offset: 2px;
+  background: #bd9dff;
+}
+.models .mgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: 32px;
+  min-height: 320px;
+}
+.models :is(.mgrid > div, .mr > *, .ui-field) {
+  min-width: 0;
+  max-width: 100%;
+}
+.models .ui-button {
+  white-space: normal;
+  min-height: 44px;
+  font-size: 16px;
+}
+.models .kind {
+  color: var(--blue);
+  font-size: 16px;
+}
+.models .k0 {
+  color: #ffbf97;
+}
+.models .k1 {
+  color: #d5b5ff;
+}
+.models .k3 {
+  color: #ffd47d;
+}
+.models aside {
+  border-left: 4px solid #7fdcb6;
+  background: #173331;
+  color: #dcfff1;
+  padding: 16px;
+  margin-top: 24px;
+}
+.models :is(p, label, details, table) {
+  margin: 12px 0;
+}
+.models label,
+.models summary {
+  display: block;
+  min-height: 44px;
+  cursor: pointer;
+}
+.models summary:before {
+  content: '＋ ';
+  color: var(--blue);
+}
+.models details[open] summary:before {
+  content: '− ';
+}
+.models .ui-field {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font-size: 1em;
+}
+.models [aria-invalid='true'] {
+  outline: 2px solid #ffab92;
+}
+.models input[type='range'] {
+  width: 100%;
+  accent-color: var(--blue);
+  height: 44px;
+}
+.models input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue);
+}
+.models fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.models .mf,
+.models math {
+  font:
+    1.4em Georgia,
+    serif;
+  color: #bce5ff;
+  margin: 16px 0;
+}
+.models .cases {
+  display: flex;
+  align-items: center;
+}
+.models .cases:before {
+  content: '{';
+  font: 6em Georgia;
+  color: var(--blue);
+}
+.models svg[viewBox^='0 0 3'] {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin: 12px auto;
+}
+.models table {
+  width: 100%;
+  font-size: 0.9em;
+  text-align: center;
+  border-collapse: collapse;
+}
+.models :is(td, th) {
+  border-bottom: 1px solid #536377;
+  padding: 8px 4px;
+}
+.models th {
+  color: var(--blue);
+}
+.models dialog {
+  max-width: min(94vw, 640px);
+  max-height: 85dvh;
+  overflow: auto;
+  color: inherit;
+}
+.models .mlist {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.models .mlist button {
+  justify-content: start;
+  text-align: left;
+}
+.models .desk {
+  background: #10141d;
+  padding: 12px;
+  border-radius: 16px;
+  margin: 12px 0;
+}
+.models .tools,
+.models .terminal {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16px;
+}
+.models .tools #restore {
+  margin-left: auto;
+}
+.models .desk svg {
+  width: 20px;
+  height: 20px;
+}
+.models .editor {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr);
+  margin: 16px 0;
+}
+.models .editor :is(.nums, .paint, textarea) {
+  font: clamp(15px, 1.4vw, 20px)/1.55 monospace;
+  white-space: pre;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  tab-size: 4;
+  letter-spacing: normal;
+  height: 12.4em;
+  overflow: hidden;
+}
+.models .nums {
+  color: #acb6cd;
+}
+.models .editor :is(textarea, .paint) {
+  grid-area: 1/2;
+  width: 100%;
+  min-width: 0;
+}
+.models .editor textarea {
+  overflow: auto;
+  color: transparent;
+  caret-color: white;
+  resize: none;
+  position: relative;
+}
+.models .editor textarea::selection {
+  background: #5277ac66;
+}
+.models .line.current {
+  background: #273248;
+}
+.models .line.related {
+  background: #704730;
+}
+.models .kw {
+  color: #deacff;
+}
+.models .lit {
+  color: #ffce85;
+}
+.models .fn {
+  color: #85dfff;
+}
+.models .comment {
+  color: #92dcb1;
+}
+.models output {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #9be7ce;
+}
+@media (max-width: 800px) {
+  .models .mgrid {
+    display: block;
+  }
+  .models .mgrid > div + div {
+    margin-top: 20px;
+  }
+  .models .ui-card {
+    padding: 12px;
+  }
+  .models .sl-logo {
+    width: 48px;
+    height: 48px;
+  }
+  .models h1 {
+    flex-basis: 160px;
+  }
+  .models .ui-button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .models nav {
+    gap: 3px;
+  }
+  .models .desk {
+    padding: 8px;
+  }
+}
+.models .lesson-head {
+  flex: 1 1 420px;
+  min-width: 0;
+  margin: 0;
+}
+.models .mr > .lesson-head h1 {
+  font-size: 1.1em;
+}
+.models .areaAnswers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 0.9em;
+}
+.models .areaAnswers > :nth-child(-n + 2) {
+  grid-column: 1/-1;
+}
+.models .areaAnswers .mr > :last-child {
+  margin-left: 0;
+}
+.models .areaAnswers button {
+  min-width: 44px;
+  padding: 8px;
+}
+@media (max-width: 680px) {
+  .models .lesson-head h1 {
+    flex: auto;
+  }
+  .models .lesson-head {
+    flex: 1 1 190px;
+  }
+  .models .areaAnswers {
+    display: block;
+  }
+}
+.models .mlist [aria-current] {
+  outline: 2px solid #c8a9ff;
+}
+.models .mlist .ui-button {
+  width: 100%;
+  min-width: 0;
+}

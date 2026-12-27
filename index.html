@@ -324,6 +324,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="class-topics/oge6.css?v=5">
   <link rel="stylesheet" href="class-topics/graphs.css?v=7">
   <link rel="stylesheet" href="class-topics/count-paths.css?v=3">
+  <link rel="stylesheet" href="class-topics/models.css">
   <link rel="stylesheet" href="class-topics/dictionaries.css">
   <link rel="stylesheet" href="class-topics/lists.css">
   <link rel="stylesheet" href="class-topics/sieve.css">
@@ -390,11 +391,12 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/oge6-course.js?v=52"></script>
 <script src="class-topics/graphs.js?v=12"></script>
 <script src="class-topics/count-paths.js?v=3"></script>
+<script src="class-topics/models.js"></script>
 <script src="class-topics/lesson-view.js?v=52"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=33"></script>
-<script src="class-topics/topics.js?v=23"></script>
+<script src="class-topics/materials.js?v=34"></script>
+<script src="class-topics/topics.js?v=24"></script>
 <script src="practice/bank.js?v=2"></script>
 <script src="practice/software/test5.js?v=5"></script>
 <script src="practice/data-encoding.js"></script>
@@ -896,6 +898,7 @@ function render(focus=false){
   egeVariant.unmount();
   preparation.unmount();
   window.pythonUnmount?.();
+  modelLessons.dispose?.();
   const previous = location.hash.slice(1) || '/';
   const route = new Map([
     ['/train/files', '/class/11/lessons/files'],
@@ -937,6 +940,7 @@ function render(focus=false){
   else if(route===gatesLesson.route){title=gatesLesson.title;html=gatesLesson.page();}
   else if(sixLesson){title=sixLesson.title;html=sixLesson.page();}
   else if(route===countPathsLesson.route){title=countPathsLesson.title;html=countPathsLesson.page();}
+  else if(modelLessons.some(l=>l.route===route)){const lesson=modelLessons.find(l=>l.route===route);title=lesson.title;html=lesson.page();}
   else if(route===graphLesson.route){title=graphLesson.title;html=graphLesson.page();}
   else if(route===listLesson.route){title=listLesson.title;html=listLesson.page();}
   else if(route===dictionaryLesson.route){title=dictionaryLesson.title;html=dictionaryLesson.page();}
@@ -1002,6 +1006,7 @@ function render(focus=false){
   if(route===gatesLesson.route) gatesLesson.mount(main);
   if(sixLesson) sixLesson.mount(main);
   if(route===countPathsLesson.route) countPathsLesson.mount(main);
+  modelLessons.find(l=>l.route===route)?.mount(main);
   if(route===graphLesson.route) graphLesson.mount(main);
   if(route===listLesson.route) listLesson.mount(main);
   if(route===dictionaryLesson.route) dictionaryLesson.mount(main);

@@ -48,6 +48,8 @@ const classTopics = (() => {
   ];
   const lessonImages = new Map([
     ['9/lessons/count-paths', 'count-paths.webp'],
+    ['9/lessons/model-math', 'model-math.webp'],
+    ['9/lessons/model-stages', 'model-stages.webp'],
     ['11/lessons/files', 'python-files.webp'],
     ['11/lessons/recursion', 'python-recursion.webp']
   ]);
