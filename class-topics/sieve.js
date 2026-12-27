@@ -1,13 +1,40 @@
 const sieveLesson = (() => {
   const routes = ['/class/11/lessons/sieve', '/class/11/lessons/sieve-41'];
   const title = 'Простые числа и решето Эратосфена';
-  const work = 'Практическая работа № 41';
+  const work = 'Практическая работа';
+  const practiceTitle = 'Поиск простых чисел';
   const link = i => `<a class="sv-link" href="#${routes[i]}">${i ? work : 'К уроку'} →</a>`;
   function card() {
     return `<div class="sv-entry"><a class="sl-card" href="#${routes[0]}">
       <svg class="sl-logo" viewBox="0 0 84 84" aria-hidden="true">
       ${Array.from({length:9},(_,i)=>`<rect x="${i%3*27+3}" y="${Math.floor(i/3)*27+3}" width="23" height="23" rx="6" fill="${[2,3,5,7].includes(i+1)?'#8ee2cb':'#514762'}"/>`).join('')}
-      </svg><strong>${title}</strong>${icon('arrow')}</a>${link(1)}</div>`;
+      </svg><strong>${title}</strong>${icon('arrow')}</a>
+      <a class="sl-card" href="#${routes[1]}">
+        <svg class="sl-logo" viewBox="0 0 84 84" aria-hidden="true">
+          <defs>
+            <linearGradient id="sv-rim" x2="0" y2="1">
+              <stop stop-color="#ffe4a3"/><stop offset=".23" stop-color="#ffac29"/><stop offset="1" stop-color="#ed560a"/>
+            </linearGradient>
+            <radialGradient id="sv-glass" cx=".35" cy=".2" r=".8">
+              <stop stop-color="#edfff8"/><stop offset=".55" stop-color="#8ee6cd"/><stop offset="1" stop-color="#30ac9a"/>
+            </radialGradient>
+          </defs>
+          <g stroke-linecap="round">
+            <path d="M50 50L71 71" stroke="#ad390e" stroke-width="16"/>
+            <path d="M50 48L71 69" stroke="url(#sv-rim)" stroke-width="14"/>
+            <path d="M58 52L72 66" stroke="#ffda87" stroke-width="3"/>
+            <circle cx="34" cy="36" r="29" fill="#b53e0d"/>
+            <circle cx="34" cy="33" r="29" fill="url(#sv-rim)"/>
+            <circle cx="34" cy="33" r="21" fill="url(#sv-glass)" stroke="#c95d18" stroke-width="2"/>
+            <path d="M16 19Q23 10 34 9" fill="none" stroke="#fff4cc" stroke-width="3"/>
+            <path d="M26 25H42L32 43" fill="none" stroke="#173f46" stroke-width="6" stroke-linejoin="round"/>
+          </g>
+        </svg>
+        <span style="display:grid;gap:5px;min-width:0">
+          <small style="color:#ffcb98;font-weight:600">${work}</small>
+          <strong>${practiceTitle}</strong>
+        </span>${icon('arrow')}
+      </a></div>`;
   }
   const tabs = ['Делители','От 2 до N','Решето','Код решета','От L до R','Границы'];
   const practical = [1,3,5];
@@ -18,7 +45,7 @@ const sieveLesson = (() => {
   };
   function page(route) {
     const lab = route===routes[1];
-    const heading = lab ? work+' – Решето Эратосфена' : title;
+    const heading = lab ? work+' «'+practiceTitle+'»' : title;
     return {title:heading,html:crumb([['11 класс','#/class/11'],['Python','#/class/11/lessons/python'],[lab?work:'Простые числа']])+
       `<section class="sv" data-lesson><h1>${heading}</h1>
       <div class="sv-bar">${lab?'':tabs.map((t,i)=>`<button data-tab="${i}"><small>${practical.includes(i)?'Практика':'Теория'}</small>${t}</button>`).join('')}
@@ -281,7 +308,7 @@ def sieve(n):
         return;
       }
       if(b.hasAttribute('data-reset')){
-        if(!confirm('Сбросить '+(lab?'работу № 41':'урок')+'? Код и ответы этого раздела будут удалены.'))return;
+        if(!confirm('Сбросить '+(lab?'практическую работу':'урок')+'? Код и ответы этого раздела будут удалены.'))return;
         data={};
       } else if(b.dataset.tab) data.tab=Number(b.dataset.tab);
       else if(!a)return;
