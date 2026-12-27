@@ -47,6 +47,7 @@ const classTopics = (() => {
     'list-comprehensions', 'dictionaries', 'winter-python', 'sieve'
   ];
   const lessonImages = new Map([
+    ['9/lessons/count-paths', 'count-paths.webp'],
     ['11/lessons/files', 'python-files.webp'],
     ['11/lessons/recursion', 'python-recursion.webp']
   ]);
