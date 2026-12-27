@@ -144,7 +144,7 @@ const graphLesson = (() => {
     return `<table aria-label="${binary?'Матрица смежности':'Расстояния в километрах'}"><thead><tr><th>→</th>${L.map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${L.map((l,i)=>only>=0&&i!==only?'':`<tr><th scope="row">${l}</th>${L.map((m,j)=>`<td>${binary?Number(!!edge(edges,i,j,one)):edit&&i!==j?input('c'+i+j,l+' → '+m):edge(edges,i,j,one)?.[2]??'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
   function page(){
-    return `<div class="gl grade-9" data-lesson><h1><span aria-hidden="true"></span>${title}</h1>
+    return `<div class="gl grade-9" data-lesson><h1><a class="ui-button secondary icon-only graph-exit" href="${back}" title="К урокам темы" aria-label="Выйти из урока к урокам темы"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>${title}</h1>
       <div class="glrow"><div id="gstage"></div>${btn('menu','Содержание')}</div>
       <nav aria-label="Этапы урока"></nav>
       <form class="ui-card" novalidate><div id="gbody"></div><p role="status"></p>

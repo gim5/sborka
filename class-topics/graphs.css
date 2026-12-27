@@ -1,7 +1,7 @@
 .gl {font-size:clamp(18px,1.45vw,21px);line-height:1.45;max-width:1220px;margin:auto}
 .gl .lesson-head {margin:0 0 8px}
 .gl .lesson-head h1 {display:flex;align-items:center;gap:12px;font-size:1.24em;line-height:1.15}
-.gl h1 span {flex:none;width:52px;height:52px;background:url(../class-art/lessons.webp) 66.6667% 66.6667% /400%}
+.gl .lesson-head .graph-exit {flex:0 0 44px;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .gl .glrow {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gl #gstage {font-size:.84em;color:var(--muted)}
 .gl #gstage b {margin-right:12px}
@@ -54,7 +54,6 @@
 @media(max-width:760px){
  .gl #gbody:has(.gwork) {display:block}
  .gl .lesson-head h1 {font-size:1em;gap:6px}
- .gl h1 span {width:36px;height:36px}
  .gl h2 {font-size:1.38em}
  .gl nav {gap:2px}
  .gl td,.gl th {padding:1px}
