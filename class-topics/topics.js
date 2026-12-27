@@ -97,13 +97,17 @@ const classTopics = (() => {
     return classPage(String(grade), catalog(grade, topic, kind, content));
   }
 
-  function quizEntrance(box) {
-    if (box.dataset.course !== '10' || box.dataset.topic || box.dataset.kind ||
-        box.parentElement.querySelector('[data-quiz-entry]')) return;
-    const entry = document.createElement('details');
-    entry.dataset.quizEntry = '';
-    entry.className = 'ui-card';
-    entry.innerHTML = `<summary style="cursor:pointer;min-height:44px;line-height:1.6;padding-block:8px"><strong>Своя игра</strong> — новогодний выпуск</summary>
+  const quizRoute = '/class/10/lessons/new-year';
+  const quizTitle = 'Своя игра. Новогодний выпуск';
+  const quizIcon = `<svg viewBox="0 0 80 80" fill="none" stroke="currentColor"
+    stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M22 14h36v20a18 18 0 0 1-36 0zM22 20H8q0 23 16 21M58 20h14q0 23-16 21M40 52v13m-13 3h26"/>
+    <path fill="currentColor" stroke="none" d="M40 19l4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1z"/>
+  </svg>`;
+
+  function quizEntrance(entry) {
+    entry.innerHTML = `<div class="ui-row"><span style="width:56px;color:var(--accent)">${quizIcon}</span>
+      <h2 style="flex:1;min-width:0">${quizTitle}</h2></div>
       <form class="ui-stack" autocomplete="off">
         <label>Адрес с доски
           <input class="ui-field" name="address" placeholder="192.168.1.15:8080" spellcheck="false"
@@ -130,7 +134,7 @@ const classTopics = (() => {
       if (!local || ip.some(n => n > 255) || ip.join('.') !== parts[1]) {
         field.setAttribute('aria-invalid', 'true');
         status.className = 'ui-error';
-        status.textContent = raw ? 'Проверьте адрес и порт. Пример: 192.168.1.15:8080' : 'Введите адрес с доски.';
+        status.textContent = raw ? 'Проверьте адрес и порт. Например, 192.168.1.15:8080' : 'Введите адрес с доски.';
         field.focus();
         return;
       }
@@ -139,11 +143,9 @@ const classTopics = (() => {
       status.textContent = 'Если пульт не открылся, проверьте сеть и адрес с доски.';
       location.assign('http://' + ip.join('.') + ':' + parts[2] + '/');
     });
-    box.before(entry);
   }
 
   function mountCatalog(box) {
-    quizEntrance(box);
     const grade = box.dataset.course;
     const topics = classMaterials[grade];
     const rows = topics.flatMap(t => resources(grade, t));
@@ -182,7 +184,7 @@ const classTopics = (() => {
         const generic = byType && (label === kinds[kind] || kind === 'slides');
         const title = generic ? topic.title : match ? label.slice(match[0].length) : label;
         const caption = generic ? null : byType ? topic.title : hint;
-        return `<a href="${safe(href)}" aria-label="${safe([...new Set([label, hint, topic.title].filter(Boolean))].join(' — '))}"
+        return `<a href="${safe(href)}" aria-label="${safe([...new Set([label, hint, topic.title].filter(Boolean))].join(', '))}"
           ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
           ${!byType && (label === kinds[kind] || kind === 'slides') ? workArt(kind) : ''}
           ${match ? '<b>№ ' + match[1] + '</b>' : ''}
@@ -253,6 +255,12 @@ const classTopics = (() => {
   }
 
   function page(route) {
+    if (route === quizRoute) return {
+      title: quizTitle,
+      html: `<div class="grade-10 ui-stack" style="max-width:760px;margin:auto">
+        <a class="course-back" href="#/class/10/lessons/logic">${icon('arrow')}Уроки логики</a>
+        <section class="ui-card ui-stack" data-quiz-entry></section></div>`
+    };
     const match = /^\/class\/(7|8|9|10|11)\/(practice|questions|reports|lessons|slides)\/([a-z0-9-]+)$/.exec(route);
     if (!match) return null;
 
@@ -280,10 +288,15 @@ const classTopics = (() => {
     const lettered = section === 'reports' && topic.letteredReports;
     const tag = section === 'reports' && !lettered ? 'ul' : 'ol';
     let content = `<p class="empty">${empty}</p>`;
-    if (entries.length) {
+    if (entries.length && route !== '/class/10/lessons/logic') {
       content = section === 'lessons'
         ? `<div class="entries">${entries.map(lesson => lesson.card()).join('')}</div>`
         : entryList(entries, tag, lettered);
+    }
+    if (route === '/class/10/lessons/logic') {
+      const card = `<a class="sl-card ll-card" href="#${quizRoute}"><span>${quizIcon}</span>
+        <strong>${quizTitle}</strong>${icon('arrow')}</a>`;
+      content = `<div class="entries">${entries.map(lesson => lesson.card()).join('')}${card}</div>`;
     }
     if (groups?.length) {
       content = `<div class="topic-entry-groups">${groups.map(({title, items}) =>
@@ -335,6 +348,7 @@ const classTopics = (() => {
   }
 
   function mount(root) {
+    root.querySelectorAll("[data-quiz-entry]").forEach(quizEntrance);
     root.querySelectorAll("[data-course]").forEach(mountCatalog);
     const computer = root.querySelector('[data-virtual-pc]');
     if (computer) {
