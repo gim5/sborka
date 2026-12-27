@@ -233,7 +233,6 @@ main:has(.bank-heading) .exam { min-height: 86px; padding: 12px; }
   width:94%; height:auto; aspect-ratio:1; object-fit:contain; filter:drop-shadow(0 3px 3px #0005);
   transition:transform var(--fast);
 }
-span.trainer-art { background:url("trainers/catalog.webp") no-repeat; background-size:300% 300%; }
 .trainer-copy { display:grid; gap:var(--s1); }
 .trainer-copy small { color:var(--accent); font-size:.875rem; font-weight:580; }
 .trainer-copy strong { font-size:var(--subheading); line-height:1.2; font-weight:650; }

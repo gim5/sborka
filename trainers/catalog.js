@@ -3,27 +3,23 @@
 const trainerCatalog = (() => {
   let lastFilter = 'Все';
   const filters = ['Все', 'Основы', 'Python', 'ОГЭ', 'ЕГЭ'];
-  // Число — ячейка в catalog.webp, строка — имя отдельной иллюстрации.
   const cards = [
-    ['Python', '/train/turtle', 0, 'Черепаха', 'Постройте фигуры на Python и посчитайте точки', 'ЕГЭ № 6'],
-    ['ОГЭ', '/class/9/lessons/algorithms-and-programs', 1, 'Анализ программы', 'Разберите ветвления, вычисления и подбор параметра A', 'ОГЭ № 6'],
-    ['ОГЭ', '/train/graph-paths', 2, 'Пути в графе', 'Постройте граф и посчитайте пути между вершинами', 'ОГЭ № 9'],
-    ['ЕГЭ', '/ege/sound', 3, 'Звук и каналы связи', 'Рассчитайте время передачи звукового файла', 'ЕГЭ № 7'],
-    ['ЕГЭ', '/ege/robot', 4, 'Робот и монеты', 'Найдите наибольшую и наименьшую сумму монет на пути', 'ЕГЭ № 18'],
+    ['Python', '/train/turtle', 'turtle', 'Черепаха', 'Постройте фигуры на Python и посчитайте точки', 'ЕГЭ № 6'],
+    ['ОГЭ', '/class/9/lessons/algorithms-and-programs', 'program', 'Анализ программы', 'Разберите ветвления, вычисления и подбор параметра A', 'ОГЭ № 6'],
+    ['ОГЭ', '/train/graph-paths', 'graph', 'Пути в графе', 'Постройте граф и посчитайте пути между вершинами', 'ОГЭ № 9'],
+    ['ЕГЭ', '/ege/sound', 'sound', 'Звук и каналы связи', 'Рассчитайте время передачи звукового файла', 'ЕГЭ № 7'],
+    ['ЕГЭ', '/ege/robot', 'robot', 'Робот и монеты', 'Найдите наибольшую и наименьшую сумму монет на пути', 'ЕГЭ № 18'],
     ['Основы', '/train/pc', 'pc', 'Сборка компьютера', 'Подберите комплектующие и запустите компьютер'],
     ['Основы', '/train/network', 'network', 'Конструктор сетей', 'Изучите оборудование и соберите сеть двух кабинетов'],
     ['Основы', '/train/circuits', 'circuits', 'Конструктор логических схем', 'Соберите схему и изучите таблицу истинности'],
-    ['Основы', '/train/powers', 5, 'Степени двойки', 'Найдите значение степени или её показатель'],
-    ['Основы', '/train/logic', 6, 'Логические элементы', 'Управляйте платформами с помощью логической схемы', 'Игра на педобраз.рф'],
-    ['Основы', '/class/10/practice/number-systems', 7, 'Системы счисления', 'Выберите тему и решите задачи на запись и перевод чисел', 'Практика, 10 класс']
+    ['Основы', '/train/powers', 'powers', 'Степени двойки', 'Найдите значение степени или её показатель'],
+    ['Основы', '/train/logic', 'logic', 'Логические элементы', 'Управляйте платформами с помощью логической схемы', 'Игра на педобраз.рф'],
+    ['Основы', '/class/10/practice/number-systems', 'numbers', 'Системы счисления', 'Выберите тему и решите задачи на запись и перевод чисел', 'Практика, 10 класс']
   ];
 
   function card([category, path, art, title, description, label = category]) {
-    const picture = typeof art === 'number'
-      ? `<span class="trainer-art" style="background-position:${art % 3 * 50}% ${Math.floor(art / 3) * 50}%"></span>`
-      : `<img class="trainer-art" src="trainers/${art}.webp" width="72" height="72" alt="">`;
     return `<a href="#${path}" class="ui-card" data-category="${category}">
-      <span class="trainer-picture" aria-hidden="true">${picture}</span>
+      <span class="trainer-picture" aria-hidden="true"><img class="trainer-art" src="trainers/icons/${art}.webp" width="72" height="72" alt=""></span>
       <span class="trainer-copy"><small>${label}</small><strong>${title}</strong>
       <span class="ui-caption">${description}</span></span>${icon('arrow')}</a>`;
   }

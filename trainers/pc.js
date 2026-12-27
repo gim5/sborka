@@ -116,7 +116,7 @@ const pcLab = (() => {
       const a=builds[index()], k=task[mode], job=mode===2?jobs[k]:null;
       const list=job?jobs:fixes;
       root.innerHTML=`
-        <div class="pc-head"><img src="trainers/pc.webp" alt=""><h1>Сборка компьютера</h1>
+        <div class="pc-head"><img src="trainers/icons/pc.webp" alt=""><h1>Сборка компьютера</h1>
           <div class="pc-modes">${modes.map((m,i)=>button('mode',i,i===mode,m)).join('')}</div>
         </div>
         ${mode>=2?`<div class="pc-task"><select aria-label="Выберите задание">${list.map(([name],i)=>`<option value="${i}" ${k===i?'selected':''}>${i+1}) ${name}</option>`).join('')}</select>
