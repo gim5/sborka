@@ -1,24 +1,6 @@
 const graphLesson = (() => {
   const title = 'Ориентированный и взвешенный граф';
   const route = '/class/9/lessons/directed-weighted-graph';
-  const back = '#/class/9';
-  const tabs = ['Вес ребра', 'Матрица', 'Направление', 'Кратчайший путь', 'Домашнее задание', 'Проверка'];
-  const labels = ['Дом', 'Библиотека', 'Кафе', 'Музей', 'Школа'];
-  const letters = 'ДБКМШ';
-  const positions = [[31,102],[145,36],[145,168],[289,168],[289,36]];
-  // Начало, конец, километры, минуты. Порядок задаёт направление в режиме со стрелками.
-  const roads = [[0,1,3,6],[0,2,7,5],[2,1,2,4],[1,4,8,12],[2,3,4,6],[3,4,1,2]];
-  const units = ['уч.', 'км', 'мин'];
-  const weight = (edge, mode) => mode ? edge[mode+1] : 1;
-  const edgeAt = (a,b,directed) => roads.find(([x,y]) =>
-    (x===a && y===b) || (!directed && x===b && y===a));
-  const pathName = path => path.map(i=>letters[i]).join(' → ');
-  const segments = (path,directed) => path.slice(1).map((b,i)=>edgeAt(path[i],b,directed));
-  function sum(path,mode,directed) {
-    const values = segments(path,directed).map(edge=>weight(edge,mode));
-    return values.length ? `${values.join(' + ')}${values.length>1?' = '+values.reduce((a,b)=>a+b):''} ${units[mode]}` : 'Старт у дома';
-  }
-
   function card() {
     return `<a class="sl-card" href="#${route}">
       <svg class="sl-logo" viewBox="0 0 80 80" fill="none" stroke="#d3bfff" stroke-width="3">
@@ -27,66 +9,6 @@ const graphLesson = (() => {
       </svg><strong>${title}</strong>${icon('arrow')}</a>`;
   }
 
-  function diagram(mode,directed,active=[],visited=[],interactive=false) {
-    const lines = roads.map(edge=>{
-      const [a,b] = edge;
-      const [x,y] = positions[a], [u,v] = positions[b];
-      const angle = Math.atan2(v-y,u-x)*180/Math.PI;
-      const color = active.includes(edge)?'#97e3ce':'#b0a4d5';
-      return `<g stroke="${color}" fill="${color}">
-        <line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke-width="${active.includes(edge)?5:2}"/>
-        ${directed?`<path transform="translate(${u} ${v}) rotate(${angle})" d="M-23 0l-14 -7v14Z"/>`:''}
-        ${mode?`<text x="${(x+u)/2}" y="${(y+v)/2}" stroke="#191d23" stroke-width="10" paint-order="stroke">${weight(edge,mode)}</text>`:''}
-      </g>`;
-    }).join('');
-    const description = roads.map(e=>letters[e[0]]+(directed?' → ':' – ')+letters[e[1]]+(mode?' '+weight(e,mode)+' '+units[mode]:'')).join(', ');
-    return `<div class="gr-map"><svg viewBox="0 0 320 204" role="img" aria-label="${description}">
-      ${lines}${interactive?'':positions.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="22" fill="#343040" stroke="#d3bfff"/><text x="${x}" y="${y}" fill="white">${letters[i]}</text>`).join('')}</svg>
-      ${interactive?positions.map(([x,y],i)=>`<button data-node="${i}" aria-label="${labels[i]}" class="${visited.includes(i)?'gr-used':''}" style="left:${x/3.2}%;top:${y/2.04}%">${letters[i]}</button>`).join(''):''}</div>`;
-  }
-
-  const sketch = `<svg viewBox="0 0 240 102" width="240" style="display:block;max-width:100%;margin:8px auto"
-      role="img" aria-label="Дуги из А в Б, из Б в В и из А в В">
-    <g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
-      <circle cx="24" cy="78" r="18"/><circle cx="120" cy="23" r="18"/><circle cx="216" cy="78" r="18"/>
-      <path d="M40 69 102 33m-12 0h12l-6 11 M136 32 198 68m-6-11 6 11h-12 M42 78H195l-10-6m10 6-10 6"/>
-    </g>
-    <g fill="currentColor" text-anchor="middle" font-size="18">
-      <text x="24" y="84">А</text><text x="120" y="29">Б</text><text x="216" y="84">В</text>
-    </g></svg>`;
-  const notes = [
-    '<b>Взвешенный граф</b> – граф, каждому ребру которого поставлено в соответствие некоторое число. Такое число называется <b>весом ребра</b>.',
-    'Если граф невзвешенный, то считают, что вес каждого ребра равен 1.',
-    '<b>Матрица смежности</b> графа – таблица с одинаковым количеством строк и столбцов, в ячейках которой указаны веса рёбер, соединяющих смежные вершины.',
-    '<b>Ориентированный граф</b> – граф, рёбрам которого присвоены направления.' + sketch,
-    'Если каждому ребру ориентированного графа присвоен вес, граф называют <b>взвешенным ориентированным графом</b>.',
-    '<b>Длина пути</b> во взвешенном графе – сумма весов пройденных рёбер.',
-    '<b>Кратчайший путь</b> – путь наименьшей длины между двумя вершинами.'
-  ];
-  const entries = (start,end)=>notes.slice(start-1,end).map(text=>`<p>${text}</p>`).join('');
-  function note(start,end) {
-    return `<details class="gr-note"><summary>В тетрадь</summary>${entries(start,end)}</details>`;
-  }
-  const legend = 'Д – дом, Б – библиотека, К – кафе, М – музей, Ш – школа.';
-  const example = (name,body)=>`<details><summary>${name}</summary>${body}</details>`;
-  function lab(i) {
-    return `<div class="sl-lab" data-lab="${i}">
-      <div class="sl-row">${['Без весов','Км','Мин'].map((s,j)=>`<button data-mode="${j}">${s}</button>`).join('')}
-      ${i?'<button data-direction>Стрелки</button>':''}
-      <button data-undo>Шаг назад</button><button data-reset>Сначала</button></div>
-      <div class="sl-grid"><div data-map></div>
-      <div><small>${legend}</small>
-      <div class="gr-status" aria-live="polite"><b data-path></b><p class="gr-total"></p><p data-info></p></div>
-      ${i===3?'<div data-found></div>':''}</div></div></div>`;
-  }
-  function matrix(mode,directed,edit=false,weights=null) {
-    return `<table aria-label="Матрица смежности"><thead><tr><th>→</th>${labels.map((_,i)=>`<th>${letters[i]}</th>`).join('')}</tr></thead><tbody>
-      ${labels.map((_,a)=>`<tr><th>${letters[a]}</th>${labels.map((_,b)=>{
-        const edge = edgeAt(a,b,directed);
-        const value = edge ? (weights?.[roads.indexOf(edge)] ?? weight(edge,mode)) : mode?'–':0;
-        return `<td>${edit && a!==b?`<button data-cell="${a}${b}" aria-label="${labels[a]} → ${labels[b]}, ${value}">${value}</button>`:value}</td>`;
-      }).join('')}</tr>`).join('')}</tbody></table>`;
-  }
   function homeworkMatrix(names, rows) {
     return `<table aria-label="Матрица смежности, расстояния в километрах">
       <thead><tr><th>→</th>${[...names].map(name=>`<th scope="col">${name}</th>`).join('')}</tr></thead>
@@ -97,7 +19,7 @@ const graphLesson = (() => {
   function homework() {
     return `<section hidden>
       <h2>Домашнее задание</h2>
-      <p>Выполни все три задания в тетради. Для каждого пути запиши маршрут и вычисления. В одном маршруте не посещай одну и ту же вершину дважды.</p>
+      <p>Выполни задания в тетради. Для каждого пути запиши маршрут и вычисления. В одном маршруте не посещай одну и ту же вершину дважды.</p>
       <details class="gr-task sl-lab" open>
         <summary>№ 1. Построение графа</summary>
         <p>Движение одностороннее. В таблице указаны расстояния в километрах. Строка показывает, откуда едем, столбец – куда. Прочерк означает, что прямой дороги нет.</p>
@@ -131,7 +53,7 @@ const graphLesson = (() => {
         <p>в) Закрыта только дорога между Г и Д. Других ограничений нет.</p>
       </details>
       <details class="gr-task sl-lab">
-        <summary>№ 3. Неизвестный вес</summary>
+        <summary>№ 3. Неизвестный вес (повышенная сложность)</summary>
         <p>Движение одностороннее. Длина дороги из В в Г равна <var>x</var> км, где <var>x</var> – натуральное число.</p>
         <table>
           <thead><tr><th>Дорога</th><th>Длина, км</th></tr></thead>
@@ -148,233 +70,282 @@ const graphLesson = (() => {
     </section>`;
   }
 
-  function page() {
-    return crumb([['9 класс','#/class/9'],['Моделирование как метод познания']])+`
-      <div class="sl gr" data-lesson><h1>${title}</h1>
-      <div class="sl-tabs">${tabs.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join('')}</div>
-      <section>
-        ${note(1,2)}
-        <p>Нажимай на вершины. Сравни Д → Б → Ш и Д → К → М → Ш в километрах и минутах.</p>
-        ${lab(0)}
-        ${prediction('Какой путь быстрее?', ['Через библиотеку','Через кафе и музей'],1,'Выбери «Мин» и сложи числа на каждом пути.','Через кафе и музей – 13 мин, через библиотеку – 18 мин.')}
-        ${example('Сравнить расчёты','<p>Д → Б → Ш &nbsp; 3 + 8 = 11 км, 6 + 12 = 18 мин.</p><p>Д → К → М → Ш &nbsp; 7 + 4 + 1 = 12 км, 5 + 6 + 2 = 13 мин.</p>')}
-      </section>
-      <section hidden>
-        ${note(3,3)}
-        <p>Нажми К → Б и Б → К в таблице. Включи стрелки. Что изменилось?</p>
-        <div class="sl-lab" data-table>
-          <div class="sl-row"><button data-arrows>Стрелки</button><button data-weights>Веса в км</button><button data-clear>Сначала</button></div>
-          <div class="sl-grid"><div data-picture></div><div data-grid></div></div>
-          <small>Строка – откуда, столбец – куда. ${legend}</small><p role="status"></p>
-        </div>
-        ${example('Как читать таблицу?', '<p>С весами пишем длину дороги, без весов – 1. Если прямой дороги нет, ставим прочерк или 0 соответственно.</p><p>Без стрелок таблица симметрична. Со стрелками читай каждое направление отдельно.</p>')}
-        ${example('Как нарисовать граф?', '<p>Включи стрелки и веса. Нарисуй пять вершин. Из строки К получатся две стрелки – к Б с весом 2 и к М с весом 4. Повтори для остальных строк.</p>')}
-      </section>
-      <section hidden>
-        ${note(4,5)}
-        <p>Открой «В тетрадь» и зарисуй граф. Затем попробуй пройти Д → Б → К.</p>
-        ${lab(1)}
-        ${prediction('Какой путь разрешён при включённых стрелках?', ['Д → К → Б → Ш','Д → Б → К → М → Ш'],0,'Проверь направление между Б и К.','Из К в Б проехать можно. Обратно – нельзя.')}
-        <details class="gr-task"><summary>Заполни строку Б</summary>
-        <p>Впиши веса дорог из Б. Нет прямой стрелки – оставь поле пустым.</p>
-        <div class="sl-lab sl-grid">${diagram(1,true)}
-          <form data-fill><div class="sl-row">${[0,2,3,4].map(b=>`<label>Б → ${letters[b]}<input inputmode="numeric" name="v${b}"></label>`).join('')}</div>
-          <p role="status"></p><button>Проверить строку</button></form>
-        </div></details>
-      </section>
-      <section hidden>
-        ${note(6,7)}
-        <p>Найди четыре пути из Д в Ш без повторения вершин. Сравни их длины.</p>
-        ${lab(3)}
-        ${example('Сверить пути без стрелок',`<p>Д → Б → К → М → Ш &nbsp; 3 + 2 + 4 + 1 = <b>10 км</b></p>
-          <p>Д → Б → Ш &nbsp; 3 + 8 = 11 км</p>
-          <p>Д → К → М → Ш &nbsp; 7 + 4 + 1 = 12 км</p>
-          <p>Д → К → Б → Ш &nbsp; 7 + 2 + 8 = 17 км</p>`)}
-        ${prediction('Включи стрелки. Как изменится кратчайшее расстояние?', ['Не изменится','Увеличится','Уменьшится'],1,'Проверь переход Б → К.','Участок Б → К закрыт. Теперь кратчайший путь – Д → Б → Ш, 11 км.')}
-        ${example('Как найти неизвестный вес?', 'Весь путь Д → К → М → Ш занимает 13 мин. На К → М остаётся 13 − 5 − 2 = 6 мин.')}
-      </section>
-      ${homework()}
-      <section hidden><h2>Проверка</h2><div class="sl-picker">
-        ${[theory,practice].map((group,g)=>{
-          const name = g?'Практика':'Теория';
-          return `<div class="sl-set"><b>${name}</b><div class="sl-numbers">${group.map((_,i)=>`<button aria-label="${name}, задание ${i+1}">${i+1}</button>`).join('')}</div></div>`;
-        }).join('')}</div>
-      <details class="lesson-notes"><summary>Весь конспект для тетради</summary>${entries(1,notes.length)}</details>
-      <div data-quiz class="sl-lab"></div>
-      </section>
-      <button id="forward"></button></div>`;
-  }
-
-  function prediction(q,answers,right,hint,why) {
-    return `<div class="sl-check"><h3>${q}</h3><div class="sl-row">
-      ${answers.map((answer,i)=>`<button data-feedback="${i===right?'Верно! '+why:hint}">${answer}</button>`).join('')}
-      </div><p role="status"></p></div>`;
-  }
-
-  function mountLab(box) {
-    const index = Number(box.dataset.lab);
-    const get = selector=>box.querySelector(selector);
-    let path, mode, directed, found;
-    function reset() {
-      path = [0];
-      mode = 1;
-      directed = index===1;
-      found = [];
-      draw();
-    }
-    function draw(message='') {
-      box.querySelectorAll('[data-mode]').forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
-      get('[data-direction]')?.setAttribute('aria-pressed',directed);
-      get('[data-undo]').disabled = path.length===1;
-      get('[data-path]').textContent = pathName(path);
-      get('.gr-total').textContent = sum(path,mode,directed);
-      get('[data-map]').innerHTML = diagram(mode,directed,segments(path,directed),path,true);
-      const atEnd = path.at(-1)===4;
-      get('[data-info]').textContent = message || (atEnd?'Ты у школы.': 'Нажми на следующую вершину.');
-      if(index===3) {
-        const paths = found.filter(p=>segments(p,directed).every(Boolean));
-        const count = directed?3:4;
-        const totals = paths.map(p=>segments(p,directed).reduce((s,e)=>s+weight(e,mode),0));
-        get('[data-found]').innerHTML = `<button data-new>Новый путь</button><span>Найдено путей – ${paths.length} из ${count}</span>`+
-          paths.map((p,i)=>`<p>${pathName(p)} &nbsp; ${sum(p,mode,directed)}
-            ${paths.length===count && totals[i]===Math.min(...totals)?'<b class="gr-total">Минимум</b>':''}</p>`).join('');
-      }
-    }
-    box.onclick = e=>{
-      const b = e.target.closest('button');
-      if(!b) return;
-      const d = b.dataset;
-      let info = '';
-      if('reset' in d) return reset();
-      if('new' in d) path = [0];
-      if('undo' in d && path.length>1) path.pop();
-      if('mode' in d) mode = Number(d.mode);
-      if('direction' in d) {
-        directed = !directed;
-        const invalid = segments(path,directed).findIndex(edge=>!edge);
-        if(invalid>=0) {
-          info = `Участок ${pathName(path.slice(invalid,invalid+2))} теперь закрыт в этом направлении. Продолжи с последней доступной вершины.`;
-          path = path.slice(0,invalid+1);
-        }
-      }
-      if('node' in d) {
-        const a = path.at(-1), n = Number(d.node);
-        if(a===4) info = 'Путь завершён. Начни новый или отмени последний шаг.';
-        else if(path.includes(n)) info = 'Здесь уже были. Строим путь без повторений.';
-        else if(!edgeAt(a,n,directed)) info = edgeAt(n,a,directed)
-          ? `Стрелка ведёт в обратную сторону, ${pathName([n,a])}.`
-          : 'Прямой дороги нет. Выбери соседнюю вершину.';
-        else {
-          path.push(n);
-          if(n===4 && index===3) {
-            if(found.some(p=>pathName(p)===pathName(path))) info = 'Этот путь уже записан. Попробуй другую ветвь.';
-            else found.push([...path]);
-          }
-        }
-      }
-      draw(info);
-      if('node' in d) get(`[data-node="${d.node}"]`).focus({preventScroll:true});
-    };
-    reset();
-  }
-  function mountMatrix(root) {
-    const box = root.querySelector('[data-table]');
-    const get = selector=>box.querySelector(selector);
-    let directed = false, mode = 1, pair = '';
-    function render() {
-      get('[data-arrows]').setAttribute('aria-pressed',directed);
-      get('[data-weights]').setAttribute('aria-pressed',!!mode);
-      get('[data-grid]').innerHTML = matrix(mode,directed,true);
-      let edge, text = '';
-      if(pair) {
-        const [a,b] = [...pair].map(Number);
-        edge = edgeAt(a,b,directed);
-        text = pathName([a,b])+(edge ? mode?` – ${weight(edge,mode)} км.`:' – связь есть.':' – прямого перехода нет.');
-        const button = get(`[data-cell="${pair}"]`);
-        button.setAttribute('aria-pressed',true);
-        if(!directed) get(`[data-cell="${b}${a}"]`).classList.add('gr-used');
-      }
-      get('[data-picture]').innerHTML = diagram(mode,directed,edge?[edge]:[]);
-      get('[role=status]').textContent = text;
-    }
-    box.onclick = e=>{
-      const b = e.target.closest('button');
-      if(!b) return;
-      const d = b.dataset;
-      if('cell' in d) pair = d.cell;
-      if('arrows' in d) directed = !directed;
-      if('weights' in d) mode = 1-mode;
-      if('clear' in d) { directed=false; mode=1; pair=''; }
-      render();
-      if(d.cell) get(`[data-cell="${pair}"]`).focus({preventScroll:true});
-    };
-    render();
-    const form = root.querySelector('[data-fill]');
-    form.onsubmit = e=>{
-      e.preventDefault();
-      const wrong = [...form.querySelectorAll('input')].find(field=>{
-        const edge = edgeAt(1,Number(field.name.slice(1)),true);
-        return field.value.trim()!==(edge?String(edge[2]):'');
-      });
-      form.querySelector('p').textContent = wrong
-        ? `Проверь Б → ${letters[wrong.name.slice(1)]}. Ищи стрелку, которая выходит из Б.`
-        : 'Верно! Из Б выходит только одна дуга. Она ведёт в Ш и весит 8 км.';
-      wrong?.focus();
-    };
-  }
-
-  const theory = [
-    ['Какой граф показан?',diagram(1,false),
-      ['Ориентированный без весов','Взвешенный неориентированный','Взвешенный ориентированный'],[1],
-      'Посмотри отдельно на числа и на концы линий.','У рёбер есть веса, стрелок нет.'],
-    ['Какие маршруты разрешены?',diagram(0,true),
-      ['Д → Б → К','К → Б → Ш','Д → К → М → Ш','Ш → М → К'],[1,2],
-      'Проверь каждую стрелку по ходу движения.','Из К можно идти и в Б, и в М. Дуг Б → К и Ш → М нет.'],
-    ['Какие утверждения верны для дорог с положительными весами?','',
-      ['Без весов длину пути считают по числу вершин.','Матрица двусторонних дорог с одинаковыми весами в обе стороны симметрична.','Путь с большим числом рёбер может оказаться короче.','Прочерк исключает даже путь через другие вершины.'],[1,2],
-      'Вспомни, что записано в одной клетке и что суммируется на пути.','В обеих половинах таблицы повторяется вес одной дороги. Два участка по 2 км короче одного в 5 км. Прочерк исключает только прямой переход.'],
-    ['Какие дуги выходят из К по этой матрице?',matrix(1,true),
-      ['К → Б и К → М','К → Д','К → Б и К → Ш'],[0],
-      'Начни со строки К, затем прочитай заголовки столбцов с числами.','В строке К стоят 2 под Б и 4 под М. Дуга Д → К входит в К.']
-  ];
-  const practice = [
-    ['Сколько рёбер в пути Д → Б → К → М → Ш?',diagram(0,false),4,'рёбер',
-      'Считай переходы между соседними буквами.','Пять вершин соединяют четыре ребра.'],
-    ['Сколько минут займёт путь Д → К → Б → Ш? Веса даны в минутах.',diagram(2,true),21,'мин',
-      'Найди три дуги по порядку.','5 + 4 + 12 = 21 мин.'],
-    ['В таблице указано время в минутах. Найди время пути Ш → М → К → Б.',matrix(2,false),12,'мин',
-      'Посмотри клетки в строках Ш, М и К.','2 + 6 + 4 = 12 мин.'],
-    ['Каков вес дуги К → Б в километрах, если весь путь Д → К → Б → Ш равен 19 км?', 'Д → К весит 6 км, Б → Ш весит 9 км.',4,'км',
-      'Вычти оба известных веса из общей длины.','19 − 6 − 9 = 4 км.'],
-    ['Найди длину кратчайшего пути из Д в Ш. Веса даны в километрах.',matrix(1,true,false,[4,3,2,6,5,3]),10,'км',
-      'Из Д можно идти в Б или К. У пути через К два продолжения.','Через Б получается 4 + 6 = 10 км. Через К и Б выходит 3 + 2 + 6 = 11 км, через К и М – 3 + 5 + 3 = 11 км.']
-  ];
-
-  function mount(main) {
-    const root = main.querySelector('.gr');
-    const buttons = root.querySelectorAll('[data-tab]');
-    const forward = root.querySelector('#forward');
-    function open(i,scroll=true) {
-      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
-      root.querySelectorAll('section').forEach((panel,j)=>panel.hidden=i!==j);
-      forward.innerHTML = (tabs[i+1]||'К урокам темы')+icon('arrow');
-      forward.onclick = ()=>tabs[i+1]?open(i+1):location.hash=back;
-      if(scroll) {
-        root.querySelector('.lesson-notes').open=false;
-        buttons[i].focus({preventScroll:true});
-        root.scrollIntoView();
-      }
-    }
-    buttons.forEach((b,i)=>b.onclick=()=>open(i));
-    root.querySelectorAll('[data-feedback]').forEach(b=>b.onclick=()=>{
-      window.sborkaStudy?.record('quiz','Графы '+([...root.querySelectorAll('.sl-check')].indexOf(b.closest('.sl-check'))+1),b.textContent,b.dataset.feedback.startsWith('Верно'));
-      b.parentElement.querySelectorAll('button').forEach(choice=>choice.setAttribute('aria-pressed',choice===b));
-      b.closest('.sl-check').querySelector('p').textContent=b.dataset.feedback;
+  const back = '#/class/9/lessons/modeling';
+  const names = 'ДБКМШ';
+  const places = ['Дом','Библиотека','Кафе','Музей','Школа'];
+  const coords = [[32,112],[154,35],[154,189],[308,189],[308,35]];
+  const base = [[0,1,3],[0,2,7],[2,1,2],[1,4,8],[2,3,4],[3,4,1]];
+  const weights = list => base.map(([a,b],i)=>[a,b,list[i]]);
+  const minutes = weights([6,5,4,12,6,2]);
+  const pathText = (path,n=names)=>path.map(i=>n[i]).join(' → ');
+  const edge = (edges,a,b,one)=>edges.find(([x,y])=>x===a&&y===b||!one&&x===b&&y===a);
+  function routes(edges,one,path=[0],km=0) {
+    const a=path.at(-1);
+    if(a===4) return [{path,km}];
+    return coords.flatMap((_,b)=>{
+      const road=edge(edges,a,b,one);
+      return road&&!path.includes(b)?routes(edges,one,[...path,b],km+road[2]):[];
     });
-    root.querySelectorAll('[data-lab]').forEach(mountLab);
-    mountMatrix(root);
-    mountLessonQuiz(root, theory, practice);
-    open(0,false);
+  }
+  const kinds=['Теория','Разбор примера','Практика','Самостоятельная работа'];
+  const steps=[
+    ['vertices',0,'Вершины и рёбра','Представь дорогу из дома в школу. Места обозначим кружками, прямые дороги между ними проведём линиями. Такая схема называется графом.','Кружки называют вершинами, линии между ними называют рёбрами. В пути Д → Б → Ш три вершины и два ребра.'],
+    ['weight',0,'Вес ребра','На карте у каждой дороги появилось число. Например, от дома до библиотеки 3 км. Переключись на минуты. По той же дороге идти 6 минут.','Вес ребра показывает расстояние, время или другую величину. Граф с весами у всех рёбер называют взвешенным.'],
+    ['sum',1,'Как найти длину пути','Идём через библиотеку. Проследи за выделенными дорогами от дома до школы. Числа у остальных рёбер в сумму не входят.','Длина пути во взвешенном графе равна сумме весов пройденных рёбер. Без весов считаем каждое ребро за единицу.'],
+    ['walk',2,'Через кафе и музей','Пройди от дома через кафе и музей до школы. Нажимай вершины по порядку, начиная с К. Запиши сумму в тетради и введи длину пути в километрах.'],
+    ['compare',2,'Расстояние и время','Сравни две дороги в школу. Переключай карту между километрами и минутами. Заполни оба столбца.'],
+    ['matrix',0,'Матрица смежности','Найди строку Д и столбец Б. На пересечении стоит 3. Это длина прямой дороги от дома до библиотеки. Прочерк означает, что прямой дороги нет.','Матрица смежности представляет граф квадратной таблицей. Строка задаёт начало, столбец задаёт конец. Без весов связь отмечают единицей, отсутствие связи нулём.'],
+    ['row',1,'От графа к строке таблицы','Из К дороги ведут в Д, Б и М. Расставим их длины в порядке столбцов. В К и Ш прямых дорог из К нет.','Если дорога в обе стороны имеет одинаковый вес, значения по разные стороны главной диагонали совпадают.'],
+    ['fill',2,'Заполни матрицу','Впиши длины прямых дорог. Если прямой дороги нет, оставь клетку пустой. Проверь обе стороны диагонали.'],
+    ['build',2,'Построй граф по таблице','Выбери две вершины, введи длину дороги и нажми «Добавить». Дороги двусторонние. Каждую пару достаточно соединить один раз.'],
+    ['arcs',0,'Направление движения','Теперь движение одностороннее. Наконечник стрелки у Б разрешает ехать из К в Б. Обратной стрелки нет.','В ориентированном графе у каждого ребра есть направление. Направленное ребро называют дугой. У дуги тоже может быть вес.'],
+    ['read',1,'Читаем по стрелкам','Проследи путь Д → К → Б → Ш. Из К можно попасть в Б, а из Б по стрелке можно двигаться только в Ш. Поэтому в строке К под Б стоит 2, а в строке Б под К стоит прочерк.','Матрица ориентированного графа может быть несимметричной. В строке записывают только исходящие дуги.'],
+    ['travel',2,'Путь с двумя остановками','Построй маршрут от дома до школы через кафе и библиотеку. Соблюдай направления стрелок. Начальная вершина Д уже выбрана. Запиши маршрут в тетради.'],
+    ['direct',2,'Только исходящие дуги','Заполни матрицу по стрелкам. Впиши веса дуг. Если дуги в этом направлении нет, оставь клетку пустой.'],
+    ['short',0,'Кратчайший путь','Через библиотеку до школы два ребра и 11 км. Через библиотеку, кафе и музей четыре ребра, но всего 10 км. Чтобы доказать, что путь кратчайший, сравним его со всеми остальными.','Кратчайший путь имеет наименьшую длину. При положительных весах возвращение в уже посещённую вершину только увеличивает длину.'],
+    ['tree',1,'Как не пропустить путь','Начнём с Д. Первый переход ведёт либо в Б, либо в К. Для каждой ветви переберём все продолжения до Ш без повторения вершин. Выбирай строки, чтобы проследить пути на карте.'],
+    ['minimum',2,'Найди кратчайший путь','На карте изменились расстояния. Запиши в тетради все пути из Д в Ш без повторения вершин, вычисли их длины и введи наименьшую.'],
+    ['limit',1,'Обязательная остановка','Нужно побывать в К, но в Б заходить нельзя. Из четырёх путей вычеркнем все, где есть Б. Проверим, что оставшийся проходит через К. Если закрыта только дорога, исключаем лишь пути с этим ребром.'],
+    ['avoid',2,'Дорога закрыта','Из Д нужно попасть в Ш через К. Дорога К ↔ М закрыта. Запиши допустимые маршруты и введи длину кратчайшего.'],
+    ['unknown',2,'Неизвестный вес','Если весь путь занимает 13 минут, а два участка занимают 5 и 2 минуты, третий займёт 13 − 5 − 2 = 6 минут. Теперь реши задачу на расстояние. Путь Д → К → Б → Ш равен 19 км. Найди вес К → Б.'],
+    ['exam-table',3,'Задача 1. Таблица расстояний','Между пунктами проложены двусторонние дороги. В таблице приведены их длины в километрах. Прочерк означает отсутствие прямой дороги. Найди длину кратчайшего пути из А в Д.'],
+    ['exam-stop',3,'Задача 2. Обязательный пункт','Дороги двусторонние. Найди длину кратчайшего пути из А в Д, проходящего через В. Посещать пункт Б нельзя. Длины дорог указаны в километрах.'],
+    ['exam-one',3,'Задача 3. Односторонние дороги','Между пунктами разрешено движение только по стрелкам. Найди длину кратчайшего пути из А в Д. Длины дорог указаны в километрах.']
+  ];
+  const tasks=steps.filter(s=>s[1]>=2);
+  const variants={
+    build:[[0,1,4],[0,2,3],[1,2,5],[2,3,2],[3,4,7]],
+    minimum:weights([6,3,2,9,7,3]),avoid:weights([5,4,3,6,2,1]),
+    unknown:weights([3,6,'x',9,4,1]),
+    'exam-table':[[0,1,5],[0,2,9],[1,2,1],[1,3,7],[2,3,2],[2,4,8],[3,4,3]],
+    'exam-stop':weights([2,8,1,3,4,2]),
+    'exam-one':[[0,1,7],[0,2,3],[1,2,1],[1,4,4],[2,3,5],[3,4,2]]
+  };
+  const btn=(action,text,attr='')=>`<button type="button" class="ui-button secondary" data-act="${action}" ${attr}>${text}</button>`;
+  function map(edges,n,one,path=[],interactive=false,bare=false) {
+    const lines=edges.map(([a,b,w])=>{
+      const [x,y]=coords[a], [u,v]=coords[b];
+      const used=path.some((p,i)=>i&&(path[i-1]===a&&p===b||!one&&path[i-1]===b&&p===a));
+      const color=used?'#92ecd1':'#c6b7fb';
+      return `<g stroke="${color}" fill="${color}">
+        <line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke-width="${used?5:2.5}"/>
+        ${one?`<path transform="translate(${u} ${v}) rotate(${Math.atan2(v-y,u-x)*180/Math.PI})" d="M-26 0l-14 -7v14Z"/>`:''}
+        ${bare?'':`<text x="${(x+u)/2}" y="${(y+v)/2}" stroke="#181d25" stroke-width="9" paint-order="stroke">${w}</text>`}
+      </g>`;
+    }).join('');
+    const desc=edges.map(([a,b,w])=>n[a]+(one?' → ':' ↔ ')+n[b]+(bare?'':' '+w)).join(', ');
+    return `<div class="gm"><svg viewBox="0 0 340 224" role="img" aria-label="${desc||'Вершины без дорог'}">${lines}
+      ${interactive?'':coords.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="22" fill="#303947" stroke="${path.includes(i)?'#92ecd1':'#c6b7fb'}" stroke-width="2"/><text x="${x}" y="${y}" fill="white">${n[i]}</text>`).join('')}</svg>
+      ${interactive?coords.map(([x,y],i)=>btn('node',n[i],`data-i="${i}" aria-label="${n[i]}, ${places[i]}" aria-pressed="${path.includes(i)}" style="left:${x/3.4}%;top:${y/2.24}%"`)).join(''):''}</div>`;
+  }
+  const input=(key,label)=>`<input class="ui-field" aria-label="${label}" name="${key}" inputmode="numeric" maxlength="4" autocomplete="off">`;
+  function matrix(edges,n,one,edit=false,only=-1){
+    const L=[...n];
+    return `<table aria-label="Расстояния в километрах"><thead><tr><th>→</th>${L.map(l=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${L.map((l,i)=>only>=0&&i!==only?'':`<tr><th scope="row">${l}</th>${L.map((m,j)=>`<td>${edit&&i!==j?input('c'+i+j,l+' → '+m):edge(edges,i,j,one)?.[2]??'–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  }
+  function page(){
+    return `<div class="gl grade-9" data-lesson><h1><span aria-hidden="true"></span>${title}</h1>
+      <div class="glrow"><div id="gstage"></div>${btn('menu','Содержание')}</div>
+      <nav aria-label="Этапы урока"></nav>
+      <form class="ui-card" novalidate><div id="gbody"></div><p role="status"></p>
+        <div class="glrow">${btn('prev','← Назад')}<button class="ui-button" id="gnext">Далее →</button></div>
+      </form><dialog aria-label="Содержание урока" class="ui-card"></dialog></div>`;
+  }
+  function mount(main){
+    const root=main.querySelector('.gl'), $=s=>root.querySelector(s);
+    const dialog=$('dialog'), hub=window.sborkaStudy;
+    const slot='draft:graph-course-v1';
+    let data={},store;
+    try{
+      store=hub?.active?hub.storage:sessionStorage;
+      data=JSON.parse(store.getItem(slot)||'{}')||{};
+    }catch{}
+    let pos=Math.max(0,steps.findIndex(s=>s[0]===data.current));
+    let id,type,d,edges,n,one,selected=0,time=false;
+    function save(){
+      data.current=id;
+      try{store.setItem(slot,JSON.stringify(data))}catch{}
+    }
+    const status=key=>data[key]?.done?'Пройдено':data[key]?'Начато':'Не начато';
+    const completed=()=>tasks.filter(([k])=>data[k]?.done).length;
+    function header(){
+      $('#gstage').innerHTML=pos===steps.length?'Итоги':`<b class="gk${type}">${kinds[type]}</b> ${pos+1} из ${steps.length}${type===3?' / ОГЭ № 4':''}`;
+      $('nav').innerHTML=steps.map(([k,,t],i)=>`<button type="button" data-act="go" data-i="${i}" aria-label="${i+1}. ${t}. ${status(k)}" title="${t}. ${status(k)}" class="${data[k]?.done?'passed':data[k]?'started':''}" ${i===pos?'aria-current="step"':''}></button>`).join('');
+      $('#gnext').textContent=pos===steps.length?'К урокам темы':type>=2&&!d.done?'Проверить':pos===steps.length-1?'Итоги':'Далее →';
+      $('[data-act=prev]').disabled=!pos;
+    }
+    function feedback(msg='',error=false){
+      $('[role=status]').textContent=msg;
+      $('[role=status]').className=error?'ui-error':'';
+    }
+    function menu(view='menu'){
+      const list=steps.map(([key,k,t],i)=>btn('go',`<span>${i+1}. ${t}<small class="gk${k}">${kinds[k]}</small></span><small>${key===id?'Сейчас / ':''}${status(key)}</small>`,`data-i="${i}"`)).join('');
+      dialog.innerHTML=`<div class="glrow"><strong>${view==='menu'?'Содержание урока':view==='notes'?'Конспект':'Задания в тетради'}</strong>${btn('close','Закрыть')}</div>`+
+        (view==='menu'?list+btn('go','Итоги',`data-i="${steps.length}"`)+btn('notes','Весь конспект для тетради')+btn('home','Домашнее задание')+`<a href="${back}">К урокам темы</a>`:
+        view==='home'?homework():steps.filter(s=>s[4]).map(s=>`<h3>${s[2]}</h3><p>${s[4]}</p>`).join(''));
+      if(!dialog.open)dialog.showModal();
+      dialog.scrollTop=0;
+      dialog.querySelector('button').focus();
+    }
+    function work(){
+      let left='',right='';
+      const graph=(path=[],e=edges)=>map(e,n,one,path,false,id==='vertices');
+      const all=routes(base,false);
+      const switcher=btn('km','Км',`aria-pressed="${!time}"`)+btn('min','Мин',`aria-pressed="${time}"`);
+      const number=`<label>Ответ ${input('answer','Ответ в километрах')} км</label>`;
+      switch(id){
+        case 'vertices': right=graph([0,1,4])+'<p>Д – дом, Б – библиотека, К – кафе, М – музей, Ш – школа.</p>';break;
+        case 'weight':right=switcher+graph([0,1],time?minutes:base);break;
+        case 'sum':right=graph([0,1,4])+'<strong>Д → Б → Ш<br>3 + 8 = 11 км</strong>';break;
+        case 'walk':case 'travel':
+          right=map(edges,n,one,d.path,true)+`<p>${pathText(d.path)}</p>`+btn('undo','Отменить шаг',d.path.length===1?'disabled':'')+(id==='walk'?number:'');break;
+        case 'compare':
+          left=switcher+graph([],time?minutes:base);
+          right='<table><tr><th>Путь</th><th>Км</th><th>Мин</th></tr>'+['Д → Б → Ш','Д → К → М → Ш'].map((l,i)=>`<tr><th>${l}</th><td>${input('km'+i,l+' км')}</td><td>${input('min'+i,l+' мин')}</td></tr>`).join('')+'</table>';break;
+        case 'matrix':case 'row':case 'fill':case 'direct':case 'read':
+          left=graph(id==='read'?[0,2,1,4]:id==='matrix'?[0,1]:[]);
+          right=matrix(edges,n,one,type===2,id==='row'?2:-1);break;
+        case 'build':
+          left=matrix(edges,n,false);
+          right=map(d.links,n,false,d.path,true)+`<p>${pathText(d.path)||'Выбери начало дороги'}</p><label>Длина ${input('distance','Длина дороги')} км</label>`+btn('add','Добавить')+btn('undo','Отменить шаг',d.links.length||d.path.length?'':'disabled');break;
+        case 'arcs':right=graph([2,1]);break;
+        case 'short':right=graph([0,1,2,3,4])+'<strong>3 + 2 + 4 + 1 = 10 км</strong>';break;
+        case 'tree':case 'limit':
+          left=graph(all[selected].path);
+          right=all.map(({path,km},i)=>btn('show',pathText(path)+' = '+km+' км',`data-i="${i}" aria-pressed="${i===selected}" ${id==='limit'&&path.includes(1)?'disabled':''}`)).join('')+`<strong>${id==='tree'?'Минимум 10 км':'Через К без Б получаем 12 км'}</strong>`;break;
+        case 'exam-table':right=matrix(edges,n,false)+number;break;
+        default:right=graph()+number;
+      }
+      return [left,right];
+    }
+    function render(focus=false){
+      const step=steps[pos];
+      if(!step){
+        root.dataset.step='results';
+        id='results'; type=0;
+        $('#gbody').innerHTML=`<h2 tabindex="-1">Итоги урока</h2><p>Решено заданий: ${completed()} из ${tasks.length}. Самостоятельно: ${steps.slice(-3).filter(([k])=>data[k]?.done).length} из 3.</p>`+
+          steps.map(([k,t,label],i)=>t>=2&&!data[k]?.done?btn('go',label,`data-i="${i}"`):'').join('')+
+          '<p>'+btn('notes','Конспект')+btn('home','Домашнее задание')+'</p>';
+      }else{
+        [id,type]=step;
+        d=data[id]??={answers:{},path:id==='build'?[]:[0],links:[]};
+        edges=variants[id]||base;
+        one=['arcs','read','travel','direct','exam-one'].includes(id);
+        n=type===3?'АБВГД':names;
+        const [left,right]=work();
+        const note=`${step[4]?`<aside><b>В тетрадь</b><br>${step[4]}</aside>`:''}`;
+        root.dataset.step=id;
+        $('#gbody').innerHTML=`<div><h2 tabindex="-1">${step[2]}</h2><p>${step[3]}</p>${left?"":note}${left}</div><div class="gwork">${right}${left?note:""}</div>`;
+        root.querySelectorAll('input').forEach(el=>el.value=d.answers[el.name]||'');
+      }
+      feedback(step&&d.done&&type>=2?(id==='compare'?'Верно! Через библиотеку короче, а через кафе и музей быстрее.':'Верно!'):'');
+      header();save();
+      if(focus){
+        $('h2').focus({preventScroll:true});
+        if(root.closest('dialog.lesson-view'))root.closest('dialog.lesson-view').scrollTop=0;
+        else if(innerWidth>760)window.scrollTo({top:0,behavior:'instant'});
+        else root.scrollIntoView({block:'start',behavior:'instant'});
+      }
+    }
+    function go(i){
+      if(dialog.open)dialog.close();
+      pos=i;time=false;selected=steps[i]?.[0]==='limit'?3:0;
+      render(true);
+    }
+    function edit(){
+      if(d.done){d.done=false;header()}
+      feedback();
+      root.querySelectorAll('[aria-invalid]').forEach(e=>e.removeAttribute('aria-invalid'));
+      save();
+    }
+    root.oninput=e=>{
+      d.answers[e.target.name]=e.target.value;
+      edit();
+    };
+    root.onclick=e=>{
+      const b=e.target.closest('[data-act]');
+      if(!b)return;
+      const a=b.dataset.act,i=Number(b.dataset.i);
+      if(a==='go')return go(i);
+      if(a==='prev')return go(pos-1);
+      if(a==='close')return dialog.close();
+      if(['menu','notes','home'].includes(a))return menu(a);
+      if(a==='show')selected=i;
+      if(a==='km'||a==='min')time=a==='min';
+      if(a==='node'){
+        const last=d.path.at(-1);
+        if(d.path.includes(i))return feedback('Эта вершина уже выбрана.',true);
+        if(id==='build'){
+          if(d.path.length===2)return feedback('Добавь дорогу или отмени последний шаг.',true);
+        }else{
+          if(last===4)return feedback('Ты уже в школе. Чтобы изменить путь, отмени шаг.',true);
+          if(!edge(edges,last,i,one))return feedback(edge(edges,i,last,one)?'Стрелка направлена в обратную сторону.':'Прямой дороги нет.',true);
+        }
+        d.path.push(i);edit();
+      }
+      if(a==='undo'){
+        if(id==='build'&&!d.path.length)d.links.pop();
+        else d.path.pop();
+        edit();
+      }
+      if(a==='add'){
+        const [x,y]=d.path;
+        if(y==null)return feedback('Сначала выбери две вершины.',true);
+        if(edge(d.links,x,y,false))return feedback('Эта дорога уже есть. Отмени шаг и выбери другую вершину.',true);
+        if(!/^[1-9]\d{0,3}$/.test(d.answers.distance||''))return feedback('Введи длину целым положительным числом.',true);
+        d.links.push([x,y,+d.answers.distance]); d.path=[]; d.answers.distance='';edit();
+      }
+      render();
+      const target=$('[data-act="'+a+'"]'+(b.dataset.i?'[data-i="'+i+'"]':''));
+      (target?.disabled?$('#gnext'):target)?.focus({preventScroll:true});
+    };
+    function check(){
+      const val=d.answers;
+      const wrong=(k,msg)=>{
+        const field=$('[name="'+k+'"]');
+        field?.setAttribute('aria-invalid','true');field?.focus();
+        return msg;
+      };
+      if(id==='build'){
+        if(d.path.length)return 'Заверши добавление дороги или отмени выбор.';
+        for(const [a,b,w] of d.links)if(edge(edges,a,b,false)?.[2]!==w)return 'Сверь дорогу '+n[a]+' ↔ '+n[b]+' с таблицей.';
+        return d.links.length===edges.length?'':'Добавь недостающие дороги.';
+      }
+      if(id==='fill'||id==='direct'){
+        for(const el of root.querySelectorAll('input')){
+          const [,a,b]=el.name;
+          if(el.value.trim()!==String(edge(edges,+a,+b,one)?.[2]??''))return wrong(el.name,'Проверь строку '+n[a]+' и столбец '+n[b]+(one?'. Учитывай направление стрелки.':'. Нужна прямая дорога.'));
+        }
+        return '';
+      }
+      if(id==='compare'){
+        for(const [key,value] of Object.entries({km0:11,min0:18,km1:12,min1:13}))
+          if(val[key]!==String(value))return wrong(key,'Проверь выделенное поле и единицы измерения.');
+        return '';
+      }
+      if(id==='travel')return d.path.join('')==='0214'?'':'Проверь обе остановки и конечную вершину.';
+      if(id==='walk'&&d.path.join('')!=='0234')return 'Сначала пройди через К и М до Ш.';
+      if(!/^\d+$/.test(val.answer||''))return wrong('answer','Введи целое число в километрах.');
+      const paths=routes(id==='unknown'?base:edges,one).filter(({path})=>{
+        if(id==='avoid')return path.includes(2)&&!path.some((v,i)=>i&&[2,3].includes(v)&&[2,3].includes(path[i-1]));
+        if(id==='exam-stop')return path.includes(2)&&!path.includes(1);
+        return true;
+      });
+      const expected=id==='walk'?12:id==='unknown'?4:Math.min(...paths.map(p=>p.km));
+      return Number(val.answer)===expected?'':wrong('answer',type===3?'Ответ пока неверный. Попробуй ещё раз.':id==='unknown'?'Вычти длины двух известных дорог.':id==='walk'?'Сложи веса трёх выделенных рёбер.':'Проверь допустимые пути и сравни их длины.');
+    }
+    $('form').onsubmit=e=>{
+      e.preventDefault();
+      if(!steps[pos]){location.hash=back;return}
+      if(type<2||d.done){d.done=true;save();return go(pos+1)}
+      if(id==='build'&&document.activeElement?.name==='distance')return $('[data-act=add]').click();
+      const error=check();
+      hub?.record('quiz',route+':'+id,JSON.stringify([d.answers,d.path,d.links]),!error);
+      if(error)return feedback(error,true);
+      d.done=true;render();$('#gnext').focus();
+    };
+    if(steps[pos][0]==='limit')selected=3;
+    render();
   }
   return {title,route,card,page,mount};
 })();
