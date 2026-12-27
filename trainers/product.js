@@ -3,6 +3,7 @@ import {styles, icon, tones, kinds, deskView, bindEditor, menuItem, markStep} fr
 import {cards} from './product-data.js';
 
 const css=styles.replaceAll('#rec16','#product8')+`
+#product8.rLab:fullscreen,#product8.rLab:fullscreen::backdrop{background:var(--bg)}
 #product8 article{overflow-wrap:anywhere}
 #product8 .bar{gap:8px}
 #product8 .bar b{flex:1}
