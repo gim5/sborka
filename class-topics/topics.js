@@ -97,7 +97,47 @@ const classTopics = (() => {
     return classPage(String(grade), catalog(grade, topic, kind, content));
   }
 
+  function quizEntrance(box) {
+    if (box.dataset.course !== '10' || box.dataset.topic || box.dataset.kind ||
+        box.parentElement.querySelector('[data-quiz-entry]')) return;
+    const entry = document.createElement('details');
+    entry.dataset.quizEntry = '';
+    entry.className = 'ui-card';
+    entry.innerHTML = `<summary style="cursor:pointer;min-height:44px;line-height:1.6;padding-block:8px"><strong>Своя игра</strong> — новогодний выпуск</summary>
+      <form class="ui-stack" autocomplete="off">
+        <label>Адрес с доски
+          <input class="ui-field" name="address" placeholder="192.168.1.15:8080" spellcheck="false"
+            style="width:100%;min-width:0;box-sizing:border-box" aria-describedby="quiz-status">
+        </label>
+        <div id="quiz-status" role="status">Введите адрес компьютера учителя в сети кабинета. На пульте укажите имя.</div>
+        <div class="ui-row"><button type="submit" class="ui-button">Открыть пульт</button></div>
+      </form>`;
+    const field = entry.querySelector('input');
+    const status = entry.querySelector('[role=status]');
+    entry.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const raw = field.value.trim();
+      const parts = /^(?:http:\/\/)?((?:\d{1,3}\.){3}\d{1,3}):(80(?:8\d|9\d)|8100)\/?$/i.exec(raw);
+      const ip = parts ? parts[1].split('.').map(Number) : [];
+      const local = ip[0] === 10 || (ip[0] === 192 && ip[1] === 168) ||
+        (ip[0] === 172 && ip[1] >= 16 && ip[1] <= 31);
+      if (!local || ip.some(n => n > 255) || ip.join('.') !== parts[1]) {
+        field.setAttribute('aria-invalid', 'true');
+        status.className = 'ui-error';
+        status.textContent = raw ? 'Проверьте адрес и порт. Пример: 192.168.1.15:8080' : 'Введите адрес с доски.';
+        field.focus();
+        return;
+      }
+      field.removeAttribute('aria-invalid');
+      status.className = '';
+      status.textContent = 'Если пульт не открылся, проверьте сеть и адрес с доски.';
+      location.assign('http://' + ip.join('.') + ':' + parts[2] + '/');
+    });
+    box.before(entry);
+  }
+
   function mountCatalog(box) {
+    quizEntrance(box);
     const grade = box.dataset.course;
     const topics = classMaterials[grade];
     const rows = topics.flatMap(t => resources(grade, t));
