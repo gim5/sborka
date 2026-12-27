@@ -111,7 +111,13 @@ const classTopics = (() => {
         </label>
         <div id="quiz-status" role="status">Введите адрес компьютера учителя в сети кабинета. На пульте укажите имя.</div>
         <div class="ui-row"><button type="submit" class="ui-button">Открыть пульт</button></div>
-      </form>`;
+      </form>
+      <details class="ui-hint">
+        <summary>Ведущему</summary>
+        <p>Распакуйте архив на компьютере с Windows и Python 3.8 или новее. Запустите START.bat и покажите классу адрес из окна игры. Не закрывайте окно сервера до конца занятия.</p>
+        <div class="ui-row"><a class="ui-button secondary" href="./files/class-10/Quiz2027.zip" download="Quiz2027.zip">Скачать игру для ведущего</a></div>
+        <p>В архиве есть вопросы, ответы и инструкция.</p>
+      </details>`;
     const field = entry.querySelector('input');
     const status = entry.querySelector('[role=status]');
     entry.querySelector('form').addEventListener('submit', event => {
