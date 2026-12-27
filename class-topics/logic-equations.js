@@ -16,7 +16,7 @@ const equationsLesson=(()=>{
       rows:['~(B + C) · A = 1 ⇒ B = C = 0, A = 1','~(A + C) + D = 0 ⇒ A + C = 1, D = 0'],
       end:'Условие A + C = 1 уже выполнено. В порядке ABCD получаем 1000.'},
     pick('Два ограничения','(A → C) + B · A + ~D = 0','ABCD',(a,b,c,d)=>a&&!c&&!b&&d,'A → C даёт A = 1, C = 0. Теперь B · A = 0 требует B = 0, а ~D = 0 требует D = 1.'),
-    {name:'Свободная переменная',f:'A · B + A · ~B = 1',note:'Если после упрощения переменная исчезла, учитываем оба её значения. Для k свободных битов есть 2ᵏ вариантов.',
+    {name:'Свободная переменная',f:'A · B + A · ~B = 1',note:'Сначала зафиксируйте все переменные. Если после упрощения переменная исчезла, учитываем оба её значения. Для k свободных битов есть 2ᵏ вариантов.',
       text:'Вынесем A за скобки. Получим A · (B + ~B) = 1, то есть A = 1. В исходном уравнении две переменные.',
       rows:['A = 1, B = 0 ⇒ 10','A = 1, B = 1 ⇒ 11'],end:'Два решения. При двух переменных перебор тоже короткий.'},
     pick('Тождество','(A + ~A) · (B + ~B) = 1','AB',()=>true,'Обе скобки всегда равны 1.'),
@@ -86,8 +86,8 @@ const equationsLesson=(()=>{
     const area=get('.eq'),menu=get('dialog'),next=get('.primary'),back=get('#back');
     const key='sborka.logic.equations.v1';
     let state={i:0,drafts:{}},c,d;
-    try{state=JSON.parse(localStorage.getItem(key))||state;}catch{}
-    function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
+    try{state=JSON.parse(logicLesson.drafts.getItem(key))||state;}catch{}
+    function save(){try{logicLesson.drafts.setItem(key,JSON.stringify(state));}catch{}}
     const button=(id,label,on)=>`<button data-eq="${id}" aria-pressed="${on}">${label}</button>`;
     function matrix(){
       const union=c.matrix==='union',pairs=bits(2).slice(union?0:1);
@@ -117,7 +117,11 @@ const equationsLesson=(()=>{
         if(extra)return 'Набор '+extra+' лишний. '+(['Проверьте значение каждого слагаемого.','Проверьте, все ли слагаемые равны нулю.'][state.i-1]|| (state.i===4?'Каждое слагаемое должно быть нулём.':'Проверьте условия по отдельности.'));
         if(!c.one){
           const missing=bits(c.vars.length).find(x=>valid(x)&&!d.list.includes(x));
-          if(missing)return 'Пропущен набор '+missing+'. Проверьте его подстановкой.';
+          if(missing){
+            d.misses=(d.misses||0)+1;
+            if(d.misses===1)return state.i===13?'Есть ещё решения. Проверьте случай B = '+missing[1]+'.':'Есть ещё решения. Сравните наборы с разными значениями '+c.vars[0]+'.';
+            return 'Проверьте подстановкой набор '+missing+'.';
+          }
         }
       }else{
         if(!/^\d+$/.test(d.value.trim()))return 'Введите целое неотрицательное число.';
@@ -146,7 +150,7 @@ const equationsLesson=(()=>{
         b.classList.toggle('solved',!!state.drafts[i]?.done);
         if(i===state.i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       });
-      lessonUI.steps(get('.rail'));feedback();
+      logicLesson.position(get('.rail'));feedback();
     }
     area.onclick=e=>{
       const id=e.target.closest('[data-eq]')?.dataset.eq;
@@ -170,14 +174,17 @@ const equationsLesson=(()=>{
     back.onclick=()=>open(state.i-1);
     next.onclick=()=>{
       if((c.test||c.n!=null)&&!d.done){
-        d.error=check();d.done=!d.error;draw();get('[role=status]').scrollIntoView({block:'nearest'});return;
+        d.error=check();d.done=!d.error;
+        const response=c.test?(d.none?'Нет решений':d.list.join(', ')):d.value;
+        if(response!=null&&String(response).trim())window.sborkaStudy?.record('quiz',title+' – '+c.name,String(response),d.done);
+        draw();get('[role=status]').scrollIntoView({block:'nearest'});return;
       }
       d.done=true;save();
       if(state.i===cards.length-1)location.hash='/class/10/lessons/logic';
       else open(state.i+1);
     };
     get('[data-options]').innerHTML='<button data-reset>Начать заново</button>';
-    get('[data-reset]').onclick=()=>{if(confirm('Очистить ответы и позицию этого занятия?')){state={i:0,drafts:{}};open(0);}};
+    get('[data-reset]').onclick=()=>{state={i:0,drafts:{}};open(0);};
     get('#contents').onclick=()=>{menu.showModal();menu.querySelector('[aria-current]').scrollIntoView({block:'center'});};
     logicLesson.controls(root,get,menu,open,()=>state.i,delta=>delta<0?back.click():next.click());
     open(state.i);

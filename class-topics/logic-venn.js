@@ -22,7 +22,7 @@ const vennLesson=(()=>{
     {name:'Границы дополнения',text:'Универсальное множество U содержит все рассматриваемые объекты. Пусть A = {2, 4}.',
       note:'Дополнение ~A = U ∖ A состоит из элементов U, которые не принадлежат A.',
       lines:['Если U = {1, 2, 3, 4}, то ~A = {1, 3}.','Если U = {1, 2, 3, 4, 5}, то ~A = {1, 3, 5}.','A ∪ ~A = U,   A ∩ ~A = ∅.']},
-    {name:'Два круга и четыре строки',kind:'ops',two:true,text:'Прямоугольник – это U. Бит 1 означает принадлежность кругу. Выберите операцию и сравните рисунок со строками AB.'},
+    {name:'Два круга и четыре строки',kind:'ops',two:true,text:'Прямоугольник – это U. Бит 1 означает принадлежность кругу. Например, 10 – внутри A и вне B. Выберите операцию и сравните рисунок со строками AB.'},
     paint('За пределами кругов','Закрасьте дополнение объединения ~(A ∪ B).','1','Оба бита равны 0. По закону де Моргана это ~A ∩ ~B.',true),
     paint('Разность множеств','Закрасьте B ∖ A.','4','Нужны B = 1 и A = 0.',true),
     {name:'От строки к области',kind:'map',text:'Три бита дают 2³ = 8 строк. Номер на рисунке – метка области. Например, № 5 соответствует 101. Нажмите на область или строку ABC.'},
@@ -101,6 +101,9 @@ const vennLesson=(()=>{
     #logic10 .vl svg{max-width:390px;max-height:none}
     #logic10 .vl .rows button{padding-inline:3px;font-size:16px}
   }`;
+  // The search lab is a separate activity after the three-set problems.
+  const lab=cards.splice(cards.findIndex(c=>c.lab),1)[0];
+  cards.splice(cards.length-1,0,lab);
   const page=()=>logicLesson.shell(title,cards.map(c=>c.name),i=>i<5?0:i<12?2:i<18?3:4,'<style>'+css+'</style><section class="vl"></section>');
   const geometry=two=>two?{
     circles:[[135,130],[245,130]],r:100,h:260,labels:[[65,32],[315,32]],points:[[28,222],[99,130],[190,130],[281,130]]
@@ -131,8 +134,8 @@ const vennLesson=(()=>{
     const area=get('.vl'),menu=get('dialog'),next=get('.primary'),back=get('#back');
     const storage='sborka.logic.venn.v1';
     let state={i:0,drafts:{}},c,d;
-    try{state=JSON.parse(localStorage.getItem(storage))||state;}catch{}
-    const save=()=>{try{localStorage.setItem(storage,JSON.stringify(state));}catch{}};
+    try{state=JSON.parse(logicLesson.drafts.getItem(storage))||state;}catch{}
+    const save=()=>{try{logicLesson.drafts.setItem(storage,JSON.stringify(state));}catch{}};
     const checked=()=>['read','paint','parts','number'].includes(c.kind);
     const button=(id,label,on)=>`<button data-v="${id}" aria-pressed="${on}">${on?'✓ ':''}${math(label)}</button>`;
     const options=(items,rows=false)=>'<div class="options'+(rows?' rows':'')+'">'+items.join('')+'</div>';
@@ -168,11 +171,11 @@ const vennLesson=(()=>{
         case 'ops':{
           const [,f,desc,mask]=operations[d.option];
           return options(operations.map(([s],i)=>button(i,s,i===d.option)))+
-            para(f+' – '+desc,'record')+para('Строки AB: '+ab.filter((x,i)=>mask.includes(String(i+1))).join(', '),'accent');
+            para(['Пересечение','Объединение','Дополнение','Разность','Симметрическая разность'][d.option]+'. '+f+' – '+desc,'record')+para('Строки AB: '+ab.filter((x,i)=>mask.includes(String(i+1))).join(', '),'accent');
         }
         case 'map':case 'paint':{
           const map=c.kind==='map';
-          return options(rows().map((s,i)=>button(i,'№ '+(i+1)+' ↔ '+s,map?d.option===i:d.list.includes(i+1))),true)+
+          return options(rows().map((s,i)=>button(i,'№ '+(i+1)+(map||state.i<7||d.error?' ↔ '+s:''),map?d.option===i:d.list.includes(i+1))),true)+
             (map?para('№ '+(d.option+1)+' – '+minterm(abc[d.option]),'record'):para('Порядок битов – '+(c.two?'AB':'ABC')+'. Повторное нажатие снимает отметку.'));
         }
         case 'read':return options(c.choices.map(([s],i)=>button(i,s,d.list.includes(i))),true);
@@ -193,7 +196,7 @@ const vennLesson=(()=>{
           const extra=d.list.find(n=>!c.mask.includes(String(n)));
           if(extra)return 'Лишняя область № '+extra+'. Проверьте строку '+rows()[extra-1]+'.';
           const missing=[...c.mask].find(n=>!d.list.includes(+n));
-          if(missing)return 'Пропущена строка '+rows()[missing-1]+'. Найдите её на рисунке.';
+          if(missing)return 'Есть ещё подходящая область. Проверьте строки с разным числом единиц.';
         }else{
           for(const i of d.list){
             const [f,mask]=c.choices[i];
@@ -244,7 +247,7 @@ const vennLesson=(()=>{
         b.classList.toggle('solved',!!state.drafts[i]?.done);
         if(i===state.i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       });
-      lessonUI.steps(get('.rail'));feedback();
+      logicLesson.position(get('.rail'));feedback();
     }
     area.onclick=e=>{
       const btn=e.target.closest('[data-v]'),svg=e.target.closest('[data-edit]');
@@ -270,18 +273,21 @@ const vennLesson=(()=>{
       draw();root.scrollTop=0;
       if(root.getBoundingClientRect().top<0)root.scrollIntoView();
     }
-    back.onclick=()=>open(state.i-1);
+    back.onclick=()=>open(state.i-(cards[state.i-1]?.lab?2:1));
     next.onclick=()=>{
       if(checked()&&!d.done){
-        d.error=check();d.done=!d.error;draw();
+        d.error=check();d.done=!d.error;
+        const response=c.kind==='read'?d.list.map(i=>c.choices[i][0]).join(', '):c.kind==='paint'?d.list.join(', '):d.inputs.filter(Boolean).join(', ');
+        if(response!=null&&String(response).trim())window.sborkaStudy?.record('quiz',title+' – '+c.name,String(response),d.done);
+        draw();
         get('[role=status]').scrollIntoView({block:'nearest'});return;
       }
       d.done=true;save();
       if(state.i===cards.length-1)location.hash='/class/10/lessons/logic';
-      else open(state.i+1);
+      else open(state.i+(cards[state.i+1]?.lab?2:1));
     };
-    get('[data-options]').innerHTML='<button data-reset>Начать заново</button>';
-    get('[data-reset]').onclick=()=>{if(confirm('Очистить ответы и позицию этого занятия?')){state={i:0,drafts:{}};open(0);}};
+    get('[data-options]').innerHTML='<a href="#/class/10/lab/1" target="_blank" rel="noopener">Лабораторная работа ↗</a><button data-reset>Начать заново</button>';
+    get('[data-reset]').onclick=()=>{state={i:0,drafts:{}};open(0);};
     get('#contents').onclick=()=>{menu.showModal();menu.querySelector('[aria-current]').scrollIntoView({block:'center'});};
     logicLesson.controls(root,get,menu,open,()=>state.i,delta=>delta<0?back.click():next.click());
     open(state.i);

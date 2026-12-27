@@ -320,7 +320,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="practice/bank.css">
   <link rel="stylesheet" href="practice/software/test5.css?v=4">
   <link rel="stylesheet" href="class-topics/sound.css?v=6">
-  <link rel="stylesheet" href="class-topics/logic-lesson.css?v=6">
+  <link rel="stylesheet" href="class-topics/logic-lesson.css?v=7">
   <link rel="stylesheet" href="class-topics/oge6.css?v=5">
   <link rel="stylesheet" href="class-topics/graphs.css?v=4">
   <link rel="stylesheet" href="class-topics/dictionaries.css">
@@ -371,13 +371,13 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="interaction.js?v=52"></script>
 <script src="project.js?v=5"></script>
 <script src="class-topics/sound.js?v=11"></script>
-<script src="class-topics/logic-lesson.js?v=9"></script>
-<script src="class-topics/logic-laws.js?v=1"></script>
-<script src="class-topics/logic-synthesis.js?v=1"></script>
-<script src="class-topics/logic-equations.js?v=1"></script>
-<script src="class-topics/logic-venn.js?v=1"></script>
-<script src="class-topics/logic-predicates.js?v=1"></script>
-<script src="class-topics/logic-gates.js?v=1"></script>
+<script src="class-topics/logic-lesson.js?v=10"></script>
+<script src="class-topics/logic-laws.js?v=2"></script>
+<script src="class-topics/logic-synthesis.js?v=2"></script>
+<script src="class-topics/logic-equations.js?v=2"></script>
+<script src="class-topics/logic-venn.js?v=2"></script>
+<script src="class-topics/logic-predicates.js?v=2"></script>
+<script src="class-topics/logic-gates.js?v=2"></script>
 <script src="class-topics/lesson-quiz.js"></script>
 <script src="class-topics/dictionaries.js?v=52"></script>
 <script src="class-topics/lists.js"></script>
@@ -912,7 +912,7 @@ function render(focus=false){
   else if(route==='/class/10/lab/1'){
     title='Лабораторная работа № 1. Исследование запросов для поисковых систем';
     html='<div id="search-lab">Загрузка…</div>';
-    import('./practice/search/lab.js?v=7').then(({mount})=>{
+    import('./practice/search/lab.js?v=8').then(({mount})=>{
       const host=main.querySelector('#search-lab');
       if(host && !host.shadowRoot) mount(host);
     }).catch(error=>{

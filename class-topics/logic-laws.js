@@ -145,8 +145,8 @@ const lawsLesson = (() => {
       {pick:true,html:pair('<p>Для опровержения равенства достаточно одного контрпримера.</p>'+box('A → B = A + ~B')+'<p>Выберите строку, в которой значения различаются.</p>',table(['A → B','A + ~B'],['1101','1011'],true))}
     ],
     [
-      read(pair('<p>A – утюг горячий. B – лоб холодный.</p><p>«Если утюг горячий, то лоб холодный» ложно только при A = 1 и B = 0.</p>'+guide([0]),table(['A → B','~(A → B)'],['1101','0010']))),
-      choice('~(A → B)','Как сформулировать отрицание?', ['Утюг не горячий, и лоб холодный.','Утюг горячий, и лоб не холодный.','Утюг не горячий или лоб холодный.'],1,'Найдите единственную строку, где импликация ложна.'),
+      read(pair('<p>A – команда выиграла. B – тренер угостил всех пиццей.</p><p>«Если команда выиграла, то тренер угостил всех пиццей» ложно только при A = 1 и B = 0.</p>'+guide([0]),table(['A → B','~(A → B)'],['1101','0010']))),
+      choice('~(A → B)','Как сформулировать отрицание?', ['Команда проиграла, и тренер купил пиццу.','Команда выиграла, а угощения не было.','Команда проиграла или тренер купил пиццу.'],1,'Найдите единственную строку, где импликация ложна.'),
       drill('Замените импликацию операциями НЕ и ИЛИ.','B → ~C','~B+~C'),
       drill('Замените импликацию и снимите двойное отрицание.','~A → B','A+B')
     ],
@@ -189,7 +189,7 @@ const lawsLesson = (() => {
       choice('A + B·C = (A + B)·C','Какой набор ABC опровергает равенство?',['000','111','100'],2,'Сравните обе части при C = 0.')
     ],
     [
-      read(pair(guide([11])+box('A + A·B = A·(1 + B) = A')+'<p>Пересечение уже входит в A. Добавление его к A не расширяет область.</p>',venn('0011'))),
+      read(pair('<p><b>Поглощение</b>　Каждый набор, на котором истинно A·B, уже учтён в A.</p>'+guide([11])+box('A + A·B = A·(1 + B) = A')+'<p>Пересечение уже входит в A. Добавление его к A не расширяет область.</p>',venn('0011'))),
       exercise('1.3','Примените поглощение два раза.'),
       exercise('1.5','Считайте сумму B + C одним выражением.'),
       choice(bank['1.4'][0],'Выберите верную группировку.', ['A + A·(B + C)','A + ~A·(B + C)','(A + ~A)·(B + C)'],1,'Общий множитель есть только у двух последних слагаемых.'),
@@ -197,7 +197,7 @@ const lawsLesson = (() => {
       ...proof(bank['1.4'][0],[['A + ~A·(B + C)','Общий множитель'],['(A + ~A)·(A + B + C)','Распределительный закон'],['A + B + C','Дополнение и умножение на 1']])
     ],
     [
-      read(guide([12])+box('M·X·~H + ~M·X·~H = (M + ~M)·X·~H = X·~H')+'<p>Меняется только M. Значение результата от M не зависит.</p>'),
+      read('<p class="logicNote"><b>Склеивание</b>　Если два произведения различаются только знаком одной переменной, эта переменная исчезает. При любом её значении одна из двух частей сработает, когда общие множители равны 1.</p>'+guide([12])+box('M·X·~H + ~M·X·~H = (M + ~M)·X·~H = X·~H')+'<p>Меняется только M. Значение результата от M не зависит.</p>'),
       exercise('1.6','Объедините первое и третье слагаемые.'),
       choice(bank['1.8'][0],'Какие пары получится склеить?',['Первое со вторым, третье с четвёртым','Первое с четвёртым, второе с третьим','Первое с третьим, второе с четвёртым'],2,'Внутри пары должна измениться только одна позиция.'),
       exercise('1.8','Соберите две пары по A и его отрицанию.'),
@@ -211,7 +211,7 @@ const lawsLesson = (() => {
       read('<p>Можно было раскрыть скобки иначе.</p>'+box('(~B + A)·~A = ~B·~A + A·~A = ~B·~A')+'<p>Повторный множитель и последняя скобка сокращаются. В каких строках итог равен 1?</p><details><summary>Сверить наборы</summary>000 и 001. Значение C не влияет на результат.</details>')
     ],
     [
-      read(box('~(P → Q) = ~(~P + Q) = P·~Q')+'<p>Сохраняем основание и отрицаем следствие.</p>'),
+      read('<p class="logicNote"><b>В тетрадь</b>　Сначала выделите основание P и следствие Q. В A → (B → C) всё выражение B → C играет роль Q. Перенос скобок может изменить результат.</p>'+box('~(P → Q) = ~(~P + Q) = P·~Q')+'<p>Сохраняем основание и отрицаем следствие.</p>'),
       exercise('3.1','После замены импликации найдите C и его отрицание.'),
       choice(bank['3.4'][0],'Выделите основание внешней импликации.', ['A','~A','B → ~C'],1,'Посмотрите на левую часть внешней стрелки.'),
       ...proof(bank['3.4'][0],[['~A·~(B → ~C)','Отрицание внешней импликации'],['~A·B·~~C','Отрицание внутренней импликации'],['~A·B·C','Двойное отрицание. Сравните с примером на три слагаемых.']]),
@@ -223,7 +223,7 @@ const lawsLesson = (() => {
       exercise('1.7','Начните с произведения двух последних множителей.')
     ],
     [
-      exercise('1.2','','Упростите в базисе НЕ, И, ИЛИ. Назовите полученную операцию.'),
+      {...exercise('1.2','','Раскройте скобки и уберите нулевые произведения. Запишите сумму двух произведений и назовите операцию.'),xor:true},
       exercise('2.3'),exercise('3.3'),
       read('<p>В первом примере получилось исключающее ИЛИ. Сравните два последних решения. В какой строке они стали одинаковыми?</p>'+box('A + ~A·~B + ~A·B')+'<p>Что изменится, если убрать последнее слагаемое? Проверьте набор 01.</p>'),
       read('<details><summary>Дополнительная пара</summary><p>Упростите разными способами и сравните результаты.</p>'+list([bank['1.9'][0],bank['2.8'][0]])+'<details><summary>Сверить</summary>'+box('A·(B + C)')+'</details></details><p>Назовите законы, которые позволили сократить выражения, не раскрывая все скобки.</p>')
@@ -238,8 +238,8 @@ const lawsLesson = (() => {
     const area=get('.laws'),menu=get('dialog'),next=get('.primary'),back=get('#back');
     const storage='sborka.logic.laws.v1';
     let state={index:0,steps:{},attempts:{}};
-    try{state=JSON.parse(localStorage.getItem(storage))||state;}catch{}
-    const save=()=>{try{localStorage.setItem(storage,JSON.stringify(state));}catch{}};
+    try{state=JSON.parse(logicLesson.drafts.getItem(storage))||state;}catch{}
+    const save=()=>{try{logicLesson.drafts.setItem(storage,JSON.stringify(state));}catch{}};
     let item,attempt;
     function progress(){
       all('[data-jump]').forEach(b=>{
@@ -248,7 +248,7 @@ const lawsLesson = (() => {
         b.classList.toggle('solved',units[i].every((u,k)=>state.attempts[i+'-'+k]?.done));
         if(i===state.index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       });
-      lessonUI.steps(get('.rail'));
+      logicLesson.position(get('.rail'),state.steps[state.index]+1,units[state.index].length);
     }
     function action(){
       const last=state.index===units.length-1;
@@ -336,6 +336,14 @@ const lawsLesson = (() => {
         try{actual=evaluate(v);}catch(err){return err.message;}
         const j=[...actual].findIndex((t,k)=>item.vector[k]!==t);
         if(j>=0)return 'На наборе ABC = '+j.toString(2).padStart(3,'0')+' получилось '+actual[j]+' вместо '+item.vector[j]+'. '+(item.hint||'');
+        if(item.xor){
+          // A sum of two disjoint products. Ignore grouping and order, not the operators.
+          const terms=v.replace(/[()]/g,'').split('+').map(part=>part.split('·').sort().join('·')).sort();
+          if(terms.join('+')!=='A·~B+B·~A'||/~[(]/.test(v.replace(/~[(]([AB])[)]/g,'~$1')))
+            return 'Функция та же. Раскройте скобки и оставьте два произведения с разными знаками у A и B.';
+          if(attempt.operation!=='xor')return attempt.operation?'Сравните результаты на 00 и 11.':'Выберите название операции.';
+          return '';
+        }
         const size=x=>x.replace(/[^ABC]/g,'').length;
         if(size(v)>size(item.answer)||v.includes('~~')||v.replace(/[()]/g,'')===item.formula.replace(/[() ]/g,''))return 'Значение сохранено. Найдите ещё одно сокращение.';
       }
@@ -349,7 +357,16 @@ const lawsLesson = (() => {
       attempt=state.attempts[i+'-'+k]??={};
       const keys=['A','B','C','0','1','~','·','+','(',')','⌫'].filter(t=>!/[ABC]/.test(t)||item.formula?.includes(t));
       const pad=item.vector?'<div class="work"><div role="textbox" aria-label="Ответ. Инверсия – восклицательный знак, умножение – звёздочка" tabindex="0" class="mathEntry"></div><div class="keys">'+keys.map(t=>`<button data-type="${t}" aria-label="${t==='~'?'Инверсия':t==='⌫'?'Удалить последний символ':t}">${t==='~'?math('~□'):t}</button>`).join('')+'</div></div>':'';
-      area.innerHTML='<h1>'+labels[i]+'</h1>'+item.html+(item.mask?'<div data-draw></div>':'')+pad+'<div role="status" class="ok">'+(attempt.done&&interactive()?'Верно':'')+'</div>';
+      const operation=item.xor?'<label>Операция <select class="ui-field" data-operation><option value="">Выберите</option><option value="or">Дизъюнкция</option><option value="eq">Эквивалентность</option><option value="xor">Исключающее ИЛИ</option></select></label>':'';
+      const proofEnd=units[i].findIndex((u,j)=>j>k&&u.action!=='Следующий шаг');
+      const skip=item.action==='Следующий шаг'&&proofEnd>k+1?'<button data-proof>Все переходы</button>':'';
+      area.innerHTML='<h1>'+labels[i]+'</h1>'+item.html+skip+(item.mask?'<div data-draw></div>':'')+pad+operation+'<div role="status" class="ok">'+(attempt.done&&interactive()?'Верно':'')+'</div>';
+      if(operation){
+        const select=get('[data-operation]');
+        select.value=attempt.operation||'';
+        select.onchange=()=>{attempt.operation=select.value;changed();};
+      }
+      if(skip)get('[data-proof]').onclick=()=>open(i,proofEnd);
       bind();progress();action();save();
       root.scrollTop=0;
       if(root.getBoundingClientRect().top<0)root.scrollIntoView();
@@ -364,6 +381,8 @@ const lawsLesson = (() => {
         status.classList.toggle('ok',!error);
         status.textContent=error||'Верно';
         attempt.done=!error;
+        const response=item.vector?attempt.value:item.pick?inputs[attempt.pick]:item.mask?Array.from(attempt.mask||[]).join(''):attempt.radio==null?'':String(attempt.radio+1);
+        if(response)window.sborkaStudy?.record('quiz',title+' – '+labels[state.index]+' / '+(state.steps[state.index]+1),response+(item.xor?' '+(attempt.operation||''):''),attempt.done);
         action();progress();save();lessonUI.reveal(status);
         return;
       }
