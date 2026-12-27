@@ -363,6 +363,7 @@ main:has(> .grade-catalog) { padding-top: 16px; }
 .course-body .bank-index a[aria-current] { background: var(--accent); }
 
 .course a > .lesson-art {
+  filter: saturate(1.12);
   display: block;
   flex: 0 0 clamp(52px,8vw,82px);
   aspect-ratio: 1;

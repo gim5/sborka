@@ -55,6 +55,7 @@ const classTopics = (() => {
     ['11/lessons/dictionaries', 'python-dictionary.webp'],
     ['11/lessons/winter-python', 'python-winter.webp'],
     ['11/lessons/sieve', 'python-sieve.webp'],
+    ['11/lessons/sieve-41', 'python-prime-search.webp'],
     ['11/lessons/turtle', 'python-turtle.webp'],
     ['11/lessons/files', 'python-files.webp'],
     ['11/lessons/product', 'python-product.webp'],
