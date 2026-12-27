@@ -375,6 +375,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/logic-laws.js?v=1"></script>
 <script src="class-topics/logic-synthesis.js?v=1"></script>
 <script src="class-topics/logic-equations.js?v=1"></script>
+<script src="class-topics/logic-venn.js?v=1"></script>
 <script src="class-topics/lesson-quiz.js"></script>
 <script src="class-topics/dictionaries.js?v=52"></script>
 <script src="class-topics/lists.js"></script>
@@ -386,7 +387,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lesson-view.js?v=52"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=29"></script>
+<script src="class-topics/materials.js?v=30"></script>
 <script src="class-topics/topics.js?v=21"></script>
 <script src="practice/bank.js?v=2"></script>
 <script src="practice/software/test5.js?v=4"></script>
@@ -925,6 +926,7 @@ function render(focus=false){
   else if(route===lawsLesson.route){title=lawsLesson.title;html=lawsLesson.page();}
   else if(route===synthesisLesson.route){title=synthesisLesson.title;html=synthesisLesson.page();}
   else if(route===equationsLesson.route){title=equationsLesson.title;html=equationsLesson.page();}
+  else if(route===vennLesson.route){title=vennLesson.title;html=vennLesson.page();}
   else if(sixLesson){title=sixLesson.title;html=sixLesson.page();}
   else if(route===graphLesson.route){title=graphLesson.title;html=graphLesson.page();}
   else if(route===listLesson.route){title=listLesson.title;html=listLesson.page();}
@@ -986,6 +988,7 @@ function render(focus=false){
   if(route===lawsLesson.route) lawsLesson.mount(main);
   if(route===synthesisLesson.route) synthesisLesson.mount(main);
   if(route===equationsLesson.route) equationsLesson.mount(main);
+  if(route===vennLesson.route) vennLesson.mount(main);
   if(sixLesson) sixLesson.mount(main);
   if(route===graphLesson.route) graphLesson.mount(main);
   if(route===listLesson.route) listLesson.mount(main);
