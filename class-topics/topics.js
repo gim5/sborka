@@ -59,6 +59,7 @@ const classTopics = (() => {
     ['11/lessons/turtle', 'python-turtle.webp'],
     ['11/lessons/files', 'python-files.webp'],
     ['11/lessons/product', 'python-product.webp'],
+    ['11/lessons/permutations', 'python-permutations.webp'],
     ['11/lessons/recursion', 'python-recursion.webp']
   ]);
 

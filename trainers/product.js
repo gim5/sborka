@@ -202,11 +202,7 @@ function interactive(box,id){
 const headings={0:'1. От правила умножения к Python',6:'Модуль itertools и кортежи',12:'2. Отбор слов',18:'Нумерация',21:'Самостоятельная работа',24:'Домашнее задание',27:'Дополнительная практика'};
 const panel=html=>'<div class="demo">'+html+'<output aria-live="polite"></output></div>';
 const statusText=['Не начато','Начато','Выполнено'];
-export function mount(root){
-  const storage=window.sborkaStudy?.storage??localStorage;
-  const key='sborka.product.v1';
-  let state={};
-  try{state=JSON.parse(storage.getItem(key))||{};}catch{}
+function migrateProduct(state){
   // Update only untouched starters from the previous edition.
   const previous={
     module:"from itertools import product\n\nfor p in product(\"АБ\", repeat=2):\n    print(p)",
@@ -224,6 +220,26 @@ export function mount(root){
     }
     state.revised=true;
   }
+}
+
+export function mount(root){
+  return mountCounting(root,{
+    cards,headings,demo,interactive,migrate:migrateProduct,
+    name:'product',title:'Перебор с повторениями',ends:[23,26,27],
+    transition:'К отбору слов →',fit:['module','order'],
+    groups:[['Практика',0,21],['Самостоятельная работа',21,24],['Домашнее задание',24,27],['Дополнительно',27,28]]
+  });
+}
+
+export function mountCounting(root,config){
+  const {cards,headings,demo,interactive,migrate,name,title,ends,transition,fit,groups}=config;
+  const sheet=css.replaceAll('#product8','#'+root.id)+(config.css||'');
+
+  const storage=window.sborkaStudy?.storage??localStorage;
+  const key=`sborka.${name}.v1`;
+  let state={};
+  try{state=JSON.parse(storage.getItem(key))||{};}catch{}
+  migrate?.(state);
   const save=()=>{try{storage.setItem(key,JSON.stringify(state));}catch{}};
   const get=s=>root.querySelector(s);
   const all=s=>[...root.querySelectorAll(s)];
@@ -239,24 +255,25 @@ export function mount(root){
     state.current=id;
     save();
     const editor=t.code!=null;
-    const graded=t.kind>=2;
+    const graded=t.kind>=2 && !t.explore;
+    const kind=t.label||kinds[t.kind];
     const part=t.series?.[d.part];
     const menu=cards.map((v,j)=>(headings[j]?'<h3>'+headings[j]+'</h3>':'')+menuItem('step',v.id,j+1,v.title,v.kind,pos===j,status(v)===2,!!status(v))).join('');
     root.style.setProperty('--tone',tones[t.kind]);
-    root.innerHTML=`<style>${css}</style>
-      <div class="bar"><a href="#/class/11/lessons/python" aria-label="К урокам Python" title="К урокам Python">${icon('M19 12H4m7-7-7 7 7 7')}<img width="42" height="42" src="class-art/python-product.webp" alt=""></a>
-      <b>Перебор с повторениями</b><span class="tag">ЕГЭ № 8</span>
+    root.innerHTML=`<style>${sheet}</style>
+      <div class="bar"><a href="#/class/11/lessons/python" aria-label="К урокам Python" title="К урокам Python">${icon('M19 12H4m7-7-7 7 7 7')}<img width="42" height="42" src="class-art/python-${name}.webp" alt=""></a>
+      <b>${title}</b><span class="tag">ЕГЭ № 8</span>
       <button id="contents" aria-label="Содержание" aria-haspopup="dialog">${icon('M3 6h18M3 12h18M3 18h18')}<span>Содержание</span></button>
       <button id="expand" aria-label="На весь экран" title="На весь экран">${icon('M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6')}</button></div>
       <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>
       ${menu}<button id="totals">Итоги</button><button id="reset">Сбросить прогресс этого занятия</button></dialog>
       <div class="rail" role="navigation" aria-label="Карточки">${cards.map((v,j)=>`<button style="--tone:${tones[v.kind]}" title="${j+1}. ${v.title}" aria-label="${j+1}. ${v.title}, ${statusText[status(v)]}" data-step="${v.id}" class="${['','started','solved'][status(v)]}" ${pos===j?'aria-current="step"':''}></button>`).join('')}</div>
-      <article class="${id==='module'||id==='order'?'projector-fit':''}"><div class="pair"><div><small>${kinds[t.kind]}</small><h1>${t.title}</h1>
+      <article class="${fit.includes(id)?'projector-fit':''}"><div class="pair"><div><small>${kind}</small><h1>${t.title}</h1>
       <p>${t.text}</p>
       ${t.note?'<div class="note"><b>'+icon('M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h6M11 12h6')+'В тетрадь</b>'+t.note+'</div>':''}
       ${part?'<p><b>Шаг '+(d.part+1)+' из '+t.series.length+'</b><br>'+part[0]+'</p>':''}
-      ${t.kind===3||pos>=24?'<p>Напиши программу и выведи одно число. Проверяется ответ.</p>':''}
-      </div>${editor?deskView():panel(demo(id))}</div></article>
+      ${t.kind===3||(editor && pos>=groups[2][1])?'<p>Напиши программу и выведи одно число. Проверяется ответ.</p>':''}
+      </div>${editor?deskView():panel(demo(id,t))}</div></article>
       <div class="foot"><button id="back">← Назад</button><button class="primary"></button></div>`;
     mode.bind();
     lessonUI.steps(get('.rail'));
@@ -265,28 +282,29 @@ export function mount(root){
     get('#close').onclick=()=>dialog.close();
     get('#reset').onclick=()=>{
       dialog.close();
-      confirmStudyChange('Удалить код, ответы и прогресс занятия «Перебор с повторениями»?','Сбросить',()=>{state={};draw(0);});
+      confirmStudyChange('Удалить код, ответы и прогресс занятия «'+title+'»?','Сбросить',()=>{state={};draw(0);});
     };
     get('#totals').onclick=()=>{dialog.close();totals();};
     all('[data-step]').forEach(b=>b.onclick=()=>draw(cards.findIndex(v=>v.id===b.dataset.step)));
     get('#back').onclick=()=>pos?draw(pos-1):location.hash='/class/11/lessons/python';
-    if(get('.demo'))interactive(get('.demo'),id);
+    if(get('.demo'))interactive(get('.demo'),id,d,save);
+    config.bindExample?.(root,t,d,save);
     const out=get(editor?'.desk output':'.demo output');
     const message=(s,cls='')=>{out.textContent=s;out.className=cls;if(cls)lessonUI.reveal(out);};
     function refresh(){
-      primary.textContent=graded&&!d.done?'Проверить':pos===23||pos===26||pos===27?'Итоги':pos===11?'К отбору слов →':'Далее →';
+      primary.textContent=graded&&!d.done?'Проверить':ends.includes(pos)?'Итоги':pos===11?transition:'Далее →';
       markStep(root,pos+1,!!d.done,true);
       get('.rail [aria-current]').setAttribute('aria-label',(pos+1)+'. '+t.title+', '+statusText[status(t)]);
       save();
     }
-    const record=ok=>window.sborkaStudy?.record('product',id,d.code??d.fields.join(' '),ok);
+    const record=ok=>window.sborkaStudy?.record(name,id,d.code??d.fields.join(' '),ok);
     function pass(){
       if(part && d.part<t.series.length-1){
         d.part++;draw(pos);get('.desk output').textContent='Верно! Теперь измени программу для следующего шага.';return;
       }
-      d.done=true;refresh();message('Верно! Ответ совпал.','ok');record(true);
+      d.done=true;refresh();message(t.success||'Верно! Ответ совпал.','ok');record(true);
     }
-    const fields=all('.demo input');
+    const fields=all('.demo input,.demo select');
     let run;
     if(editor){
       area.value=d.code;
@@ -317,7 +335,7 @@ export function mount(root){
           const value=r.output.trim();
           if(!check)return message(value||'Нет вывода. Добавь print.');
           const expected=part?(part.length===3?words(part[1],part[2]).join(' '):String(part[1])):t.answer;
-          if(value.replace(/\s+/g,' ')===expected){
+          if(t.accept?t.accept(value):value.replace(/\s+/g,' ')===expected){
             if((id==='index'||id==='first'||id==='three')&&value.split(/\r?\n/).length!==expected.split(' ').length)
               return message('Выведи каждое значение с новой строки.','error');
             return pass();
@@ -339,24 +357,26 @@ export function mount(root){
           f.setAttribute('aria-invalid',String(invalid));return invalid;
         });
         if(!wrong.length)return pass();
-        wrong[0].focus();message('Проверь поле «'+wrong[0].getAttribute('aria-label')+'».','error');
+        wrong[0].focus();
+        if(t.feedback && wrong[0].value.trim())return message(t.feedback(fields.indexOf(wrong[0])),'error');
+        message('Проверь поле «'+wrong[0].getAttribute('aria-label')+'».','error');
       };
     }
-    if(d.done&&graded)message('Ответ уже проверен.','ok');
+    if(d.done&&graded)message(t.success||'Ответ уже проверен.','ok');
     refresh();
     primary.onclick=()=>{
       if(graded&&!d.done)return run(true);
       d.done=true;refresh();
-      if([23,26,27].includes(pos))totals();else draw(pos+1);
+      if(ends.includes(pos))totals();else draw(pos+1);
     };
     function totals(){
 
       stop?.();stop=null;
       const group=(title,from,to)=>{
-        const list=cards.slice(from,to).filter(v=>v.kind>=2);
+        const list=cards.slice(from,to).filter(v=>v.kind>=2 && !v.explore);
         return '<h2>'+title+'</h2><p>Решено '+list.filter(v=>status(v)===2).length+' из '+list.length+'</p>'+list.map(v=>'<button data-go="'+cards.indexOf(v)+'">'+(status(v)===2?'✓ ':'')+v.title+'</button>').join('');
       };
-      get('article').innerHTML='<h1>Итоги</h1><div class="pair"><div>'+group('Практика',0,21)+'</div><div>'+group('Самостоятельная работа',21,24)+group('Домашнее задание',24,27)+group('Дополнительно',27,28)+'</div></div>';
+      get('article').innerHTML='<h1>Итоги</h1><div class="pair"><div>'+group(...groups[0])+'</div><div>'+groups.slice(1).map(g=>group(...g)).join('')+'</div></div>';
       all('[data-go]').forEach(b=>b.onclick=()=>draw(Number(b.dataset.go)));
       get('#back').onclick=()=>draw(pos);
       primary.disabled=false;primary.textContent='К заданиям ЕГЭ № 8';primary.onclick=()=>location.hash='/ege/8';
