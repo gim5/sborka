@@ -181,3 +181,23 @@ const lessonUI = (() => {
   }
   return {reveal, steps, contents, tabs, editor, execution, display};
 })();
+
+
+function confirmStudyChange(message, action, apply) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'ui-dialog';
+  dialog.setAttribute('aria-labelledby', 'study-question');
+  dialog.innerHTML = `<form method="dialog" class="ui-stack">
+    <strong id="study-question"></strong>
+    <div class="ui-row"><button class="ui-button secondary" autofocus>Отмена</button>
+    <button class="ui-button danger" value="yes"></button></div></form>`;
+  dialog.querySelector('strong').textContent = message;
+  dialog.querySelector('.danger').textContent = action;
+  const route = location.hash;
+  dialog.onclose = () => {
+    dialog.remove();
+    if (location.hash === route && dialog.returnValue === 'yes') apply();
+  };
+  (document.fullscreenElement || document.body).append(dialog);
+  dialog.showModal();
+}

@@ -313,9 +313,9 @@ const classTopics = (() => {
     const title = `${topic.title}, ${grade} класс`;
     return {
       title: `Презентация – ${title}`,
-      html: classPage(grade, `<div class="slides-page">
+      html: `<div class="slides-page grade-${grade}">
           <a class="course-back" href="#/class/${grade}">${icon('arrow')}К материалам класса</a>
-          <h2>${safe(topic.title)}</h2>
+          <h1>${safe(topic.title)}</h1>
           <section class="slides-viewer" data-slides-pdf="${safe(topic.slidesPdf)}" aria-label="${safe(`Слайды – ${title}`)}">
             <div class="slides-toolbar">
               <form class="slides-tools" aria-label="Номер слайда">
@@ -327,7 +327,7 @@ const classTopics = (() => {
               <div class="slides-tools" role="group" aria-label="Масштаб">
                 <button type="button" data-action="out" aria-label="Уменьшить масштаб" disabled>−</button>
                 <button type="button" data-action="in" aria-label="Увеличить масштаб" disabled>+</button>
-                <button type="button" data-action="fit" disabled>Вписать слайд</button>
+                <button type="button" data-action="fit" disabled>Вписать</button>
               </div>
               <div class="slides-tools slides-tools-end">
                 <button type="button" data-action="fullscreen" disabled>На весь экран</button>
@@ -343,7 +343,7 @@ const classTopics = (() => {
             </div>
           </section>
           <dialog class="slides-dialog" aria-label="Полноэкранный просмотр слайдов"></dialog>
-        </div>`)
+        </div>`
     };
   }
 
@@ -352,7 +352,7 @@ const classTopics = (() => {
     root.querySelectorAll("[data-course]").forEach(mountCatalog);
     const computer = root.querySelector('[data-virtual-pc]');
     if (computer) {
-      import('../practice/virtual-pc.js').then(({mount}) => {
+      import('../practice/virtual-pc.js?v=2').then(({mount}) => {
         if (computer.isConnected) mount(computer);
       }).catch(error => {
         console.error(error);
@@ -371,7 +371,7 @@ const classTopics = (() => {
 
     slideSession = new AbortController();
     const {signal} = slideSession;
-    import('./slides.mjs')
+    import('./slides.mjs?v=2')
       .then(({mountSlides}) => mountSlides(viewer, signal))
       .catch(error => {
         if (signal.aborted) return;

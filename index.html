@@ -318,7 +318,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 }
   </style>
   <link rel="stylesheet" href="practice/bank.css">
-  <link rel="stylesheet" href="practice/software/test5.css?v=4">
+  <link rel="stylesheet" href="practice/software/test5.css?v=5">
   <link rel="stylesheet" href="class-topics/sound.css?v=6">
   <link rel="stylesheet" href="class-topics/logic-lesson.css?v=7">
   <link rel="stylesheet" href="class-topics/oge6.css?v=5">
@@ -328,7 +328,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="class-topics/sieve.css">
   <link rel="stylesheet" href="class-topics/lesson-view.css?v=7">
   <link rel="stylesheet" href="class-topics/topics.css?v=14">
-  <link rel="stylesheet" href="class-topics/slides.css">
+  <link rel="stylesheet" href="class-topics/slides.css?v=2">
   <link rel="stylesheet" href="trainers/turtle.css">
   <link rel="stylesheet" href="trainers/graph-paths.css">
   <link rel="stylesheet" href="trainers/pc.css">
@@ -349,7 +349,8 @@ main:has(.ege-workspace) { padding-top: 22px; }
   body:has(#search-lab) > header {display:none}
   body:has(#search-lab), #main:has(#search-lab) {background:white;width:100%;padding:0}
 }</style>
-  <link rel="stylesheet" href="design.css?v=1">
+  <link rel="stylesheet" href="design.css?v=2">
+  <link rel="stylesheet" href="projector.css">
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -368,7 +369,8 @@ main:has(.ege-workspace) { padding-top: 22px; }
     <nav id="site-nav" aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
-<script src="interaction.js?v=52"></script>
+<script src="projector.js"></script>
+<script src="interaction.js?v=53"></script>
 <script src="project.js?v=5"></script>
 <script src="class-topics/sound.js?v=11"></script>
 <script src="class-topics/logic-lesson.js?v=10"></script>
@@ -390,21 +392,21 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
 <script src="class-topics/materials.js?v=32"></script>
-<script src="class-topics/topics.js?v=21"></script>
+<script src="class-topics/topics.js?v=22"></script>
 <script src="practice/bank.js?v=2"></script>
-<script src="practice/software/test5.js?v=4"></script>
+<script src="practice/software/test5.js?v=5"></script>
 <script src="practice/data-encoding.js"></script>
 <script src="practice/information.js"></script>
 <script src="practice/number-systems.js"></script>
 <script src="practice/logic.js"></script>
 <script src="trainers/catalog.js"></script>
-<script src="trainers/turtle.js"></script>
-<script src="trainers/graph-paths.js"></script>
+<script src="trainers/turtle.js?v=2"></script>
+<script src="trainers/graph-paths.js?v=2"></script>
 <script src="trainers/pc.js"></script>
 <script src="trainers/network.js"></script>
 <script src="trainers/circuits.js?v=2"></script>
 <script src="trainers/powers.js"></script>
-<script src="trainers/python/catalog.js?v=2"></script>
+<script src="trainers/python/catalog.js?v=3"></script>
 <script src="trainers/recursion.js?v=52"></script>
 <script src="trainers/robot.js"></script>
 <script src="trainers/sound-channel.js"></script>
@@ -912,7 +914,7 @@ function render(focus=false){
   else if(route==='/class/10/lab/1'){
     title='Лабораторная работа № 1. Исследование запросов для поисковых систем';
     html='<div id="search-lab">Загрузка…</div>';
-    import('./practice/search/lab.js?v=8').then(({mount})=>{
+    import('./practice/search/lab.js?v=9').then(({mount})=>{
       const host=main.querySelector('#search-lab');
       if(host && !host.shadowRoot) mount(host);
     }).catch(error=>{

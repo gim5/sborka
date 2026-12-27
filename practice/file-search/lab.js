@@ -32,9 +32,18 @@ ${help('Если поиск с вопросительным знаком дал 
 ];
 let i=0,ended=false,vals=Array(10).fill(''),student='',group='',word='',report='';
 const questions=data.flatMap(x=>x[3]),esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),trim=s=>s.trim(),ok=j=>j===0?student.trim()&&group.trim()&&word.trim().toLowerCase()==='сова':vals.slice(2*j-2,2*j).every(trim);
+const draftKey='sborka.fileSearch.draft.1';
+try {
+  const draft=JSON.parse(sessionStorage.getItem(draftKey));
+  if(draft && Number.isInteger(draft.i) && data[draft.i] && Array.isArray(draft.vals) &&
+     draft.vals.length===10 && [...draft.vals,draft.student,draft.group,draft.word].every(x=>typeof x==='string')){
+    ({i,vals,student,group,word}=draft);
+  }
+} catch {}
 function nav(){
+  try { if(!ended) sessionStorage.setItem(draftKey, JSON.stringify({i,vals,student,group,word})); } catch {}
 let count=data.filter((_,j)=>ok(j)).length;$('#status').textContent='Пройдено '+count+' из 6 этапов';$('progress').value=count;
-$('nav').innerHTML=data.map(([t],j)=>`<button class="${i===j?'active ':''}${ok(j)?'done':''}" onclick="go(${j})"><span class="num">${ok(j)?'✓':j+1}</span><span>${t}</span></button>`).join('');
+$('nav').innerHTML=data.map(([t],j)=>`<button ${i===j?'aria-current="step"':''} class="${i===j?'active ':''}${ok(j)?'done':''}" onclick="go(${j})"><span class="num">${ok(j)?'✓':j+1}</span><span>${t}</span></button>`).join('');
 }
 function update(){nav();$('#msg').textContent=''}
 function go(j){
@@ -43,7 +52,7 @@ $('article').innerHTML=`<h2>${h}</h2>${body}
 ${i?'<div class="box"><h3>Ответь после опыта</h3>'+qs.map(([p,a,o],k)=>{
 let n=i*2-2+k,attr='oninput="vals['+n+']=this.value;update()"';
 return '<label>'+ '<span class="qn">'+(n+1)+'</span>'+p+(o?'<select '+attr+'><option value="">Выбери ответ</option>'+o.map(x=>'<option '+(vals[n]===x?'selected':'')+'>'+x+'</option>').join('')+'</select>':'<input inputmode="numeric" maxlength="6" placeholder="Введи число" value="'+esc(vals[n])+'" '+attr+'>')+'</label>'}).join('')+'</div>':
-`<div class="grid"><label>Имя и фамилия<input maxlength="60" value="${esc(student)}" oninput="setName(this.value)"></label><label>Класс<input maxlength="10" placeholder="Например, 7Б" value="${esc(group)}" oninput="group=this.value;update()"></label></div><label>Позывной из файла «Старт»<input maxlength="30" value="${esc(word)}" oninput="word=this.value;update()"></label>`}
+`<div class="grid"><label>Фамилия и имя<input maxlength="60" value="${esc(student)}" oninput="setName(this.value)"></label><label>Класс<input maxlength="10" placeholder="Например, 7Б" value="${esc(group)}" oninput="group=this.value;update()"></label></div><label>Позывной из файла «Старт»<input maxlength="30" value="${esc(word)}" oninput="word=this.value;update()"></label>`}
 <div id="msg" class="error" role="alert"></div><footer>${i?'<button onclick="go(i-1)">← Назад</button>':'<span></span>'}<button class="primary" onclick="next()">${i===5?'Завершить':'Далее →'}</button></footer>`;
 window.scrollTo(0,0);if(innerWidth<851)$('nav .active').scrollIntoView({block:'nearest',inline:'nearest'});
 }
@@ -55,7 +64,8 @@ let missing=data.findIndex((_,j)=>!ok(j));if(missing>=0){go(missing);$('#msg').t
 $('#confirm').showModal()
 }
 function finish(){
-$('#confirm').close();ended=true;
+$('#confirm').close();ended=true; resetDraft.hidden=true;
+try {sessionStorage.removeItem(draftKey)} catch {}
 let points=questions.map(([p,a,o],n)=>Number(o?vals[n]===a:/^\d+$/.test(vals[n].trim())&&Number(vals[n])===Number(a)));
 let total=points.reduce((x,y)=>x+y,0),grade=total>=9?5:total>=7?4:total>=5?3:2;
 let who=student.trim()+', '+group.trim(),score='Оценка «'+grade+'»'+String.fromCharCode(10)+'Баллы: '+total+' из 10';
@@ -69,5 +79,12 @@ ${help('Разбор ответов',questions.map(([p,a],n)=>'<p><b>'+(n+1)+') 
 <p>Покажи отчёт учителю. Сохрани копию кнопкой ниже. Она останется на этом компьютере, обычно в «Загрузках».</p>
 <footer><button class="primary" onclick="save()">Скачать отчёт (.txt)</button><button onclick="window.print()">Печать</button></footer>`;
 scrollTo(0,0)}
-function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',report],{type:'text/plain;charset=utf-8'}));a.download='ЛР3_'+student.trim().replace(/[^а-яёa-z0-9-]/gi,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-go(0)
+function save(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',report],{type:'text/plain;charset=utf-8'}));a.download=student.trim().replace(/[^а-яёa-z0-9-]/gi,'_')+'_ЛР3.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+const resetDraft=document.createElement('button');
+resetDraft.textContent='Очистить черновик';
+resetDraft.onclick=()=>{
+  if(!confirm('Удалить данные и ответы этой лабораторной работы?'))return;
+  vals.fill(''); student=group=word=''; go(0);
+};
+$('aside').append(resetDraft);
+go(i)

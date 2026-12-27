@@ -31,8 +31,17 @@ const graphPaths = {
   const box = root.querySelector('.gp');
   box.querySelectorAll('select').forEach(el => el.onchange = calculatePaths);
   box.querySelectorAll('[data-mode]').forEach(el => el.onclick = () => setMode(el.dataset.mode));
-  box.querySelector('#gpClear').onclick = () => { clearAll(); setMode('node'); };
-  box.querySelector('#gpDemo').onclick = () => { clearAll(); initDemo(); setMode('node'); };
+  box.querySelector('#gpClear').onclick = () => {
+    if (nodes.length) confirmStudyChange('Удалить все вершины и стрелки?', 'Очистить', () => {
+      clearAll();
+      setMode('node');
+    });
+  };
+  box.querySelector('#gpDemo').onclick = () => {
+    const restore = () => { clearAll(); initDemo(); setMode('node'); };
+    if (nodes.length) confirmStudyChange('Заменить текущий граф примером?', 'Заменить', restore);
+    else restore();
+  };
 
   const canvas = document.getElementById('graphCanvas');
   const ctx = canvas.getContext('2d');

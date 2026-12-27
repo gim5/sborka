@@ -205,3 +205,12 @@ progress::-moz-progress-bar{background:var(--pink)}
  .switch button[aria-pressed=true]{background:var(--pink);color:#39232e}
  .layout.computing .guide,.layout:not(.computing) .desktop{display:none}
 }
+
+
+#pcTask{display:none}
+.step-dots button,.switch button{min-height:44px}
+@media(max-width:900px){
+  .layout.computing #pcTask{display:block;order:-2;padding:10px 14px;background:#30343b;border-radius:12px}
+  #pcTask summary{cursor:pointer;line-height:1.45;padding:4px 0}
+  #pcTask ul{padding-left:20px;line-height:1.5}
+}

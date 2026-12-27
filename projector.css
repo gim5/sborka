@@ -1,0 +1,36 @@
+body .show-material:not([hidden]),body .show-tools button {
+  display:inline-grid; place-items:center; min-width:44px; height:44px; flex:none;
+  padding:0 10px; background:var(--panel,#fff);color:inherit;
+  border:1px solid var(--control-line,#9a627c);border-radius:10px;cursor:pointer;font:inherit
+}
+.show-material[hidden],.show-tools {display:none}
+body .show-tools button:disabled {opacity:.55;cursor:default}
+body :is(.show-material,.show-tools button):focus-visible {outline:3px solid var(--focus,#982756);outline-offset:2px}
+.showing-material > .show-tools {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  position:sticky;top:0;z-index:90;padding:6px;background:var(--panel,#fff);
+  border-bottom:1px solid var(--line,#ddd)
+}
+.show-tools output {font:600 16px/1.3 system-ui;min-width:52px;text-align:center}
+.showing-material > :is(header,footer),.showing-material #main > .crumb,
+.showing-material #main > .grade-catalog > .grade-banner {display:none}
+.showing-material > :is(main,.layout) {zoom:var(--show-scale)}
+.showing-material :is(input,textarea,button,summary) {scroll-margin-top:70px}
+@media(max-width:1100px){
+  body header.has-show .header {gap:8px}
+}
+@media(max-width:370px){
+  body header.has-show .brand span {display:none}
+}
+@media print {
+  body .show-material:not([hidden]),body .show-tools {display:none}
+  .showing-material > :is(main,.layout) {zoom:1}
+}
+
+
+body .head .show-material {width:44px; margin-inline-start:auto}
+body .head .show-material::after {content:"Демонстрация";font-size:14px}
+body .head .show-material:not([hidden]) {display:flex;align-items:center;justify-content:center;gap:8px;width:auto}
+@media(min-width:371px) and (max-width:430px){
+  body header.has-show .brand {gap:3px;font-size:19px}
+}
