@@ -8,8 +8,23 @@ const css=styles.replaceAll('#rec16','#product8')+`
 #product8 .bar b{flex:1}
 #product8 .bar a{color:#ffd2a5}
 #product8 small,#product8 article b{color:var(--tone)}
-#product8 .note{border-left:3px solid #ffbd83;padding:0 0 0 16px;margin:20px 0}
-#product8 .note b{display:block;color:#ffbd83}
+#product8.rLab button:not(.rail button),#product8 .bar a{border-radius:14px}
+#product8 .note{border:1px solid #845c49;background:linear-gradient(115deg,#382b27,#292423);padding:14px 18px;margin:18px 0 0;border-radius:16px;color:#fff4ea}
+#product8 .note b{display:flex;align-items:center;gap:9px;color:#ffc49e;margin-bottom:6px}
+#product8 details summary{color:#ffbf98;cursor:pointer;padding:10px 0}
+#product8 .reels{display:flex;justify-content:center;gap:14px}
+#product8 .reels span{display:grid;gap:6px;font-size:.86em}
+#product8 .reels strong{border-radius:14px;font:700 2.4em/1.6 monospace;color:#1b222d;background:linear-gradient(#ba846f,#ffd1ad 42%,#ffd1ad 58%,#ba846f)}
+#product8 .reels span+span strong{background:linear-gradient(#71908f,#c2eee1 42%,#c2eee1 58%,#71908f)}
+#product8 .spin{animation:roll-product .23s ease-out}
+@keyframes roll-product{from{transform:translateY(-6px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#product8 .spin{animation:none}}
+#product8 .demo label.ask{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;margin-top:12px}
+#product8 .ask input{flex-shrink:0}
+#product8 .demo .position{background:#48342d;color:#ffccaa;font-weight:bold}
+#product8 .demo .orders :is(td,th){padding:3px}
+#product8 .demo .orders{margin:12px 0}
+#product8 .demo button:disabled{opacity:.55}
 #product8 code,#product8 pre{color:#abefd6;font: .94em/1.6 monospace;white-space:pre-wrap}
 #product8 .demo{align-self:center;text-align:center;padding:clamp(10px,2vw,24px);background:#191d25;border:1px solid #414754;border-radius:20px}
 #product8 .row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
@@ -48,7 +63,7 @@ const css=styles.replaceAll('#rec16','#product8')+`
 #product8 .rail button{min-width:0}
 #product8 .demo select{border:1px solid #718095;border-radius:8px;background:#232933}
 #product8 .demo .row label{font-size:.92em}
-#product8 .trace span{font-size:clamp(14px,1.4vw,20px)}
+
 @media(min-width:721px){
  #product8.rLab .editor{grid-template-rows:1fr;min-height:17em}
  #product8.rLab .editor :is(.nums,.paint,textarea){height:100%;position:absolute;inset:0}
@@ -57,8 +72,8 @@ const css=styles.replaceAll('#rec16','#product8')+`
 #product8 dialog h3{margin:14px 0 4px;color:#ffce9c;font-size:17px}
 #product8 .foot{justify-content:space-between}
 #product8 .foot .primary{margin-left:auto}
-#product8 .demo .trace{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
-#product8 .trace span{border-radius:8px;padding:4px 0}
+
+
 @media(max-width:720px){
  #product8 .bar b{font-size:15px;line-height:1.2}
  #product8 .bar .tag{display:none}
@@ -78,16 +93,21 @@ const table=rows=>'<table>'+rows.map((row,i)=>{
 }).join('')+'</table>';
 const words=(abc,n)=>Array.from({length:n}).reduce(list=>list.flatMap(w=>[...abc].map(c=>w+c)),['']);
 const field=label=>`<input aria-label="${label}" autocomplete="off" maxlength="6">`;
-const nav='<div class="row"><button id="prev">Назад</button><button id="next">Вперёд</button><button id="play">Авто</button></div>';
 const pies=['cabbage','cherry','apple'];
 const names=['Капуста','Вишня','Яблоко'];
 function demo(id){
   switch(id){
     case 'breakfast':return '<h2>Выбери пирожок</h2><div class="pies">'+pies.map((p,j)=>`<button>${image(p)}${names[j]}</button>`).join('')+'</div><p>Сок или чай?</p><div id="combos" aria-live="polite"></div><button id="all">Все варианты</button>';
-    case 'codes':return table([['','1','2','3'],...['А','Б'].map(c=>[c,...[1,2,3].map(n=>field(c+' и '+n))])])+'<p>Всего кодов '+field('Всего кодов')+'</p>';
+    case 'codes':return `<div class="reels" aria-live="polite">
+      <span>Буква<strong>А</strong></span><span>Цифра<strong>1</strong></span></div>
+      <p id="motion" aria-live="polite"></p>
+      <div class="row"><button id="prev">Назад</button><button id="next">Следующий код</button></div>
+      <label class="ask">Какой код идёт после А3?${field('После А3')}</label>
+      <label class="ask">Сколько цифр перебираем для каждой буквы?${field('Число цифр')}</label>`;
     case 'powers':return table([['Алфавит','Длина','Слов'],...['АБ','АБВ','КОТ','0–9'].map((s,j)=>[s,[3,4,5,4][j],field('Слов из '+s)])]);
     case 'words':return '<h2>Три позиции</h2><div class="row letters"><button>А</button><button>Б</button><button>В</button></div><p>Нажми на букву, чтобы сменить её</p><div class="big">3 · 3 · 3 = 3³ = 27</div><p>Все слова с этой первой буквой</p><div id="group"></div>';
-    case 'loops':case 'order':case 'count':return (id==='order'?'<div class="row"><label>Алфавит <select id="abc"><option>АБВ</option><option>ВБА</option><option>АБ</option><option>АБВГ</option></select></label><label>Длина <select id="length"><option>2</option><option>3</option><option>4</option></select></label></div>':'')+'<div class="trace"></div><div aria-live="polite" id="step"></div>'+nav;
+    case 'order':return `<h2>Где стоит слово АБ?</h2>
+      <div class="orders"></div><div class="row"><button>АБ</button><button>ВА</button><button>ВВ</button></div>`;
     case 'tuple':return `<pre>a = <b class="square">[</b>'К', 'О', 'Т'<b class="square">]</b>  # список
 p = <b class="round">(</b>'К', 'О', 'Т'<b class="round">)</b>  # кортеж
 s = 'КОТ'            # строка</pre>`+table([['Список','Кортеж','Результат'],['a[0]','p[0]','К'],['a[-1]','p[-1]','Т'],['len(a)','len(p)',3],['a.count("К")','p.count("К")',1]])+'<p>Проверь индекс</p><div class="row">'+[0,1,2,-1].map(n=>'<button>p['+n+']</button>').join('')+'</div>';
@@ -95,7 +115,7 @@ s = 'КОТ'            # строка</pre>`+table([['Список','Корте
   }
 }
 function interactive(box,id){
-  let timer;
+
   const one=s=>box.querySelector(s),out=one('output');
   const buttons=[...box.querySelectorAll('button')];
   if(id==='breakfast'){
@@ -123,36 +143,45 @@ function interactive(box,id){
     buttons.forEach((b,j)=>b.onclick=()=>{out.textContent=b.textContent+' = '+ 'КОТТ'[j];});
     buttons[0].click();
   }
-  if(one('.trace')){
-    let list=id==='loops'?['А1','А2','А3','Б1','Б2','Б3']:id==='order'?words('АБВ',2):words('КОД',4);
-    const fits=w=>id==='order'?w[0]==='Б':w.split('О').length===2;
+  if(id==='codes'){
+    const reels=[...box.querySelectorAll('.reels strong')];
+    const list=[...'АБ'].flatMap(a=>[...'123'].map(b=>a+b));
     let n=0;
     function show(){
-      const w=list[n],start=Math.max(0,n-7);
-      one('.trace').innerHTML=list.slice(start,start+12).map(v=>'<span class="'+(v===w?'active':'')+'">'+v+'</span>').join('');
-      one('#step').innerHTML='<p>'+(id==='loops'?'a = '+w[0]+', b = '+w[1]+' → '+w:'Номер '+(n+1)+' / '+list.length+'<br>'+w+(fits(w)?' подходит':' не подходит')+'<br>Подошло слов: '+list.slice(0,n+1).filter(fits).length)+'</p>';
-      one('#prev').disabled=!n;one('#next').disabled=n===list.length-1;
+      reels.forEach((el,j)=>{
+        if(el.textContent===list[n][j])return;
+        el.textContent=list[n][j];
+        el.classList.remove('spin');
+        void el.offsetWidth;
+        el.classList.add('spin');
+      });
+      one('#motion').textContent=[
+        'Начинаем с А и первой цифры.',
+        'Буква А остаётся. Меняется только цифра.',
+        'Для А перебрали все три цифры.',
+        'А сменяется на Б. Цифры снова идут с 1.',
+        'Буква Б остаётся. Меняется только цифра.',
+        'Для Б тоже перебрали все три цифры.'
+      ][n];
+      one('#prev').disabled=n===0;
+      one('#next').textContent=n===list.length-1?'Сначала':'Следующий код';
     }
     one('#prev').onclick=()=>{n--;show();};
-    one('#next').onclick=()=>{n++;show();};
-    for(const select of box.querySelectorAll('select'))select.onchange=()=>{
-      if(timer)play.click();
-      list=words(one('#abc').value,Number(one('#length').value));
-      n=0;show();
-    };
-    const play=one('#play');
-    play.onclick=()=>{
-      if(timer){clearInterval(timer);timer=null;play.textContent='Авто';return;}
-      if(n===list.length-1)n=0;
-      show();play.textContent='Пауза';
-      timer=setInterval(()=>{
-        if(n<list.length-1){n++;show();}
-        if(n===list.length-1)play.click();
-      },900);
-    };
+    one('#next').onclick=()=>{n=(n+1)%list.length;show();};
     show();
   }
-  return ()=>clearInterval(timer);
+  if(id==='order'){
+    const abc='ВАБ',raw=words(abc,2),sorted=words([...abc].sort().join(''),2);
+    buttons.forEach(b=>b.onclick=()=>{
+      const word=b.textContent;
+      buttons.forEach(c=>c.setAttribute('aria-pressed',String(c===b)));
+      one('h2').textContent='Где стоит слово '+word+'?';
+      const cell=w=>word===w?'<mark class="position">'+w+'</mark>':w;
+      one('.orders').innerHTML=table([['№','"ВАБ"','sorted("ВАБ")'],...raw.map((v,i)=>[i+1,cell(v),cell(sorted[i])])]);
+      out.textContent=word+' без сортировки № '+(raw.indexOf(word)+1)+', по алфавиту № '+(sorted.indexOf(word)+1)+'.';
+    });
+    buttons[0].click();
+  }
 }
 
 const headings={0:'1. От правила умножения к Python',6:'Модуль itertools и кортежи',12:'2. Отбор слов',18:'Нумерация',21:'Самостоятельная работа',24:'Домашнее задание',27:'Дополнительная практика'};
@@ -163,16 +192,33 @@ export function mount(root){
   const key='sborka.product.v1';
   let state={};
   try{state=JSON.parse(storage.getItem(key))||{};}catch{}
+  // Update only untouched starters from the previous edition.
+  const previous={
+    module:"from itertools import product\n\nfor p in product(\"АБ\", repeat=2):\n    print(p)",
+    pairs:"from itertools import product\n\nk = 0\nfor p in product(\"СОН\", repeat=4):\n    s = \"\".join(p)\n",
+    machine:"from itertools import product\n\nn = 0\nfor p in product(\"АИМНШ\", repeat=5):\n    n += 1\n    s = \"\".join(p)\n    if (s.count(\"А\") == 3 and\n        \"Ш\" not in s and \"ММ\" not in s):\n        print(n)\n        break",
+    venus:"from itertools import product\n\nn = 0\nlast = 0\nfor p in product(\"АВЕНР\", repeat=5):\n    n += 1\n    s = \"\".join(p)\n"
+  };
+  if(!state.revised){
+    if(state.codes?.fields?.length===7){
+      state.codes.fields=state.codes.done?['Б1','3']:['',''];
+    }
+    for(const card of cards){
+      const entry=state[card.id];
+      if(card.id in previous && entry?.code===previous[card.id])entry.code=card.code;
+    }
+    state.revised=true;
+  }
   const save=()=>{try{storage.setItem(key,JSON.stringify(state));}catch{}};
   const get=s=>root.querySelector(s);
   const all=s=>[...root.querySelectorAll(s)];
   root.classList.add('rLab');
   document.body.classList.add('recOpen');
   const mode=lessonUI.display(root);
-  let stop,stopDemo;
+  let stop;
   const status=t=>state[t.id]?.done?2:state[t.id]?1:0;
   function draw(pos){
-    stopDemo?.();stop?.();stop=null;
+    stop?.();stop=null;
     const t=cards[pos],id=t.id;
     const d=state[id]??={code:state[t.carry]?.code??t.code,part:0};
     state.current=id;
@@ -181,7 +227,6 @@ export function mount(root){
     const graded=t.kind>=2;
     const part=t.series?.[d.part];
     const menu=cards.map((v,j)=>(headings[j]?'<h3>'+headings[j]+'</h3>':'')+menuItem('step',v.id,j+1,v.title,v.kind,pos===j,status(v)===2,!!status(v))).join('');
-    const group=pos<12?'Урок 1':pos<24?'Урок 2':pos<27?'Домашнее задание':'Дополнительно';
     root.style.setProperty('--tone',tones[t.kind]);
     root.innerHTML=`<style>${css}</style>
       <div class="bar"><a href="#/class/11/lessons/python" aria-label="К урокам Python" title="К урокам Python">${icon('M19 12H4m7-7-7 7 7 7')}<img width="42" height="42" src="class-art/python-product.webp" alt=""></a>
@@ -191,11 +236,10 @@ export function mount(root){
       <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>
       ${menu}<button id="totals">Итоги</button><button id="reset">Сбросить прогресс этого занятия</button></dialog>
       <div class="rail" role="navigation" aria-label="Карточки">${cards.map((v,j)=>`<button style="--tone:${tones[v.kind]}" title="${j+1}. ${v.title}" aria-label="${j+1}. ${v.title}, ${statusText[status(v)]}" data-step="${v.id}" class="${['','started','solved'][status(v)]}" ${pos===j?'aria-current="step"':''}></button>`).join('')}</div>
-      <article><div class="pair"><div><small>${group} / ${kinds[t.kind]}</small><h1>${t.title}</h1>
+      <article><div class="pair"><div><small>${kinds[t.kind]}</small><h1>${t.title}</h1>
       <p>${t.text}</p>
-      ${t.note?'<div class="note"><b>В тетрадь</b>'+t.note+'</div>':''}
+      ${t.note?'<div class="note"><b>'+icon('M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h6M11 12h6')+'В тетрадь</b>'+t.note+'</div>':''}
       ${part?'<p><b>Шаг '+(d.part+1)+' из '+t.series.length+'</b><br>'+part[0]+'</p>':''}
-      ${['loops','count'].includes(id)?panel(demo(id)):''}
       ${t.kind===3||pos>=24?'<p>Напиши программу и выведи одно число. Проверяется ответ.</p>':''}
       </div>${editor?deskView():panel(demo(id))}</div></article>
       <div class="foot"><button id="back">← Назад</button><button class="primary"></button></div>`;
@@ -211,11 +255,11 @@ export function mount(root){
     get('#totals').onclick=()=>{dialog.close();totals();};
     all('[data-step]').forEach(b=>b.onclick=()=>draw(cards.findIndex(v=>v.id===b.dataset.step)));
     get('#back').onclick=()=>pos?draw(pos-1):location.hash='/class/11/lessons/python';
-    if(get('.demo'))stopDemo=interactive(get('.demo'),id);
+    if(get('.demo'))interactive(get('.demo'),id);
     const out=get(editor?'.desk output':'.demo output');
     const message=(s,cls='')=>{out.textContent=s;out.className=cls;if(cls)lessonUI.reveal(out);};
     function refresh(){
-      primary.textContent=graded&&!d.done?'Проверить':pos===23||pos===26||pos===27?'Итоги':pos===11?'К уроку 2 →':'Далее →';
+      primary.textContent=graded&&!d.done?'Проверить':pos===23||pos===26||pos===27?'Итоги':pos===11?'К отбору слов →':'Далее →';
       markStep(root,pos+1,!!d.done,true);
       get('.rail [aria-current]').setAttribute('aria-label',(pos+1)+'. '+t.title+', '+statusText[status(t)]);
       save();
@@ -291,7 +335,7 @@ export function mount(root){
       if([23,26,27].includes(pos))totals();else draw(pos+1);
     };
     function totals(){
-      stopDemo?.();
+
       stop?.();stop=null;
       const group=(title,from,to)=>{
         const list=cards.slice(from,to).filter(v=>v.kind>=2);
@@ -313,5 +357,5 @@ export function mount(root){
   }
   document.addEventListener('keydown',keys);
   draw(Math.max(0,cards.findIndex(v=>v.id===state.current)));
-  return ()=>{stopDemo?.();stop?.();mode.destroy();document.removeEventListener('keydown',keys);document.body.classList.remove('recOpen');};
+  return ()=>{stop?.();mode.destroy();document.removeEventListener('keydown',keys);document.body.classList.remove('recOpen');};
 }
