@@ -5,16 +5,21 @@
 .gl .glrow {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .gl #gstage {font-size:.84em;color:var(--muted)}
 .gl #gstage b {margin-right:12px}
-.gl .gk0 {color:#ffc99e}
-.gl .gk1 {color:#d6bdff}
-.gl .gk2 {color:#99d5ff}
-.gl .gk3 {color:#ffd27b}
-.gl nav {display:flex;gap:3px;padding:0;position:static;background:none}
-.gl nav button {flex:1;min-width:0;background:none;border:0;padding:12px 0;cursor:pointer}
-.gl nav button:after {content:"";display:block;border-radius:4px;height:6px;background:var(--control-line)}
-.gl nav .started:after {background:#a394bc}
-.gl nav .passed:after {background:#83dfbe}
-.gl nav [aria-current]:after {background:#96d6ff;outline:2px solid white;outline-offset:1px}
+.gl .gk0 {--tone:#ffba88}
+.gl .gk1 {--tone:#c5b2ff}
+.gl .gk2 {--tone:#93caff}
+.gl .gk3 {--tone:#ffd379}
+.gl :is(.gk0,.gk1,.gk2,.gk3) {color:var(--tone)}
+.gl nav.lesson-steps {display:flex;gap:6px;padding:4px;position:static;background:none;overflow-x:auto;scrollbar-width:thin;max-width:100%}
+.gl nav button {flex:1 0 26px;min-width:0;min-height:44px;background:none;border:0;padding:9px 0;cursor:pointer}
+.gl nav button:before {content:"";display:block;border-radius:4px;height:6px;background:var(--tone);opacity:.28}
+.gl nav button.started:before {opacity:.65}
+.gl nav button:is(.passed,:hover,[aria-current]):before {opacity:1}
+.gl nav button[aria-current]:before {box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--tone)}
+.gl dialog button[aria-current] {border-color:var(--focus)}
+.gl dialog .glrow {flex-wrap:wrap}
+.gl #gbody h2[tabindex="-1"]:focus {outline:none}
+@media(max-width:760px){.gl nav.lesson-steps button {flex-basis:38px}}
 .gl #gbody:has(.gwork) {display:grid;grid-template-columns: minmax(0,45fr) minmax(0,55fr);align-items:center;gap:clamp(16px,3vw,48px)}
 .gl h2 {font-size:1.7em;line-height:1.12;margin:0 0 .55em;text-wrap:balance}
 .gl p {margin:.65em 0}
