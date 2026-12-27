@@ -39,6 +39,41 @@ const classTopics = (() => {
     questions: 'Вопросы и задания', reports: 'Сообщения', vpr: 'Подготовка к ВПР'
   };
 
+  // Row-major order in class-art/lessons.webp. New standalone icons go in lessonImages.
+  const lessonTiles = [
+    'logic-operations', 'logic-expressions', 'logic-laws', 'logic-synthesis',
+    'logic-equations', 'logic-venn', 'logic-predicates', 'logic-gates',
+    'sound', 'new-year', 'directed-weighted-graph', 'algorithms-and-programs',
+    'list-comprehensions', 'dictionaries', 'winter-python', 'sieve'
+  ];
+  const lessonImages = new Map([
+    ['11/lessons/files', 'python-files.webp'],
+    ['11/lessons/recursion', 'python-recursion.webp']
+  ]);
+
+  function applyLessonArt(box) {
+    for (const link of box.querySelectorAll('.course-body a[href^="#/class/"][href*="/lessons/"]')) {
+      const path = link.hash.slice('#/class/'.length);
+      const file = lessonImages.get(path);
+      const tile = lessonTiles.indexOf(path.split('/').pop());
+      if (!file && tile < 0) continue;
+      const direct = link.closest('.course-links');
+      if (!direct && !link.matches('.sl-card,.o6-launch')) continue;
+      const art = document.createElement('span');
+      art.className = 'lesson-art';
+      art.setAttribute('aria-hidden', 'true');
+      if (file) {
+        art.style.backgroundImage = 'url(class-art/' + file + ')';
+        art.style.backgroundSize = 'contain';
+      } else {
+        art.style.backgroundPosition = (tile % 4 * 100 / 3) + '% ' + (Math.floor(tile / 4) * 100 / 3) + '%';
+      }
+      const old = link.querySelector(':scope > .sl-logo, :scope > .work-art, :scope.ll-card > span:first-child');
+      if (old) old.replaceWith(art);
+      else link.prepend(art);
+    }
+  }
+
   function resources(grade, topic) {
     const rows = [];
     for (const item of materialLinks(grade, topic)) {
@@ -216,6 +251,7 @@ const classTopics = (() => {
         }).join('')}</div>
         <div class="course-body" aria-live="polite">${panel}
         </div></div>`;
+      applyLessonArt(box);
       box.querySelector('select').onchange = e => {
         state[mode] = e.target.value;
         if (topic) return leave();

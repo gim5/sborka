@@ -361,3 +361,13 @@ main:has(> .grade-catalog) { padding-top: 16px; }
 .course-body, .course-body > * { min-width: 0; }
 .course-body .exercise-content { overflow-x: auto; }
 .course-body .bank-index a[aria-current] { background: var(--accent); }
+
+.course a > .lesson-art {
+  display: block;
+  flex: 0 0 clamp(52px,8vw,82px);
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: url(../class-art/lessons.webp) no-repeat;
+  background-size: 400% 400%;
+}
+.course .course-links a > .lesson-art { flex-basis: 48px; }
