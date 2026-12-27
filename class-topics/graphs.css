@@ -1,44 +1,88 @@
-.gr h2{margin-top:20px}
-.gr .gr-map{position:relative;max-width:580px;margin:16px auto;background:#191d23;border-radius:16px}
-.gr .gr-map svg{display:block;width:100%;font:bold 20px system-ui;text-anchor:middle;dominant-baseline:central}
-.gr .gr-map button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:clamp(38px,14%,80px);min-height:0;aspect-ratio:1;padding:0;border:2px solid var(--lilac);font-size:1.15rem}
-.gr button.gr-used{background:#214740;border-color:var(--mint);color:var(--mint)}
-.gr button:disabled{opacity:.55}
-.gr .gr-total,.gr [data-path]{color:var(--mint);font-size:1.17rem;font-weight:650}
-.gr .gr-total{display:block}
-.gr table{width:100%;max-width:390px;margin:16px auto;table-layout:fixed;text-align:center;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.gr td,.gr th{padding:1px;border:1px solid #49515d;height:44px}
-.gr th{color:var(--lilac);background:#292736}
-.gr td button{width:100%;padding:0;border-radius:6px;border-color:transparent}
-.gr [data-fill] input:not([type=range]){display:block;width:4em}
-.gr .sl-grid{align-items:center;max-width:1180px;margin-inline:auto}
-.gr .sl-grid>.gr-map{width:100%}
-.gr [data-grid]{container-type:inline-size;width:100%;max-width:clamp(320px,50vh,420px);justify-self:center}
-.gr [data-grid] table{max-width:none}
-.gr [data-grid] table :is(td,th){height:calc(100cqw / 6)}
-.gr [data-table] td button{height:100%}
-.gr [data-fill] button{margin-top:16px}
-.gr [role=status]{color:var(--mint)}
-.gr [data-quiz] input:not([type=range]):not([type=radio]):not([type=checkbox]){width:6em}
-.gr .sl-picker{scroll-margin:20px}
-.gr button:focus-visible{outline:3px solid white;outline-offset:2px}
+.gl {font-size:clamp(18px,1.45vw,21px);line-height:1.45;max-width:1220px;margin:auto}
+.gl .lesson-head {margin:0 0 8px}
+.gl .lesson-head h1 {display:flex;align-items:center;gap:12px;font-size:1.24em;line-height:1.15}
+.gl h1 span {flex:none;width:52px;height:52px;background:url(../class-art/lessons.webp) 66.6667% 66.6667% /400%}
+.gl .glrow {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gl #gstage {font-size:.84em;color:var(--muted)}
+.gl #gstage b {margin-right:12px}
+.gl .gk0 {color:#ffc99e}
+.gl .gk1 {color:#d6bdff}
+.gl .gk2 {color:#99d5ff}
+.gl .gk3 {color:#ffd27b}
+.gl nav {display:flex;gap:3px;padding:0;position:static;background:none}
+.gl nav button {flex:1;min-width:0;background:none;border:0;padding:12px 0;cursor:pointer}
+.gl nav button:after {content:"";display:block;border-radius:4px;height:6px;background:var(--control-line)}
+.gl nav .started:after {background:#a394bc}
+.gl nav .passed:after {background:#83dfbe}
+.gl nav [aria-current]:after {background:#96d6ff;outline:2px solid white;outline-offset:1px}
+.gl #gbody:has(.gwork) {display:grid;grid-template-columns: minmax(0,45fr) minmax(0,55fr);align-items:center;gap:clamp(16px,3vw,48px)}
+.gl h2 {font-size:1.7em;line-height:1.12;margin:0 0 .55em;text-wrap:balance}
+.gl p {margin:.65em 0}
+.gl aside {border-left:4px solid #93e8c9;padding:.6em .9em;background:#93e8c910;border-radius:4px 14px 14px 4px}
+.gl aside b,.gl [role=status]:not(.ui-error) {color:#93e8c9}
+.gl .gwork {text-align:center;min-width:0;padding:12px 0;background-image:linear-gradient(#91bfff09 1px,transparent 1px),linear-gradient(90deg,#91bfff09 1px,transparent 1px);background-size:24px 24px}
+.gl .gm {position:relative;max-width: min(100%,480px,58vh);margin:8px auto}
+.gl .gm svg {display:block;width:100%;text-anchor:middle;dominant-baseline:central;font-size:19px;font-weight:700}
+.gl .gm button {position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:max(44px,13%);height:auto;aspect-ratio:1;padding:0;margin:0;background:#303947;border:2px solid #c6b7fb;color:white;font-size:1.1em}
+.gl .gm button:hover,.gl .gm button[aria-pressed=true] {border-color:#97ebcf;background:#21544e}
+.gl #gbody button:not([data-act=node]) {margin:4px}
+.gl button[aria-pressed=true]:not([data-act=node]) {box-shadow:inset 0 0 0 2px #a4d8ff}
+.gl button[data-act=show] {display:block;width:96%}
+.gl button[data-act=show]:disabled {text-decoration:line-through}
+.gl strong {display:block;font-size:1.22em;color:#d4c3ff}
+.gl table {border-collapse:collapse;text-align:center;margin:10px auto;width:100%;max-width:440px;font-variant-numeric:tabular-nums}
+.gl td,.gl th {border:1px solid var(--control-line);padding:3px;height:2.1em;text-align:center}
+.gl th {background:#9cd8ff12;color:#b9ddff}
+.gl input.ui-field {width:5em;text-align:center;padding:4px;font-size:1em}
+.gl td input.ui-field {width:100%;min-width:0;max-width:64px}
+.gl table:has(input[name^=c]) {table-layout:fixed}
+.gl input[aria-invalid=true] {outline:2px solid var(--error)}
+.gl label {display:block;margin:10px 0}
+.gl form>.glrow {margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.gl dialog {position:fixed;inset:0;margin:auto;width:min(94vw,660px);max-height:88dvh;overflow:auto;color:var(--text);background:var(--bg);overscroll-behavior:contain}
+.gl dialog::backdrop {background:#090c12c9}
+.gl dialog>button {display:flex;width:100%;justify-content:space-between;text-align:left;margin:8px 0;white-space:normal}
+.gl dialog small {display:block}
+.gl dialog summary {cursor:pointer;padding:12px 0;font-weight:bold}
+.gl dialog a {color:#acd8ff}
+.gl dialog .glrow {position:sticky;top:0;background:var(--bg);padding:6px 0}
 @media(max-width:760px){
-  .gr .sl-row{gap:6px}
-  .gr button{padding:9px}
-  .gr .sl-lab{padding:12px}
+ .gl #gbody:has(.gwork) {display:block}
+ .gl .lesson-head h1 {font-size:1em;gap:6px}
+ .gl h1 span {width:36px;height:36px}
+ .gl h2 {font-size:1.38em}
+ .gl nav {gap:2px}
+ .gl td,.gl th {padding:1px}
+ .gl .ui-card {padding:12px}
+ .gl .gm {max-width:390px}
+ .gl #gstage b {display:block}
+ .gl dialog>button {font-size:14px}
 }
-
-.gr .gr-note{margin:12px 0;padding:0 1em;border-left:4px solid var(--mint);border-radius:12px;background:#223531}
-.gr .gr-note>summary{color:var(--mint);font-weight:600;padding:10px 0}
-.gr .gr-note[open]{padding-bottom:1px}
-.gr .gr-task>summary{font-weight:600}
-.gr :is([data-lab],[data-table],[data-fill]){text-align:center}
-.gr :is([data-lab],[data-table],[data-fill]) .sl-row{justify-content:center}
-.gr [data-fill] button{margin-inline:auto}
-.gr [data-found] span{display:inline-block}
-.gr [data-found] button{display:inline-flex;margin-right:.6em}
-.gr [data-found] .gr-total{display:inline;margin-left:.5em}
-.gr .gr-status{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2em 1em;margin-block:.4em}
-.gr .gr-status p{margin:0}
-.gr .sl-set{display:flex;flex-wrap:wrap}
-.gr .sl-set b{min-width:6em}
+.gl .gwork aside {text-align:left}
+.gl[data-step=matrix] tbody tr:first-child td:nth-child(3),
+.gl[data-step=read] tbody tr:nth-child(3) td:nth-child(3),
+.gl[data-step=read] tbody tr:nth-child(2) td:nth-child(4) {background:#315c54;color:white;font-weight:bold}
+.gl[data-step=limit] [data-act=show]:disabled {opacity:.78}
+@media(min-width:761px) and (max-height:820px) {
+ .gl .lesson-head h1 {font-size:23px}
+ .gl :is(td,th) {height:1.75em;padding:1px}
+ .gl .gwork {padding:0}
+ .gl .gm {max-width:min(100%,51vh)}
+ .gl aside {padding:.4em .65em}
+ .gl form>.glrow {margin-top:8px;padding-top:8px}
+ .gl table {margin:6px auto}
+}
+@media(min-width:950px) and (max-height:820px) {
+ .gl:not(.lesson-view *) {font-size:18px}
+ .gl .lesson-head {margin:0}
+ .gl #gstage {display:flex;align-items:center}
+ .gl h2 {margin-bottom:8px}
+ .gl p {margin:.45em 0}
+ .gl .gm {max-width:min(100%,47vh)}
+ .gl form.ui-card {padding:16px}
+ .gl :is(td,th) {height:1.55em}
+ .gl[data-step=matrix] aside,.gl[data-step=read] aside {font-size:.95em}
+ .gl .gwork aside b {display:inline}
+ .gl .gwork aside br {display:none}
+ .gl .gwork aside b:after {content:"  "}
+}
