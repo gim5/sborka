@@ -1,4 +1,5 @@
 export const materials = {
+  circuits: ['Конструктор логических схем', '#/train/circuits'],
   files: ['Файлы в Python', '#/class/11/lessons/files'],
   powers: ['Степени двойки', '#/train/powers'],
   turtle: ['Черепашка', '#/train/turtle'],

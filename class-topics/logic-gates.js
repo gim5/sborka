@@ -224,29 +224,8 @@ const gatesLesson=(()=>{
   const labCss=`
     *{box-sizing:border-box}
     .circuit-lab{font-size:15px;color:#f4f6fb}
-    .cl-tools button{font-size:14px;min-height:34px;padding:4px 7px}
-    .cl-chip:before{display:none}
-    .cl-chip [data-gate]{border:2px solid #d5e0ee;border-radius:0;background:#263446;box-shadow:none}
-    .cl-chip b{font-size:22px}
-    .cl-chip [data-kind="НЕ"]{position:relative;width:calc(100% - 30px);justify-self:start}
-    .cl-chip [data-kind="НЕ"]:before{content:'';position:absolute;left:100%;top:calc(50% - 1px);width:24px;border-top:2px solid #d5e0ee}
-    .cl-chip [data-kind="НЕ"]:after{content:'';position:absolute;left:100%;top:calc(50% - 7px);width:10px;height:10px;background:#19212c;border-radius:50%;border:2px solid white}
-    .cl-layout aside{gap:6px;padding:9px}
-    .cl-layout h2{margin:0;font-size:17px}
-    .cl-viewport{min-height:184px;max-height:max(270px,35vh)}
-    .cl-unit{height:62px}
-    .cl-switch [data-bit]{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:4px 0}
-    .cl-switch i{width:20px;height:29px;border-width:2px}
-    .cl-switch i:after{height:9px;margin-top:12px}
-    .cl-bulb svg{height:46px;transform:none}
-    .cl-bulb b{font-size:14px;padding:2px}
-    .cl-unit button.cl-out,.cl-unit button.cl-in{height:27px;width:27px}
-    .cl-tip{padding:5px 10px;min-height:32px}
-    .cl-tools{padding:5px;gap:5px}
-    .cl-layout :is(th,td){padding:2px}
-    .cl-board{min-width:520px}
-    .cl-layout{grid-template-columns:minmax(0,1fr) minmax(215px,24%);gap:10px}
-    @media(max-width:800px){.cl-layout{display:block}.cl-layout aside{margin-top:8px}.cl-viewport{max-height:52vh}.cl-tools{display:flex}.cl-chip b{font-size:19px}}
+    .cx .cx-view{max-height:max(250px,38vh)}
+    .cx .ui-card{padding:10px;gap:8px}
   `;
   const page=()=>logicLesson.shell(title,cards.map(c=>c.name),i=>i<4?0:i<11?2:i<15?3:4,'<style>'+css+'</style><section class="gl"></section>');
   const sequence=[[1,0],[0,0],[0,1],[0,0],[1,0]];
@@ -255,8 +234,11 @@ const gatesLesson=(()=>{
     const root=main.querySelector('#logic10'),get=s=>root.querySelector(s);
     const area=get('.gl'),menu=get('dialog'),next=get('.primary'),back=get('#back');
     let state={i:0,drafts:{}},c,d,checkBoard;
-    try{state=JSON.parse(localStorage.getItem(key))||state;}catch{}
-    const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
+    const hub=window.sborkaStudy;
+    const store=hub?.active?hub.storage:localStorage;
+    const slot=hub?.active?'draft:'+key:key;
+    try{state=JSON.parse(store.getItem(slot))||state;}catch{}
+    const save=()=>{try{store.setItem(slot,JSON.stringify(state));}catch{}};
     const checked=()=>c.level||c.choices||c.kind==='sequence';
     const p=(s,cls='')=>s?'<p class="'+cls+'">'+math(s)+'</p>':'';
     const btn=(name,id,s,on)=>`<button data-${name}="${id}" ${on==null?'':'aria-pressed="'+on+'"'}>${s}</button>`;
@@ -331,7 +313,7 @@ const gatesLesson=(()=>{
       });
       if(c.level){
         const shadow=get('.gl-host').attachShadow({mode:'open'});
-        shadow.innerHTML='<link rel="stylesheet" href="trainers/circuits.css"><style>'+labCss+'</style><section class="circuit-lab"></section>';
+        shadow.innerHTML='<link rel="stylesheet" href="trainers/circuits.css?v=3"><style>'+labCss+'</style><section class="circuit-lab"></section>';
         checkBoard=circuitLab.mount(shadow.querySelector('section'),{
           level:c.level,target:c.target,board:d.board,
           save(board){d.board=board;d.done=board.done;feedback();}
@@ -381,7 +363,7 @@ const gatesLesson=(()=>{
     back.onclick=()=>open(state.i-1);
     next.onclick=()=>{
       if(checked()&&!d.done){
-        if(c.level){checkBoard();return;}
+        if(c.level){const ok=checkBoard();hub?.record('circuits','Урок 8 – '+c.name,ok?'Схема верна':'Проверка не пройдена',ok);return;}
         d.error=check();d.done=!d.error;draw();
         get('[role=status]').scrollIntoView({block:'nearest'});return;
       }
