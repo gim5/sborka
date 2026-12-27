@@ -334,7 +334,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
   <link rel="stylesheet" href="trainers/turtle.css">
   <link rel="stylesheet" href="trainers/graph-paths.css">
   <link rel="stylesheet" href="trainers/pc.css">
-  <link rel="stylesheet" href="trainers/network.css">
+  <link rel="stylesheet" href="trainers/network.css?v=2">
   <link rel="stylesheet" href="trainers/circuits.css">
   <link rel="stylesheet" href="trainers/powers.css">
   <link rel="stylesheet" href="trainers/python/catalog.css">
@@ -395,19 +395,19 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lesson-view.js?v=52"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=34"></script>
-<script src="class-topics/topics.js?v=24"></script>
+<script src="trainers/network.js?v=2"></script>
+<script src="class-topics/materials.js?v=35"></script>
+<script src="class-topics/topics.js?v=25"></script>
 <script src="practice/bank.js?v=2"></script>
 <script src="practice/software/test5.js?v=5"></script>
 <script src="practice/data-encoding.js"></script>
 <script src="practice/information.js"></script>
 <script src="practice/number-systems.js"></script>
 <script src="practice/logic.js"></script>
-<script src="trainers/catalog.js"></script>
+<script src="trainers/catalog.js?v=2"></script>
 <script src="trainers/turtle.js?v=2"></script>
 <script src="trainers/graph-paths.js?v=2"></script>
 <script src="trainers/pc.js"></script>
-<script src="trainers/network.js"></script>
 <script src="trainers/circuits.js?v=2"></script>
 <script src="trainers/powers.js"></script>
 <script src="trainers/python/catalog.js?v=3"></script>
@@ -941,6 +941,7 @@ function render(focus=false){
   else if(sixLesson){title=sixLesson.title;html=sixLesson.page();}
   else if(route===countPathsLesson.route){title=countPathsLesson.title;html=countPathsLesson.page();}
   else if(modelLessons.some(l=>l.route===route)){const lesson=modelLessons.find(l=>l.route===route);title=lesson.title;html=lesson.page();}
+  else if(route===networkLab.route){title=networkLab.title;html=networkLab.page();}
   else if(route===graphLesson.route){title=graphLesson.title;html=graphLesson.page();}
   else if(route===listLesson.route){title=listLesson.title;html=listLesson.page();}
   else if(route===dictionaryLesson.route){title=dictionaryLesson.title;html=dictionaryLesson.page();}
@@ -981,7 +982,7 @@ function render(focus=false){
     }).catch(error=>{console.error(error);const box=main.querySelector('#file17');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
   }
   else if(route==="/train/pc"){html=crumb([["Тренажёры","#/train"],["Сборка компьютера"]])+'<section class="pc-lab"></section>';tab="train";title="Сборка компьютера"}
-  else if(route==="/train/network"){html=crumb([["Тренажёры","#/train"],["Конструктор сетей"]])+'<section class="net-lab"></section>';tab="train";title="Конструктор сетей"}
+  else if(route==="/train/network"){html=networkLab.page(true);tab="train";title=networkLab.title}
   else if(route==="/train/circuits"){html=crumb([["Тренажёры","#/train"],["Конструктор логических схем"]])+'<section class="circuit-lab"></section>';tab="train";title="Конструктор логических схем"}
   else if(route==='/train/graph-paths'){html=crumb([['Тренажёры','#/train'],['Пути в графе']])+graphPaths.page();tab='train';title='Пути в графе';}
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
@@ -1014,12 +1015,12 @@ function render(focus=false){
   if(route==='/ege/sound') soundChannel.mount(main);
   if(route==='/class/11/lessons/recursion') window.pythonUnmount=recursionTrainer.mount(main);
   if(route==='/ege/robot') robotTrainer.mount(main);
+  if(route==="/train/network"||route===networkLab.route) networkLab.mount(main);
   mountLessonView(main);
   if(preparation.matches(route)) preparation.mount(main, route);
   if(route==='/train/turtle') turtleTrainer.mount(main);
   if(route==='/train/graph-paths') graphPaths.mount(main);
   if(route==="/train/pc") pcLab.mount(main.querySelector(".pc-lab"));
-  if(route==="/train/network") networkLab.mount(main.querySelector(".net-lab"));
   if(route==="/train/circuits") circuitLab.mount(main.querySelector(".circuit-lab"));
   if(route==='/train/powers') powersTrainer.mount(main);
   if(egeVariant.matches(route)) egeVariant.mount(main, render);

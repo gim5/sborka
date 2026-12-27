@@ -1,5 +1,5 @@
 import {materials} from './materials.mjs';
-const titles = {ege:'ЕГЭ',oge:'ОГЭ',bank:'Банк заданий',quiz:'Урок',sieve:'Решето',dict:'Словари',six:'ОГЭ № 6',course:'Python',practice:'Практика'};
+const titles = {network:'Компьютерные сети',ege:'ЕГЭ',oge:'ОГЭ',bank:'Банк заданий',quiz:'Урок',sieve:'Решето',dict:'Словари',six:'ОГЭ № 6',course:'Python',practice:'Практика'};
 export function historyView(box, results) {
   const heading = document.createElement('h3');
   heading.textContent = 'Прогресс';

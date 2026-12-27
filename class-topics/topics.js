@@ -47,6 +47,7 @@ const classTopics = (() => {
     'list-comprehensions', 'dictionaries', 'winter-python', 'sieve'
   ];
   const lessonImages = new Map([
+    ['10/lessons/network', 'net-switch.webp'],
     ['9/lessons/count-paths', 'count-paths.webp'],
     ['9/lessons/model-math', 'model-math.webp'],
     ['9/lessons/model-stages', 'model-stages.webp'],

@@ -218,7 +218,7 @@ const classMaterials = {
     },
     {
       id: 'computer-networks',
-      labs: [{label: "Конструктор сетей", href: "#/train/network"}],
+      lessons: [networkLab],
       title: 'Компьютерные сети',
       slides: 'files/class-10/03-1-computer-networks.ppt',
       practiceTasks: [],
