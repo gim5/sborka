@@ -468,7 +468,7 @@ function mount(root,lesson){
   (fail?tag('why','Разобрать набор')+tag('trace','Показать сигналы'):'')):'';
   const intermediate=table&&!q?'<div class="cx-signals">'+b.g.map((g,i)=>'<span data-node="'+i+'">'+xname(i)+' = '+esc(formula.v[i]??'–')+'</span>').join('')+'</div>':'';
   const side=q?.k===7?truth(q.goal,'goal'):q?.k===3?answer():table&&!exam()?truth(b,'live'):'';
-  root.innerHTML=(lesson?'':`<div class="cx-head"><img src="trainers/circuits.webp" alt=""><h1>Конструктор логических схем</h1>${exam()?'':location.protocol==='file:'?'':tag('link','Ссылка')}${tag('full','⛶','aria-label="На весь экран"')}</div>${nav()}`)+
+  root.innerHTML=(lesson?'':`<div class="cx-head"><img src="trainers/icons/circuits.webp" alt=""><h1>Конструктор логических схем</h1>${exam()?'':location.protocol==='file:'?'':tag('link','Ссылка')}${tag('full','⛶','aria-label="На весь экран"')}</div>${nav()}`)+
   `<section class="ui-card ui-stack">${warn?'<p class="ui-warning">'+warn+'</p>':''}${q?prompt():''}${library}${tools()}
   <div class="cx-layout ${side?'split':''}"><div>${q?.pair?'<p class="ui-caption">Схема 1</p>':''}${board(b)}${q?.pair?'<p class="ui-caption">Схема 2</p>'+board(q.pair,true):''}</div>${side}</div>
   ${!q&&!lesson?summary+intermediate:''}
