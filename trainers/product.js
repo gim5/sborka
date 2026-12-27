@@ -74,6 +74,21 @@ const css=styles.replaceAll('#rec16','#product8')+`
 #product8 .foot .primary{margin-left:auto}
 
 
+@media(min-width:900px) and (max-height:850px){
+ #product8.rLab article.projector-fit{padding:4px 0 6px;line-height:1.32}
+ #product8.rLab .projector-fit h1{margin:4px 0 9px}
+ #product8 .projector-fit .pair:has(.orders){grid-template-columns:52fr 48fr;gap:3%}
+ #product8 .projector-fit p{margin:7px 0}
+ #product8 .projector-fit p:empty{display:none}
+ #product8 .projector-fit .note{padding:9px 13px;margin-top:8px}
+ #product8 .projector-fit pre{margin:6px 0;line-height:1.33}
+ #product8 .projector-fit summary{padding:8px 0}
+ #product8 .projector-fit .orders{margin:6px 0}
+ #product8 .projector-fit .demo h2{margin:4px 0 8px}
+ #product8 .projector-fit .demo output{padding:6px 0}
+ #product8 .projector-fit .demo{padding:10px}
+ #product8 .projector-fit + .foot{margin-top:0;padding:6px 0}
+}
 @media(max-width:720px){
  #product8 .bar b{font-size:15px;line-height:1.2}
  #product8 .bar .tag{display:none}
@@ -236,7 +251,7 @@ export function mount(root){
       <dialog aria-label="Содержание урока"><div class="menuTitle"><b>Содержание</b><button id="close" aria-label="Закрыть">${icon('M5 5l14 14M19 5L5 19')}</button></div>
       ${menu}<button id="totals">Итоги</button><button id="reset">Сбросить прогресс этого занятия</button></dialog>
       <div class="rail" role="navigation" aria-label="Карточки">${cards.map((v,j)=>`<button style="--tone:${tones[v.kind]}" title="${j+1}. ${v.title}" aria-label="${j+1}. ${v.title}, ${statusText[status(v)]}" data-step="${v.id}" class="${['','started','solved'][status(v)]}" ${pos===j?'aria-current="step"':''}></button>`).join('')}</div>
-      <article><div class="pair"><div><small>${kinds[t.kind]}</small><h1>${t.title}</h1>
+      <article class="${id==='module'||id==='order'?'projector-fit':''}"><div class="pair"><div><small>${kinds[t.kind]}</small><h1>${t.title}</h1>
       <p>${t.text}</p>
       ${t.note?'<div class="note"><b>'+icon('M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h6M11 12h6')+'В тетрадь</b>'+t.note+'</div>':''}
       ${part?'<p><b>Шаг '+(d.part+1)+' из '+t.series.length+'</b><br>'+part[0]+'</p>':''}
