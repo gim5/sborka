@@ -2,7 +2,7 @@ const synthesisLesson = (() => {
   const title='Синтез логических выражений', route='/class/10/lessons/logic-synthesis';
   const card=()=>`<a class="sl-card ll-card" href="#${route}"><span><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><rect x="9" y="12" width="42" height="56" rx="6"/><path d="M9 29H51M9 48H40M30 12V68M46 51L55 60L73 37"/></svg></span><strong>${title}</strong>${icon('arrow')}</a>`;
 
-  const labels=['Что задаёт таблица','Одна строка','По единицам','Через отрицание функции','По нулям','Две роли строки','Практика 1.1','Выбор способа','Шесть единиц','Два нуля','Самостоятельная СКНФ','Практика 2.1','Автопилот','Сверка и резерв','Домашняя работа'];
+  const labels=['Что задаёт таблица','Одна строка','По единицам','Через отрицание функции','По нулям','Две роли строки','Практика 1.1','Выбор способа','Шесть единиц','Два нуля','Самостоятельная СКНФ','Практика 2.1','Автопилот','Сверка и практика','Домашняя работа'];
   const math=logicLesson.notation;
   const small='1101', big='11110101', pilot='00011111';
   const vars=v=>v.length===4?'AB':'ABC';
@@ -78,7 +78,7 @@ const synthesisLesson = (() => {
      {v:pilot,type:'circuit',text:'Выберите 011 и 101. В обоих случаях автопилот работает. Объясните почему.'}],
     [note(small,'Приведите две записи этой функции. Сколько несовпадающих строк достаточно для опровержения равносильности? Как записать B в произведении и в сумме для 101?'),
      note(small,'Достаточно одной строки.|A → B = ~A + B|Для 101 в произведении берём ~B, в сумме B.'),
-     free('10001011','Резерв 2.2. Восстановите функцию любым способом.'),
+     free('10001011','Практика 2.2. Восстановите функцию любым способом.'),
      {v:'10001011',type:'order',text:'Запишите обе полные формы. Какую предъявите первой?'},
      ...['first','second'].map(m=>free('10001011','Запишите полную форму.',m)),
      note('10001011','Склейте 000 с 100 и 110 с 111. Для нулей объедините 001 с 101 и 010 с 011.|X = ~B·~C + A·B|X = (B + ~C)·(A + ~B)|При B = 0 получаем ~C, при B = 1 получаем A.'),
@@ -149,6 +149,51 @@ const synthesisLesson = (() => {
     }
     return targets(v,m).every(r=>seen.has(r))?'':'Проверьте полноту записи.';
   }
+  // The same colours follow each input from the row to its literal.
+  function rowLesson(mode,r){
+    const zero=mode==='k',inner=zero?' + ':' · ',outer=zero?' · ':' + ';
+    const paint=(i,text)=>'<span class="lit'+i+'">'+math(text)+'</span>';
+    const part=x=>[...x].map((bit,i)=>paint(i,(Number(bit)===Number(zero)?'~':'')+'AB'[i])).join(inner);
+    const group=x=>zero?'('+part(x)+')':part(x);
+    const bits=x=>[...x].map((bit,i)=>paint(i,'AB'[i]+' = '+bit)).join('　');
+    const other=[...r].map(b=>1-Number(b)).join('');
+    const val=zero?0:1;
+    return '<h1>'+(zero?'Как исключить строку?':'Как выделить строку?')+'</h1>'+
+      '<div class="twins"><div><p>Нужен '+val+' только на выбранной строке.</p>'+
+      '<div class="line">'+['00','01','10','11'].map(x=>'<button data-sample="'+x+'" aria-pressed="'+(x===r)+'">'+x+'</button>').join('')+'</div>'+
+      '<div class="eq">'+bits(r)+'<br>'+part(r)+' = '+val+inner+val+' = '+val+'</div>'+
+      '<p>'+(zero?'Чтобы сумма равнялась 0, каждое слагаемое должно быть нулём. Отрицаем входы со значением 1.':'Чтобы произведение равнялось 1, каждый множитель должен быть единицей. Отрицаем входы со значением 0.')+'</p></div>'+
+      '<div><p>А если нужны две строки, '+r+' и '+other+'?</p><div class="eq">'+r+' → '+group(r)+'<br>'+other+' → '+group(other)+'</div>'+
+      '<p>'+(zero?'Достаточно, чтобы хотя бы одна скобка стала нулём. Соединяем скобки операцией И.':'Достаточно совпадения с одной из строк. Соединяем произведения операцией ИЛИ.')+'</p>'+
+      '<div class="eq">X = '+group(r)+outer+group(other)+'</div></div></div>';
+  }
+  function normalForm(mode){
+    const k=mode==='k';
+    return '<h1>'+(k?'Конъюнктивная нормальная форма':'Дизъюнктивная нормальная форма')+'</h1>'+
+      '<p><b>Литерал</b> – переменная или её отрицание. Одиночный литерал тоже может быть '+(k?'суммой':'произведением')+'.</p>'+
+      '<div class="twins">'+(k?
+      '<div><b>КНФ</b> – конъюнкция дизъюнкций. Скобки с ИЛИ соединены через И.<div class="eq">'+math('(A + B) · B')+'</div>Во втором множителе только B. Это допустимо для КНФ.</div>'+
+      '<div><b>СКНФ</b> – совершенная КНФ.<div class="eq">'+math('(A + B) · (~A + B)')+'</div>В каждой сумме все заданные переменные встречаются по одному разу.</div>':
+      '<div><b>ДНФ</b> – дизъюнкция конъюнкций. Произведения соединены через ИЛИ.<div class="eq">'+math('A·B + B')+'</div>Второе слагаемое состоит из одного B. Это допустимо для ДНФ.</div>'+
+      '<div><b>СДНФ</b> – совершенная ДНФ.<div class="eq">'+math('A·B + ~A·B')+'</div>В каждом произведении все заданные переменные встречаются по одному разу.</div>')+
+      '</div><details><summary>Почему обе записи дают B?</summary>'+
+      '<p>Добавим недостающую переменную A с помощью '+(k?'нуля':'единицы')+'.</p>'+
+      '<div class="eq">'+math(k?'B = B + A·~A = (B + A)·(B + ~A)':'B = B·(A + ~A) = A·B + ~A·B')+'</div>'+
+      '<p>Подставим вместо отдельного B и уберём повтор '+math(k?'(A + B)':'A·B')+'.</p></details>'+
+      '<aside class="logicNote"><b>В тетрадь</b>　'+(k?'СКНФ строим по нулям X. В строке 0 → сама переменная, 1 → её отрицание. Внутри скобки ИЛИ, между скобками И.':'СДНФ строим по единицам X. В строке 1 → сама переменная, 0 → её отрицание. Внутри произведения И, между произведениями ИЛИ.')+' Берём каждую подходящую строку один раз.</aside>';
+  }
+  units[1].unshift({type:'sample',m:'d'});
+  units[2].unshift({type:'definition',m:'d'});
+  units[3].unshift(note(small,'Когда нулей меньше, проще сначала найти отрицание функции. Единицы столбца ~X стоят на месте нулей X.|~X = A·~B|Здесь единственный нуль на 10. Для возврата к X отрицаем всё произведение, затем применяем закон де Моргана.','n'));
+  units[4].unshift({type:'sample',m:'k'},{type:'definition',m:'k'});
+  const stylesExtra=`
+  #logic10 .syn .lit0{color:#93caff}
+  #logic10 .syn .lit1{color:#ffcb98}
+  #logic10 .syn .lit0,#logic10 .syn .lit1{white-space:nowrap}
+  #logic10 .syn .line [data-sample]{justify-content:center}
+  #logic10 .syn .book{margin:8px 0}
+  @media(min-width:850px){#logic10 .syn .homeTables :is(td,th){height:30px;padding:2px}}
+  `;
   const styles=`
   #logic10 .syn{font-size:clamp(17px,1.52vw,22px);line-height:1.5}
   .syn .board{display:grid;grid-template-columns:minmax(245px,35%) minmax(0,1fr);gap:clamp(16px,4vw,62px);align-items:start}
@@ -183,7 +228,7 @@ const synthesisLesson = (() => {
   }
   @media(prefers-reduced-motion:reduce){#logic10:has(.syn) *{transition:none!important;animation:none!important}}
   `;
-  const page=()=>logicLesson.shell(title,labels,i=>i<3?0:i<6?2: i<11?3:4,'<style>'+styles+'</style><div class="syn"></div>');
+  const page=()=>logicLesson.shell(title,labels,i=>i<3?0:i<6?2: i<11?3:4,'<style>'+styles+stylesExtra+'</style><div class="syn"></div>');
   const eq=s=>'<div class="eq">'+math(s)+'</div>';
   const pieces=(list,join)=>list.map((x,i)=>(i&&i%2===0?'<br>':'')+'<span class="chunk">'+(i?join+' ':'')+math(x)+'</span>').join('');
   const button=(key,label,on=false)=>'<button data-key="'+key+'" '+(key.startsWith('type')?'':'aria-pressed="'+on+'"')+'>'+math(label)+'</button>';
@@ -207,7 +252,7 @@ const synthesisLesson = (() => {
     return '<svg viewBox="0 0 370 180" role="img" aria-label="B и C соединены через И, результат и A через ИЛИ. X равен '+x+'">'+
       wire('M52 32H220',a)+wire('M52 102H95',b)+wire('M52 144H95',c)+wire('M158 123H189V70H220',bc)+wire('M286 51H311',x)+
       '<g fill="#313c4b" stroke="#a3caff"><rect x="95" y="85" width="63" height="76" rx="10"/><rect x="220" y="13" width="66" height="76" rx="10"/></g><g fill="white" font-size="20">'+
-      [[0,39,'A '+a],[0,109,'B '+b],[0,151,'C '+c],[117,130,'И'],[164,114,bc],[229,58,'ИЛИ'],[316,58,'X '+x]].map(([x,y,s])=>'<text x="'+x+'" y="'+y+'">'+s+'</text>').join('')+'</g></svg><a href="#/train/circuits">Конструктор логических схем →</a>';
+      [[0,39,'A '+a],[0,109,'B '+b],[0,151,'C '+c],[117,130,'&amp;'],[164,114,bc],[246,58,'1'],[316,58,'X '+x]].map(([x,y,s])=>'<text x="'+x+'" y="'+y+'">'+s+'</text>').join('')+'</g></svg><a href="#/train/circuits">Конструктор логических схем →</a>';
   }
 
 
@@ -217,8 +262,8 @@ const synthesisLesson = (() => {
     const storage='sborka.logic.synthesis.v1';
     const fresh=()=>({i:0,steps:{},drafts:{}});
     let state=fresh(),t,d;
-    try{state=JSON.parse(localStorage.getItem(storage))||state;}catch{}
-    const save=()=>{try{localStorage.setItem(storage,JSON.stringify(state));}catch{}};
+    try{state=JSON.parse(logicLesson.drafts.getItem(storage))||state;}catch{}
+    const save=()=>{try{logicLesson.drafts.setItem(storage,JSON.stringify(state));}catch{}};
     const name=m=>m==='d'?'СДНФ':m==='k'?'СКНФ':'';
     const line=html=>'<div class="line">'+html+'</div>';
     const demo=()=>[1,2,3,4,8,9].includes(state.i)&&
@@ -266,7 +311,9 @@ const synthesisLesson = (() => {
     }
     function work(){
       const {v,m,type,r}=t;
-      if(type==='home')return '<h1>Домашняя работа</h1><div class="twins"><div><b>Практика 1.4</b>'+table('0010')+
+      if(type==='sample')return rowLesson(m,d.sample||'01');
+      if(type==='definition')return normalForm(m);
+      if(type==='home')return '<h1>Домашняя работа</h1><div class="twins homeTables"><div><b>Практика 1.4</b>'+table('0010')+
         'Восстановите функцию по единичным строкам и через отрицание функции. Сравните число членов до упрощения. Запишите короткую формулу.</div><div><b>Практика 2.3</b>'+table('11100010')+
         'Постройте СДНФ и СКНФ. Сохраните обе полные записи. Упростите хотя бы одну из них. Проверьте полученное выражение на всех строках.</div></div><p>По желанию. Для второй таблицы упростите и другую форму. Установите равносильность двух коротких записей, разобрав отдельно B = 0 и B = 1.</p>';
       if(type==='constants')return '<div class="twins">'+table('0000')+table('1111')+'</div>'+t.text;
@@ -274,10 +321,12 @@ const synthesisLesson = (() => {
         (d.done?eq('~('+term(r,'d')+') = '+term(r,'k'))+'По закону де Моргана меняются операция и знаки литералов.'+
           (r==='110'?'<table><thead><tr><th>Вход</th><th>Истинно</th><th>Ложно</th></tr></thead><tbody>'+units[5].map(x=>'<tr><td>'+x.r+'</td><td>'+math(term(x.r,'d'))+'</td><td>'+math(term(x.r,'k'))+'</td></tr>').join('')+'</tbody></table>':''):'');
       let body=t.text.split('|').map(s=>/^[~=AX(]/.test(s)&&s.includes('=')?eq(s):'<p>'+math(s)+'</p>').join('');
+      if(type==='pick'&&m!=='n')body+='<details class="book"><summary>Правило для '+name(m)+'</summary>'+(m==='k'?'Нули X → суммы. Отрицаем единицы, скобки соединяем знаком ·.':'Единицы X → произведения. Отрицаем нули, члены соединяем знаком +.')+'</details>';
       if(type==='pick'){
         body+='<b>'+math('Отметьте строки, где '+(m==='n'?'~X = 1':m==='k'?'X = 0':'X = 1')+'.')+'</b>';
         if(m!=='n'&&!t.onlyRows)body+='<details '+(d.manual?'open':'')+'><summary>Ввести '+name(m)+' целиком</summary>'+input()+'</details>';
       }
+      if(type==='free'&&name(m))body+='<details><summary>Как построить '+name(m)+'?</summary>'+normalForm(m).replace(/h1>/g,'h3>')+'</details>';
       if(type==='free')body+='<b>'+name(m)+'</b>'+input();
       if(t.onlyRows)body+='<b>'+name(m)+'</b><br>';
       if(type==='order')body+=line(['d','k'].map(x=>button('order'+x,name(x),d.order===x)).join(''));
@@ -336,7 +385,14 @@ const synthesisLesson = (() => {
       if(type==='pick'){
         const set=targets(v,m);
         d.bad=d.list.find(x=>!set.includes(x))||set.find(x=>!d.list.includes(x));
-        if(d.bad)return (d.list.includes(d.bad)?'Лишняя строка ':'Пропущена строка ')+d.bad+'.';
+        if(!d.list.length)return 'Выберите строки в таблице.';
+        if(d.bad){
+          if(!d.list.includes(d.bad)&&!d.misses){
+            d.misses=1;d.bad='';
+            return m==='d'?'Отмечены не все единицы X.':'Отмечены не все нули X.';
+          }
+          return (d.list.includes(d.bad)?'Лишняя строка ':'Пропущена строка ')+d.bad+'.';
+        }
       }
       if(type==='sign'||type==='dual'){
         for(const mode of type==='dual'?['d','k']:[m]){
@@ -368,17 +424,32 @@ const synthesisLesson = (() => {
 
 
     function draw(){
-      area.innerHTML=work()+'<div role="status" class="'+(d.done||d.error?.startsWith('✓')?'ok':'')+'">'+math(d.error||((d.done&&checked())?'✓ Верно':''))+'</div>';
+      area.innerHTML=work()+'<div role="status" class="'+(d.done||d.error?.startsWith('✓')?'ok':'')+'">'+math(d.error||((d.done&&checked())?(d.shown?'Разобрано вместе':'✓ Верно'):''))+'</div>';
+      if(state.i===7&&state.steps[7]===0){
+        area.insertAdjacentHTML('beforeend','<details><summary>Как выбрать способ?</summary><p>Если форма не задана, сравните число нулей и единиц. По меньшему числу строк обычно короче начать.</p><button data-short>Начать с нулей</button></details>');
+        get('[data-short]').onclick=()=>open(7,units[7].findIndex(x=>x.type==='pick'&&x.m==='k'));
+      }
+      if(state.i===5&&state.steps[5]===1&&d.done){
+        area.insertAdjacentHTML('beforeend','<button data-triple>Перейти к трём переменным</button>');
+        get('[data-triple]').onclick=()=>open(5,4);
+      }
+      if(state.i===13&&state.steps[13]===1){
+        area.insertAdjacentHTML('beforeend','<button data-more>Практика 2.2</button>');
+        get('[data-more]').onclick=()=>open(13,2);
+      }
       get('[data-show]').hidden=!demo()||d.done;
       next.textContent=t.type==='home'?'К занятиям →':checked()&&!d.done?'Проверить':'Далее →';
       back.disabled=!state.i&&!state.steps[0];
       root.querySelectorAll('[data-jump]').forEach(b=>{
         const i=+b.dataset.jump;
         b.classList.toggle('visited',i in state.steps);
-        b.classList.toggle('solved',!!state.drafts[i+'-'+(units[i].length-1)]?.done);
+        const shown=Object.entries(state.drafts).some(([id,item])=>id.startsWith(i+'-')&&item.shown);
+        b.dataset.shown=String(shown);
+        if(b.closest('dialog'))b.querySelector('.index').textContent=shown?'↗':i+1;
+        b.classList.toggle('solved',!shown&&!!state.drafts[i+'-'+(units[i].length-1)]?.done);
         if(i===state.i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       });
-      lessonUI.steps(get('.rail'));save();
+      logicLesson.position(get('.rail'),state.steps[state.i]+1,units[state.i].length);save();
     }
     function open(i,k=state.steps[i]??0){
       if(!units[i]?.[k])return;
@@ -414,8 +485,10 @@ const synthesisLesson = (() => {
       }
     };
     area.onclick=e=>{
+      if(e.target.dataset.sample){d.sample=e.target.dataset.sample;draw();get('[data-sample="'+d.sample+'"]').focus({preventScroll:true});return;}
       const el=e.target.closest('[data-key],[data-row],summary');
       if(!el)return;
+      if(el.matches('summary')&&!el.parentElement.querySelector('.entry'))return;
       if(el.matches('summary')){
         e.preventDefault();d.manual=!d.manual;changed(d.manual?'.entry':'summary');return;
       }
@@ -450,6 +523,7 @@ const synthesisLesson = (() => {
         while(['sign','join'].includes(units[i][start]?.type))start--;
         if(start>=0&&units[i][start].type==='pick'&&state.drafts[i+'-'+start]?.manual)j=start;
       }
+      if(i===13&&k===1&&delta>0){open(14);return;}
       if(j<0){if(i)open(i-1);}
       else if(j<units[i].length)open(i,j);
       else if(i+1<units.length)open(i+1);
@@ -459,20 +533,24 @@ const synthesisLesson = (() => {
     next.onclick=()=>{
       if(checked()&&!d.done){
         d.error=check();d.done=d.error==='';
+        if(!d.shown&&d.error!==null){
+          const response=d.manual?d.s:t.type==='order'?d.order:t.type==='join'?d.join:t.type==='invert'?String(d.count):t.type==='glue'?JSON.stringify(d.pairs):d.list.length?d.list.join(', '):Object.keys(d.bits).length?JSON.stringify(d.bits):'';
+          if(response)window.sborkaStudy?.record('quiz',title+' – '+labels[state.i]+' / '+(state.steps[state.i]+1),response,d.done);
+        }
         if(d.error===null)d.error='✓ Пара склеена. Выберите следующую.';
         draw();get('[role=status]').scrollIntoView({block:'nearest'});return;
       }
       d.done=true;save();jump(1);
     };
-    get('[data-options]').innerHTML='<button data-show>Показать текущий шаг</button><button data-reset>Начать заново</button>';
+    get('[data-options]').innerHTML='<details><summary>ДНФ и КНФ</summary>'+normalForm('d').replace(/h1>/g,'h3>')+normalForm('k').replace(/h1>/g,'h3>')+'</details><button data-show>Показать текущий шаг</button><button data-reset>Начать заново</button>';
     get('[data-show]').onclick=()=>{
-      if(!demo())return;
+      if(!demo()||d.done)return;
       menu.close();
       if(t.type==='pick'){d.list=targets(t.v,t.m);d.manual=false;}
       if(t.type==='sign')[...t.r].forEach((b,j)=>d.bits[t.m+j]=Number(b===(t.m==='k'?'1':'0')));
       if(t.type==='join')d.join=op(t.m);
       if(t.type==='invert')d.count=1;
-      changed();next.click();
+      changed();d.shown=true;next.click();
     };
     get('[data-reset]').onclick=()=>{state=fresh();open(0);};
     get('#contents').onclick=()=>{menu.showModal();menu.querySelector('[aria-current]').scrollIntoView({block:'center'});};

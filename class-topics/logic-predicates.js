@@ -27,7 +27,7 @@ const predicatesLesson=(()=>{
       note:'~(∀x P(x)) ↔ ∃x ~(P(x))',
       lines:['~(∃x P(x)) ↔ ∀x ~(P(x))','Отрицание ∀x (x² > 1) имеет вид ∃x (x² ≤ 1).','Отрицание ∃x (x + y = 5) имеет вид ∀x (x + y ≠ 5). Переменная y остаётся свободной.']},
     choose('Ни одного решения','Выберите отрицание ∃x (x² = 5) над ℝ.',['∀x (x² ≠ 5)','∃x (x² ≠ 5)','∀x (x² = 5)'],0,'Поменяйте квантор и отрицайте равенство.','Утверждение об отсутствии решений ложно на ℝ и истинно на ℤ.'),
-    {name:'Порядок кванторов',text:'Пусть x, y ∈ ℝ. Важен момент, когда выбирают y.',
+    {name:'Порядок кванторов',text:'Пусть x, y ∈ ℝ. Читайте слева направо. Порядок кванторов определяет, можно ли выбирать y в зависимости от x.',
       lines:['∀x ∃y (x + y = 0) истинно. После выбора x берём y = −x.','∃y ∀x (x + y = 0) ложно. Для x = 0 нужен y = 0, а для x = 1 нужен y = −1.'],
       note:'Во второй записи одно и то же y должно подходить сразу ко всем x.'},
     choose('Один y для всех x','Какой выбор y доказывает ∃y ∀x (x · y = 0) над ℝ?',['y = 1','y = 0','y = −x'],1,'Проверяйте одно фиксированное y, в том числе при x = 1.','При y = 0 произведение равно нулю для любого x.'),
@@ -37,20 +37,20 @@ const predicatesLesson=(()=>{
       note:'∀x (P(x) → Q(x)) равносильно P ⊆ Q. Контрпример – точка из P ∖ Q.',
       lines:['Для всех действительных x из x > 5 следует x > 2. Обратная импликация ложна при x = 4.','Чтобы найти все нарушения, оставляем истинное основание и ложное следствие.']},
     pick('Все нарушения импликации','Найдите все целые X, при которых (X > 2) → (X > 5) ложно. Отметьте их и объясните, почему других нет.',['1','2','3','4','5','6','7'],[2,3,4],'Основание должно быть истинным, а следствие – ложным.','Получаем 2 < X ≤ 5. Целые решения – 3, 4, 5. Длина промежутка равна 3, а в [2, 5] уже четыре целых числа при той же длине.'),
-    {name:'Что обязательно для A',text:'Все условия ниже должны выполняться при каждом x из U. Пишем A вместо x ∈ A, B вместо x ∈ B.',
+    {name:'Что обязательно для A',text:'Что обязательно входит в A? За какие границы нельзя выходить? Условие должно выполняться для каждого x из U. Пишем A вместо x ∈ A, B вместо x ∈ B.',
       lines:['A + B = 1 ⇒ ~B ⊆ A. Вне B точка обязана войти в A. Внутри B выбор свободен.','~A + B = 1 ⇒ A ⊆ B. Вне B точка запрещена для A. Внутри B выбор свободен.'],
       note:'Если D ⊆ A и A ⊆ E, то D обязательно, вне E запрещено, а в E ∖ D выбор свободен для произвольного множества. Нужно D ⊆ E.'},
     {name:'Обязательная часть',text:'P = [1, 6], Q = [4, 9]. Требуется (P · Q) → A для всех x ∈ ℝ. Буквы в формуле обозначают принадлежность x соответствующему множеству.',
       p:[1,6],q:[4,9],demo:[4,6],lines:['A обязан содержать P ∩ Q = [4, 6]. Оба конца нужны.','Самый короткий отрезок A = [4, 6]. Его длина 6 − 4 = 2. Более короткий потеряет хотя бы один конец.']},
     task('Вложенная импликация',[37,60],[40,77],'P → ((Q · ~A) → ~P)',(p,q,a)=>!p||(!(q&&!a)||!p),'min',20,'Формула ложна ровно при P = Q = 1 и A = 0. Нужен весь отрезок [40, 60].'),
-    {name:'Один отрезок и разрыв',p:[1,4],q:[7,12],demo:[7,12],text:'P = [1, 4], Q = [7, 12]. Сравните направления импликации для всех x ∈ ℝ.',
+    {name:'Один отрезок и разрыв',p:[1,4],q:[7,12],demo:[7,12],cover:[1,12],text:'P = [1, 4], Q = [7, 12]. Сравните направления импликации для всех x ∈ ℝ.',
       lines:['A → (P + Q). В разрыве точек A быть не может. Из двух частей выбираем более длинную – [7, 12].','(P + Q) → A. Нужны точки 1 и 12. Один отрезок содержит и всё между ними, поэтому минимум даёт [1, 12].']},
     task('Максимум внутри объединения',[10,20],[25,55],'A → (P + Q)',withinEither,'max',30,'Разрыв разделяет части длиной 10 и 30. Самая длинная допустимая часть – [25, 55].'),
     task('Минимум для объединения',[10,20],[25,55],'(P + Q) → A',coversBoth,'min',45,'Точки 10 и 55 обязательны. Отрезок [10, 55] содержит обе части и промежуток между ними.'),
     task('Два равных участка',[-6,-2],[1,5],'A → (P + Q)',withinEither,'max',4,'Подходит любой из отрезков [−6, −2] и [1, 5]. Пройти через разрыв нельзя.'),
     {name:'Открытая граница',text:'Пусть B = (2, 5]. Ищем непустой замкнутый отрезок A на вещественной прямой.',
       lines:['B ⊆ A. Левый конец A не может быть больше 2, иначе потеряем точки сразу справа от 2. Кратчайший A = [2, 5].','A ⊆ B. Левый конец A строго больше 2. Его всегда можно сдвинуть ближе к 2. Длина стремится к 3, но максимума нет.'],
-      note:'Если A должен содержать [1, 4] и лежать в [2, 5], решений нет. Если A лишь содержит [1, 4], его длина не ограничена сверху.'},
+      limits:true},
     choose('Достижима ли длина','Для всех x ∈ ℝ требуется A → (0 < x < 6). Какова наибольшая длина замкнутого отрезка A?',['Решений нет','Равна 6','Ограничена, но максимума нет','Не ограничена'],2,'Проверьте, допустимы ли концы 0 и 6.','Любой допустимый отрезок можно расширить, оставив оба конца внутри (0, 6).'),
     pick('Вместо отрезка – набор чисел','P = {2, 4, 6, 8, 10, 12}, Q = {4, 8, 12, 16}. Выберите A ⊆ ℕ с наименьшей суммой элементов, если для каждого x ∈ ℕ верно (P · Q) → A.',['2','4','6','8','10','12','16'],[1,3,5],'Нужны все общие элементы. Каждое лишнее натуральное число увеличивает сумму.','Достаточно {4, 8, 12}. Сумма равна 24. Промежутки между числами заполнять не требуется.'),
     pick('Делимость и исключение','U = {1, 2, …, 12}. P – числа, кратные 2, Q – числа, кратные 3. Найдите наибольшее по числу элементов A, если для каждого x ∈ U верно (A → ~P) · (~Q → ~A).',Array.from({length:12},(_,i)=>String(i+1)),[2,8],'Из первого условия следует, что элементы A нечётные. Из второго – что вне Q элементов A нет.','A ⊆ Q ∖ P. Все нечётные числа, кратные 3, можно взять одновременно. Это 3 и 9.'),
@@ -164,8 +164,8 @@ const predicatesLesson=(()=>{
     const area=get('.pred'),menu=get('dialog'),next=get('.primary'),back=get('#back');
     const storage='sborka.logic.predicates.v1';
     let state={i:0,drafts:{}},c,d,drag;
-    try{state=JSON.parse(localStorage.getItem(storage))||state;}catch{}
-    const save=()=>{try{localStorage.setItem(storage,JSON.stringify(state));}catch{}};
+    try{state=JSON.parse(logicLesson.drafts.getItem(storage))||state;}catch{}
+    const save=()=>{try{logicLesson.drafts.setItem(storage,JSON.stringify(state));}catch{}};
     const checked=()=>c.goal||c.choices;
     const para=(s,cls='')=>s?'<p class="'+cls+'">'+math(s)+'</p>':'';
     const button=(i,s,on)=>`<button data-choice="${i}" aria-pressed="${on}">${on?'✓ ':''}${math(s)}</button>`;
@@ -173,7 +173,7 @@ const predicatesLesson=(()=>{
       return '<div class="row">'+items.map((s,i)=>button(i,s,c.choices?d.list.includes(i):d.option===i)).join('')+'</div>';
     }
     function interval(){
-      if(c.demo)return scaled(c.demo);
+      if(c.demo)return scaled(c.cover&&d.option?c.cover:c.demo);
       const a=d.inputs.map(parse);
       return a.includes(null)||a[0]>a[1]?null:a;
     }
@@ -191,6 +191,7 @@ const predicatesLesson=(()=>{
         para(c.formula,'accent')+'<div class="axes">'+diagram()+'</div>'+
         '<div class="row"><label>Левый конец <input data-endpoint="0" autocomplete="off"></label><label>Правый конец <input data-endpoint="1" autocomplete="off"></label><strong class="accent" data-length>'+length()+'</strong></div>'+
         '<small>Можно вводить до трёх знаков после запятой или двигать концы A с шагом 1.</small>';
+      if(c.cover)return options(['A → (P + Q)','(P + Q) → A'])+'<div class="axes">'+diagram()+'</div>'+para(c.lines[d.option],'line');
       if(c.demo)return '<div class="axes">'+diagram()+'</div>'+lines;
       if(c.domain)return truth(d.option)+options(['1','2','3','4','5','6']);
       if(c.plane){
@@ -198,6 +199,7 @@ const predicatesLesson=(()=>{
         return '<div class="pair">'+plane(d.option)+'<div>'+lines+options(points.map(p=>'('+p.join('; ')+')'))+'</div></div>'+
           para('Круг – '+(a?'да':'нет')+'. Условие y ≥ x – '+(b?'да':'нет')+'. Точка '+(a&&b?'входит':'не входит')+' в область.','accent');
       }
+      if(c.limits)return lines+'<details><summary>Когда решения нет или длина не ограничена?</summary><p>Если A содержит [1, 4] и лежит в [2, 5], решений нет. Если A лишь содержит [1, 4], его длина не ограничена сверху.</p></details>';
       return lines+(c.choices?options(c.choices):'');
     }
     function check(){
@@ -244,7 +246,7 @@ const predicatesLesson=(()=>{
         b.classList.toggle('solved',!!state.drafts[i]?.done);
         if(i===state.i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       });
-      lessonUI.steps(get('.rail'));feedback();
+      logicLesson.position(get('.rail'));feedback();
     }
     area.onclick=e=>{
       const btn=e.target.closest('[data-choice]');
@@ -281,15 +283,20 @@ const predicatesLesson=(()=>{
     back.onclick=()=>open(state.i-1);
     next.onclick=()=>{
       if(checked()&&!d.done){
-        d.error=check();d.done=!d.error;draw();
+        d.error=check();d.done=!d.error;
+        const response=c.goal?d.inputs.filter(Boolean).join(', '):d.list.map(i=>c.choices[i]).join(', ');
+        if(response!=null&&String(response).trim())window.sborkaStudy?.record('quiz',title+' – '+c.name,String(response),d.done);
+        draw();
         get('[role=status]').scrollIntoView({block:'nearest'});return;
       }
       d.done=true;save();
       if(state.i===cards.length-1)location.hash='/class/10/lessons/logic';
       else open(state.i+1);
     };
+    get('dialog [data-jump="0"]').insertAdjacentHTML('beforebegin','<h3>Предикаты и кванторы</h3>');
+    get('dialog [data-jump="13"]').insertAdjacentHTML('beforebegin','<h3>Импликация и множества</h3>');
     get('[data-options]').innerHTML='<button data-reset>Начать заново</button>';
-    get('[data-reset]').onclick=()=>{if(confirm('Очистить ответы и позицию этого занятия?')){state={i:0,drafts:{}};open(0);}};
+    get('[data-reset]').onclick=()=>{state={i:0,drafts:{}};open(0);};
     get('#contents').onclick=()=>{menu.showModal();menu.querySelector('[aria-current]').scrollIntoView({block:'center'});};
     logicLesson.controls(root,get,menu,open,()=>state.i,delta=>delta<0?back.click():next.click());
     open(state.i);

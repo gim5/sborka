@@ -160,3 +160,70 @@
 .ll-numbers .ll-solved{position:relative}
 .ll-numbers .ll-solved::after{content:"✓";position:absolute;top:0;right:2px;font-size:.75em}
 .ll-numbers button[aria-current=step]{background:#d6c6ff;border-color:#d6c6ff;color:#302446}
+
+/* Logic course navigation and annotated transformations */
+#logic10 .where{font-size:14px;white-space:nowrap;color:#ffd19f;margin-left:auto;font-variant-numeric:tabular-nums}
+#logic10.deck #contents{margin-left:0}
+#logic10 .logicNote{border-inline-start:3px solid #8ce2bf;padding:6px 12px;background:#85e7bb0b;line-height:1.45}
+#logic10 .logicNote b{color:#9df2cc}
+#logic10 .resetLogic{height:auto;max-width:min(420px,92vw)}
+#logic10 .resetLogic form{display:block}
+#logic10 .resetLogic .ui-row{display:flex;justify-content:flex-end;gap:12px}
+#logic10.deck .resetLogic [value=yes]{color:#ffb6ab;border:1px solid currentColor}
+#logic10 .zoom8{overflow:auto}
+#logic10 .gl .zoom8 .drawing{min-width:max(540px,70vw);max-height:none}
+#logic10.deck .gl .zoomToggle{font-size:15px;min-height:44px;color:#afd8ff}
+#logic10 .bar b{overflow-wrap:anywhere;min-width:0}
+#logic10 .expr .logicNote{font-size:.92em}
+#logic10 .syn :is(h1,h3),#logic10 .bar b{hyphens:auto}
+#logic10.deck :focus-visible{outline:3px solid #9ed5ff;outline-offset:2px}
+@media(max-width:800px){
+ #logic10.deck .bar{display:grid;grid-template-columns:34px minmax(0,1fr) 44px 44px;gap:4px;padding-top:4px}
+ #logic10.deck .bar b{line-height:1.15;font-size:16px}
+ #logic10 .where{grid-area:2/2/3/5;margin:0}
+ #logic10.deck .bar button{justify-content:center;min-width:44px}
+ #logic10.deck .rail button{min-width:44px}
+ #logic10.deck article{padding-top:8px}
+ #logic10.deck .foot{gap:4px;justify-content:space-between}
+ #logic10.deck .foot button{font-size:16px;padding:9px}
+ #logic10 .expr .pair:has([data-key=order]){gap:4px}
+}
+@media(min-width:801px){
+ #logic10.deck:has(.expr table) article,#logic10.deck:has(.syn .homeTables) article{padding-block:6px}
+ #logic10.deck .expr table :is(td,th){height:auto;line-height:1.2;padding:3px}
+ #logic10.deck .expr p{margin-block:8px}
+ #logic10.deck .syn:has(.homeTables){font-size:17px}
+ #logic10.deck .syn .homeTables table{margin-block:6px}
+}
+#main #logic10.deck .bar b{flex:1;min-width:0}
+#main #logic10.deck .rail.lesson-steps button{min-width:44px}
+@media(min-width:801px) and (max-width:1120px){
+ #main #logic10.deck .bar b{font-size:19px;line-height:1.15}
+ #main #logic10.deck .bar{flex-wrap:nowrap}
+ #main #logic10.deck .expr .formula{margin-block:3px;padding-block:4px}
+ #main #logic10.deck .syn .homeTables :is(td,th){height:27px;padding:1px}
+ #main #logic10.deck .syn .homeTables+p{margin:4px 0}
+ #main #logic10.deck:has(.gl) article{padding-block:3px}
+ #main #logic10.deck .gl .drawing{max-height:32vh}
+ #main #logic10.deck .gl .zoom8 .drawing{max-height:none}
+}
+@media(min-width:801px) and (max-height:820px){
+ #main #logic10.deck .foot{padding-top:6px}
+ #main #logic10.deck article [role=status]:empty{display:none}
+ #main #logic10.deck .syn .homeTables+p{line-height:1.28}
+ #main #logic10.deck .gl .gl-row{margin-block:3px}
+}
+#logic10 .gl-host{contain:inline-size;overflow-wrap:anywhere}
+#main #logic10 .syn .eq{overflow-wrap:anywhere}
+#main #logic10 .syn .logicNote{margin-top:12px}
+#main #logic10 .resetLogic form button{width:auto;min-width:100px;justify-content:center}
+@media(min-width:1121px) and (min-height:821px) and (max-height:1000px){
+ #main:has(#logic10){padding-block:12px}
+ #main #logic10.deck:not(.wide) article{padding-block:8px}
+ #main #logic10.deck article [role=status]:empty{display:none}
+ #main #logic10.deck:not(.wide) :is(.gl,.eq,.pred,.vl){font-size:20px;line-height:1.35}
+ #main #logic10.deck .gl .gl-row{margin-block:6px}
+ #main #logic10.deck .gl .drawing{max-height:32vh}
+ #main #logic10.deck .gl .zoom8 .drawing{max-height:none}
+ #main #logic10.deck .eq table{border-spacing:2px}
+}

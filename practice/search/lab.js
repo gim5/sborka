@@ -9,9 +9,11 @@ root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=7',import.me
 <article></article><footer></footer>`;
 const key='sborka.search8.v3', $=s=>root.querySelector(s);
 let s={};
-try{s=JSON.parse(localStorage.getItem(key)||localStorage.getItem('sborka.search8.v1'))||{}}catch{}
+const storage=window.sborkaStudy?.active?window.sborkaStudy.storage:sessionStorage;
+const slot='draft:'+key;
+try{s=JSON.parse(storage.getItem(slot))||{}}catch{}
 function save(){
-  try{localStorage.setItem(key,JSON.stringify(s))}
+  try{storage.setItem(slot,JSON.stringify(s))}
   catch{$('#storage').textContent='Автосохранение недоступно. Не закрывай вкладку.'}
 }
 const names=['Подготовка','Обычный поиск','Поиск в кавычках','Один домен','Выводы','Самостоятельная работа','Самопроверка','Отчёт'];
@@ -104,7 +106,7 @@ function intro(){
   <p>${union}</p>Запиши формулу в тетрадь. Объясни, почему нужно вычесть пересечение.</section>
   <section><h2>Какие страницы подходят?</h2><div id="venn">${venn()}</div></section></div>`;
 }
-const hypotheses=()=>['Какой поисковик найдёт больше страниц по слову «яблоки»?','Как изменится число страниц в Яндексе, если взять слово «яблоки» в кавычки?','Как изменится число страниц в Яндексе для «яблоки», если ограничить поиск доменом '+domain+'?'];
+const comparisons=()=>['Какой поисковик нашёл больше страниц по слову «яблоки»?','Как изменилось число страниц в Яндексе, если взять слово «яблоки» в кавычки?','Как изменилось число страниц в Яндексе для «яблоки», если ограничить поиск доменом '+domain+'?'];
 function calc(k){
   const v=rows.slice(0,6).map((_,i)=>num(k+i));
   const missing=v.slice(0,4).some((n,i)=>n==null&&!s[k+i]);
@@ -130,9 +132,9 @@ function chart(p){
   const a=calc('e'+p+0),b=calc('e'+p+1);
   const max=Math.max(1,...[a,b].flatMap(o=>o.v.slice(0,4)));
   const x=a.v[0],y=p===1?b.v[0]:calc('e'+(p-1)+0).v[0];
-  const result=x==null||y==null?'Недостаточно данных':x===y?'Одинаково':p===1?(x>y?'Яндекс':'Google'):(x>y?'Увеличится':'Уменьшится');
+  const result=x==null||y==null?'Недостаточно данных':x===y?'Одинаково':p===1?(x>y?'Яндекс':'Google'):(x>y?'Увеличилось':'Уменьшилось');
   return `<section><h2>${names[p]}</h2>${rows.slice(0,4).map((r,i)=>`<b>${r}</b><div class="grid">${[a,b].map(({v},e)=>`<div>${engines[e]} ${fmt(v[i])}<div class="bar ${e?'alt':''}" style="width:${100*Math.max(0,v[i])/max}%"></div></div>`).join('')}</div>`).join('')}
-  <p>${hypotheses()[p-1]}<br>Предположение: ${esc(s['h'+p]||'не выбрано')}. Результат: ${result}.</p>
+  <p>${comparisons()[p-1]}<br>Результат: ${result}.</p>
   ${[a,b].map((o,e)=>`<div>${engines[e]} δ ${o.ok&&o.t>0?'≈ '+o.delta:'не вычислено'}</div>`).join('')}</section>`;
 }
 function experiment(p){
@@ -144,7 +146,7 @@ function experiment(p){
   const labels=['A','B','A ∧ B','A ∨ B','T','Δ'];
   const captions=['Яблоки','Груши','Оба слова','Хотя бы одно слово','Расчёт по формуле','Отклонение'];
   const reminder=s.recheck?.includes(p)?'<p class="notice">Запросы изменились. Заполни пустые поля заново и проверь расчёты.</p>':'';
-  return `${reminder}<div class="prediction">${select('h'+p,hypotheses()[p-1],[...(p===1?engines:['Увеличится','Уменьшится']),'Одинаково','Затрудняюсь ответить'])}</div><p>${instructions[p-1]} Запиши число страниц целиком. Если счётчика нет, оставь поле пустым.</p>
+  return `${reminder}<p>${instructions[p-1]} Запиши число страниц целиком. Если счётчика нет, оставь поле пустым.</p>
   <section class="sheet"><table><thead><tr><th>Запрос</th><th>Яндекс</th><th>Google</th></tr></thead>
   <tbody>${labels.slice(0,4).map((r,i)=>`<tr><th scope="row"><strong>${r}</strong> ${captions[i]}</th>${cell(p,0,i)}${cell(p,1,i)}</tr>`).join('')}</tbody>
   <tbody><tr><td colspan="3"><b>Вычисли T и Δ для каждого поисковика.</b> Сохрани знак Δ. Программа вычислит δ.${formula}</td></tr>
@@ -201,10 +203,10 @@ function report(){
   return `<p class="report">${esc(studentName())}</p>
   <h2>1. Лабораторная работа</h2>
   <p>${names.slice(1,5).every((_,i)=>completed(i+1))?'Все этапы выполнены.':'Осталось проверить или заполнить этапы '+names.slice(1,5).map((_,i)=>completed(i+1)?null:i+1).filter(Boolean).join(', ')+'.'}</p>
-  <p class="reminder">Ответы сохраняются в браузере. На общем компьютере после печати или сохранения PDF нажми ↻ и подтверди сброс.</p>
+  <p class="reminder">Для гостя ответы сохраняются в этой вкладке. На общем компьютере после печати или сохранения PDF нажми ↻ и подтверди сброс.</p>
   <button data-print>Печать</button>
   ${[1,2,3].map(p=>`<section><h2>${names[p]}</h2>
-  Предположение: ${esc(s['h'+p]||'не выбрано')}
+
   <table><tr><th>Страницы</th><th>Яндекс</th><th>Google</th></tr>
   ${rows.map((r,i)=>`<tr><td>${r}</td>${engines.map((_,e)=>{
     const k='e'+p+e,o=calc(k);
@@ -219,7 +221,7 @@ function report(){
 function completed(i){
   if(i===5||i===6)return Array.from({length:5},(_,j)=>task((i-5)*5+j,'score')).every(Boolean);
   if(i===4)return s.note0?.trim() && s.note1?.trim();
-  return !!s['h'+i] && engines.every((_,e)=>s['e'+i+e+'Check'] && calc('e'+i+e).ok && !calc('e'+i+e).missing);
+  return engines.every((_,e)=>s['e'+i+e+'Check'] && calc('e'+i+e).ok && !calc('e'+i+e).missing);
 }
 function conclusions(){
   return `<p>Сравни результаты трёх опытов. Чем меньше δ, тем ближе число найденных страниц к расчёту.</p>
@@ -283,7 +285,6 @@ root.addEventListener('click',async ({target:b})=>{
   if(b.id==='clear'){
     if(!confirm('Удалить все ответы этой работы из браузера?'))return;
     s={queryVersion:3};
-    try{localStorage.removeItem('sborka.search8.v1')}catch{}
   }else if(d.search){
     const q=query(+d.search[1],+d.engine,+d.search[3]);
     window.open((+d.engine?'https://www.google.com/search?q=':'https://yandex.ru/search/?text=')+encodeURIComponent(q),'_blank','noopener,noreferrer');

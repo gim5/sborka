@@ -20,7 +20,7 @@ const gatesLesson=(()=>{
   const lab=(name,text,level,target)=>({name,text,level,target});
   const quiz=(name,text,choices,answer,hint,why)=>({name,text,choices,answer,hint,why});
   const cards=[
-    {name:'От формулы к сигналу',kind:'gate',text:'Логический элемент преобразует входные сигналы в выходной. Входы слева, выход справа. Переключайте биты или выбирайте строку таблицы.'},
+    {name:'От формулы к сигналу',kind:'gate',text:'Логический элемент преобразует входные сигналы в выходной. Входы слева, выход справа. В прямоугольнике &amp; означает И, 1 – ИЛИ, =1 – ровно одну единицу. Кружок на выходе меняет бит на противоположный.'},
     {name:'Соединение проводников',kind:'junction',text:'В узле с точкой один сигнал идёт по двум ветвям. На пересечении без точки проводники независимы.'},
     {name:'Один тип элементов',kind:'nand',text:'Соединим оба входа И–НЕ с A. Тогда ~(A · A) = ~A. Если подать на первый элемент A и B, а на второй дважды его выход, получится И.'},
     {name:'Чтение схемы',kind:'read',text:'Читайте слева направо. Назовите промежуточный сигнал U и подставьте его в формулу выхода F.'},
@@ -44,6 +44,8 @@ const gatesLesson=(()=>{
       '2) Три кнопки отвечают за трёх кандидатов. Лампа загорается, если нажата ровно одна кнопка. Запишите формулу и постройте схему. Проверьте наборы 000, 010, 110 и 111.',
       '3) Для RS-триггера на ИЛИ–НЕ начальное Q = 1. Запишите состояния после пар SR в порядке 00, 01, 00, 10, 00. Объясните, почему одинаковые входы 00 дают разные результаты.']}
   ];
+  const chip=cards.splice(cards.findIndex(c=>c.kind==='chip'),1)[0];
+  cards.splice(cards.length-1,0,chip);
   const hot='#ffbb75',cold='#8ccaff',ink='#19212c',mint='#8ae4bd';
   const tone=v=>v==null?'#aab4c3':v?hot:cold;
   const text=(x,y,s,color='#f2f5fc',size=19,anchor='middle')=>`<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="650" fill="${color}">${s}</text>`;
@@ -119,7 +121,7 @@ const gatesLesson=(()=>{
       body+=wire('M'+(x-50)+' 132h50',active?carry:null)+text(x-26,120,active?carry:'?',tone(active?carry:null))+
         wire('M'+(x-23)+' 62h23',a)+wire('M'+(x-23)+' 94h23',b)+text(x-35,68,a,tone(a))+text(x-35,100,b,tone(b))+
         `<rect x="${x}" y="36" width="72" height="122" fill="#273446" stroke="${i===k?mint:'#b3c3d6'}" stroke-width="2.5"/>`+
-        text(x+36,23,'Разряд '+i,'#e1e9fa',17)+text(x+36,97,'Σ','#fff',25)+
+        text(x+36,23,'Вес '+(2**i),'#e1e9fa',17)+text(x+36,97,'Σ','#fff',25)+
         wire('M'+(x+72)+' 62h24',active?s:null)+text(x+106,68,active?s:'?',tone(active?s:null))+
         wire('M'+(x+72)+' 132h'+(i===2?24:54),active?p:null);
       if(i===2)body+=text(x+106,138,active?p:'?',tone(active?p:null));
@@ -224,8 +226,12 @@ const gatesLesson=(()=>{
   const labCss=`
     *{box-sizing:border-box}
     .circuit-lab{font-size:15px;color:#f4f6fb}
-    .cx .cx-view{max-height:max(250px,38vh)}
+    .cx .cx-view{overflow:auto;min-width:0;max-width:100%;max-height:max(250px,38vh)}
     .cx .ui-card{padding:10px;gap:8px}
+    @media(max-width:850px){
+      .circuit-lab.cx .ui-row:has([data-a="layout"]){flex-wrap:wrap;overflow:visible;gap:5px}
+      .circuit-lab.cx .ui-row button{font-size:14px;min-height:44px;padding:5px 8px}
+    }
   `;
   const page=()=>logicLesson.shell(title,cards.map(c=>c.name),i=>i<4?0:i<11?2:i<15?3:4,'<style>'+css+'</style><section class="gl"></section>');
   const sequence=[[1,0],[0,0],[0,1],[0,0],[1,0]];
@@ -235,10 +241,16 @@ const gatesLesson=(()=>{
     const area=get('.gl'),menu=get('dialog'),next=get('.primary'),back=get('#back');
     let state={i:0,drafts:{}},c,d,checkBoard;
     const hub=window.sborkaStudy;
-    const store=hub?.active?hub.storage:localStorage;
-    const slot=hub?.active?'draft:'+key:key;
+    const store=logicLesson.drafts;
+    const slot=key;
     try{state=JSON.parse(store.getItem(slot))||state;}catch{}
-    const save=()=>{try{store.setItem(slot,JSON.stringify(state));}catch{}};
+    if(!state.chipLast){
+      const ids=[18,19,17],prior={...state.drafts};
+      ids.forEach((old,j)=>{if(prior[old])state.drafts[17+j]=prior[old];else delete state.drafts[17+j];});
+      if(ids.includes(state.i))state.i=17+ids.indexOf(state.i);
+      state.chipLast=true;
+    }
+    const save=()=>{state.chipLast=true;try{store.setItem(slot,JSON.stringify(state));}catch{}};
     const checked=()=>c.level||c.choices||c.kind==='sequence';
     const p=(s,cls='')=>s?'<p class="'+cls+'">'+math(s)+'</p>':'';
     const btn=(name,id,s,on)=>`<button data-${name}="${id}" ${on==null?'':'aria-pressed="'+on+'"'}>${s}</button>`;
@@ -275,7 +287,7 @@ const gatesLesson=(()=>{
             table(n,['P','S'],(...xs)=>fn(...xs).reverse())+p(d.bits.slice(0,n).join(' + ')+' = '+(2*carry+s)+' = '+carry+s+'₂','gl-note'));
         }
         case 'ripple':return pair(ripple(k),modes(['Единицы','Двойки','Четвёрки'])+p(['0 + 1 + 0 = 1. Перенос равен 0.','1 + 1 + 0 = 10₂. В следующий разряд передаём 1.','1 + 0 + 1 = 10₂. Последний перенос становится старшим битом. Получаем 1001₂.'][k],'gl-note')+p('Два верхних входа – биты чисел, нижний – перенос. Справа вверху сумма, внизу перенос.'));
-        case 'rs':return pair(latch(d),p('Выберите пару SR. Каждое нажатие – новый шаг.')+
+        case 'rs':return pair(latch(d),p('Первый бит – S (нижний вход), второй – R (верхний). При 00 сохраняется предыдущее значение Q.')+
           row(['10','00','01','11'].map(x=>btn('sr',x,x)).join(''))+
           '<div class="gl-history">'+d.log.slice(-5).map(x=>'<span>'+x.s+x.r+' → '+(x.after??'?')+'</span>').join('')+'</div>'+
           row(btn('undo8',0,'Отменить шаг')+btn('clear8',0,'Сначала'))+
@@ -309,7 +321,16 @@ const gatesLesson=(()=>{
       area.querySelectorAll('.drawing').forEach(pic=>{
         const box=document.createElement('div');
         pic.replaceWith(box);box.append(pic);
-        pic.onclick=()=>box.classList.toggle('zoom8');
+        const zoom=document.createElement('button');
+        zoom.className='zoomToggle';
+        zoom.textContent='Увеличить схему';
+        zoom.setAttribute('aria-expanded','false');
+        box.after(zoom);
+        pic.onclick=zoom.onclick=()=>{
+          const large=box.classList.toggle('zoom8');
+          zoom.textContent=large?'Уменьшить схему':'Увеличить схему';
+          zoom.setAttribute('aria-expanded',String(large));
+        };
       });
       if(c.level){
         const shadow=get('.gl-host').attachShadow({mode:'open'});
@@ -326,11 +347,11 @@ const gatesLesson=(()=>{
         b.classList.toggle('solved',!!state.drafts[i]?.done);
         if(i===state.i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       });
-      lessonUI.steps(get('.rail'));feedback();
+      logicLesson.position(get('.rail'));feedback();
     }
     area.onclick=e=>{
       const el=e.target.closest('button,[data-set]');
-      if(!el)return;
+      if(!el||el.classList.contains('zoomToggle'))return;
       const t=el.dataset;
       if('bit8' in t)d.bits[t.bit8]^=1;
       if('set' in t)[...t.set].forEach((x,i)=>d.bits[i]=Number(x));
@@ -364,15 +385,20 @@ const gatesLesson=(()=>{
     next.onclick=()=>{
       if(checked()&&!d.done){
         if(c.level){const ok=checkBoard();hub?.record('circuits','Урок 8 – '+c.name,ok?'Схема верна':'Проверка не пройдена',ok);return;}
-        d.error=check();d.done=!d.error;draw();
+        d.error=check();d.done=!d.error;
+        const response=c.kind==='sequence'?d.answers.join(''):c.choices?.[d.choice];
+        if(response!=null&&String(response).trim())window.sborkaStudy?.record('quiz',title+' – '+c.name,String(response),d.done);
+        draw();
         get('[role=status]').scrollIntoView({block:'nearest'});return;
       }
       d.done=true;save();
       if(state.i===cards.length-1)location.hash='/class/10/lessons/logic';
       else open(state.i+1);
     };
+    get('dialog [data-jump="0"]').insertAdjacentHTML('beforebegin','<h3>Чтение и сборка схем</h3>');
+    get('dialog [data-jump="11"]').insertAdjacentHTML('beforebegin','<h3>Сумматоры и память</h3>');
     get('[data-options]').innerHTML='<button data-reset>Начать заново</button>';
-    get('[data-reset]').onclick=()=>{if(confirm('Очистить ответы и схемы этого занятия?')){state={i:0,drafts:{}};open(0);}};
+    get('[data-reset]').onclick=()=>{state={i:0,drafts:{}};open(0);};
     get('#contents').onclick=()=>{menu.showModal();menu.querySelector('[aria-current]').scrollIntoView({block:'center'});};
     logicLesson.controls(root,get,menu,open,()=>state.i,delta=>delta<0?back.click():next.click());
     open(state.i);
