@@ -57,7 +57,7 @@ const countPathsLesson = (() => {
 
   const btn=(action,text,attr='')=>`<button type="button" class="ui-button secondary" data-act="${action}" ${attr}>${text}</button>`;
   function page(){
-    return `<div class="gl pc grade-9" data-lesson><h1><span aria-hidden="true"></span>${title}</h1>
+    return `<div class="gl pc grade-9" data-lesson><h1><a class="ui-button secondary icon-only graph-exit" href="${back}" title="К урокам темы" aria-label="Выйти из урока к урокам темы"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></a>${title}</h1>
       <div class="glrow"><div id="gstage"></div>${btn('menu','Содержание')}</div>
       <nav aria-label="Этапы урока"></nav>
       <form class="ui-card" novalidate><div id="gbody"></div><p role="status"></p>
