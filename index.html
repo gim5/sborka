@@ -377,6 +377,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/logic-equations.js?v=1"></script>
 <script src="class-topics/logic-venn.js?v=1"></script>
 <script src="class-topics/logic-predicates.js?v=1"></script>
+<script src="class-topics/logic-gates.js?v=1"></script>
 <script src="class-topics/lesson-quiz.js"></script>
 <script src="class-topics/dictionaries.js?v=52"></script>
 <script src="class-topics/lists.js"></script>
@@ -388,7 +389,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="class-topics/lesson-view.js?v=52"></script>
 <script src="class-topics/logic.js"></script>
 <script src="class-topics/data-encoding.js"></script>
-<script src="class-topics/materials.js?v=31"></script>
+<script src="class-topics/materials.js?v=32"></script>
 <script src="class-topics/topics.js?v=21"></script>
 <script src="practice/bank.js?v=2"></script>
 <script src="practice/software/test5.js?v=4"></script>
@@ -401,7 +402,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
 <script src="trainers/graph-paths.js"></script>
 <script src="trainers/pc.js"></script>
 <script src="trainers/network.js"></script>
-<script src="trainers/circuits.js"></script>
+<script src="trainers/circuits.js?v=2"></script>
 <script src="trainers/powers.js"></script>
 <script src="trainers/python/catalog.js?v=2"></script>
 <script src="trainers/recursion.js?v=52"></script>
@@ -929,6 +930,7 @@ function render(focus=false){
   else if(route===equationsLesson.route){title=equationsLesson.title;html=equationsLesson.page();}
   else if(route===vennLesson.route){title=vennLesson.title;html=vennLesson.page();}
   else if(route===predicatesLesson.route){title=predicatesLesson.title;html=predicatesLesson.page();}
+  else if(route===gatesLesson.route){title=gatesLesson.title;html=gatesLesson.page();}
   else if(sixLesson){title=sixLesson.title;html=sixLesson.page();}
   else if(route===graphLesson.route){title=graphLesson.title;html=graphLesson.page();}
   else if(route===listLesson.route){title=listLesson.title;html=listLesson.page();}
@@ -992,6 +994,7 @@ function render(focus=false){
   if(route===equationsLesson.route) equationsLesson.mount(main);
   if(route===vennLesson.route) vennLesson.mount(main);
   if(route===predicatesLesson.route) predicatesLesson.mount(main);
+  if(route===gatesLesson.route) gatesLesson.mount(main);
   if(sixLesson) sixLesson.mount(main);
   if(route===graphLesson.route) graphLesson.mount(main);
   if(route===listLesson.route) listLesson.mount(main);

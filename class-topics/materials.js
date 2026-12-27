@@ -261,7 +261,7 @@ const classMaterials = {
     },
     {
       id: 'logic',
-      lessons: [logicLesson, expressionsLesson, lawsLesson, synthesisLesson, equationsLesson, vennLesson, predicatesLesson],
+      lessons: [logicLesson, expressionsLesson, lawsLesson, synthesisLesson, equationsLesson, vennLesson, predicatesLesson, gatesLesson],
       labs: [{label: 'Конструктор логических схем', href: '#/train/circuits'},
         {label: 'Лабораторная работа №1. Исследование запросов для поисковых систем', href: '#/class/10/lab/1'}],
       title: 'Логика',
