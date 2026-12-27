@@ -62,18 +62,7 @@
 svg.nw-art {
   background: none;
 }
-.nw-list .ui-tabs {
-  display: grid;
-  grid-template-columns: 1fr;
-}
-.nw-list .ui-tabs button {
-  justify-content: flex-start;
-  text-align: left;
-  padding: 5px 12px;
-}
-.nw-list .nw-art {
-  width: 44px;
-}
+
 .nw-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 24%;
@@ -314,16 +303,7 @@ svg.nw-art {
   .nw-theory {
     grid-template-columns: minmax(0, 1fr);
   }
-  .nw-list .ui-tabs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .nw-list .ui-tabs button {
-    padding: 4px 6px;
-    font-size: 14px;
-  }
-  .nw-list .nw-art {
-    width: 32px;
-  }
+
   .nw-board {
     height: max(210px, calc(var(--rows) * 115px));
   }
@@ -343,10 +323,7 @@ svg.nw-art {
   .nw-content > .ui-tabs button:last-child {
     grid-column: 1/-1;
   }
-  .nw-list .ui-tabs button {
-    font-size: 13px;
-    gap: 4px;
-  }
+
   .nw-content .ui-tabs button {
     padding: 5px;
   }
@@ -385,17 +362,8 @@ svg.nw-art {
   .nw-board {
     height: max(170px, calc(var(--rows) * 110px));
   }
-  .nw-list .nw-art {
-    width: 25px;
-  }
 }
 @media (max-width: 370px) {
-  .nw-list .nw-art {
-    display: none;
-  }
-  .nw-list .ui-tabs button {
-    justify-content: center;
-  }
 }
 .net-lab .nw-mobile,
 .nw-paper {
@@ -454,5 +422,131 @@ svg.nw-art {
   .net-lab h1,
   .net-lab .nw-paper {
     color: black;
+  }
+}
+main:has(.net-lab) {
+  padding-top: 12px;
+}
+.net-lab .lesson-head {
+  margin: 0 0 6px;
+}
+.net-lab .lesson-head h1 {
+  display: flex;
+  align-items: center;
+  font-size: clamp(20px, 2.1vw, 30px);
+}
+.nw-back {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  margin-right: 6px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.nw-content {
+  gap: 12px;
+}
+.net-lab .nw-content > .ui-tabs {
+  border-bottom: 1px solid var(--line);
+  gap: 22px;
+}
+.net-lab .nw-content > .ui-tabs button,
+.net-lab .nw-turn button {
+  padding: 6px 2px;
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+}
+.net-lab .nw-content > .ui-tabs button[aria-pressed='true'],
+.net-lab .nw-content > .ui-tabs button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.net-lab .nw-theory {
+  display: block;
+  position: relative;
+}
+.nw-index {
+  position: absolute;
+  top: 14px;
+  left: 22px;
+  z-index: 1;
+  max-width: 70%;
+}
+.net-lab .nw-index select {
+  background: var(--panel);
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.nw-theory article.ui-card {
+  gap: 12px;
+  padding: 20px 24px;
+}
+.nw-hero {
+  grid-template-columns: minmax(0, 1fr) min(19%, 175px);
+}
+.nw-hero > div {
+  padding-top: 46px;
+}
+.nw-hero h2 {
+  display: none;
+}
+.nw-hero h3 {
+  color: var(--text);
+  font-size: 1.26em;
+}
+.nw-hero p,
+.nw-theory article > p {
+  max-width: 90ch;
+}
+.nw-turn,
+.nw-facts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.net-lab .nw-turn button:last-child {
+  margin-left: auto;
+  color: var(--accent);
+}
+.nw-tools {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+.nw-facts {
+  justify-content: space-evenly;
+  color: #b1f5de;
+}
+.nw-map {
+  display: block;
+  height: 138px;
+  max-width: 100%;
+  margin: auto;
+}
+@media (max-width: 700px) {
+  .nw-index {
+    position: static;
+    max-width: none;
+    margin-bottom: 8px;
+  }
+  .nw-hero > div {
+    padding: 0;
+  }
+  .nw-theory article.ui-card {
+    padding: 14px;
+  }
+  .nw-hero {
+    grid-template-columns: 1fr;
+  }
+  .nw-hero .nw-art {
+    grid-row: 1;
+    width: 90px;
+    justify-self: center;
   }
 }
