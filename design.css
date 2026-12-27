@@ -205,3 +205,13 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+#main :is(.turtle-layout,.sc,.rb-tools,.rb-side,.pc-modes,.net-lab) button:not(.net-board button),
+#main :is(.turtle-layout,.gp,.sc,.rb-side,.powers) :is(select,input:not([type=range],[type=checkbox],[type=radio])) {
+  min-height:var(--control-size);
+}
+@media (max-width:720px) {
+  #main :is(.turtle-layout,.gp,.sc,.rb-side,.powers,.net-lab) :is(input,textarea,select) {font-size:16px}
+}
+.ui-dialog .ui-row { display:flex; flex-wrap:wrap; gap:var(--s2); justify-content:flex-end }

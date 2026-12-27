@@ -294,7 +294,11 @@ const turtleTrainer = (() => {
     answer.addEventListener('input',remember);
     root.querySelector('[data-draw]').addEventListener('click', () => draw('draw'));
     root.querySelector('[data-step]').addEventListener('click', () => draw('step'));
-    root.querySelector('[data-reset]').addEventListener('click', () => { loadExercise(); remember(); });
+    root.querySelector('[data-reset]').addEventListener('click', () => {
+      const reset = () => { loadExercise(); remember(); };
+      if (code.value === exercises[Number(select.value)].code && !answer.value) reset();
+      else confirmStudyChange('Вернуть исходный код и очистить ответ?', 'Сбросить', reset);
+    });
     code.addEventListener('input', () => {
       status.textContent = 'Команды изменены. Нажмите «Нарисовать» или «Шаг».';
       delete status.dataset.tone;

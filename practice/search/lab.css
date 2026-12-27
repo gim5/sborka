@@ -174,3 +174,15 @@ nav button:is([data-page="5"],[data-page="6"]):not(.current){border-color:var(--
     .sheet button {white-space:normal;overflow-wrap:anywhere}
   }
 }
+
+
+@media(max-width:480px){
+  .sheet :is(table,tbody,thead){display:block;width:100%}
+  .sheet tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheet tr th:first-child,.sheet td[colspan]{grid-column:1/-1;width:100%;text-align:left}
+  .sheet thead th:first-child,.sheet tr>td:first-child:empty{display:none}
+  .sheet thead{position:sticky;top:0;z-index:2;background:var(--panel,#24282e)}
+  .sheet td .entry{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .sheet :is(button,input){width:100%;min-height:44px}
+  .sheet input{scroll-margin-top:60px}
+}

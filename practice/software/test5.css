@@ -89,3 +89,9 @@ main:has(.software-test) .crumb { margin:0 0 12px; }
   .software-test label.test5-pair { grid-template-columns:minmax(0,1fr); gap:5px; padding:8px; }
   .software-test .test5-actions button:not(.exercise-step) { padding:10px 12px; }
 }
+
+
+.software-test .exercise-step {position:relative;min-height:44px}
+.software-test .exercise-step.partial {border-style:dashed;border-color:var(--warning)}
+.software-test .exercise-step.done::after {content:"";position:absolute;inset:auto 25% 4px;height:3px;background:currentColor;border-radius:4px}
+.software-test .exercise-step[aria-current] {outline:2px solid var(--focus);outline-offset:1px}

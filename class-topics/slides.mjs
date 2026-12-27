@@ -27,7 +27,7 @@ function enableFullscreen(root, button, signal) {
 
   function updateButton() {
     const expanded = document.fullscreenElement === root || dialog.open;
-    button.textContent = expanded ? 'Выйти из полноэкранного режима' : 'На весь экран';
+    button.textContent = expanded ? 'Свернуть' : 'На весь экран';
   }
 
   function openDialog() {
@@ -132,6 +132,7 @@ export async function mountSlides(root, signal) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     goToInput();
+    container.focus({preventScroll:true});
   }, {signal});
   pageInput.addEventListener('input', () => { editingPage = true; }, {signal});
   pageInput.addEventListener('change', goToInput, {signal});
@@ -141,6 +142,15 @@ export async function mountSlides(root, signal) {
   buttons.in.addEventListener('click', () => viewer.increaseScale(), {signal});
   buttons.fit.addEventListener('click', () => { viewer.currentScaleValue = 'page-fit'; }, {signal});
   enableFullscreen(root, buttons.fullscreen, signal);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest('input,textarea,select,[contenteditable]') ||
+        document.querySelector('dialog[open]:not(.slides-dialog)')) return;
+    const action = {ArrowLeft:'previous', ArrowRight:'next', '+':'in', '=':'in', '-':'out', '0':'fit'}[event.key];
+    if (!action) return;
+    event.preventDefault();
+    buttons[action].click();
+  }, {signal});
 
   let width = container.clientWidth;
   let height = container.clientHeight;

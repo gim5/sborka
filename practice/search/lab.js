@@ -1,6 +1,6 @@
 export function mount(host) {
 const root=host.attachShadow({mode:'open'});
-root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=7',import.meta.url)}">
+root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=8',import.meta.url)}">
 <header><a href="#/class/10" aria-label="Вернуться в 10 класс">← 10 класс</a>
 <h1><span>Лабораторная работа&nbsp;№&nbsp;1</span> Поисковые запросы</h1>
 <button id="clear" title="Начать заново" aria-label="Начать заново">↻</button></header>

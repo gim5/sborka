@@ -21,7 +21,7 @@ const lessons = modules.flatMap(group => group.lessons);
 import { execute } from './runner.js';
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = new URL('./workshop.css', import.meta.url);
+css.href = new URL('./workshop.css?v=3', import.meta.url);
 document.head.append(css);
 function progressKey(item) {
   return 'sborka.python.senior.' + item.number + '.v1';
@@ -282,13 +282,11 @@ export function mount(root, standalone) {
   };
   const notes = btn('notes', 'Конспект');
   function extraControls(item, progress) {
-    const label = item ? 'Доп (' + item.reserve.filter((c) => progress[c.id]?.done).length + ' из ' + item.reserve.length + ')' : 'Доп';
+    const label = item ? 'Доп. задания (' + item.reserve.filter((c) => progress[c.id]?.done).length + ' из ' + item.reserve.length + ')' : 'Доп. задания';
     return (
       '<div class="row">' +
       (!item && cards === reserve ? btn('resume', 'К уроку') : btn('reserve', label)) +
-      '<button data-do="restart" aria-label="Сбросить прогресс урока" title="Сбросить прогресс урока">' +
-      icon('restart') +
-      '</button></div>'
+      '</div>'
     );
   }
   function navigation() {
@@ -344,7 +342,7 @@ export function mount(root, standalone) {
         return (
           '<div class="row lesson" data-lesson="' + n + '"><b>' + item.number + '　' + item.title +
           '</b><span>' + completed + ' из ' + item.cards.length + '</span>' +
-          btn('resume', 'Урок', true) + extraControls(item, progress) + notes + '</div>'
+          '<div class="lesson-actions">' + btn('resume', 'Открыть урок', true) + notes + extraControls(item, progress) + '</div>' + '</div>'
         );
       }
       panel.innerHTML =
@@ -388,6 +386,8 @@ export function mount(root, standalone) {
       (i ? btn('prev', '← Назад') : '') +
       btn('next', i === cards.length - 1 ? (standalone ? 'Итоги →' : 'К курсу →') : 'Далее →', !card.questions && !card.cases) +
       '</div>';
+    panel.insertAdjacentHTML('beforeend', '<details class="lesson-settings"><summary>Настройки урока</summary>' +
+      btn('restart', 'Сбросить прогресс урока') + '</details>');
     updateFullscreenLabel();
     navigation();
     const area = get('.source textarea');

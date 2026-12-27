@@ -3,7 +3,7 @@ export function mount(host) {
     mode: 'open'
   });
   root.innerHTML = `
-<link rel="stylesheet" href="practice/virtual-pc.css">
+<link rel="stylesheet" href="practice/virtual-pc.css?v=2">
 <header class="top">
 <h1>Виртуальный компьютер</h1>
 <div class="tools">
@@ -17,6 +17,7 @@ export function mount(host) {
 <button id="computer" aria-pressed="false">Компьютер</button>
 </div>
 <main class="layout" id="workspace">
+<details id="pcTask"><summary>Задание</summary><ul></ul></details>
 <section class="desktop" id="desktop" aria-label="Учебный рабочий стол">
 <div class="shortcuts" id="shortcuts">
 </div>
@@ -834,6 +835,14 @@ export function mount(host) {
       };
       nav.append(b);
     });
+    const prompt = $('pcTask');
+    const stage = stages[state.step];
+    prompt.querySelector('summary').textContent = (state.step + 1) + '. ' + stage.title;
+    prompt.querySelector('ul').replaceChildren(...stage.tasks.map(([label, test]) => {
+      const row = E('li');
+      row.textContent = (test() ? 'Выполнено: ' : '') + label;
+      return row;
+    }));
     let body = $('guideBody');
     if (final && total === 6) {
       body.innerHTML = '<div class="finish"><strong>6 из 6</strong><p>Практическая работа выполнена.</p></div><h2>Запишите главное</h2><p><b>ПО</b> – совокупность программ компьютера.</p><div class="theory"><b>Системное ПО</b> – ОС, драйверы, антивирусы.<br><br><b>Прикладное ПО</b> – редакторы, калькуляторы, браузеры.<br><br><b>Системы программирования</b> – средства создания программ.</div><p><b>ОС</b> управляет устройствами и выполнением программ.</p><button class="primary" id="downloadReport" style="margin-top:12px;width:100%">Скачать результат</button>';

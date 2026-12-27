@@ -134,3 +134,12 @@ main,article,.head>div{overflow-wrap:anywhere;min-width:0}
 input,select,code{max-width:100%;min-width:0}
 @media(max-width:850px){nav button{white-space:normal;min-width:0;min-height:44px}.num{flex-shrink:0}}
 @media print{.back{display:none}}
+
+
+@media(max-width:850px){
+  body aside nav:is(.nav, [aria-label]){display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  body aside nav button{min-height:48px;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  body main :is(input,textarea,select){font-size:16px;min-height:44px}
+  body main :is(pre,table){display:block;max-width:100%;overflow:auto}
+}
+body aside nav [aria-current=step]{box-shadow:inset 0 0 0 2px currentColor}

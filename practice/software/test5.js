@@ -27,6 +27,7 @@ const softwareTest = (() => {
       try { state = JSON.parse(sessionStorage.getItem(key)) || {}; } catch { state = {}; }
     }
     panel.inert = busy;
+    panel.setAttribute('aria-busy', String(busy));
     render();
     if (busy) message.textContent = 'Ждём ответ сервера…';
   }
@@ -68,6 +69,7 @@ const softwareTest = (() => {
     if (busy) return;
     busy = true;
     panel.inert = true;
+    panel.setAttribute('aria-busy','true');
     message.textContent = finish ? 'Проверяем работу…' : 'Загружаем задания…';
     let data;
     try {
@@ -86,6 +88,7 @@ const softwareTest = (() => {
     } finally {
       busy = false;
       panel.inert = false;
+      panel.setAttribute('aria-busy','false');
     }
     state = finish ? {result:data} : {...data, answers:{}, index:0, started:Date.now()};
     render();
@@ -147,7 +150,16 @@ const softwareTest = (() => {
       if (i===index) button.setAttribute('aria-current','step');
     });
     function save() {
-      questions.forEach((q,i)=>nav.children[i].classList.toggle('done',!!complete(q)));
+      questions.forEach((q,i)=>{
+        const step = nav.children[i];
+        const done = !!complete(q);
+        const value = answers[q.id];
+        const partial = !done && !!value && Object.values(value).some(Boolean);
+        step.classList.toggle('done',done);
+        step.classList.toggle('partial',partial);
+        step.setAttribute('aria-label', 'Задание ' + (i+1) + ', ' +
+          (done ? 'заполнено' : partial ? 'заполнено частично' : 'без ответа'));
+      });
       progress.value=questions.filter(complete).length;
       status.textContent = 'Заполнено ' + progress.value + ' из ' + questions.length;
       saveAttempt();
@@ -216,10 +228,10 @@ const softwareTest = (() => {
     else add(footer,'button','Сдать тест',()=>{
       const missing=questions.flatMap((item,i)=>complete(item)?[]:[i+1]);
       const warning=missing.length?'Не заполнены задания № '+missing.join(', ')+'. Они принесут 0 баллов. ':'';
-      if (confirm(warning+'Сдать работу? Изменить ответы после сдачи нельзя.')) send(true);
+      confirmStudyChange(warning+'После сдачи изменить ответы будет нельзя. Сдать работу?', 'Сдать тест', () => send(true));
     }).className='primary';
     add(side,'button','Начать заново',()=>{
-      if (confirm('Начать новый вариант? Ответы в текущей попытке будут удалены.')) send(false);
+      confirmStudyChange('Начать новый вариант и удалить ответы текущей попытки?', 'Начать заново', () => send(false));
     }).className='test5-reset';
   }
 
