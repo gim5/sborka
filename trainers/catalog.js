@@ -5,7 +5,7 @@ const trainerCatalog = (() => {
   const filters = ['Все', 'Основы', 'Python', 'ОГЭ', 'ЕГЭ'];
   // Число — ячейка в catalog.webp, строка — имя отдельной иллюстрации.
   const cards = [
-    ['Python', '/train/turtle', 0, 'Черепашка', 'Нарисуйте фигуру командами Python'],
+    ['Python', '/train/turtle', 0, 'Черепаха', 'Постройте фигуры на Python и посчитайте точки', 'ЕГЭ № 6'],
     ['ОГЭ', '/class/9/lessons/algorithms-and-programs', 1, 'Анализ программы', 'Разберите ветвления, вычисления и подбор параметра A', 'ОГЭ № 6'],
     ['ОГЭ', '/train/graph-paths', 2, 'Пути в графе', 'Постройте граф и посчитайте пути между вершинами', 'ОГЭ № 9'],
     ['ЕГЭ', '/ege/sound', 3, 'Звук и каналы связи', 'Рассчитайте время передачи звукового файла', 'ЕГЭ № 7'],
@@ -55,7 +55,7 @@ const trainerCatalog = (() => {
       for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.filter === label));
       let count = 0;
       for (const link of links) {
-        link.hidden = label !== 'Все' && link.dataset.category !== label;
+        link.hidden = label !== 'Все' && link.dataset.category !== label && !(label === 'ЕГЭ' && link.hash === '#/train/turtle');
         if (!link.hidden) count++;
       }
       root.querySelector('.trainer-status').textContent = 'Показано материалов: ' + count;

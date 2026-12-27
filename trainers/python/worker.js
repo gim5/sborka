@@ -9,7 +9,10 @@ self.onmessage = async ({ data: { assets, code, inputs, parameter } }) => {
       });
     };
     const py = await loadPyodide({ indexURL: 'https://local.invalid/', jsglobals: Object.create(null) });
-    py.globals.set('source', code);
+    // Only the turtle lab requests a drawing trace. The module lives in this disposable worker.
+    const drawing = typeof code === 'object' && typeof code?.turtle === 'string';
+    if (drawing) py.runPython(code.turtle);
+    py.globals.set('source', drawing ? code.source : code);
     py.globals.set('parameter', parameter || '');
     py.globals.set('cases', JSON.stringify(inputs));
     postMessage({ ready: true });
@@ -49,7 +52,9 @@ def run(data):
     return dict(output=out.getvalue(), **error)
 json.dumps([run(data) for data in json.loads(cases)])
 `);
-    postMessage({ results: JSON.parse(result) });
+    const results = JSON.parse(result);
+    if (drawing && !results[0].kind) results[0].trace = JSON.parse(py.runPython('turtle_trace()'));
+    postMessage({ results });
   } catch (e) {
     postMessage({ failure: String(e) });
   }

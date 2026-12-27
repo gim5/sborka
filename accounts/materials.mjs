@@ -2,7 +2,7 @@ export const materials = {
   circuits: ['Конструктор логических схем', '#/train/circuits'],
   files: ['Файлы в Python', '#/class/11/lessons/files'],
   powers: ['Степени двойки', '#/train/powers'],
-  turtle: ['Черепашка', '#/train/turtle'],
+  turtle: ['Черепаха', '#/train/turtle'],
   logic: ['Логические элементы', '#/train/logic'],
   python: ['Практикум Python', '#/python/stepik'],
   sound: ['Звук и каналы связи', '#/ege/sound'],

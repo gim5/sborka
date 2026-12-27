@@ -300,7 +300,7 @@ const classMaterials = {
       id: 'python',
       title: 'Python',
       lessons: [listLesson, dictionaryLesson, winterLesson, sieveLesson,
-        pythonLesson('files', 'Файлы в Python'), pythonLesson('recursion', 'Рекурсия')],
+        pythonLesson('files', 'Файлы в Python'), pythonLesson('recursion', 'Рекурсия'), pythonLesson('turtle', 'Черепаха')],
       slides: 'files/class-11/11ux-4-python.ppt',
       practiceTasks: [],
       questions: [],
