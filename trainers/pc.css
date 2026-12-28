@@ -96,3 +96,19 @@ main:has(.pc-lab) .crumb{margin-bottom:var(--s3)}
   .pc-view .pc-mobile{display:block;width:100%;min-width:0}
   .pc-view .pc-mobile+h2{display:none}
 }
+.pc-intro{margin-bottom:var(--s3)}
+.pc-intro span{flex:1 1 320px}
+.pc-guide{display:grid;grid-template-columns:1fr 1.15fr;align-items:start;gap:var(--s4)}
+.pc-guide .pc-detail{padding:var(--s5);gap:var(--s4);line-height:1.55}
+.pc-guide .pc-stage>svg{max-height:min(44vh,395px)}
+.pc-guide .pc-detail>strong{color:var(--success)}
+.pc-guide .pc-detail h2{scroll-margin-top:76px}
+.pc-guide .pc-status{scroll-margin-top:84px}
+@container pc (max-width:670px){
+  .pc-guide{grid-template-columns:minmax(0,1fr);gap:var(--s2)}
+  .pc-guide .pc-stage{position:static;padding:var(--s3)}
+  .pc-guide .pc-stage>svg{max-height:210px}
+  .pc-guide .pc-zoom{display:none}
+  .pc-guide .pc-detail{padding:var(--s3);gap:var(--s2)}
+}
+.pc-guide .pc-zoom small{display:block}

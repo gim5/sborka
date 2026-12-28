@@ -103,7 +103,7 @@ const pcLab = (() => {
   const wireNames=['Главный кабель платы','Питание процессора','Провод вентилятора','Кабель видеокарты'];
   const powerText=a=>a[2]&&a[6]?('65 + '+byId[a[6]].watts+' + 100 = '+(165+byId[a[6]].watts)+' Вт'+
     (byId[a[6]].min?' / для карты рекомендовано от '+byId[a[6]].min+' Вт':'')):'Выберите процессор и графику для расчёта.';
-  function diagram(a,sel,bad,wires,pending,on) {
+  function diagram(a,sel,bad,wires,pending,on,spot=-1) {
     const mini=a[0]==='mini', bottom=mini?364:412, tall=a[1]==='wifi';
     const back=bottom-83, integrated=a[6]==='ig';
     const pins=[[344,52],[72,89],[146,126],[181,155],[239,113],[165,201],[integrated?76:190,integrated?158:248],[120,back+38]];
@@ -137,7 +137,7 @@ const pcLab = (() => {
     ];
     const connecting=pending?.wire!=null;
     const marks=connecting?connectors:pins;
-    const target=(i,body)=>`<g data-action="target" data-v="${i}">${body}</g>`;
+    const target=(i,body)=>spot===-2?body:`<g data-action="target" data-v="${i}">${body}</g>`;
     return `<svg viewBox="0 0 444 434" role="img" aria-label="Системный блок в разрезе. ${on?'Работает.':''} Выбор доступен кнопками рядом." stroke="#172334" stroke-width="2.5" stroke-linejoin="round">
       <defs><linearGradient id="pc-metal" x2="0.3" y2="1"><stop stop-color="#fff3cd"/><stop offset="1" stop-color="#dda171"/></linearGradient><linearGradient id="pc-board" x2="0" y2="1"><stop stop-color="#ffc38d"/><stop offset="1" stop-color="#ed8059"/></linearGradient></defs>
       <ellipse cx="215" cy="${bottom+6}" rx="191" ry="12" fill="#111c29" stroke="none"/>
@@ -151,7 +151,8 @@ const pcLab = (() => {
       ${marks.map(([x,y],i)=>{
         if(connecting&&!cables(a).includes(i))return '';
         const fill=connecting?(wires.includes(i)?'#8ee9c3':'#fff0ce'):bad.includes(i)?'#ff9893':!pending&&sel===i?'#ffab78':a[i]?'#99e4cc':'#fff0ce';
-        return target(i,`<circle cx="${x}" cy="${y}" r="18" fill="${fill}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#182338" stroke="none">${connecting?'BDAC'[i]:pending?codes[i]:i+1}</text>`);
+        if(spot===-2||spot>=0&&i!==spot)return '';
+        return target(i,`${spot===i?'<circle cx="'+x+'" cy="'+y+'" r="27" stroke="#ffda91" stroke-width="5" fill="#162435"/>':''}<circle cx="${x}" cy="${y}" r="18" fill="${fill}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#182338" stroke="none">${connecting?'BDAC'[i]:pending?codes[i]:i+1}</text>`);
       }).join('')}</svg>`;
   }
   function closeUp(sel) {
@@ -212,12 +213,67 @@ const pcLab = (() => {
     <p>В каталоге процессоры OEM, кулер выбирается отдельно. Приняты совместимые версии BIOS и крепления, достаточное место для кулеров и видеокарт. У всех плат есть M.2 NVMe и видеовыход. Монтаж условный, подключение передней панели и периферии автоматическое. В реальном ПК сверяйтесь с документацией производителя.</p>
     <p>Ватты CPU – тепловой пакет для учебного расчёта. Рекомендация для видеокарты относится ко всему ПК. Для тренажёра выбирайте большее из расчёта и рекомендации.</p>
     <a href="https://www.dns-shop.ru/catalog/88f4ff1d39dee00e/osnovnye-komplektuusie-dla-pk/" target="_blank" rel="noopener noreferrer">Каталог DNS ↗</a></details>`;
+  // Учебный пример использует те же модели, слоты и проверку, что и свободная сборка.
+  const lesson = [
+    ['Подготовьте корпус','Соберём ПК с отдельной видеокартой. Корпус удерживает все детали. Выберем CC560 V2 – в него помещаются платы ATX и mATX.','Нажмите на внешнюю раму корпуса. Она отмечена буквой D.'],
+    ['Закрепите плату','Плата соединяет все устройства. У B550M формат mATX, поэтому она поместится в наш корпус. Сокет AM4 и слоты DDR4 определят следующие покупки.','Совместите отверстия платы со стойками корпуса. Нажмите H в левом верхнем углу.'],
+    ['Установите процессор','Процессор выполняет команды. Его разъём на плате называется сокетом. У Ryzen 5 5600 и платы одинаковая маркировка AM4.','Совместите треугольную метку с углом сокета. Нажмите B на квадратном разъёме.'],
+    ['Добавьте охлаждение','Радиатор забирает тепло от процессора, а вентилятор продувает радиатор. AG400 подходит для AM4. Термопаста в этой модели нанесена автоматически.','Кулер крепится поверх процессора. Нажмите F. Провод вентилятора подключим позже.'],
+    ['Вставьте память','Оперативная память хранит данные запущенных программ. Плата рассчитана на DDR4. Вырез в нижней части модуля должен совпасть с выступом в слоте.','Найдите длинные вертикальные слоты DIMM справа от кулера. Нажмите A.'],
+    ['Закрепите SSD','На SSD останутся система и файлы после выключения. Для Kingston NV3 есть короткий разъём M.2. Питание поступает через него же.','Нажмите E под процессором. Контакты войдут в разъём, свободный край закрепится винтом.'],
+    ['Установите видеокарту','У Ryzen 5 5600 нет встроенной графики. Для вывода изображения нужна отдельная карта. Монитор подключим к ней.','Выберите длинный горизонтальный слот PCIe x16 под SSD. Нажмите G.'],
+    ['Выберите блок питания','Расчёт даёт 65 + 115 + 100 = 280 Вт. Для этой видеокарты рекомендовано от 500 Вт на весь ПК. Берём большее значение. Блок на 550 Вт подходит.','Нажмите C в нижнем отсеке. Затем подключим четыре кабеля.']
+  ];
+  const cableLesson = [
+    ['Питание платы','Широкий штекер ATX 24 pin подаёт питание на материнскую плату.','Нажмите B у правого края платы, рядом со слотами памяти.'],
+    ['Питание процессора','Кабель EPS 8 pin питает процессор через материнскую плату.','Нажмите D вверху слева над процессором.'],
+    ['Вентилятор кулера','Через CPU_FAN плата питает вентилятор и управляет его оборотами.','Проследите путь от кулера к верхнему краю платы. Нажмите A.'],
+    ['Питание видеокарты','Этой RTX 3050 нужно дополнительное питание. Используем кабель PCIe с разъёмом 6 pin.','Нажмите C на правой стороне видеокарты.']
+  ];
+  function guided(step,placing,finished,feedback) {
+    const wire=step-8, part=byId[demo[step]];
+    const count=demo.length+cableLesson.length;
+    const s=fresh(demo.map((id,i)=>i<step?id:null));
+    s.wires=cables(demo).slice(0,Math.max(0,wire));
+    const done=step===count;
+    const result=finished&&verdict(s,null,null,true);
+    const target=wire<0?step:wire;
+    const marker=wire<0?codes[target]:'BDAC'[target];
+    const location=wire<0?slots[target]:ports[target];
+    const [title,reason,hint]=done
+      ? [result?.ok?'Компьютер работает':'Первый запуск',result?.ok?
+        'Все компоненты совместимы, четыре кабеля подключены. Монитор получает изображение от RTX 3050. Теперь соберите свой компьютер без подсветки.':
+        'Плата, процессор, кулер и видеокарта подключены. Монитор подключён к видеокарте. Запустите ПК и проверьте, вращаются ли вентиляторы.','']
+      : wire<0?lesson[step]:cableLesson[wire];
+    const pending=placing?(wire<0?{id:part.id}:{wire}):null;
+    const action=done?button(result?.ok?'independent':'power',0,result?.ok?'Собрать самостоятельно':'Запустить ПК'):
+      placing?button('target',target,marker+' / '+location):
+      button('take',0,wire<0?'Выбрать '+part.name:'Взять кабель '+ports[wire]);
+    return `<div class="pc-guide">
+      <div class="pc-stage ui-card ${result?.ok?'pc-on':''}">
+        <div class="pc-status">${result?.ok?'ПК работает':placing?'Нажмите '+marker+' на схеме':'Питание отключено'}</div>
+        ${diagram(s.a,done?-1:step,[],s.wires,pending,result?.ok,placing?target:-2)}
+        ${wire<0?closeUp(step):'<p>Подключено кабелей: '+s.wires.length+' из 4</p>'}
+      </div>
+      <div class="pc-detail ui-card">
+        <span class="ui-caption">Сборка с подсказками / ${done?'Проверка':'Шаг '+(step+1)+' из '+count}</span>
+        <h2 tabindex="-1">${title}</h2>
+        ${part?'<strong>'+part.name+' / '+part.spec+'</strong>':''}
+        <p>${reason}</p>
+        ${done?'':'<p class="ui-warning">'+(placing?hint:wire<0?'Выберите деталь кнопкой ниже. Затем на схеме появится выделенное место.':'Возьмите кабель кнопкой ниже. Затем укажите разъём на схеме.')+'</p>'}
+        ${feedback?'<p class="pc-msg ui-warning">'+feedback+'</p>':''}
+        ${action}
+        <div class="ui-row">${step||placing||finished?button('previous',0,'Назад',false):''}${button('reference',0,'Устройство ПК',false)}</div>
+      </div>
+    </div>`;
+  }
   function mount(root) {
     // Старые сборки относятся к другому каталогу. Оставляем их в localStorage.
     const key='sborka.pc.v2';
     let work=initial();
     try {work=restore(sessionStorage.getItem(key));} catch {}
     let mode=0,sel=0,pending=null,note='',answer=null,rejected=[];
+    let guide=false,step=0,placing=false,finished=false;
     const tasks=[0,0,0,0];
     const index=()=>mode<2?mode:(mode===2?2:2+jobs.length)+tasks[mode];
     const current=()=>work[index()];
@@ -233,7 +289,7 @@ const pcLab = (() => {
       return `<p>${text}</p><div class="pc-quiz"><strong>${q}</strong>
         <div class="ui-row">${choices.map((x,i)=>button('answer',i,x,answer===i)).join('')}</div>
         ${answer===null?'':choices[answer]===yes?'<p class="ui-success">Верно. '+why+'</p>':'<p class="ui-warning">Попробуйте ещё раз. '+why+'</p>'}</div>
-        <div class="ui-row">${sel?button('back',0,'Назад',false):''}${button('next',0,sel===7?'Перейти к сборке':'Далее →')}</div>`;
+        <div class="ui-row">${sel?button('back',0,'Назад',false):''}${button('next',0,sel===7?'Собрать с подсказками':'Далее →')}</div>`;
     }
     function options(s) {
       const {a}=s;
@@ -280,6 +336,10 @@ const pcLab = (() => {
           ${button('clear',0,'Новый ученик',false)}</div>
         ${mode>=2?`<div class="pc-task ui-row"><select class="ui-field" aria-label="Задание">${list.map((t,i)=>`<option value="${i}" ${i===tasks[mode]?'selected':''}>${i+1}) ${j?t.name:t[0]}${complete(i)?' – готово':''}</option>`).join('')}</select>
         <span>${j?j.brief+' Бюджет до '+money(j.budget)+'.':'Замените одну деталь. '+f[1]}</span></div>`:''}
+        ${guide?guided(step,placing,finished,note):`
+        ${mode<2?`<div class="pc-intro ui-row">
+          <span>${mode===0?'Впервые собираете ПК? Пройдите путь от корпуса до первого запуска.':'Свободная сборка. Выберите модель и нажмите на её место на схеме.'}</span>
+          ${button('guide',0,'Собрать с подсказками')}</div>`:''}
         <div class="pc-grid ${pending?'pc-install':''}">
           <div class="pc-stage ui-card ${result?.on?'pc-on':''}">
             <div class="pc-status">${status}</div>
@@ -299,8 +359,8 @@ const pcLab = (() => {
               ${wiring?button('wire',remaining[0],'Подключить: '+wireNames[remaining[0]]):button('run',0,'Запустить ПК')}
               <button type="button" class="ui-button secondary icon-only" data-action="reset" data-v="0" aria-label="Сбросить задание" title="Сбросить задание">↺</button></div>`:''}
           </div>
-        </div><div class="pc-footer ui-caption">${mode===1?'Перед монтажом питание отключено. ':' '}${mode>1?'Монтаж и кабели автоматические. ':''}Цены ориентировочные. Работа хранится в этой вкладке.</div>${sources}`;
-      live.textContent=[msg,answer!==null?view.querySelector('.pc-quiz p')?.textContent:'',pending?instruction:''].filter(Boolean).join(' ');
+        </div>`}<div class="pc-footer ui-caption">${mode===1?'Перед монтажом питание отключено. ':' '}${mode>1?'Монтаж и кабели автоматические. ':''}Цены ориентировочные. Работа хранится в этой вкладке.</div>${sources}`;
+      live.textContent=guide?view.querySelector('.pc-detail').innerText:[msg,answer!==null?view.querySelector('.pc-quiz p')?.textContent:'',pending?instruction:''].filter(Boolean).join(' ');
       if(focus)view.querySelector(focus)?.focus({preventScroll:true});
       if(scroll){
         const el=view.querySelector(scroll);
@@ -333,14 +393,40 @@ const pcLab = (() => {
       const {action,v}=el.dataset,i=Number(v),s=current(),a=s.a;
       let focus=focusFor(action,v),scroll='';
       note='';rejected=[];
+      if(guide&&action!=='mode'&&action!=='clear'){
+        if(action==='reference'||action==='independent'){
+          guide=false;
+          mode=action==='reference'?0:1;
+          select(Math.min(step,7));
+          if(mode===1)advance(current());
+          draw(focusFor('mode',mode),'.pc-intro');
+          return;
+        }
+        if(action==='previous'){
+          if(finished)finished=false;
+          else if(placing)placing=false;
+          else step=Math.max(0,step-1);
+        }else if(action==='take')placing=true;
+        else if(action==='power')finished=true;
+        else if(action==='target'&&placing){
+          const expected=step<8?step:step-8;
+          if(i===expected){step++;placing=false;}
+          else note='Выбрано другое место. Нажмите на выделенную букву.';
+        }else return;
+        draw('.pc-detail h2',placing?'.pc-status':'.pc-detail');
+        return;
+      }
       switch(action){
+        case 'guide':
+          guide=true;step=0;placing=finished=false;mode=0;select(0);
+          focus='.pc-detail h2';scroll='.pc-detail';break;
         case 'mode':
-          mode=i;select(0);
+          guide=false;mode=i;select(0);
           if(mode===1)advance(current());
           break;
         case 'answer':answer=i;scroll='.pc-quiz';break;
         case 'back':case 'next':
-          if(action==='next'&&sel===7){mode=1;select(0);focus=focusFor('mode',1);}
+          if(action==='next'&&sel===7){guide=true;step=0;placing=finished=false;select(0);focus='.pc-detail h2';}
           else {select(sel+(action==='next'?1:-1));if(!sel)focus=focusFor('next',0);}
           scroll='.pc-detail';break;
         case 'pick':select(i);scroll='.pc-detail';break;
@@ -396,7 +482,7 @@ const pcLab = (() => {
         case 'reset':case 'clear': {
           const all=action==='clear';
           confirmStudyChange(all?'Очистить все сборки, заказы и ремонты в этой вкладке?':'Вернуться к началу текущего задания?',all?'Начать заново':'Сбросить',()=>{
-            if(all){work=initial();tasks.fill(0);mode=0;}
+            if(all){guide=false;work=initial();tasks.fill(0);mode=0;}
             else work[index()]=initial()[index()];
             select(0);save();draw(focus);
           });
