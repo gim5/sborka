@@ -8,7 +8,7 @@ const routes = {
   '01': {
     order: 'program print world lines numbers input hello order repeat extra-reverse',
     changes: {
-      program: [null, '', 'Сегодня ты напишешь программу, которая читает три строки и меняет порядок вывода.\n__Программа__ состоит из команд. Python выполняет их по порядку, начиная с первой строки. Правила записи команд называют __синтаксисом__.\nНа следующих шагах появится редактор. Нажми «Запустить», чтобы увидеть результат.'],
+      program: ["print('Старт')\nprint('Финиш')", '', 'Сегодня ты напишешь программу, которая читает три строки и меняет порядок вывода.\n__Программа__ состоит из команд. Python выполняет их по порядку, начиная с первой строки. Правила записи команд называют __синтаксисом__.\nНажми «Запустить». Поменяй команды местами и запусти программу снова. Сравни строки в терминале.'],
       world: ["print('Мир')", 'Измени только текст внутри кавычек.'],
       lines: [null, 'Запусти пример. Перенеси оба сообщения в один вызов print() и сравни расположение чисел.'],
       numbers: ['print(4)\nprint(8)', 'Продолжи программу. Для каждого нового числа добавь команду.'],
@@ -20,10 +20,10 @@ const routes = {
     order: 'recall sep custom end hello breaks names assign style comments badge route',
     changes: {
       recall: [null, '', 'Соберём табло маршрута. Между остановками нужна стрелка, а после последней остановки восклицательный знак.\nСначала вспомни ввод и вывод. Измени название города и запусти пример. Найди пробел, который print() поставил между словом и городом.'],
-      custom: ['s = input()\na = input()\nb = input()\nc = input()\nprint(a, b, c, sep="s")', 'Замени строку "s" значением, которое программа прочитала первым. Проверь с разделителем из двух символов.'],
+      custom: ['s = input()\na = input()\nb = input()\nc = input()\nprint(a, b, c, sep="s")', 'Исправь значение sep. Сейчас выводится буква s.'],
       hello: ['name = input()\nprint("Привет", name)', 'Сначала расставь запятую и пробел. Затем задай окончание строки.'],
       end: [null, 'Сделай так, чтобы третья команда отделяла свои данные от четвёртой одним пробелом.'],
-      style: [null, 'Приведи имена и пробелы в редакторе к правилам PEP 8. Сравни вывод до и после правки.'],
+      style: [null, 'Исправь пробелы в первой команде print(). Сравни вывод обеих команд.', 'PEP 8 помогает сделать код единообразным. Сравни две записи одной команды. Во второй скобка стоит сразу после имени функции, а после запятой есть пробел.'],
       comments: [null, 'Отключи одну команду знаком #. Запусти программу и верни команду в работу.'],
     },
   },
@@ -35,7 +35,7 @@ const routes = {
       sum: ['a = int(input())\nb = int(input())\nc = input()\nprint(a + b + c)', 'Сравни три строки чтения. Исправь тип последнего слагаемого.'],
       meters: ['cm = int(input())\nprint(cm / 100)', 'При вводе 99 программа выдаёт дробь. Исправь операцию и проверь границу в 100 см.'],
       fruit: ['students = int(input())\nfruit = int(input())', 'Выведи два результата. Проверь случай, когда мандаринов меньше, чем школьников.'],
-      digits: [null, 'Замени 754 на 705. Убедись, что ноль в середине сохраняет свой разряд.'],
+      digits: [null, 'Проверь этот способ на числе 705.', 'В числе 754 цифра десятков стоит между сотнями и единицами. Оставим две последние цифры: `754 % 100` даёт 54. Отбросим единицы: `54 // 10` даёт 5.'],
     },
   },
   '04': {
@@ -61,6 +61,7 @@ function arrange(item) {
     const [starter, action, explanationText] = changes[id] ?? [];
     return {
       ...source,
+      title: id === "custom" ? "Свой разделитель" : source.title,
       text: (explanationText ?? source.text).replaceAll(' × ', ' · ') + (action ? '\n' + action : ''),
       code: starter ?? source.code,
       solo: i >= ids.length - 2,
@@ -70,9 +71,113 @@ function arrange(item) {
     reserve: original.filter(c => !ids.includes(c.id)) };
 }
 
-const logo=`<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#9c523c" d="M4 12 24 2l20 10v24L24 46 4 36Z"/><path fill="#ffb182" d="M4 12 24 2l20 10-20 11Z"/><path fill="#e88057" d="M4 12 24 23v23L4 36Z"/><path d="M17 18l7 6-7 6m10 1h7" fill="none" stroke="#43281f" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
-const fileLabel = '<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="#79bdff" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><path fill="#ffd476" transform="rotate(180 12 12)" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><circle cx="9" cy="3" r="1"/><circle cx="15" cy="21" r="1"/></svg>main.py';
-const kind = c => c.solo ? 'Самостоятельная работа' : c.questions || c.cases ? 'Практика' : c.code ? 'Разбор' : 'Теория';
+
+import {styles, icon as glyph, tones, menuItem, deskView, bindEditor} from '../recursion-lab.js?v=52';
+const notebook = {
+  '01': {
+    program: 'Программа состоит из команд. Синтаксис языка определяет правила их записи.',
+    print: 'Функция `print()` выводит данные на экран. Текст записывают в кавычках, выражение для вычисления пишут без кавычек.',
+    lines: 'По умолчанию `print()` разделяет значения пробелом и завершает вывод переводом строки.',
+    input: 'Функция `input()` читает одну строку текста. В записи `city = input()` введённая строка сохраняется в переменной city.',
+    order: 'Каждый вызов `input()` читает следующую строку. Порядок вывода задаёт последовательность команд `print()`.',
+  },
+  '02': {
+    recall: 'Переменная хранит значение. При выводе имя переменной пишут без кавычек.',
+    sep: 'Параметр `sep` задаёт разделитель между значениями одного вызова `print()`. По умолчанию `sep=" "`.',
+    end: 'Параметр `end` задаёт окончание вывода. По умолчанию `end="\\n"`. При `end=""` перевод строки отсутствует.',
+    breaks: 'Последовательность `\\n` внутри строки обозначает перевод строки. Вызов `print()` без аргументов выводит перевод строки.',
+    names: 'Имя переменной может содержать буквы, цифры и знак подчёркивания. Имя не может начинаться с цифры или совпадать с ключевым словом.',
+    assign: 'При присваивании сначала вычисляется выражение справа от знака =. Полученное значение присваивается переменной слева.',
+    style: 'PEP 8 рекомендует ставить пробел после запятой и с обеих сторон знака присваивания. Именованные аргументы пишут слитно, например `sep=":"`.',
+    comments: 'Комментарий начинается со знака # вне строки и продолжается до конца строки программы.',
+  },
+  '03': {
+    numbers: 'Для чисел операция + означает сложение, для строк она означает соединение.',
+    basic: 'Операции +, − и * над целыми числами дают целое число. Деление / даёт число с плавающей точкой.',
+    priority: 'Скобки меняют порядок вычислений. Умножение и деление выполняются раньше сложения и вычитания.',
+    convert: 'Функция `int()` преобразует строку с записью целого числа в целое число. Ввод целого числа записывают так: `n = int(input())`.',
+    power: 'Операция ** обозначает возведение в степень. Например, `2 ** 3` равно 8.',
+    division: 'Операция // даёт частное, округлённое вниз до целого числа. Например, `23 // 5` равно 4.',
+    remainder: 'Операция % даёт остаток от деления. Число a делится на ненулевое число b без остатка, если `a % b == 0`.',
+    mixed: 'Операции *, /, // и % имеют одинаковый приоритет и выполняются слева направо.',
+    tens: 'Для натурального числа n выражение `n % 10` даёт последнюю цифру, а `n // 10` отбрасывает её.',
+    digits: 'Цифра десятков натурального числа n равна `(n % 100) // 10`.',
+  },
+  '04': {
+    branch: 'Ветвление задаёт выбор действий в зависимости от условия. Блок после `if` выполняется, если условие истинно.',
+    choice: 'В конструкции `if … else` при истинном условии выполняется первая ветвь, при ложном вторая.',
+    compare: 'Сравнение даёт True или False. Знаки <= и >= включают равенство. Для проверки равенства используют ==, для неравенства !=.',
+    independent: 'Отдельные операторы if проверяют условия независимо. Счётчик увеличивают при каждом выполнении нужного условия.',
+    chain: 'Цепочка `a < x <= b` истинна, когда одновременно выполнены сравнения `a < x` и `x <= b`.',
+    both: 'Логическое И (and) истинно, когда оба условия истинны.',
+    either: 'Логическое ИЛИ (or) истинно, когда истинно хотя бы одно условие.',
+    negate: 'Логическое НЕ (not) меняет значение условия на противоположное.',
+    precedence: 'После сравнений выполняется отрицание not, затем and и потом or. Скобки меняют порядок операций.',
+  },
+};
+const typeIndex = c => c.solo ? 3 : c.questions || c.cases ? 2 : c.code && !c.note ? 1 : 0;
+const tone = c => tones[typeIndex(c)];
+const labStyles = styles.replaceAll('#rec16','#stepikLab') + `
+.crumb:has(+ #stepikOpen){display:none}
+#main:has(#stepikOpen){padding-block:0}
+#stepikOpen:is(:fullscreen,.expanded){background:var(--bg);overflow:auto;padding:1vh 3vw}
+#stepikOpen.expanded{position:fixed;inset:0;z-index:9999}
+body:has(#stepikOpen.expanded){overflow:hidden}
+#stepikLab .bar b{flex:1}
+#stepikLab .bar{gap:8px}
+#stepikLab button:not(.rail button){border-radius:14px}
+#stepikLab .rail button{min-width:0}
+#stepikLab .rail button.started:not([aria-current]):before{opacity:.63}
+#stepikLab .pair code{color:#a6e4cc;font: .94em/1.35 Consolas,monospace}
+#stepikLab .pair>*{min-width:0;overflow-wrap:anywhere}
+#stepikLab .pair strong{color:var(--tone)}
+#stepikLab .note{border:1px solid #845c49;background:linear-gradient(115deg,#382b27,#292423);padding:12px 16px;margin:16px 0 0;border-radius:16px;color:#fff4ea;line-height:1.4}
+#stepikLab .note b{display:flex;align-items:center;gap:9px;color:#ffc49e;margin-bottom:6px}
+#stepikLab summary{color:#ffbf98;cursor:pointer;padding:8px 0}
+#stepikLab.rLab .desk textarea.stdin{display:block;position:static;color:var(--text);background:#191d23;height:auto;min-height:2em;padding:4px 16px;border-block:1px solid var(--edge);resize:vertical}
+#stepikLab .inputLabel{font-size:15px;color:#bdc6d1;padding:4px 16px}
+#stepikLab .example{display:flex;gap:18px;flex-wrap:wrap}
+#stepikLab pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#a6e4cc;margin:4px 0}
+#stepikLab h3{font-size:1em;margin:10px 0 4px}
+#stepikLab .yes{color:#83e5bd}
+#stepikLab .no{color:#ffa799}
+#stepikLab img,#stepikLab .intervals{max-width:100%;fill:currentColor;text-anchor:middle}
+#stepikLab .notes-body button{gap:10px}
+#stepikLab .resources{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#stepikLab .resources .row{display:contents}
+#stepikLab .resources button{background:#30353d;justify-content:center;text-align:center;padding:6px}
+#stepikLab .notes-body [data-do=restart]{color:#ffb19b;border-top:1px solid var(--edge)}
+#stepikLab .notes-body h3{margin-top:16px;color:#ffbd94}
+#stepikLab .notes-body p{font-size:17px}
+#stepikLab .notes-body small{display:block;color:var(--tone)}
+#stepikLab .notes-body small{font-size:13px;text-align:left}
+#stepikLab fieldset label{display:block;margin:10px 0}
+#stepikLab fieldset{margin-block:12px;padding:12px}
+#stepikLab .foot button:last-child{margin-left:auto}
+#stepikLab .foot button+button.primary{margin-left:auto}
+@media(min-width:801px) and (max-height:820px){
+ #stepikLab.rLab article{padding:4px 0 8px}
+ #stepikLab.rLab .bar{padding-block:3px}
+ #stepikLab.rLab .foot{padding-top:6px}
+ #stepikLab.rLab .editor{margin:8px 0}
+ #stepikLab.rLab .desk output{min-height:32px;padding:4px 16px}
+ #stepikLab.rLab .pair h3{margin:5px 0 0;font-size:16px}
+ #stepikLab.rLab .pair .example{font-size:16px}
+ #stepikLab.rLab .pair{line-height:1.35}
+ #stepikLab.rLab h1{font-size:29px;margin:4px 0 10px}
+ #stepikLab.rLab .editor :is(.nums,.paint,textarea){height:10em}
+ #stepikLab .pair p{margin:6px 0;line-height:1.4}
+ #stepikLab .note{font-size:17px;margin-top:8px;padding:9px 12px}
+}
+@media(max-width:800px){
+ #stepikLab .bar b{font-size:18px}
+ #stepikLab .tag,#stepikLab #contents span{display:none}
+ #stepikLab .bar button{padding:4px}
+ #stepikLab .foot{gap:4px}
+ #stepikLab .foot button{padding:8px;font-size:15px}
+}
+`;
+const kind = c => c.solo ? 'Самостоятельная работа' : c.questions || c.cases ? 'Практика' : c.code && !c.note ? 'Разбор' : 'Теория';
 
 const modules = [
   {
@@ -121,7 +226,7 @@ function icon(type) {
   );
 }
 const btn = (action, label, primary = false) =>
-  '<button data-do="' + action + '" class="' + (primary ? 'hot' : '') + '">' + label + '</button>';
+  '<button data-do="' + action + '" class="' + (primary ? 'hot primary' : '') + '">' + label + '</button>';
 function highlight(code) {
   return esc(code).replace(
     /(#[^\n]*|'[^'\n]*'|"[^"\n]*"|\b(?:print|input|int|if|else|and|or|not|for|in|with|as|open|range|len|set|continue|break|True|False|\d+)\b)/g,
@@ -219,7 +324,7 @@ function supplement(c, { topics, reading }) {
 
 function editor(c, d, winter) {
   return (
-    '<section class="bench"><div class="row"><b>' + (winter ? 'main.py' : fileLabel) + '</b>' +
+    '<section class="bench"><div class="row"><b>' + 'main.py' + '</b>' +
     (!winter || c.code ? btn('reset', 'Восстановить') : '') +
     '</div><div class="source"><pre aria-hidden="true"></pre><textarea aria-label="Код Python" wrap="off" spellcheck="false" autocapitalize="off">' +
     esc(d.code ?? c.code ?? '') +
@@ -333,7 +438,7 @@ export function mount(root, standalone) {
   let active, lesson, reserve, cards;
   function select(item) {
     active = item;
-    lesson = item.cards;
+    lesson = standalone ? item.cards : item.cards.map(c => ({...c, note: notebook[item.number][c.id]}));
     reserve = item.reserve;
     cards = lesson;
     data = load(item);
@@ -374,10 +479,10 @@ export function mount(root, standalone) {
   }
   const state = c => done(c) ? '✓ Выполнено' : data[c.id] ? 'Начато' : 'Не начато';
   function footer() {
-    if (standalone || !get('.foot') || !get('article h2')) return;
+    if (standalone || !get('.foot') || !get('article h1, article h2')) return;
     const pending = !d.done && (card.questions || card.cases);
     get('.foot').innerHTML = (index ? btn('prev', '← Назад') : '') +
-      (pending ? btn('next', 'Пропустить') + btn(card.questions ? 'grade' : 'check', 'Проверить', true) :
+      (pending ? btn(card.questions ? 'grade' : 'check', 'Проверить', true) :
         btn('next', index === cards.length - 1 ? 'Итоги →' : 'Далее →', true));
   }
   function navigation() {
@@ -385,10 +490,12 @@ export function mount(root, standalone) {
       get('.steps').innerHTML = cards.map((c, i) => {
         const label = esc((i + 1) + '. ' + kind(c) + '. ' + c.title + '. ' + state(c)).replaceAll('"', '&quot;');
         return '<button data-do="' + i + '" title="' + label + '" aria-label="' + label +
-          '" data-kind="' + kind(c) + '" class="' + (done(c) ? 'done' : data[c.id] ? 'seen' : '') +
+          '" style="--tone:' + tone(c) + '" class="' + (done(c) ? 'solved' : data[c.id] ? 'started' : '') +
           '" ' + (i === index ? 'aria-current="step"' : '') + '></button>';
       }).join('');
+      lessonUI.steps(get('.rail'));
       footer();
+      return;
     } else get('.steps').innerHTML = cards
       .map(
         (c, i) =>
@@ -428,7 +535,8 @@ export function mount(root, standalone) {
   function draw(i) {
     stop?.();
     index = i;
-    root.classList.toggle('guided', !standalone && i >= 0);
+    if (!standalone) root.id = i < 0 ? 'py-workshop' : 'stepikOpen';
+
     if (i < 0) root.classList.remove('expanded');
     root.innerHTML =
       '<div class="warning"></div><dialog><div class="row"><b>Конспект</b>' +
@@ -461,10 +569,10 @@ export function mount(root, standalone) {
     else data.last = i;
     if (standalone && !card.questions && !card.cases) d.done = true;
     save();
-    panel.innerHTML =
+    if (standalone) panel.innerHTML =
       '<div class="row bar">' +
       btn('back', standalone ? '← К урокам' : '← К курсу') +
-      (cards === reserve ? '<b>Доп</b>' : '<b>' + (standalone ? '❄ ' : logo + active.number + ' ') + active.title + '</b>') +
+      (cards === reserve ? '<b>Доп</b>' : '<b>' + (standalone ? '❄ ' : active.number + ' ') + active.title + '</b>') +
       (standalone ? extraControls() + notes : btn('contents', 'Содержание')) +
       '<button data-do="full" aria-label="На весь экран" title="На весь экран">' +
       icon('full') +
@@ -489,16 +597,57 @@ export function mount(root, standalone) {
       '</div>';
     if (standalone) panel.insertAdjacentHTML('beforeend', '<details class="lesson-settings"><summary>Настройки урока</summary>' +
       btn('restart', 'Сбросить прогресс урока') + '</details>');
+    if (!standalone) {
+      panel.className = 'rLab';
+      panel.id = 'stepikLab';
+      panel.style.setProperty('--tone', tone(card));
+      const dialog = get('dialog');
+      dialog.firstElementChild.className = 'menuTitle';
+      dialog.querySelector('button').id = 'close';
+      const note = card.note ? '<div class="note"><b>' + glyph('M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h6M11 12h6') +
+        'В тетрадь</b>' + prose(card.note) + '</div>' : '';
+      const content = card.questions ? card.questions.map((q,n)=>question(q,n,d)).join('') :
+        card.cases ? (card.cases[0][0] || cards === reserve ? task(card) : paragraphs(card) + (card.id === 'numbers' ? '<p>Каждое число выведи на отдельной строке.</p>' : '')) :
+        paragraphs(card);
+      panel.innerHTML = `<style>${labStyles}</style>
+        <div class="bar"><button data-do="back" aria-label="К курсу" title="К курсу">${glyph('M19 12H4m7-7-7 7 7 7')}<img width="40" height="40" src="trainers/python/program.webp" alt=""></button>
+        <b>${cards===reserve?'Дополнительные задания':active.title}</b><span class="tag">Урок ${active.number}</span>
+        <button id="contents" data-do="contents">${glyph('M3 6h18M3 12h18M3 18h18')}<span>Содержание</span></button>
+        <button id="expand" data-do="full">${icon('full')}</button></div>
+        <div class="steps rail"></div><article><div class="pair"><div><small>${kind(card)}</small>
+        <h1>${esc(card.title)}</h1>${content}${note}</div>
+        ${card.code || card.cases ? deskView() : illustrations(card.illustrations)}</div></article>
+        <div class="foot"></div>`;
+      panel.append(dialog);
+      if (get('.desk')) {
+        get('#run').dataset.do = 'run';
+        get('#restore').dataset.do = 'reset';
+        get('output').setAttribute('role','status');
+        get('.editor textarea').value = d.code ?? card.code ?? '';
+        const input = card.input || card.cases?.[0][0];
+        if (input) {
+          const value = d.input ?? input;
+          get('.terminal').insertAdjacentHTML('beforebegin',
+            '<label class="inputLabel" for="stepik-input">Ввод</label><textarea id="stepik-input" class="stdin" rows="' +
+            Math.min(4,value.split('\n').length) + '">' + esc(value) + '</textarea>');
+        }
+      }
+    }
     updateFullscreenLabel();
     navigation();
-    const area = get('.source textarea');
+    const area = get('.source textarea, .editor textarea');
     if (area) {
+      let paint;
+      if (!standalone) {
+        paint = bindEditor(panel, area, get('.paint'), get('.nums'), {mail:true});
+        lessonUI.editor(area, get('#run'));
+      } else {
       const pre = get('.source pre');
       const sync = () => {
         pre.scrollTop = area.scrollTop;
         pre.scrollLeft = area.scrollLeft;
       };
-      const paint = () => {
+      paint = () => {
         pre.innerHTML =
           area.value
             .split('\n')
@@ -508,15 +657,6 @@ export function mount(root, standalone) {
       };
       area.onscroll = sync;
       {
-        if (!standalone) {
-          const mark = () => {
-            const line = area.value.slice(0, area.selectionStart).split('\n').length - 1;
-            pre.querySelector('.current')?.classList.remove('current');
-            pre.querySelectorAll('i')[line]?.classList.add('current');
-          };
-          for (const event of ['keyup', 'click', 'input', 'select', 'focus']) area.addEventListener(event, mark);
-          get('[data-do=run]').title = 'Ctrl + Enter';
-        }
         area.rows = Math.max(5, (card.code || '').split('\n').length);
         const input = get('.stdin');
         if (input) input.rows = Math.min(5, input.value.split('\n').length);
@@ -530,6 +670,7 @@ export function mount(root, standalone) {
           area.dispatchEvent(new Event('input'));
         };
       }
+      }
       area.oninput = () => {
         if (card.cases && d.done) {
           d.done = false;
@@ -537,7 +678,6 @@ export function mount(root, standalone) {
         }
         d.code = area.value;
         paint();
-        if (!standalone) area.dispatchEvent(new Event('select'));
         clearOutput();
         save();
       };
@@ -557,7 +697,7 @@ export function mount(root, standalone) {
   function run(check) {
     clearOutput();
     const out = get('[role=status]'),
-      source = get('.source textarea').value;
+      source = get('.source textarea, .editor textarea').value;
     out.className = '';
     if (!source.trim()) {
       out.textContent = 'Введи программу.';
@@ -630,7 +770,7 @@ export function mount(root, standalone) {
         (left.length ? '<h3>Осталось пройти</h3>' + left.map(c => btn(cards.indexOf(c), esc(c.title))).join(' ') :
           '<p>Все шаги завершены.</p>') + '</section>';
       get('.foot').innerHTML = btn(index, '← Назад') + extraControls() + btn('back', 'К курсу', true);
-      get('.meta span').textContent = 'Итоги';
+      get('.lesson-position').textContent = 'Итоги';
       get('.steps [aria-current]')?.removeAttribute('aria-current');
       root.scrollTop = 0;
       if (!document.fullscreenElement) window.scrollTo(0, 0);
@@ -766,11 +906,11 @@ export function mount(root, standalone) {
         delete dialog.dataset.notesFor;
         dialog.querySelector('b').textContent = 'Содержание';
         dialog.querySelector('.notes-body').innerHTML =
-          '<div class="row">' + notes + extraControls() + btn('restart', 'Сбросить прогресс') + '</div>' +
-          cards.map((c, i) => btn(i, (i + 1) + '. ' + esc(c.title) +
-            '<small>' + kind(c) + ', ' + state(c) + '</small>')).join('') + btn(cards.length, 'Итоги');
-        dialog.showModal();
-        dialog.scrollTop = 0;
+          '<p>Выполнено ' + count() + ' из ' + cards.length + '</p><div class="resources">' +
+          notes + extraControls() + '</div>' +
+          cards.map((c,i) => menuItem('do',i,i+1,esc(c.title),typeIndex(c),i===index,done(c),!!data[c.id])).join('') +
+          btn(cards.length, 'Итоги') + btn('restart', 'Сбросить прогресс урока');
+        lessonUI.contents(dialog);
         break;
       }
       case 'notes': {
@@ -778,7 +918,12 @@ export function mount(root, standalone) {
         if (dialog.dataset.notesFor !== active.number) {
           dialog.querySelector('b').textContent = 'Конспект';
           dialog.dataset.notesFor = active.number;
-          dialog.querySelector('.notes-body').innerHTML = (active.original ?? lesson)
+          dialog.querySelector('.notes-body').innerHTML = active.original ?
+            lesson.filter(c => c.note).map(c => '<h3>' + esc(c.title) + '</h3><p>' + prose(c.note) + '</p>').join('') +
+            '<details><summary>Подробные объяснения и примеры</summary>' +
+            active.original.filter(c => !c.questions && !c.cases).map(c => '<h3>' + esc(c.title) + '</h3>' +
+              paragraphs(c) + (c.code ? '<pre>' + highlight(c.code) + '</pre>' : '') + supplement(c, active)).join('') + '</details>' :
+            lesson
             .filter((c) => !c.questions && !c.cases)
             .map(
               (c) =>
@@ -822,8 +967,9 @@ export function mount(root, standalone) {
       if (e.key === 'ArrowLeft') move(index);
       return;
     }
+    if (e.defaultPrevented) return;
     if (e.key === 'ArrowRight' && index < cards.length - 1) advance();
-    if (e.key === 'ArrowLeft' && index > 0) move(get('article h2').textContent === card.title ? index - 1 : index);
+    if (e.key === 'ArrowLeft' && index > 0) move(get('article h1, article h2').textContent === card.title ? index - 1 : index);
   }
   if (standalone) {
     select(standalone);
