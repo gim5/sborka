@@ -4,11 +4,18 @@ import * as third from './third-lesson.js';
 import * as fourth from './fourth-lesson.js';
 
 // The original arrays remain the source of lesson text, notes and assessment IDs.
+const chapters = {
+  '01': {program:'Знакомство с языком', print:'Вывод на экран', input:'Ввод данных', repeat:'Самостоятельная работа'},
+  '02': {recall:'Повторение', sep:'Разделитель и окончание строки', names:'Переменные', team:'Стиль и комментарии', badge:'Самостоятельная работа'},
+  '03': {review:'Повторение', numbers:'Строки и числа', convert:'Ввод целых чисел', power:'Степени', teams:'Частное и остаток', tens:'Цифры числа', product:'Самостоятельная работа'},
+  '04': {warmup:'Повторение', branch:'Ветвление', compare:'Сравнение чисел', independent:'Независимые условия', chain:'Цепочки сравнений', both:'Логическое И', either:'Логическое ИЛИ', negate:'Отрицание и порядок операций', segments:'Самостоятельная работа'},
+};
 const routes = {
   '01': {
-    order: 'program print world lines numbers input hello order repeat extra-reverse',
+    order: 'program concepts python uses print syntax world lines predict extra-line numbers extra-stars input reading hello extra-team order review repeat extra-reverse',
     changes: {
-      program: ["print('Старт')\nprint('Финиш')", '', 'Сегодня ты напишешь программу, которая читает три строки и меняет порядок вывода.\n__Программа__ состоит из команд. Python выполняет их по порядку, начиная с первой строки. Правила записи команд называют __синтаксисом__.\nНажми «Запустить». Поменяй команды местами и запусти программу снова. Сравни строки в терминале.'],
+      program: ["print('Старт')\nprint('Финиш')", '', 'Сегодня ты напишешь программу, которая читает три строки и меняет порядок вывода.\n__Программа__ состоит из команд. Интерпретатор Python выполняет их по порядку, начиная с первой строки. Правила записи команд называют __синтаксисом__.\nНажми «Запустить». Поменяй команды местами и запусти программу снова. Сравни строки в терминале.'],
+      python: [null, '', 'Язык Python создал __Гвидо ван Россум__. Название он выбрал в честь британского комедийного шоу «Летающий цирк Монти Пайтона».\nНа Python создают сайты, анализируют данные и автоматизируют работу с файлами. Например, программа может собрать результаты школьных соревнований из нескольких таблиц.\nСкорость работы зависит от задачи и способа решения. При большом числе вычислений программа на Python может уступать программе на C++.'],
       world: ["print('Мир')", 'Измени только текст внутри кавычек.'],
       lines: [null, 'Запусти пример. Перенеси оба сообщения в один вызов print() и сравни расположение чисел.'],
       numbers: ['print(4)\nprint(8)', 'Продолжи программу. Для каждого нового числа добавь команду.'],
@@ -17,7 +24,7 @@ const routes = {
     },
   },
   '02': {
-    order: 'recall sep custom end hello breaks names assign style comments badge route',
+    order: 'recall warmup sep date stars custom end planets hello breaks names identify assign trace team style spaces comments hash finish badge route',
     changes: {
       recall: [null, '', 'Соберём табло маршрута. Между остановками нужна стрелка, а после последней остановки восклицательный знак.\nСначала вспомни ввод и вывод. Измени название города и запусти пример. Найди пробел, который print() поставил между словом и городом.'],
       custom: ['s = input()\na = input()\nb = input()\nc = input()\nprint(a, b, c, sep="s")', 'Исправь значение sep. Сейчас выводится буква s.'],
@@ -28,7 +35,7 @@ const routes = {
     },
   },
   '03': {
-    order: 'numbers basic priority convert three sum power division meters remainder fruit mixed tens digits product four',
+    order: 'review numbers strings basic operations priority order convert input vote three sum neighbors price multiples power powers cube teams division groups meters remainder left fruit minutes mixed expression tens units digits reflection product four',
     changes: {
       numbers: [null, '', 'Чтобы выделить цифры числа, сначала научимся отличать число от строки.\nБез кавычек 7 и 10 являются целыми числами. Знак + складывает их. В кавычках это строки, и + соединяет их.\nЗапусти пример. Замени 10 на 0 в обоих выражениях и сравни результаты.'],
       three: ['n = int(input())\nprint(n)\nprint(n + 1)', 'Добавь последнюю команду. Проверь программу на числе −1.'],
@@ -39,7 +46,7 @@ const routes = {
     },
   },
   '04': {
-    order: 'branch choice python password compare access independent count chain interval both either outside negate precedence segments leap',
+    order: 'warmup recall branch indent choice python password progression compare edges access minimum parity twins relation independent languages count positive minimum4 chain interval age threeDigits both andCheck distinct quadrant triangle either rivers outside rook king negate notCheck precedence brackets beautiful conclusion segments leap',
     changes: {
       python: ["answer = input()\nif answer == 'python':\n    print('ДА')\nelse:\n    print('НЕТ')", 'Исправь сравнение. Проверь оба варианта написания слова.'],
       password: ['first = input()\nsecond = input()', 'Сравни значения двух переменных. Добавь ветви для совпадения и несовпадения.'],
@@ -58,6 +65,7 @@ function arrange(item) {
   const original = [...item.cards, ...item.reserve];
   const cards = ids.map((id, i) => {
     const source = original.find(c => c.id === id);
+    if (source.questions) return source;
     const [starter, action, explanationText] = changes[id] ?? [];
     return {
       ...source,
@@ -67,8 +75,7 @@ function arrange(item) {
       solo: i >= ids.length - 2,
     };
   });
-  return { ...item, original: item.cards, oldReserve: item.reserve, cards,
-    reserve: original.filter(c => !ids.includes(c.id)) };
+  return { ...item, original: item.cards, cards };
 }
 
 
@@ -123,6 +130,30 @@ const labStyles = styles.replaceAll('#rec16','#stepikLab') + `
 #stepikOpen:is(:fullscreen,.expanded){background:var(--bg);overflow:auto;padding:1vh 3vw}
 #stepikOpen.expanded{position:fixed;inset:0;z-index:9999}
 body:has(#stepikOpen.expanded){overflow:hidden}
+#stepikLab .lesson-art{display:flex;justify-content:center;align-items:start;gap:22px;align-self:center;flex-wrap:wrap}
+#stepikLab .lesson-art figure{margin:0;text-align:center;width:min(42%,154px)}
+#stepikLab .lesson-art img{width:100%;height:174px;object-fit:contain;display:block;border-radius:12px}
+#stepikLab .lesson-art figcaption{font-size:15px;line-height:1.35;color:#cccfd5;margin-top:8px}
+#stepikLab .questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+@media(min-width:960px){
+ #stepikLab .questions:has(> fieldset:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ #stepikLab.rLab .rail{overflow-x:auto;scrollbar-width:none;padding-inline:4px}
+ #stepikLab.rLab .rail button{flex:1 0 22px}
+}
+#stepikLab .questions fieldset{min-width:0;border:1px solid var(--edge);border-radius:14px;margin:0;padding:16px}
+#stepikLab .questions legend{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;padding:0 6px}
+#stepikLab .questions label{display:flex;align-items:baseline;gap:9px;cursor:pointer;overflow-wrap:anywhere}
+#stepikLab .questions code{white-space:pre-wrap;color:#a6e4cc}
+#stepikLab .question-code{display:block;margin-top:8px}
+#stepikLab .questions input{accent-color:var(--tone)}
+#stepikLab .short{width:100%;box-sizing:border-box;font:inherit;background:#14161b;color:inherit;padding:9px;border-radius:8px;border:1px solid #676d77}
+#stepikLab .team-profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+#stepikLab .team-profiles figure{margin:0;padding:15px;border-left:3px solid var(--tone);background:#22262d}
+#stepikLab .team-profiles b{display:block;margin-bottom:8px;color:var(--tone)}
+#stepikLab .discussion{max-width:960px}
+@media(max-width:600px){#stepikLab .lesson-art img{height:128px}}
 #stepikLab .bar b{flex:1}
 #stepikLab .bar{gap:8px}
 #stepikLab button:not(.rail button){border-radius:14px}
@@ -143,7 +174,7 @@ body:has(#stepikOpen.expanded){overflow:hidden}
 #stepikLab .no{color:#ffa799}
 #stepikLab img,#stepikLab .intervals{max-width:100%;fill:currentColor;text-anchor:middle}
 #stepikLab .notes-body button{gap:10px}
-#stepikLab .resources{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#stepikLab .resources{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
 #stepikLab .resources .row{display:contents}
 #stepikLab .resources button{background:#30353d;justify-content:center;text-align:center;padding:6px}
 #stepikLab .notes-body [data-do=restart]{color:#ffb19b;border-top:1px solid var(--edge)}
@@ -170,7 +201,31 @@ body:has(#stepikOpen.expanded){overflow:hidden}
  #stepikLab .note{font-size:17px;margin-top:8px;padding:9px 12px}
 }
 @media(max-width:800px){
- #stepikLab .bar b{font-size:18px}
+ #stepikLab .lesson-art{display:flex;justify-content:center;align-items:start;gap:22px;align-self:center;flex-wrap:wrap}
+#stepikLab .lesson-art figure{margin:0;text-align:center;width:min(42%,154px)}
+#stepikLab .lesson-art img{width:100%;height:174px;object-fit:contain;display:block;border-radius:12px}
+#stepikLab .lesson-art figcaption{font-size:15px;line-height:1.35;color:#cccfd5;margin-top:8px}
+#stepikLab .questions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+@media(min-width:960px){
+ #stepikLab .questions:has(> fieldset:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ #stepikLab.rLab .rail{overflow-x:auto;scrollbar-width:none;padding-inline:4px}
+ #stepikLab.rLab .rail button{flex:1 0 22px}
+}
+#stepikLab .questions fieldset{min-width:0;border:1px solid var(--edge);border-radius:14px;margin:0;padding:16px}
+#stepikLab .questions legend{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap;padding:0 6px}
+#stepikLab .questions label{display:flex;align-items:baseline;gap:9px;cursor:pointer;overflow-wrap:anywhere}
+#stepikLab .questions code{white-space:pre-wrap;color:#a6e4cc}
+#stepikLab .question-code{display:block;margin-top:8px}
+#stepikLab .questions input{accent-color:var(--tone)}
+#stepikLab .short{width:100%;box-sizing:border-box;font:inherit;background:#14161b;color:inherit;padding:9px;border-radius:8px;border:1px solid #676d77}
+#stepikLab .team-profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+#stepikLab .team-profiles figure{margin:0;padding:15px;border-left:3px solid var(--tone);background:#22262d}
+#stepikLab .team-profiles b{display:block;margin-bottom:8px;color:var(--tone)}
+#stepikLab .discussion{max-width:960px}
+@media(max-width:600px){#stepikLab .lesson-art img{height:128px}}
+#stepikLab .bar b{font-size:18px}
  #stepikLab .tag,#stepikLab #contents span{display:none}
  #stepikLab .bar button{padding:4px}
  #stepikLab .foot{gap:4px}
@@ -198,7 +253,7 @@ const lessons = modules.flatMap(group => group.lessons);
 import { execute } from './runner.js';
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = new URL('./workshop.css?v=4', import.meta.url);
+css.href = new URL('./workshop.css?v=5', import.meta.url);
 document.head.append(css);
 function progressKey(item) {
   return 'sborka.python.senior.' + item.number + '.v1';
@@ -439,14 +494,12 @@ export function mount(root, standalone) {
   function select(item) {
     active = item;
     lesson = standalone ? item.cards : item.cards.map(c => ({...c, note: notebook[item.number][c.id]}));
-    reserve = item.reserve;
+    reserve = standalone ? item.reserve : null;
     cards = lesson;
     data = load(item);
     if (!standalone && !data.byId) {
       const current = item.original[data.last]?.id;
-      const extra = item.oldReserve[data.lastReserve]?.id;
       data.last = Math.max(0, lesson.findIndex(c => c.id === current));
-      data.lastReserve = Math.max(0, reserve.findIndex(c => c.id === extra));
       data.byId = {};
     }
     if (standalone && !data.winterOrder) {
@@ -465,16 +518,16 @@ export function mount(root, standalone) {
     }
   };
   const notes = btn('notes', 'Конспект');
-  function extraControls(item, progress) {
-    const label = item ? 'Доп. задания (' + item.reserve.filter((c) => progress[c.id]?.done).length + ' из ' + item.reserve.length + ')' : 'Доп. задания';
+  function extraControls() {
+    const label = 'Доп. задания';
     return (
       '<div class="row">' +
-      (!item && cards === reserve ? btn('resume', 'К уроку') : btn('reserve', label)) +
+      (cards === reserve ? btn('resume', 'К уроку') : btn('reserve', label)) +
       '</div>'
     );
   }
   function position(list, key) {
-    const id = data.byId?.[key];
+    const id = data.byId?.[key] ?? data.byId?.lastReserve;
     return id ? Math.max(0, list.findIndex(c => c.id === id)) : data[key] ?? 0;
   }
   const state = c => done(c) ? '✓ Выполнено' : data[c.id] ? 'Начато' : 'Не начато';
@@ -551,7 +604,7 @@ export function mount(root, standalone) {
         return (
           '<div class="row lesson" data-lesson="' + n + '"><b>' + item.number + '　' + item.title +
           '</b><span>' + completed + ' из ' + item.cards.length + '</span>' +
-          '<div class="lesson-actions">' + btn('resume', 'Открыть урок', true) + notes + extraControls(item, progress) + '</div>' + '</div>'
+          '<div class="lesson-actions">' + btn('resume', 'Открыть урок', true) + notes + '</div>' + '</div>'
         );
       }
       panel.innerHTML =
@@ -563,7 +616,7 @@ export function mount(root, standalone) {
       return;
     }
     card = cards[i];
-    if (!standalone) (data.byId ??= {})[cards === reserve ? 'lastReserve' : 'last'] = card.id;
+    if (!standalone) (data.byId ??= {}).last = card.id;
     d = data[card.id] ??= {};
     if (cards === reserve) data.lastReserve = i;
     else data.last = i;
@@ -606,15 +659,15 @@ export function mount(root, standalone) {
       dialog.querySelector('button').id = 'close';
       const note = card.note ? '<div class="note"><b>' + glyph('M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h6M11 12h6') +
         'В тетрадь</b>' + prose(card.note) + '</div>' : '';
-      const content = card.questions ? card.questions.map((q,n)=>question(q,n,d)).join('') :
-        card.cases ? (card.cases[0][0] || cards === reserve ? task(card) : paragraphs(card) + (card.id === 'numbers' ? '<p>Каждое число выведи на отдельной строке.</p>' : '')) :
+      const content = card.questions ? (card.questions.every(q => q[0].startsWith('print(')) ? '<p>Запиши результат каждой команды в поле под ней.</p>' : '') + '<div class="questions">' + card.questions.map((q,n)=>question(q,n,d)).join('') + '</div>' :
+        card.cases ? (card.cases[0][0] || !['world','numbers'].includes(card.id) ? task(card) : paragraphs(card) + (card.id === 'numbers' ? '<p>Каждое число выведи на отдельной строке.</p>' : '')) :
         paragraphs(card);
       panel.innerHTML = `<style>${labStyles}</style>
         <div class="bar"><button data-do="back" aria-label="К курсу" title="К курсу">${glyph('M19 12H4m7-7-7 7 7 7')}<img width="40" height="40" src="trainers/python/program.webp" alt=""></button>
-        <b>${cards===reserve?'Дополнительные задания':active.title}</b><span class="tag">Урок ${active.number}</span>
+        <b>${active.title}</b><span class="tag">Урок ${active.number}</span>
         <button id="contents" data-do="contents">${glyph('M3 6h18M3 12h18M3 18h18')}<span>Содержание</span></button>
         <button id="expand" data-do="full">${icon('full')}</button></div>
-        <div class="steps rail"></div><article><div class="pair"><div><small>${kind(card)}</small>
+        <div class="steps rail"></div><article><div class="${card.questions ? 'quizGrid' : card.code || card.cases || card.illustrations ? 'pair' : 'discussion'}"><div><small>${kind(card)}</small>
         <h1>${esc(card.title)}</h1>${content}${note}</div>
         ${card.code || card.cases ? deskView() : illustrations(card.illustrations)}</div></article>
         <div class="foot"></div>`;
@@ -765,11 +818,11 @@ export function mount(root, standalone) {
       stop?.();
       const jobs = cards.filter(c => c.cases || c.questions);
       const left = cards.filter(c => !done(c));
-      get('article').innerHTML = '<section><h2>Итоги' + (cards === reserve ? ' дополнительных заданий' : ' урока') +
+      get('article').innerHTML = '<section><h2>Итоги урока' +
         '</h2><p>Решено заданий ' + jobs.filter(done).length + ' из ' + jobs.length + '</p>' +
         (left.length ? '<h3>Осталось пройти</h3>' + left.map(c => btn(cards.indexOf(c), esc(c.title))).join(' ') :
           '<p>Все шаги завершены.</p>') + '</section>';
-      get('.foot').innerHTML = btn(index, '← Назад') + extraControls() + btn('back', 'К курсу', true);
+      get('.foot').innerHTML = btn(index, '← Назад') + btn('back', 'К курсу', true);
       get('.lesson-position').textContent = 'Итоги';
       get('.steps [aria-current]')?.removeAttribute('aria-current');
       root.scrollTop = 0;
@@ -826,7 +879,7 @@ export function mount(root, standalone) {
       case 'restart':
         if (
           !confirm(
-            'Сбросить прогресс урока «' + active.title + '»? Ответы, код и результаты урока и раздела «Доп» будут сброшены. История проверок в кабинете останется. Отменить сброс нельзя.',
+            'Сбросить прогресс урока «' + active.title + '»? Ответы, код и результаты этого урока будут сброшены. История проверок в кабинете останется. Отменить сброс нельзя.',
           )
         )
           return;
@@ -841,6 +894,7 @@ export function mount(root, standalone) {
         move(standalone ? 0 : -1);
         break;
       case 'reserve':
+        if (!standalone) return;
         cards = reserve;
         move(position(reserve, 'lastReserve'));
         break;
@@ -858,10 +912,10 @@ export function mount(root, standalone) {
         advance();
         break;
       case 'grade':
-        if (standalone && d.answers) {
+        if (d.answers) {
           for (const key of Object.keys(d.answers)) {
             const v = d.answers[key];
-            if (typeof v === 'string') d.answers[key] = v.trim().replace(/\s+/g,' ') || undefined;
+            if (typeof v === 'string') d.answers[key] = (standalone ? v.trim().replace(/\s+/g,' ') : v.trim()) || undefined;
           }
         }
         card.questions.forEach((q,n)=>{
@@ -907,8 +961,12 @@ export function mount(root, standalone) {
         dialog.querySelector('b').textContent = 'Содержание';
         dialog.querySelector('.notes-body').innerHTML =
           '<p>Выполнено ' + count() + ' из ' + cards.length + '</p><div class="resources">' +
-          notes + extraControls() + '</div>' +
-          cards.map((c,i) => menuItem('do',i,i+1,esc(c.title),typeIndex(c),i===index,done(c),!!data[c.id])).join('') +
+          notes + '</div>' +
+          cards.map((c,i) => {
+            const heading = chapters[active.number][c.id];
+            return (heading ? '<h3>' + heading + '</h3>' : '') +
+              menuItem('do',i,i+1,esc(c.title),typeIndex(c),i===index,done(c),!!data[c.id]);
+          }).join('') +
           btn(cards.length, 'Итоги') + btn('restart', 'Сбросить прогресс урока');
         lessonUI.contents(dialog);
         break;
