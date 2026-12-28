@@ -746,7 +746,7 @@ const expressionsLesson = (() => {
   const title='Логические выражения и таблицы истинности';
   const route='/class/10/lessons/logic-expressions';
   const card=()=>`<a class="sl-card ll-card" href="#${route}"><span>${logicLesson.bulb}</span><strong>${title}</strong>${icon('arrow')}</a>`;
-  const labels=['Логическое выражение','Три датчика','Дерево выражения','Порядок операций','Таблица истинности','Построение таблицы','Виды выражений','Две переменные','Три переменные','Нулевая строка','Единичная строка','Фрагмент таблицы','Сравнение строк','Смешанные операции','Отрицание группы','Порядок переменных','Домашнее задание'];
+  const labels=['Логическое выражение','Как строятся логические выражения?','Вычисление логических выражений','Порядок операций','Таблица истинности','Построение таблицы','Виды выражений','Две переменные','Три переменные','Нулевая строка','Единичная строка','Фрагмент таблицы','Сравнение строк','Смешанные операции','Отрицание группы','Порядок переменных','Домашнее задание'];
   const page=()=>logicLesson.shell(title,labels,i=>i<2?0:i<4?2:i<7?3:4,`
     <style>
       #logic10 .expr table{max-width:760px;margin:auto;font-variant-numeric:tabular-nums}
@@ -755,7 +755,27 @@ const expressionsLesson = (() => {
       #logic10 .expr input[type=radio]{width:20px;height:20px}
       #logic10 .expr input{width:3.6em;background:#252e3b;color:white;border:1px solid #718094;border-radius:9px;padding:7px;text-align:center}
       #logic10 .expr input[aria-invalid=true]{border-color:#ff978b}
-      #logic10 .expr svg{display:block;width:100%;max-width:460px;margin:auto}
+      #logic10 .expr .record{border:1px solid #845c49;background:linear-gradient(115deg,#382b27,#292423);padding:14px 18px;margin:12px 0;border-radius:16px;color:#fff4ea}
+      #logic10 .record strong{display:flex;align-items:center;gap:9px;color:#ffc49e;margin-bottom:6px}
+      #logic10 .record p{margin:6px 0}
+      #logic10 .expr .choice{display:grid;grid-template-columns:24px 2ch 1fr;gap:12px}
+      #logic10 .choice input{margin:0}
+      #logic10 .choice span:last-child{white-space:nowrap}
+      #logic10 .expr .numbered{white-space:nowrap;padding:1.05em 0 .25em;font-size:clamp(17px,4.7vw,34px)}
+      #logic10 .numbered button{position:relative;font:inherit;color:inherit;padding:0;width:1em;background:transparent;border:0;min-width:0;min-height:0;display:inline-block}
+      #logic10 .numbered sup{position:absolute;inset:-1.1em 0 auto;color:#acd7ff;font:600 .55em Inter,sans-serif}
+      #logic10 .numbered button:is(:hover,:focus),#logic10 .numbered button:is(:hover,:focus) sup{color:#ffe28d;background:#394451}
+      #logic10 .expr g.lit circle{fill:#ffe28d;stroke:#fff;stroke-width:3}
+      #logic10 .expr select{min-height:44px;padding:4px 8px}
+      #logic10 .expr select[aria-invalid=true]{border-color:#ff978b}
+      #logic10 .expr tr.active td{background:#294843;color:#a6f6d4}
+      #logic10 .expr table:has(select){table-layout:fixed}
+      #logic10 .expr .kinds td:nth-child(2){color:#a7f4ce;background:#21483f}
+      #logic10 .expr .kinds td:nth-child(3){color:#ffc49e;background:#49332c}
+      #logic10 .expr .kinds td:nth-child(4){color:#acd7ff;background:#263952}
+      #logic10 .expr .home li{padding:10px 0;border-bottom:1px solid var(--edge)}
+      #logic10 .expr .home{padding-left:1.6em}
+      #logic10 .expr svg.tree{display:block;width:100%;max-width:460px;margin:auto}
       #logic10 .expr .formula{font-size:clamp(20px,3vw,34px)}
       #logic10 .expr [role=status]{color:#ffcb98}
       #logic10 .expr [role=status].ok{color:#a7f4ce}
@@ -765,12 +785,37 @@ const expressionsLesson = (() => {
   const pair=(a,b)=>`<div class="pair"><div>${a}</div><div>${b}</div></div>`;
   const table=(headers,rows)=>`<table><thead><tr>${headers.map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')}</tbody></table>`;
   const sets=n=>Array.from({length:2**n},(_,i)=>[...i.toString(2).padStart(n,'0')].map(Number));
+  const note=text=>`<div class="record"><strong><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h14v18H6zM3 7h5M3 12h5M3 17h5M11 8h6M11 12h6"/></svg>В тетрадь</strong>${text}</div>`;
+  const notes=[
+    '<b>Логическое выражение</b> – запись высказывания с помощью логических констант, переменных и знаков логических операций.',
+    '<b>Формализация</b> – это переход к записи на формальном языке.',
+    '<b>Порядок вычислений</b><br>1) Скобки<br>2) НЕ<br>3) И<br>4) ИЛИ, исключающее ИЛИ<br>5) Импликация<br>6) Эквиваленция',
+    '<b>Таблица истинности</b> показывает значение выражения на каждом возможном наборе значений переменных.<p>Для n переменных нужно <b>2<sup>n</sup> строк</b>.</p>',
+    '<p><b>Тождественно истинное</b> выражение равно 1 на всех наборах.</p><p><b>Тождественно ложное</b> выражение равно 0 на всех наборах.</p><p><b>Вычислимое</b> выражение на одних наборах равно 0, на других – 1.</p>'
+  ];
+  function sensors(){
+    return '<p>Прибор имеет три датчика и может работать, если два из них исправны. Записать в виде формулы ситуацию «авария».</p>'+
+      pair(['A','B','C'].map((v,i)=>`<p><b>${v}</b> – «Датчик № ${i+1} неисправен».</p>`).join('')+note(notes[1]),
+        '<b>Аварийный сигнал X</b><p>Неисправны хотя бы два датчика. Какие пары могут отказать?</p>'+
+        '<details><summary>Записать все случаи</summary>№ 1 и № 2 – A·B<br>или № 1 и № 3 – A·C<br>или № 2 и № 3 – B·C'+
+        '<details><summary>Сверить формулу</summary>'+formula('X = '+signal)+'При отказе всех трёх датчиков каждое произведение равно 1. Сигнал тоже сработает.</details></details>');
+  }
   function tree(){
-    const nodes=[[245,28,'+'],[145,102,'+'],[76,178,'·'],[214,178,'·'],[352,178,'·']];
-    return `<svg viewBox="0 0 430 280" role="img" aria-label="Сначала три произведения, затем сумма первых двух и сумма результата с третьим">
-      <path d="M245 28L145 102 76 178M145 102L214 178M245 28L352 178" stroke="#8594ac" stroke-width="3" fill="none"/>
-      ${nodes.slice(2).map(([x,y],i)=>`<path d="M${x-37} 236L${x} 178l37 58" stroke="#8594ac" stroke-width="3" fill="none"/><text x="${x-37}" y="265" fill="white" font-size="26" text-anchor="middle">${'AAB'[i]}</text><text x="${x+37}" y="265" fill="white" font-size="26" text-anchor="middle">${'BCC'[i]}</text>`).join('')}
-      ${nodes.map(([x,y,v])=>`<circle cx="${x}" cy="${y}" r="25" fill="${v==='+'?'#ffcd95':'#acd7ff'}"/><text x="${x}" y="${y+10}" font-size="33" text-anchor="middle" fill="#192230">${v}</text>`).join('')}</svg>`;
+    const nodes=[[200,28,'+',5],[120,110,'+',4],[280,110,'·',3],[56,192,'·',1],[184,192,'·',2],
+      [244,192,'B'],[316,192,'C'],[24,274,'A'],[88,274,'B'],[152,274,'A'],[216,274,'C']];
+    const edges=nodes.slice(1).map(([x,y],i)=>{
+      const [a,b]=nodes[Math.floor(i/2)],d=Math.hypot(x-a,y-b);
+      return `<line x1="${a}" y1="${b}" x2="${x-25*(x-a)/d}" y2="${y-25*(y-b)/d}" stroke="#adbacd" stroke-width="2" marker-end="url(#exprArrow)"/>`;
+    });
+    return `<svg class="tree" viewBox="0 0 346 300" role="img" aria-label="Сначала три произведения, затем сумма первых двух и сумма результата с третьим">
+      <defs><marker id="exprArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#adbacd"/></marker></defs>
+      ${edges.join('')}
+      ${nodes.map(([x,y,v,n])=>`<g class="node${n||0}"><circle cx="${x}" cy="${y}" r="22" fill="${!n?'#e0e5ef':v==='+'?'#ffcd95':'#acd7ff'}"/><text x="${x}" y="${y+(n?9:7)}" font-size="${n?30:21}" font-weight="bold" text-anchor="middle" fill="#192230">${v}</text></g>`).join('')}</svg>`;
+  }
+  function calculation(){
+    const op=n=>`<button data-op="${n}" aria-label="Действие ${n}, ${n<4?'И':'ИЛИ'}"><sup>${n}</sup>${n<4?'·':'+'}</button>`;
+    return pair(note(notes[2])+'<details><summary>Пример вычисления</summary>При A = 1, B = 0, C = 1<br>X = 0 + 1 + 0 = 1</details>',
+      `<div class="formula numbered">X = A${op(1)}B${op(4)}A${op(2)}C${op(5)}B${op(3)}C</div>`+tree());
   }
   function mount(main){
     const root=main.querySelector('#logic10'), get=s=>root.querySelector(s);
@@ -780,15 +825,15 @@ const expressionsLesson = (() => {
     let saved={};
     try{saved=JSON.parse(logicLesson.drafts.getItem(sessionKey))||{};}catch{}
     const visited=new Set(saved.visited), answers=saved.answers||{}, solved=new Set(saved.solved);
-    step=saved.step||0;
+    step=Math.min(saved.step||0,4);
     function save(){
       try{logicLesson.drafts.setItem(sessionKey,JSON.stringify({current,step,answers,visited:[...visited],solved:[...solved]}));}catch{}
     }
-    const field=(key,label)=>`<input data-key="${key}" aria-label="${label}" autocomplete="off" maxlength="${key==='order'?3:1}" ${key==='order'?'':'inputmode="numeric"'}>`;
+    const field=(key,label)=>`<input data-key="${key}" aria-label="${label}" autocomplete="off" maxlength="1" inputmode="numeric">`;
     function build(){
       const rows=sets(3).map(([a,b,c])=>[a,b,c,a*b,a*c,b*c,a*b|a*c|b*c]);
-      const notes=['В столбце A·B учитываем только A и B. Заполните его в тетради.','В A·B единицы стоят в строках 110 и 111.','Для A·C нужны две единицы на первом и третьем местах.','В B·C значение A не влияет на результат.','Вычислите X в тетради. Затем откройте последний столбец.','Сигнал включается на четырёх наборах.'];
-      return formula('X = '+signal)+'<p>'+notes[step]+'</p>'+table(['A','B','C','A·B','A·C','B·C','X'],rows.map(r=>r.map((v,j)=>j<3+Math.min(step,3)||step===5?v:' ')));
+      const notes=['В столбце A·B учитываем только A и B. Заполните его в тетради.','В A·B единицы стоят в строках 110 и 111.','Для A·C нужны две единицы на первом и третьем местах.','Вычислите X в тетради. Затем откройте последний столбец.','Сигнал включается на четырёх наборах.'];
+      return formula('X = '+signal)+'<p>'+notes[step]+'</p>'+table(['A','B','C','A·B','A·C','B·C','X'],rows.map(r=>r.map((v,j)=>j<3+Math.min(step,3)||step===4?v:' ')));
     }
     const tasks=[
       ['Для ИЛИ нуль возможен, только когда все слагаемые равны нулю.', ['X + Y + Z','~X + Y + ~Z','X + ~Y + Z','~X + ~Y + Z'],['1010']],
@@ -799,8 +844,8 @@ const expressionsLesson = (() => {
       ['Проследите, на какую часть формулы распространяется инверсия.', ['~(X + Y)·Z','~(X·Y) + Z','~X + Y·Z','~(X·Y)·Z'],['0011','1011','1100','0000']]
     ];
     function fragment([hint,options,rows],j){
-      return pair((j<4?'<p>'+hint+'</p>':'')+options.map((v,k)=>'<label><input type="radio" name="variant" data-key="part'+j+'" value="'+(k+1)+'">'+(k+1)+')　'+v+'</label>').join(''),
-        '<p>Какая формула даёт все указанные значения F?</p>'+table(['X','Y','Z','F'],rows.map(r=>[...r])));
+      return '<p>Какая формула даёт все указанные значения F?</p>'+pair((j<4?'<p>'+hint+'</p>':'')+options.map((v,k)=>'<label class="choice"><input type="radio" name="variant" data-key="part'+j+'" value="'+(k+1)+'"><span>'+(k+1)+')</span><span>'+v+'</span></label>').join(''),
+        table(['X','Y','Z','F'],rows.map(r=>[...r])));
     }
     function notebook(n){
       const triple=n===3;
@@ -808,31 +853,65 @@ const expressionsLesson = (() => {
         pair(table(triple?['A','B','C','F']:['A','B','F'],sets(n).map(r=>[...r,'?'])),
         '<div><p>Перебирайте наборы от '+ '0'.repeat(n)+' до '+'1'.repeat(n)+'.</p><label>Столбец F <input style="width:7em" data-key="bits'+n+'" maxlength="'+2**n+'" inputmode="numeric" autocomplete="off"></label></div>');
     }
+    function columns(){
+      const heads=[1,2,3].map(i=>`<select aria-label="Столбец ${i}">${['?','X','Y','Z'].map(v=>'<option>'+v+'</option>').join('')}</select>`);
+      return pair(formula('F = Z·~X + ~Y')+'<p>Определите, какой переменной соответствует каждый столбец. Выберите X, Y и Z в заголовках таблицы. Каждую букву используйте один раз.</p>'+
+        '<details name="help" data-row="2"><summary>1. Где находится Y?</summary>В строке 010 значение F равно 0. Оба слагаемых равны 0, поэтому ~Y = 0 и Y = 1. В каком столбце стоит единственная единица?</details>'+
+        '<details name="help" data-row="6"><summary>2. Как различить Z и X?</summary>В строке 110 по-прежнему Y = 1, но F = 1. Значит, Z·~X = 1. Какой из двух оставшихся столбцов содержит 1, а какой – 0?</details>',
+        table([...heads,'F'],sets(3).map(([z,y,x])=>[z,y,x,z*(1-x)|(1-y)])));
+    }
     const screens=[
-      ()=>pair('<p><b>Логическое выражение</b> – запись высказывания с помощью логических констант, переменных и знаков операций.</p><p>Каждому набору значений переменных соответствует одно значение функции F. В таблице каждая строка – одна подстановка.</p>',formula('F = A + B')+table(['A','B','F'],sets(2).map(([a,b])=>[a,b,a|b]))),
-      ()=>pair('<p>Прибор работает, если исправны хотя бы два из трёх датчиков. В остальных случаях включается аварийный сигнал.</p><p>A, B, C равны 1 при неисправности соответствующего датчика.</p>','<p>Запишите условие включения сигнала X.</p><details><summary>Сверить формулу</summary>'+formula('X = '+signal)+'<p>Каждое произведение отвечает за одну пару неисправных датчиков. При отказе всех трёх срабатывают все пары.</p></details>'),
-      ()=>pair('<b>1 – отказ датчика</b>'+formula('X = '+signal)+'<p>Читайте дерево снизу вверх. Вычислите три произведения, затем выполните два сложения.</p><p>При A = 1, B = 0, C = 1</p>'+formula('X = 0 + 1 + 0 = 1'),tree()),
-      ()=>'<p>Сначала выполните действия в скобках. Внутри скобок и за их пределами соблюдайте приоритет от высшего к низшему.</p>'+formula('~A　 A·B　 A + B и A ⊕ B　 A ⇒ B　 A ≡ B')+'<p>Вычислите при A = 1, B = 0, C = 0.</p><p>1)　~A + B·C = '+field('one','Первое выражение')+'</p><p>2)　~(A + B) ⇒ C = '+field('two','Второе выражение')+'</p>',
-      ()=>pair('<p><b>Таблица истинности</b> показывает значение выражения на каждом возможном наборе значений переменных.</p><p>Для n переменных потребуется 2<sup>n</sup> строк. Запишите номера от 0 до 2<sup>n</sup> − 1 в двоичной системе, сохраняя ведущие нули.</p>',formula('X = A·B + ~A·B + ~B')+table(['A','B','A·B','~A·B','~B','X'],sets(2).map(([a,b])=>[a,b,a*b,(1-a)*b,1-b,1]))),
+      ()=>pair(note(notes[0])+'<p>Каждому набору значений переменных соответствует одно значение функции F. Каждая строка таблицы – одна подстановка.</p>',formula('F = A + B')+table(['A','B','F'],sets(2).map(([a,b])=>[a,b,a|b]))),
+      sensors,calculation,
+      ()=>'<p>Вычислите значения выражений при A = 1, B = 0, C = 0.</p><p>1)　~A + B·C = '+field('one','Первое выражение')+'</p><p>2)　~(A + B) ⇒ C = '+field('two','Второе выражение')+'</p><details><summary>Порядок вычислений</summary>'+notes[2]+'</details>',
+      ()=>pair(note(notes[3])+'<p>1) Запишите числа от 0 до 2<sup>n</sup> − 1 в двоичной системе, сохраняя ведущие нули.</p><p>2) Добавьте столбцы для промежуточных действий.</p><p>3) Вычислите итоговый столбец.</p>',formula('X = A·B + ~A·B + ~B')+table(['A','B','A·B','~A·B','~B','X'],sets(2).map(([a,b])=>[a,b,a*b,(1-a)*b,1-b,1]))),
       build,
-      ()=>pair('<p><b>Тождественно истинное</b> выражение равно 1 на всех наборах.</p><p><b>Тождественно ложное</b> всегда равно 0.</p><p>Значение <b>вычислимого</b> выражения зависит от набора. В его столбце есть и 0, и 1.</p>',table(['A','A + ~A','A·~A','~A'],[[0,1,0,1],[1,1,0,0]])+'<p>К какому виду относится формула аварийного сигнала? Обоснуйте ответ двумя наборами.</p>'),
-      ()=>notebook(2),()=>notebook(3),
+      ()=>pair(note(notes[4]),'<div class="kinds">'+table(['A','A + ~A','A·~A','~A'],[[0,1,0,1],[1,1,0,0]])+'</div><p>К какому виду относится формула аварийного сигнала X = A·B + A·C + B·C? Обоснуйте ответ двумя наборами.</p>'),
+      ()=>'<details class="lesson-notes"><summary>Весь конспект для тетради</summary>'+notes.map(note).join('')+'</details>'+notebook(2),()=>notebook(3),
       ...tasks.map((t,j)=>()=>fragment(t,j)),
-      ()=>pair('<p class="logicNote"><b>Как узнать столбец?</b> Для G = A·~B единственная единица стоит на AB = 10. Если в таблице она стоит напротив 01, то первый столбец – B, второй – A. Для проверки подставьте остальные строки.</p>'+formula('F = Z·~X + ~Y')+'<p>Определите, какой переменной соответствует каждый из первых трёх столбцов.</p><label>Порядок букв X, Y, Z '+field('order','Порядок переменных')+'</label>',table(['?','?','?','F'],sets(3).map(([z,y,x])=>[z,y,x,z*(1-x)|(1-y)]))),
-      ()=>'<p>1) Постройте дерево выражения F = ~(A + B)·C. Вычислите F при A = 0, B = 1, C = 1.</p><p>2) Составьте таблицу истинности для (A ⇒ B) ≡ (~A + B). Определите вид выражения.</p><p>3) Для открытия замка нужны код и карта вместе. Аварийный ключ открывает замок сам по себе. Обозначьте условия переменными, запишите формулу и найдите все наборы, при которых замок откроется.</p>'
+      columns,
+      ()=>'<ol class="home"><li>Постройте дерево выражения F = ~(A + B)·C. Вычислите F при A = 0, B = 1, C = 1.</li><li>Составьте таблицу истинности для (A ⇒ B) ≡ (~A + B). Определите вид выражения.</li><li>Для открытия замка нужны код и карта вместе. Аварийный ключ открывает замок сам по себе. Обозначьте условия переменными, запишите формулу и найдите все наборы, при которых замок откроется.</li></ol>'
     ];
     const expected={one:'0',two:'1',bits2:'1101',bits3:'00101010',part0:'2',part1:'3',part2:'2',part3:'1',part4:'3',part5:'4',order:'ZYX'};
     function action(){
-      next.textContent=current===5&&step<5?['Открыть A·B','Открыть A·C','Открыть B·C','Найти X','Сверить X'][step]:get('.expr input')&&!solved.has(current)?'Проверить':current===screens.length-1?'К занятиям →':'Далее →';
+      next.textContent=current===5&&step<4?['Открыть A·B','Открыть A·C','Открыть B·C','Сверить X'][step]:get('.expr input, .expr select')&&!solved.has(current)?'Проверить':current===screens.length-1?'К занятиям →':'Далее →';
     }
     function open(i){
       if(i<0||i>=screens.length)return;
       current=i;visited.add(i);
       if(menu.open)menu.close();
       area.innerHTML='<h1>'+labels[i]+'</h1>'+logicLesson.notation(screens[i]())+'<div role="status"></div>';
+      area.querySelectorAll('[data-op]').forEach(button=>{
+        const node=get('.node'+button.dataset.op);
+        const highlight=()=>node.classList.toggle('lit',button.matches(':hover,:focus'));
+        for(const event of ['mouseenter','mouseleave','focus','blur'])button.addEventListener(event,highlight);
+      });
+      const columns=[...area.querySelectorAll('select')];
+      const highlightRow=row=>area.querySelectorAll('tbody tr').forEach((tr,k)=>tr.classList.toggle('active',k===row));
+      area.querySelectorAll('[data-row]').forEach(hint=>hint.ontoggle=()=>{
+        if(!hint.isConnected)return;
+        const active=get('details[data-row][open]');
+        if(!active&&get('[role=status]').textContent)return;
+        highlightRow(active?Number(active.dataset.row):-1);
+      });
+      columns.forEach((select,k)=>{
+        const value=(answers.order||'').toUpperCase().replaceAll('Х','X').replaceAll('У','Y')[k];
+        select.value=['X','Y','Z'].includes(value)?value:'?';
+        select.onchange=()=>{
+          answers.order=columns.map(c=>c.value).join('');
+          columns.forEach(c=>c.removeAttribute('aria-invalid'));
+          if(!get('[data-row][open]'))highlightRow(-1);
+          changed();
+        };
+      });
+      function changed(){
+        solved.delete(i);
+        root.querySelectorAll('[data-jump="'+i+'"]').forEach(b=>b.classList.remove('solved'));
+        get('[role=status]').textContent='';action();save();
+      }
       area.querySelectorAll('input').forEach(el=>{
         if(el.type==='radio')el.checked=answers[el.dataset.key]===el.value;else el.value=answers[el.dataset.key]||'';
-        el.oninput=()=>{answers[el.dataset.key]=el.value;solved.delete(i);root.querySelectorAll('[data-jump="'+i+'"]').forEach(b=>b.classList.remove('solved'));save();el.removeAttribute('aria-invalid');get('[role=status]').textContent='';action();};
+        el.oninput=()=>{answers[el.dataset.key]=el.value;el.removeAttribute('aria-invalid');changed();};
       });
       root.querySelectorAll('[data-jump]').forEach(b=>{
         const j=+b.dataset.jump;
@@ -840,18 +919,37 @@ const expressionsLesson = (() => {
         b.classList.toggle('solved',solved.has(j));
         if(i===j)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
       });
-      logicLesson.position(get('.rail'),step+1,current===5?6:1);
+      logicLesson.position(get('.rail'),current===5?step+1:1,current===5?5:1);
       get('#back').disabled=i===0;
       if(solved.has(i)){get('[role=status]').textContent='Верно';get('[role=status]').classList.add('ok');}
       action();save();root.scrollTop=0;
       if(root.getBoundingClientRect().top<0)root.scrollIntoView();
     }
     next.onclick=()=>{
-      if(current===5&&step<5){step++;return open(current);}
-      if(get('.expr input')&&!solved.has(current)){
+      if(current===5&&step<4){step++;return open(current);}
+      if(get('.expr input, .expr select')&&!solved.has(current)){
         let ok=true,feedback='';
         const radio=get('.expr input[type=radio]');
-        if(radio){
+        const headers=[...area.querySelectorAll('select')];
+        if(headers.length){
+          const order=headers.map(c=>c.value);
+          const missing=order.includes('?'), repeated=new Set(order).size<3;
+          ok=order.join('')===expected.order;
+          headers.forEach(c=>c.setAttribute('aria-invalid',String(missing?c.value==='?':repeated&&order.indexOf(c.value)!==order.lastIndexOf(c.value))));
+          area.querySelectorAll('[data-row]').forEach(h=>h.open=false);
+          let mismatch=-1;
+          if(missing)feedback='Выберите букву для каждого столбца.';
+          else if(repeated)feedback='Используйте каждую букву только один раз.';
+          else if(!ok){
+            const rows=sets(3);
+            mismatch=rows.findIndex(([z,y,x])=>{
+              const values=[z,y,x], read=v=>values[order.indexOf(v)];
+              return (read('Z')*(1-read('X'))|(1-read('Y'))) !== (z*(1-x)|(1-y));
+            });
+            feedback='Проверьте строку '+rows[mismatch].join('')+'. Подставьте значения в формулу с выбранными заголовками.';
+          }
+          area.querySelectorAll('tbody tr').forEach((tr,k)=>tr.classList.toggle('active',k===mismatch));
+        }else if(radio){
           const selected=get('.expr input:checked');
           ok=!!selected&&selected.value===expected[radio.dataset.key];
           if(!selected)feedback='Выберите формулу.';
@@ -871,7 +969,7 @@ const expressionsLesson = (() => {
           }
           el.setAttribute('aria-invalid',String(!correct));ok=ok&&correct;
         });
-        const response=[...area.querySelectorAll('input:not([type=radio]),input:checked')].map(e=>e.value).filter(Boolean).join(', ');
+        const response=headers.length?headers.map(c=>c.value).join(''):[...area.querySelectorAll('input:not([type=radio]),input:checked')].map(e=>e.value).filter(Boolean).join(', ');
         if(response)window.sborkaStudy?.record('quiz',title+' – '+labels[current],response,ok);
         const status=get('[role=status]');
         status.classList.toggle('ok',ok);
