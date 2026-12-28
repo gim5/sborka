@@ -3,6 +3,77 @@ import * as second from './second-lesson.js';
 import * as third from './third-lesson.js';
 import * as fourth from './fourth-lesson.js';
 
+// The original arrays remain the source of lesson text, notes and assessment IDs.
+const routes = {
+  '01': {
+    order: 'program print world lines numbers input hello order repeat extra-reverse',
+    changes: {
+      program: [null, '', 'Сегодня ты напишешь программу, которая читает три строки и меняет порядок вывода.\n__Программа__ состоит из команд. Python выполняет их по порядку, начиная с первой строки. Правила записи команд называют __синтаксисом__.\nНа следующих шагах появится редактор. Нажми «Запустить», чтобы увидеть результат.'],
+      world: ["print('Мир')", 'Измени только текст внутри кавычек.'],
+      lines: [null, 'Запусти пример. Перенеси оба сообщения в один вызов print() и сравни расположение чисел.'],
+      numbers: ['print(4)\nprint(8)', 'Продолжи программу. Для каждого нового числа добавь команду.'],
+      hello: ['name = input()\nprint("Привет,", "name")', 'Сейчас вместо имени появляется слово name. Исправь вторую строку.'],
+      order: [null, 'Поменяй местами только команды вывода. Проверь на двух разных словах.'],
+    },
+  },
+  '02': {
+    order: 'recall sep custom end hello breaks names assign style comments badge route',
+    changes: {
+      recall: [null, '', 'Соберём табло маршрута. Между остановками нужна стрелка, а после последней остановки восклицательный знак.\nСначала вспомни ввод и вывод. Измени название города и запусти пример. Найди пробел, который print() поставил между словом и городом.'],
+      custom: ['s = input()\na = input()\nb = input()\nc = input()\nprint(a, b, c, sep="s")', 'Замени строку "s" значением, которое программа прочитала первым. Проверь с разделителем из двух символов.'],
+      hello: ['name = input()\nprint("Привет", name)', 'Сначала расставь запятую и пробел. Затем задай окончание строки.'],
+      end: [null, 'Сделай так, чтобы третья команда отделяла свои данные от четвёртой одним пробелом.'],
+      style: [null, 'Приведи имена и пробелы в редакторе к правилам PEP 8. Сравни вывод до и после правки.'],
+      comments: [null, 'Отключи одну команду знаком #. Запусти программу и верни команду в работу.'],
+    },
+  },
+  '03': {
+    order: 'numbers basic priority convert three sum power division meters remainder fruit mixed tens digits product four',
+    changes: {
+      numbers: [null, '', 'Чтобы выделить цифры числа, сначала научимся отличать число от строки.\nБез кавычек 7 и 10 являются целыми числами. Знак + складывает их. В кавычках это строки, и + соединяет их.\nЗапусти пример. Замени 10 на 0 в обоих выражениях и сравни результаты.'],
+      three: ['n = int(input())\nprint(n)\nprint(n + 1)', 'Добавь последнюю команду. Проверь программу на числе −1.'],
+      sum: ['a = int(input())\nb = int(input())\nc = input()\nprint(a + b + c)', 'Сравни три строки чтения. Исправь тип последнего слагаемого.'],
+      meters: ['cm = int(input())\nprint(cm / 100)', 'При вводе 99 программа выдаёт дробь. Исправь операцию и проверь границу в 100 см.'],
+      fruit: ['students = int(input())\nfruit = int(input())', 'Выведи два результата. Проверь случай, когда мандаринов меньше, чем школьников.'],
+      digits: [null, 'Замени 754 на 705. Убедись, что ноль в середине сохраняет свой разряд.'],
+    },
+  },
+  '04': {
+    order: 'branch choice python password compare access independent count chain interval both either outside negate precedence segments leap',
+    changes: {
+      python: ["answer = input()\nif answer == 'python':\n    print('ДА')\nelse:\n    print('НЕТ')", 'Исправь сравнение. Проверь оба варианта написания слова.'],
+      password: ['first = input()\nsecond = input()', 'Сравни значения двух переменных. Добавь ветви для совпадения и несовпадения.'],
+      access: ['age = int(input())\nif age > 18:\n    print("Доступ разрешен")\nelse:\n    print("Доступ запрещен")', 'Найди ошибку на границе. Проверь 17, 18 и 19 лет.'],
+      independent: [null, '', 'Каждый отдельный if проверяется независимо. Могут сработать сразу несколько блоков.\n__Счётчик__ хранит число совпадений. В начале он равен нулю. При каждом совпадении прибавляем единицу.\nОстаток 0 означает делимость без остатка. Запусти пример для 10, 9 и 15. Проследи, когда меняется счётчик.'],
+      count: ['total = 0\na = int(input())\nb = int(input())\nc = int(input())\nif a % 2 == 0:\n    total = total + 1', 'Допиши проверки для двух остальных чисел. Выведи счётчик один раз после всех проверок.'],
+      both: [null, 'Проверь пары 12 и 6, 11 и 7, 12 и 7. Затем измени минимальный класс на восьмой.'],
+      either: [null, 'Добавь ещё один город. Проверь, что прежние два города по-прежнему подходят.'],
+    },
+  },
+};
+
+function arrange(item) {
+  const { order, changes } = routes[item.number];
+  const ids = order.split(' ');
+  const original = [...item.cards, ...item.reserve];
+  const cards = ids.map((id, i) => {
+    const source = original.find(c => c.id === id);
+    const [starter, action, explanationText] = changes[id] ?? [];
+    return {
+      ...source,
+      text: (explanationText ?? source.text).replaceAll(' × ', ' · ') + (action ? '\n' + action : ''),
+      code: starter ?? source.code,
+      solo: i >= ids.length - 2,
+    };
+  });
+  return { ...item, original: item.cards, oldReserve: item.reserve, cards,
+    reserve: original.filter(c => !ids.includes(c.id)) };
+}
+
+const logo=`<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path fill="#9c523c" d="M4 12 24 2l20 10v24L24 46 4 36Z"/><path fill="#ffb182" d="M4 12 24 2l20 10-20 11Z"/><path fill="#e88057" d="M4 12 24 23v23L4 36Z"/><path d="M17 18l7 6-7 6m10 1h7" fill="none" stroke="#43281f" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+const fileLabel = '<svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path fill="#79bdff" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><path fill="#ffd476" transform="rotate(180 12 12)" d="M6 4Q6 1 12 1t6 3v6H9q-4 0-4 6H2Q0 16 0 11t3-5h9V5H6Z"/><circle cx="9" cy="3" r="1"/><circle cx="15" cy="21" r="1"/></svg>main.py';
+const kind = c => c.solo ? 'Самостоятельная работа' : c.questions || c.cases ? 'Практика' : c.code ? 'Разбор' : 'Теория';
+
 const modules = [
   {
     title: 'Основы программирования',
@@ -17,11 +88,12 @@ const modules = [
     lessons: [{ ...fourth, number: '04', title: 'Ветвление и логические операции' }],
   },
 ];
+for (const group of modules) group.lessons = group.lessons.map(arrange);
 const lessons = modules.flatMap(group => group.lessons);
 import { execute } from './runner.js';
 const css = document.createElement('link');
 css.rel = 'stylesheet';
-css.href = new URL('./workshop.css?v=3', import.meta.url);
+css.href = new URL('./workshop.css?v=4', import.meta.url);
 document.head.append(css);
 function progressKey(item) {
   return 'sborka.python.senior.' + item.number + '.v1';
@@ -147,8 +219,8 @@ function supplement(c, { topics, reading }) {
 
 function editor(c, d, winter) {
   return (
-    '<section class="bench"><div class="row"><b>' + (winter ? 'main.py' : 'Python') + '</b>' +
-    (c.code ? btn('reset', 'Сбросить') : '') +
+    '<section class="bench"><div class="row"><b>' + (winter ? 'main.py' : fileLabel) + '</b>' +
+    (!winter || c.code ? btn('reset', 'Восстановить') : '') +
     '</div><div class="source"><pre aria-hidden="true"></pre><textarea aria-label="Код Python" wrap="off" spellcheck="false" autocapitalize="off">' +
     esc(d.code ?? c.code ?? '') +
     '</textarea></div>' +
@@ -158,10 +230,10 @@ function editor(c, d, winter) {
         '</textarea></label>'
       : '') +
     '<div class="row">' +
-    btn('run', '▷ Запустить', !c.cases) +
-    (c.cases ? btn('check', 'Проверить', true) : '') +
+    btn('run', '▷ Запустить', winter && !c.cases) +
+    (winter && c.cases ? btn('check', 'Проверить', true) : '') +
     '</div><b>Вывод</b><pre role="status">' +
-    esc(d.code === undefined ? (c.output ?? '') : '') +
+    esc(winter && d.code === undefined ? (c.output ?? '') : '') +
     '</pre></section>'
   );
 }
@@ -244,11 +316,11 @@ function task(c) {
     prose(c.format) +
     '<h3>Выходные данные</h3>' +
     prose(c.result) +
-    '<h3>Пример</h3><div class="example">' +
+    (!input && c.cases.length === 1 ? '' : '<h3>Пример</h3><div class="example">' +
     (input ? '<div>Ввод<pre>' + esc(input) + '</pre></div>' : '') +
     '<div>Вывод<pre>' +
     esc(output) +
-    '</pre></div></div>'
+    '</pre></div></div>')
   );
 }
 export function mount(root, standalone) {
@@ -265,6 +337,13 @@ export function mount(root, standalone) {
     reserve = item.reserve;
     cards = lesson;
     data = load(item);
+    if (!standalone && !data.byId) {
+      const current = item.original[data.last]?.id;
+      const extra = item.oldReserve[data.lastReserve]?.id;
+      data.last = Math.max(0, lesson.findIndex(c => c.id === current));
+      data.lastReserve = Math.max(0, reserve.findIndex(c => c.id === extra));
+      data.byId = {};
+    }
     if (standalone && !data.winterOrder) {
       if (data.last === 9 || data.last === 10) data.last = 19 - data.last;
       data.winterOrder = 2;
@@ -289,8 +368,28 @@ export function mount(root, standalone) {
       '</div>'
     );
   }
+  function position(list, key) {
+    const id = data.byId?.[key];
+    return id ? Math.max(0, list.findIndex(c => c.id === id)) : data[key] ?? 0;
+  }
+  const state = c => done(c) ? '✓ Выполнено' : data[c.id] ? 'Начато' : 'Не начато';
+  function footer() {
+    if (standalone || !get('.foot') || !get('article h2')) return;
+    const pending = !d.done && (card.questions || card.cases);
+    get('.foot').innerHTML = (index ? btn('prev', '← Назад') : '') +
+      (pending ? btn('next', 'Пропустить') + btn(card.questions ? 'grade' : 'check', 'Проверить', true) :
+        btn('next', index === cards.length - 1 ? 'Итоги →' : 'Далее →', true));
+  }
   function navigation() {
-    get('.steps').innerHTML = cards
+    if (!standalone) {
+      get('.steps').innerHTML = cards.map((c, i) => {
+        const label = esc((i + 1) + '. ' + kind(c) + '. ' + c.title + '. ' + state(c)).replaceAll('"', '&quot;');
+        return '<button data-do="' + i + '" title="' + label + '" aria-label="' + label +
+          '" data-kind="' + kind(c) + '" class="' + (done(c) ? 'done' : data[c.id] ? 'seen' : '') +
+          '" ' + (i === index ? 'aria-current="step"' : '') + '></button>';
+      }).join('');
+      footer();
+    } else get('.steps').innerHTML = cards
       .map(
         (c, i) =>
           '<button data-do="' +
@@ -313,7 +412,7 @@ export function mount(root, standalone) {
           '</button>',
       )
       .join('');
-    const current = get('[aria-current]');
+    const current = get('.steps [aria-current]');
     const strip = get('.steps');
     strip.scrollLeft = current.offsetLeft - strip.clientWidth / 2 + 20;
     const jobs = cards.filter(c => c.cases || c.questions);
@@ -322,13 +421,15 @@ export function mount(root, standalone) {
   function updateFullscreenLabel() {
     const button = get('[data-do="full"]');
     if (!button) return;
-    button.title = document.fullscreenElement === root ? 'Свернуть' : 'На весь экран';
+    button.title = document.fullscreenElement === root || root.classList.contains('expanded') ? 'Свернуть' : 'На весь экран';
     button.setAttribute('aria-label', button.title);
   }
   document.addEventListener('fullscreenchange', updateFullscreenLabel);
   function draw(i) {
     stop?.();
     index = i;
+    root.classList.toggle('guided', !standalone && i >= 0);
+    if (i < 0) root.classList.remove('expanded');
     root.innerHTML =
       '<div class="warning"></div><dialog><div class="row"><b>Конспект</b>' +
       btn('close', 'Закрыть') +
@@ -354,6 +455,7 @@ export function mount(root, standalone) {
       return;
     }
     card = cards[i];
+    if (!standalone) (data.byId ??= {})[cards === reserve ? 'lastReserve' : 'last'] = card.id;
     d = data[card.id] ??= {};
     if (cards === reserve) data.lastReserve = i;
     else data.last = i;
@@ -362,21 +464,20 @@ export function mount(root, standalone) {
     panel.innerHTML =
       '<div class="row bar">' +
       btn('back', standalone ? '← К урокам' : '← К курсу') +
-      (cards === reserve ? '<b>Доп</b>' : '<b>' + (standalone ? '❄ ' : active.number + '　') + active.title + '</b>') +
-      extraControls() +
-      notes +
+      (cards === reserve ? '<b>Доп</b>' : '<b>' + (standalone ? '❄ ' : logo + active.number + ' ') + active.title + '</b>') +
+      (standalone ? extraControls() + notes : btn('contents', 'Содержание')) +
       '<button data-do="full" aria-label="На весь экран" title="На весь экран">' +
       icon('full') +
-      '</button></div>' + '<div class="steps"></div><div class="row meta"><span>Карточка ' +
+      '</button></div>' + '<div class="steps"></div><div class="row meta"><span>' + (standalone ? 'Карточка ' : kind(card) + ', шаг ') +
       (i + 1) +
       ' из ' +
       cards.length +
       '</span><span class="progress"></span></div><article><section><h2>' +
       card.title +
       '</h2>' +
-      (card.questions || card.cases ? supplement(card, active) : '') +
+      (!card.solo && (card.questions || card.cases) ? supplement(card, active) : '') +
       (card.questions
-        ? card.questions.map((q, n) => question(q, n, d)).join('') + btn('grade', 'Проверить', true)
+        ? card.questions.map((q, n) => question(q, n, d)).join('') + (standalone ? btn('grade', 'Проверить', true) : '')
         : card.cases
           ? task(card)
           : paragraphs(card) + (standalone?.diagram?.(card.id) ?? '') + supplement(card, active)) +
@@ -386,7 +487,7 @@ export function mount(root, standalone) {
       (i ? btn('prev', '← Назад') : '') +
       btn('next', i === cards.length - 1 ? (standalone ? 'Итоги →' : 'К курсу →') : 'Далее →', !card.questions && !card.cases) +
       '</div>';
-    panel.insertAdjacentHTML('beforeend', '<details class="lesson-settings"><summary>Настройки урока</summary>' +
+    if (standalone) panel.insertAdjacentHTML('beforeend', '<details class="lesson-settings"><summary>Настройки урока</summary>' +
       btn('restart', 'Сбросить прогресс урока') + '</details>');
     updateFullscreenLabel();
     navigation();
@@ -406,7 +507,16 @@ export function mount(root, standalone) {
         sync();
       };
       area.onscroll = sync;
-      if (standalone) {
+      {
+        if (!standalone) {
+          const mark = () => {
+            const line = area.value.slice(0, area.selectionStart).split('\n').length - 1;
+            pre.querySelector('.current')?.classList.remove('current');
+            pre.querySelectorAll('i')[line]?.classList.add('current');
+          };
+          for (const event of ['keyup', 'click', 'input', 'select', 'focus']) area.addEventListener(event, mark);
+          get('[data-do=run]').title = 'Ctrl + Enter';
+        }
         area.rows = Math.max(5, (card.code || '').split('\n').length);
         const input = get('.stdin');
         if (input) input.rows = Math.min(5, input.value.split('\n').length);
@@ -421,12 +531,13 @@ export function mount(root, standalone) {
         };
       }
       area.oninput = () => {
-        if (standalone && card.cases && d.done) {
+        if (card.cases && d.done) {
           d.done = false;
           navigation();
         }
         d.code = area.value;
         paint();
+        if (!standalone) area.dispatchEvent(new Event('select'));
         clearOutput();
         save();
       };
@@ -469,11 +580,19 @@ export function mount(root, standalone) {
         out.className = 'no';
         for (const [n, res] of r.results.entries()) {
           if (res.kind) {
+            const guidance = {
+              SyntaxError: 'Проверь скобки, кавычки и двоеточия в этой и предыдущей строках.',
+              NameError: 'Проверь имя переменной, регистр букв и порядок команд.',
+              TypeError: 'Сверь типы значений в выражении. input() возвращает строку.',
+              ValueError: 'Проверь формат введённого значения.',
+              EOFError: 'Проверь, хватает ли строк в поле ввода для всех вызовов input().',
+              ZeroDivisionError: 'Проверь делитель. На ноль делить нельзя.',
+            };
             const detail = res.kind === 'TabError'
               ? 'В отступах смешаны пробелы и табуляция. Используй только пробелы.'
               : res.kind === 'IndentationError'
                 ? 'Проверь отступы. Внутри блока добавь четыре пробела, а после блока вернись к прежнему отступу.'
-                : res.detail;
+                : guidance[res.kind] ?? res.detail;
             out.textContent = 'Ошибка в строке ' + res.line + ' (' + res.kind + ')\n' + detail;
             return;
           }
@@ -483,7 +602,7 @@ export function mount(root, standalone) {
             return;
           }
           if (res.output.replace(/\n$/, '') !== card.cases[n][1]) {
-            out.textContent = 'Неверный вывод на тесте ' + (n + 1) + (card.cases[n][2] ? '\n' + card.cases[n][2] : '');
+            out.textContent = 'Неверный вывод на тесте ' + (n + 1) + (!card.solo && card.cases[n][2] ? '\n' + card.cases[n][2] : '');
             return;
           }
         }
@@ -492,7 +611,7 @@ export function mount(root, standalone) {
           return;
         }
         out.className = 'yes';
-        out.textContent = 'Верно! Пройдены все тесты.';
+        out.textContent = card.cases.length === 1 ? 'Вывод совпадает с образцом.' : 'Верно! Пройдены все тесты.';
         d.done = true;
         save();
         navigation();
@@ -501,6 +620,22 @@ export function mount(root, standalone) {
     );
   }
   function move(i) {
+    if (get('dialog').open) get('dialog').close();
+    if (!standalone && i >= cards.length) {
+      stop?.();
+      const jobs = cards.filter(c => c.cases || c.questions);
+      const left = cards.filter(c => !done(c));
+      get('article').innerHTML = '<section><h2>Итоги' + (cards === reserve ? ' дополнительных заданий' : ' урока') +
+        '</h2><p>Решено заданий ' + jobs.filter(done).length + ' из ' + jobs.length + '</p>' +
+        (left.length ? '<h3>Осталось пройти</h3>' + left.map(c => btn(cards.indexOf(c), esc(c.title))).join(' ') :
+          '<p>Все шаги завершены.</p>') + '</section>';
+      get('.foot').innerHTML = btn(index, '← Назад') + extraControls() + btn('back', 'К курсу', true);
+      get('.meta span').textContent = 'Итоги';
+      get('.steps [aria-current]')?.removeAttribute('aria-current');
+      root.scrollTop = 0;
+      if (!document.fullscreenElement) window.scrollTo(0, 0);
+      return;
+    }
     if (standalone && i >= cards.length) {
       stop?.();
       const jobs = cards.filter(c => c.cases || c.questions);
@@ -529,6 +664,7 @@ export function mount(root, standalone) {
     if (!card.questions && !card.cases) {
       d.done = true;
       save();
+      if (!standalone) navigation();
     }
     move(index + 1);
   }
@@ -536,6 +672,7 @@ export function mount(root, standalone) {
     if (!e.target.matches('fieldset input')) return;
     const n = e.target.name;
     (d.answers ??= {})[n] = e.target.type === 'radio' ? Number(e.target.value) : e.target.value || undefined;
+    if (!standalone && d.done) { d.done = false; navigation(); }
     (d.checked ??= {})[n] = false;
     e.target.closest('fieldset').querySelector('strong').textContent = '';
     save();
@@ -565,11 +702,11 @@ export function mount(root, standalone) {
         break;
       case 'reserve':
         cards = reserve;
-        move(data.lastReserve ?? 0);
+        move(position(reserve, 'lastReserve'));
         break;
       case 'resume':
         cards = lesson;
-        move(data.last ?? 0);
+        move(position(lesson, 'last'));
         break;
       case 'back':
         move(-1);
@@ -601,23 +738,47 @@ export function mount(root, standalone) {
         run(action === 'check');
         break;
       case 'reset':
-        if (standalone && (d.code !== undefined || d.input !== undefined) &&
+        if ((d.code !== undefined || d.input !== undefined) &&
             !confirm('Вернуть исходный код и ввод этой карточки? Правки будут потеряны.')) return;
-        if (standalone && card.cases) d.done = false;
+        if (card.cases) d.done = false;
         delete d.code;
         delete d.input;
         draw(index);
         break;
       case 'full':
+        if (!standalone) {
+          const expand = () => {
+            if (!root.isConnected || index < 0) return;
+            root.classList.toggle('expanded');
+            updateFullscreenLabel();
+          };
+          if (document.fullscreenElement === root) document.exitFullscreen();
+          else if (root.classList.contains('expanded') || !document.fullscreenEnabled || !root.requestFullscreen) expand();
+          else root.requestFullscreen().catch(expand);
+          break;
+        }
         if (document.fullscreenElement === root) document.exitFullscreen();
         else if (!document.fullscreenEnabled || !root.requestFullscreen) get('.warning').textContent = 'Полный экран недоступен.';
         else root.requestFullscreen().catch(() => (get('.warning').textContent = 'Полный экран недоступен.'));
         break;
+      case 'contents': {
+        const dialog = get('dialog');
+        delete dialog.dataset.notesFor;
+        dialog.querySelector('b').textContent = 'Содержание';
+        dialog.querySelector('.notes-body').innerHTML =
+          '<div class="row">' + notes + extraControls() + btn('restart', 'Сбросить прогресс') + '</div>' +
+          cards.map((c, i) => btn(i, (i + 1) + '. ' + esc(c.title) +
+            '<small>' + kind(c) + ', ' + state(c) + '</small>')).join('') + btn(cards.length, 'Итоги');
+        dialog.showModal();
+        dialog.scrollTop = 0;
+        break;
+      }
       case 'notes': {
         const dialog = get('dialog');
         if (dialog.dataset.notesFor !== active.number) {
+          dialog.querySelector('b').textContent = 'Конспект';
           dialog.dataset.notesFor = active.number;
-          dialog.querySelector('.notes-body').innerHTML = lesson
+          dialog.querySelector('.notes-body').innerHTML = (active.original ?? lesson)
             .filter((c) => !c.questions && !c.cases)
             .map(
               (c) =>
@@ -628,7 +789,7 @@ export function mount(root, standalone) {
             .join('');
           dialog.scrollTop = 0;
         }
-        dialog.showModal();
+        if (!dialog.open) dialog.showModal();
         break;
       }
       case 'close':
@@ -639,6 +800,11 @@ export function mount(root, standalone) {
     }
   };
   function keys(e) {
+    if (e.key === 'Escape' && root.classList.contains('expanded') && !get('dialog').open) {
+      root.classList.remove('expanded');
+      updateFullscreenLabel();
+      return;
+    }
     if (e.key === 'Escape' && document.fullscreenElement === root && !get('dialog').open) {
       document.exitFullscreen();
       return;
@@ -652,6 +818,10 @@ export function mount(root, standalone) {
       e.metaKey
     )
       return;
+    if (!standalone && !get('.steps [aria-current]')) {
+      if (e.key === 'ArrowLeft') move(index);
+      return;
+    }
     if (e.key === 'ArrowRight' && index < cards.length - 1) advance();
     if (e.key === 'ArrowLeft' && index > 0) move(get('article h2').textContent === card.title ? index - 1 : index);
   }
