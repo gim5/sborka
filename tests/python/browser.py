@@ -96,9 +96,11 @@ p.evaluate("localStorage.setItem('test-other','old')")
 for width in [1280, 360]:
     p.set_viewport_size(dict(width=width, height=820))
     p.goto(url)
+    if p.locator('.menu-toggle').is_visible(): p.click('.menu-toggle')
     p.locator('header a[href="#/train"]').click()
     assert not p.locator('.portal[href="#/train/python"]').count()
     python_tab = p.locator('header a[data-nav="python"]')
+    if not python_tab.is_visible(): p.click('.menu-toggle')
     python_tab.press("Enter")
     p.wait_for_selector("#python-catalog-title")
     assert python_tab.get_attribute("aria-current") == "page"
@@ -165,7 +167,7 @@ click("clear")
 assert p.evaluate("localStorage.getItem('test-other')") == "old"
 
 for trainer, selector in [
-    ("turtle", ".turtle-layout"),
+    ("turtle", "#t6 .t6-top"),
     ("powers", ".powers"),
     ("logic", ".logic-frame"),
 ]:

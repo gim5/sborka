@@ -1,8 +1,7 @@
 import {materials, fingerprint} from './materials.mjs';
 const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
 const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
-import './answers.mjs';
-import {dashboard} from './dashboard.mjs';
+import './answers.mjs?v=2';
 const hub = window.sborkaStudy;
 class CabinetError extends Error {}
 
@@ -149,7 +148,10 @@ async function update(op, id) {
     display();
     render(result.tasks);
     const report = await study(before,null);
-    if (before === ticket && report) dashboard(home,report,hub);
+    if (before === ticket && report) {
+      const {dashboard} = await import('./dashboard.mjs');
+      if (before === ticket && current === generation) dashboard(home,report,hub);
+    }
   } catch (error) {
     const reason = error instanceof CabinetError ? error.message :
       error.name === 'SecurityError' ? 'Браузер запретил хранение данных сайта.' :

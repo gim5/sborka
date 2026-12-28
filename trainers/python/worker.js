@@ -1,5 +1,6 @@
 // Runs in a disposable blob worker owned by an opaque-origin sandbox.
-self.onmessage = async ({ data: { assets, code, inputs, parameter } }) => {
+self.onmessage = async ({ data }) => {
+  const { assets } = data;
   try {
     self.fetch = async (url) => {
       const file = String(url).split('/').pop();
@@ -9,6 +10,14 @@ self.onmessage = async ({ data: { assets, code, inputs, parameter } }) => {
       });
     };
     const py = await loadPyodide({ indexURL: 'https://local.invalid/', jsglobals: Object.create(null) });
+    // A prepared worker accepts exactly one job, just like a cold worker.
+    const {code, inputs, parameter} = data.prepare ? await new Promise(resolve => {
+      self.onmessage = event => {
+        self.onmessage = null;
+        resolve(event.data);
+      };
+      postMessage({ prepared: true });
+    }) : data;
     // Only the turtle lab requests a drawing trace. The module lives in this disposable worker.
     const drawing = typeof code === 'object' && typeof code?.turtle === 'string';
     if (drawing) py.runPython(code.turtle);

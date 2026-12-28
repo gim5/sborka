@@ -1,8 +1,8 @@
 """Run with python tests/turtle.py from the repository root. Build previews with --build."""
 from pathlib import Path
-import json, sys, subprocess, re
+import json, sys, subprocess
 base = Path('trainers/turtle')
-bank=json.loads(re.search('id="exam-exercises">(.*?)</script>',Path('index.html').read_text())[1])['6']
+bank=json.loads(Path('preparation/ege/6.json').read_text(encoding='utf-8'))['6']
 script = """import {course} from './trainers/turtle/course.mjs'
 console.log(JSON.stringify(course(JSON.parse(process.argv[1])).filter(l=>l.auto).map(l=>l.code)))"""
 codes=json.loads(subprocess.check_output(['node','--input-type=module','-e',script,json.dumps([{'source':q['source'],'answer':q['answer']} for q in bank])]))

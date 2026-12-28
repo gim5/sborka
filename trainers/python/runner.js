@@ -5,7 +5,7 @@ async function resources(progress) {
   const files = [
     'runtime/pyodide.js',
     'runtime/pyodide.asm.js',
-    'worker.js',
+    'worker.js?v=2',
     'runtime/pyodide.asm.wasm',
     'runtime/pyodide-lock.json',
     'runtime/python_stdlib.zip',
@@ -27,60 +27,98 @@ async function resources(progress) {
 
 // The parent only accepts messages on its private port. No same-origin access,
 // network, nested imports from the site or navigation permissions for Python.
-export function execute(code, inputs, report, parameter = null) {
+let spare;
+const failure = 'Не удалось загрузить Python. Проверь соединение и повтори запуск.';
+
+function createSession() {
   const frame = document.createElement('iframe');
   frame.hidden = true;
   frame.sandbox = 'allow-scripts';
   frame.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:"><script>
-    onmessage=({data:{script,...job},ports:[port]})=>{
+    onmessage=({data:{script,assets},ports:[port]})=>{
+      onmessage=null;
       const w=new Worker(URL.createObjectURL(new Blob([script],{type:'text/javascript'})));
       w.onmessage=e=>port.postMessage(e.data);
       w.onerror=e=>port.postMessage({failure:e.message});
-      w.postMessage(job);
+      port.onmessage=e=>w.postMessage(e.data);
+      w.postMessage({assets,prepare:true});
     };
   <\/script>`;
-  const { port1, port2 } = new MessageChannel();
-  let active = true;
-  const fail = 'Не удалось загрузить Python. Проверь соединение и повтори запуск.';
-  let timer = setTimeout(() => finish({ error: fail }), 60000);
-  function stop() {
-    active = false;
-    port1.close();
+  const {port1,port2} = new MessageChannel();
+  let active=true, prepared=false, job, report;
+  let timer=setTimeout(()=>finish({error:failure}),60000);
+  function stop(){
+    if(!active) return;
+    active=false;
+    if(spare===session) spare=null;
     clearTimeout(timer);
+    port1.close();
     frame.remove();
   }
-  function finish(data) {
+  function finish(data){
+    if(!active) return;
     stop();
-    report(data);
+    report?.(data);
   }
-  port1.onmessage = ({ data }) => {
-    if (data.ready) {
+  function send(){
+    if(prepared && job) port1.postMessage(job);
+  }
+  const session={stop, run(data,callback){
+    job=data;
+    report=callback;
+    clearTimeout(timer);
+    timer=setTimeout(()=>finish({error:failure}),60000);
+    send();
+    return stop;
+  }};
+  port1.onmessage=({data})=>{
+    if(!active) return;
+    if(data.prepared){
+      prepared=true;
+      send();
+    }else if(data.ready){
       clearTimeout(timer);
-      timer = setTimeout(
-        () =>
-          finish({
-            error: 'Прошло 3 секунды. Проверь, меняется ли условие цикла и есть ли следующее чтение.',
-          }),
-        3000,
-      );
-      report({ running: true });
-    } else if (data.failure) {
+      timer=setTimeout(()=>finish({
+        error:'Прошло 3 секунды. Проверь, меняется ли условие цикла и есть ли следующее чтение.'
+      }),3000);
+      report({running:true});
+    }else if(data.failure){
       console.warn(data.failure);
-      finish({ error: fail });
-    } else finish(data);
+      finish({error:failure});
+    }else finish(data);
   };
-  frame.onload = async () => {
-    try {
-      cache ??= resources((loading) => {
-        if (active) report({ loading });
+  frame.onload=async()=>{
+    try{
+      cache ??= resources(loading=>{if(active) report?.({loading});}).catch(error=>{
+        cache=null;
+        throw error;
       });
-      const resourcesLoaded = await cache;
-      if (active) frame.contentWindow.postMessage({ ...resourcesLoaded, code, inputs, parameter }, '*', [port2]);
-    } catch {
-      cache = null;
-      finish({ error: fail });
+      const bundle=await cache;
+      if(active) frame.contentWindow.postMessage(bundle,'*',[port2]);
+    }catch{
+      finish({error:failure});
     }
   };
   document.body.append(frame);
-  return stop;
+  return session;
+}
+
+// Only warm up on intent to edit Python. Never reuse a student's interpreter.
+function warm(){
+  if(spare || document.hidden || navigator.connection?.saveData || navigator.deviceMemory<=2) return;
+  spare=createSession();
+}
+document.addEventListener('focusin',event=>{
+  const field=event.composedPath()[0];
+  if(field.matches?.('textarea:is(#code,[aria-label^="Код Python"]),.source textarea,.editor textarea,.rLab textarea')) warm();
+});
+function release(){ spare?.stop(); }
+window.addEventListener('hashchange',release);
+window.addEventListener('pagehide',release);
+document.addEventListener('visibilitychange',()=>{if(document.hidden) release();});
+
+export function execute(code,inputs,report,parameter=null){
+  const session=spare || createSession();
+  spare=null;
+  return session.run({code,inputs,parameter},report);
 }

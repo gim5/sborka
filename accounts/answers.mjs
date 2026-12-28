@@ -52,4 +52,4 @@ function attachAnswer() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',attachAnswer,{once:true});
 else attachAnswer();
-window.addEventListener('hashchange',()=>queueMicrotask(attachAnswer));
+window.addEventListener('sborka:render',attachAnswer);

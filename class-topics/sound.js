@@ -463,5 +463,5 @@ const soundLesson = (() => {
     buttons.forEach((button,i)=>button.onclick=()=>show(i));
     show(0);
   }
-  return {title,route,card,page,mount};
+  return {title,route,card,page,mount,stop};
 })();

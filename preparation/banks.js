@@ -61,7 +61,7 @@ const preparation = (() => {
 
   function load(bank) {
     if (!requests.has(bank.file)) {
-      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : bank.file === "vpr-8" ? "?v=3" : ""}`).then(response => {
+      const request = fetch(`preparation/${bank.file}.json${bank.file === "oge" ? "?v=2" : bank.file === "vpr-8" ? "?v=4" : ""}`).then(response => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       }).catch(error => {

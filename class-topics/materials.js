@@ -1,7 +1,15 @@
+// Каталог работает без загрузки кода занятий.
+function lessonCard(route, title) {
+  const logic = route.includes('/logic-');
+  return {route, title, card: () =>
+    `<a class="sl-card${logic ? ' ll-card' : ''}" href="#${route}">${logic ? '<span></span>' : ''}
+      <strong>${safe(title)}</strong>${icon('arrow')}</a>`};
+}
+
 function pythonLesson(id, title) {
   return {
     card: () => `<a class="sl-card" href="#/class/11/lessons/${id}">
-      <img class="sl-logo" src="class-art/python-${id}.webp" alt="">
+
       <strong>${title}</strong>${icon('arrow')}</a>`
   };
 }
@@ -158,7 +166,10 @@ const classMaterials = {
     {
       id: 'modeling',
       title: 'Моделирование как метод познания',
-      lessons: [graphLesson, countPathsLesson, ...modelLessons],
+      lessons: [lessonCard('/class/9/lessons/directed-weighted-graph', 'Ориентированный и взвешенный граф'),
+        lessonCard('/class/9/lessons/count-paths', 'Подсчёт количества путей в графе'),
+        lessonCard('/class/9/lessons/model-math', 'Математическое моделирование'),
+        lessonCard('/class/9/lessons/model-stages', 'Этапы компьютерного моделирования')],
       slidesLocked: true,
       practiceTasks: [],
       questions: [],
@@ -166,7 +177,7 @@ const classMaterials = {
     },
     {
       id: 'algorithms-and-programs',
-      lessons: ogeSixCourse.lessons,
+      lessons: [{route:'/class/9/lessons/algorithms-and-programs', card:()=>ogeSix.launch()}],
       title: 'Разработка алгоритмов и программ',
       slidesLocked: true,
       practiceTasks: [],
@@ -218,7 +229,7 @@ const classMaterials = {
     },
     {
       id: 'computer-networks',
-      lessons: [networkLab],
+      lessons: [lessonCard('/class/10/lessons/network', 'Коммуникационное оборудование сетей')],
       title: 'Компьютерные сети',
       slides: 'files/class-10/03-1-computer-networks.ppt',
       practiceTasks: [],
@@ -252,7 +263,7 @@ const classMaterials = {
     {
       id: 'data-encoding',
       title: 'Кодирование данных',
-      lessons: [soundLesson],
+      lessons: [lessonCard('/class/10/lessons/sound', 'Кодирование звуковой и видеоинформации')],
       slides: 'files/class-10/05c-data-encoding.ppt',
       slidesPdf: 'files/class-10/05c-data-encoding.pdf',
       practice: '#/class/10/practice/data-encoding',
@@ -261,7 +272,14 @@ const classMaterials = {
     },
     {
       id: 'logic',
-      lessons: [logicLesson, expressionsLesson, lawsLesson, synthesisLesson, equationsLesson, vennLesson, predicatesLesson, gatesLesson],
+      lessons: [lessonCard('/class/10/lessons/logic-operations', 'Логические операции'),
+        lessonCard('/class/10/lessons/logic-expressions', 'Логические выражения и таблицы истинности'),
+        lessonCard('/class/10/lessons/logic-laws', 'Законы алгебры логики'),
+        lessonCard('/class/10/lessons/logic-synthesis', 'Синтез логических выражений'),
+        lessonCard('/class/10/lessons/logic-equations', 'Логические уравнения'),
+        lessonCard('/class/10/lessons/logic-venn', 'Множества и диаграммы Венна'),
+        lessonCard('/class/10/lessons/logic-predicates', 'Предикаты, кванторы и множества'),
+        lessonCard('/class/10/lessons/logic-gates', 'Логические элементы компьютера')],
       labs: [{label: 'Конструктор логических схем', href: '#/train/circuits'},
         {label: 'Лабораторная работа №1. Исследование запросов для поисковых систем', href: '#/class/10/lab/1'}],
       title: 'Логика',
@@ -299,7 +317,15 @@ const classMaterials = {
     {
       id: 'python',
       title: 'Python',
-      lessons: [listLesson, dictionaryLesson, winterLesson, sieveLesson,
+      lessons: [lessonCard('/class/11/lessons/list-comprehensions', 'Генераторы списков'),
+        lessonCard('/class/11/lessons/dictionaries', 'Словари'),
+        lessonCard('/class/11/lessons/winter-python', 'Новогодняя почта на Python'),
+        {card:()=>`<div class="sv-entry">${pythonLesson('sieve','Простые числа и решето Эратосфена').card()}
+          <a class="sl-card" href="#/class/11/lessons/sieve-41">
+            <span style="display:grid;gap:5px;min-width:0">
+              <small style="color:#ffcb98;font-weight:600">Практическая работа</small>
+              <strong>Поиск простых чисел</strong>
+            </span>${icon('arrow')}</a></div>`},
         pythonLesson('files', 'Файлы в Python'), pythonLesson('recursion', 'Рекурсия'),
         pythonLesson('product', 'Перебор с повторениями'),
         pythonLesson('permutations', 'Перестановки'), pythonLesson('turtle', 'Черепаха')],
