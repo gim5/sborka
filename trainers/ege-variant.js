@@ -315,6 +315,10 @@ function createExamVariant(oge = null) {
     route: archiveRoute + '/december-2026',
     name: 'Декабрьский пробник ЕГЭ',
     code: '1.235.9fa0f3a36748.8yascs.1cyv24q.143a1y.gwub1v.575z12.1jye99g.8b3o8m.mo8mjz.16x3ire.1h133tu.1fxtblj.pctykj.3ha7zp.144ukde.a1wxfz.bhtp88.ywuzrn.1m3otw4.jo6sbj.jo6sbj.jo6sbj.1qz4mkg.1hdmqcb.14fqyan.1rghbyp.15me7j9.1e3wp8e'
+  }, {
+    route: archiveRoute + '/2026-12-28',
+    name: 'Пробник ЕГЭ от 28 декабря 2026 года',
+    code: '1.235.832c13cb2354.a0rtz.1iapyui.1w7ndgc.qyo36t.9bocqh.k1t1z4.8b3o8m.lzhj0s.16x3ire.1tsq8kl.vy1jiz.635xgx.tfacou.1kdty3w.6w6ymu.mzrqh3.1q05fa.1i7cmrr.l3jx7q.l3jx7q.l3jx7q.iklumx.zfdasq.14fqyan.1rghbyp.15me7j9.yrjq3r'
   }];
 
   function groupName(code) {
