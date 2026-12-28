@@ -571,3 +571,70 @@
     .bar b {order:-1;flex-basis:100%}
   }
 }
+
+.crumb:has(+ #py-workshop.guided) { display:none }
+body:has(#py-workshop.expanded) { overflow:hidden }
+#py-workshop.expanded {
+  position:fixed; inset:0; z-index:10000; overflow:auto;
+  padding:16px; background:var(--bg);
+}
+#py-workshop.guided {
+  font-size:clamp(19px,1.42vw,21px);
+  line-height:1.45;
+  .bar, .bench .row, .foot {gap:8px}
+  .bar b, .bench b {display:flex; align-items:center; gap:9px}
+  .bar b svg {width:36px; height:36px; flex:none}
+  button {font-size:16px; padding:7px 13px}
+  .steps {gap:5px; margin:4px 0; padding:3px}
+  .steps button {
+    --tone:#ffb28e;
+    position:relative; flex:1 0 26px; min-height:32px; padding:0;
+    border:0; background:transparent; box-shadow:none;
+    &[data-kind="Разбор"] {--tone:#c6aeff}
+    &[data-kind="Практика"] {--tone:#8ecaff}
+    &[data-kind="Самостоятельная работа"] {--tone:#ffc668}
+    &.done {--tone:#81dfb7}
+    &::before {content:""; width:100%; height:6px; border-radius:6px; background:var(--tone); opacity:.42}
+    &:is(.seen,.done,:hover,[aria-current])::before {opacity:1}
+    &.seen::before {background:linear-gradient(90deg,var(--tone) 50%,#555963 50%)}
+    &[aria-current]::before {height:11px; outline:1px solid var(--text); outline-offset:3px}
+    &.done::after {content:"✓"; position:absolute; background:var(--tone); color:#132921; font:bold 13px/17px sans-serif; width:17px; border-radius:50%}
+  }
+  .meta {font-size:15px}
+  article {padding:clamp(16px,1.6vw,26px); gap:22px}
+  article:has(.bench) {grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
+  article h2 {font-size:clamp(30px,2.4vw,36px); line-height:1.14; margin:0 0 14px}
+  article h3 {font-size:1em; margin:14px 0 4px}
+  article p {margin:0 0 .65em}
+  article details {background:none; padding:8px 0; border:0}
+  article summary {font-size:17px}
+  .bench {gap:8px; font-size:16px}
+  .bench pre, .bench textarea {font-size:18px}
+  .source :is(pre,textarea) {font-size:clamp(19px,1.45vw,21px); height:clamp(164px,26vh,320px)}
+  .source i.current {color:#ffd2af; background:#473830}
+  .bench [role=status] {min-height:48px; border-left:3px solid #6f7782}
+  .bench [role=status].yes {border-color:#81dfb7}
+  .bench [role=status].no {border-color:#ff988f}
+  .foot {margin-top:12px}
+  .foot .hot {min-width:132px}
+  .foot [data-do=next]:not(.hot) {margin-left:auto; background:none; border-color:transparent}
+  .foot [data-do=next] + .hot {margin-left:0}
+  .notes-body > button {display:flex; width:100%; justify-content:space-between; text-align:left; gap:10px; margin-top:7px}
+  .notes-body small {color:var(--muted); text-align:right}
+  @media(max-width:1100px){
+    .bar b {font-size:17px}
+    article {gap:16px}
+    .bar button {padding:6px 10px}
+  }
+  @media(max-width:800px){
+    font-size:17px;
+    article:has(.bench) {grid-template-columns:minmax(0,1fr)}
+    .bar b {order:-1; flex-basis:100%}
+    article h2 {font-size:26px}
+    .source :is(pre,textarea) {font-size:16px}
+    button {font-size:14px; padding:7px}
+    .foot .hot {min-width:0}
+    .foot {gap:3px}
+    .notes-body > button {flex-direction:column; align-items:start}
+  }
+}
