@@ -35,7 +35,7 @@
   function sync() {
     if (active()) toggle(false);
     const path = location.hash.slice(1);
-    launch.hidden = !!app && !/^\/(train\/|python\/stepik|ege\/(sound|robot)$|class\/\d+\/(lessons|practice|lab|test|slides)\/)/.test(path);
+    launch.hidden = !!app && (!!app.querySelector('.programming-standard') || !/^\/(train\/|python\/stepik|ege\/(sound|robot)$|class\/\d+\/(lessons|practice|lab|test|slides)\/)/.test(path));
     header.classList.toggle('has-show', !launch.hidden);
   }
   function start() {
@@ -60,6 +60,9 @@
     else return;
     e.preventDefault();
   });
-  if (app) window.addEventListener('hashchange', sync);
+  if (app) {
+    window.addEventListener('hashchange', sync);
+    document.addEventListener('programming-lesson-modechange', sync);
+  }
   sync();
 })();

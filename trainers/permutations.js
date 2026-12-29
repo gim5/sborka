@@ -1,4 +1,4 @@
-import {mountCounting} from './product.js?v=2';
+import {mountCounting} from './programming-lesson.js';
 import {cards} from './permutations-data.js';
 
 const css=`

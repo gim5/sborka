@@ -349,7 +349,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
     <nav id="site-nav" aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
-<script src="projector.js?v=b8c937ff304c"></script>
+<script src="projector.js?v=programming-shell-1"></script>
 <script src="interaction.js?v=1d25266ceb5a"></script>
 <script src="project.js?v=cd8c23b1c897"></script>
 <script>
@@ -999,7 +999,7 @@ async function showRoute(route, ticket, focus){
   else if(route==='/class/11/lessons/product'){
     title='ЕГЭ № 8 – Перебор с повторениями';
     html='<section id="product8">Загрузка…</section>';
-    import('./trainers/product.js?v=2').then(({mount})=>{
+    import('./trainers/product.js?v=3').then(({mount})=>{
       const box=main.querySelector('#product8');
       if(box && !box.classList.contains('rLab')) window.pythonUnmount=mount(box);
     }).catch(error=>{
@@ -1011,7 +1011,7 @@ async function showRoute(route, ticket, focus){
   else if(route==='/class/11/lessons/permutations'){
     title='ЕГЭ № 8 – Перестановки';
     html='<section id="permutations8">Загрузка…</section>';
-    import('./trainers/permutations.js').then(({mount})=>{
+    import('./trainers/permutations.js?v=2').then(({mount})=>{
       const box=main.querySelector('#permutations8');
       if(box && !box.classList.contains('rLab')) window.pythonUnmount=mount(box);
     }).catch(error=>{
