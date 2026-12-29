@@ -4,6 +4,11 @@
   <link rel="manifest" href="./app.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <meta charset="utf-8">
+  <script>
+  if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/sborka/')) {
+    location.replace('https://bazis5.ru/it/' + location.search + location.hash);
+  }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191c20">
   <meta name="description" content="Презентации, уроки, подготовка к ЕГЭ, ОГЭ и ВПР, тренажёры.">
