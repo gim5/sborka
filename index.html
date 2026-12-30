@@ -326,16 +326,18 @@ main:has(.ege-workspace) { padding-top: 22px; }
   .exam { flex-direction: row; align-items: center; }
 }
   </style>
-<link rel="stylesheet" href="project.css?v=60c450e55df1">
-  <link rel="stylesheet" href="catalog.css?v=6186d557e906">
+<link rel="stylesheet" href="project.css?v=60c450e55df1" media="print" onload="this.onload=null;this.media='all'"><noscript><link rel="stylesheet" href="project.css?v=60c450e55df1"></noscript>
+  <link rel="stylesheet" href="catalog.css?v=6186d557e906" media="print" onload="this.onload=null;this.media='all'"><noscript><link rel="stylesheet" href="catalog.css?v=6186d557e906"></noscript>
 <style>
+@media(max-width:1050px){.menu-toggle[aria-expanded="false"] + nav{display:none}}
 #main:has(#search-lab){padding-top:12px}
 @media print {
   body:has(#search-lab) > header {display:none}
-  body:has(#search-lab), #main:has(#search-lab) {background:white;width:100%;padding:0}
+  body:has(#search-lab), @media(max-width:1050px){.menu-toggle[aria-expanded="false"] + nav{display:none}}
+#main:has(#search-lab) {background:white;width:100%;padding:0}
 }</style>
-  <link rel="stylesheet" href="design.css?v=0a2db249d673">
-  <link rel="stylesheet" href="projector.css?v=b942fc60ebb2">
+  <link rel="stylesheet" href="design.css?v=0a2db249d673" media="print" onload="this.onload=null;this.media='all'"><noscript><link rel="stylesheet" href="design.css?v=0a2db249d673"></noscript>
+  <link rel="stylesheet" href="projector.css?v=b942fc60ebb2" media="print" onload="this.onload=null;this.media='all'"><noscript><link rel="stylesheet" href="projector.css?v=b942fc60ebb2"></noscript>
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
@@ -354,9 +356,7 @@ main:has(.ege-workspace) { padding-top: 22px; }
     <nav id="site-nav" aria-label="Основное меню"><a href="#/" data-nav="home">Главная</a><a href="#/preparation" data-nav="preparation">Подготовка</a><a href="#/train" data-nav="train">Тренажёры</a><a href="#/python" data-nav="python">Python</a><a href="#/about" data-nav="about">О проекте</a></nav>
   </div></header>
   <main class="shell" id="main" tabindex="-1"><noscript>Включите JavaScript, чтобы открыть каталог материалов.</noscript></main>
-<script src="projector.js?v=programming-shell-1"></script>
-<script src="interaction.js?v=1d25266ceb5a"></script>
-<script src="project.js?v=cd8c23b1c897"></script>
+
 <script>
 
 'use strict';
@@ -1067,7 +1067,7 @@ async function showRoute(route, ticket, focus){
   main.querySelectorAll(".ege-check").forEach(bindEgeCheck);
   document.title=title==='Главная'?'Сборка':title+' – Сборка';
   if(route==='/train') trainerCatalog.mount(main);
-  projectPages.get(route)?.mount?.(main);
+  if (typeof projectPages !== 'undefined') projectPages.get(route)?.mount?.(main);
   if(catalog) classTopics.mount(main);
   if(lesson) lesson.mount?.(main);
   if(sixLesson) sixLesson.mount(main);
@@ -1092,6 +1092,17 @@ async function showRoute(route, ticket, focus){
 
 }
 document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();main.focus();});
+// The class chooser uses only inline markup, styles and data.
+const initialHash = location.hash;
+const initialHome = !initialHash || initialHash === '#/';
+if (initialHome) render();
+else main.innerHTML = '<p role="status">Загрузка…</p>';
+</script>
+<script src="projector.js?v=programming-shell-1"></script>
+<script src="interaction.js?v=1d25266ceb5a"></script>
+<script src="project.js?v=cd8c23b1c897"></script>
+<script>
+'use strict';
 window.addEventListener('hashchange',event=>{
   if (/^#\/(train\/turtle|class\/11\/lessons\/turtle)$/.test(location.hash)) {
     const from = new URL(event.oldURL).hash;
@@ -1100,7 +1111,7 @@ window.addEventListener('hashchange',event=>{
   render(true);
   window.scrollTo(0,0);
 });
-render();
+if (!initialHome || location.hash !== initialHash) render();
 
 </script>
 </body></html>
