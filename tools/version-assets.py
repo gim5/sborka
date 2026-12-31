@@ -4,7 +4,18 @@ import hashlib, json, re, sys
 
 root = Path(__file__).resolve().parents[1]
 def version(path):
-    return hashlib.sha256((root / path).read_bytes()).hexdigest()[:12]
+    data = (root / path).read_bytes()
+    if Path(path).suffix in {'.css','.js','.mjs','.json'}:
+        data = data.replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()[:12]
+
+project = root / 'project.js'
+source = project.read_text(encoding='utf-8')
+updated = re.sub(r'cabinet\.mjs\?v=[0-9a-f]+','cabinet.mjs?v='+version('accounts/cabinet.mjs'),source)
+if source != updated:
+    if '--check' in sys.argv:
+        sys.exit('Run python tools/version-assets.py')
+    project.write_text(updated,encoding='utf-8',newline='\n')
 
 index = root / 'index.html'
 html = index.read_text(encoding='utf-8')

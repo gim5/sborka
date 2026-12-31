@@ -2,7 +2,7 @@
   "name": "Сборка",
   "short_name": "Сборка",
   "lang": "ru",
-  "id": "/sborka/",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

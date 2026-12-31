@@ -32,9 +32,6 @@ const softwareTest = (() => {
     if (busy) message.textContent = 'Ждём ответ сервера…';
   }
 
-  const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
-  const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
-
   function add(parent, tag, text, click) {
     const node = document.createElement(tag);
     node.textContent = text;
@@ -43,17 +40,16 @@ const softwareTest = (() => {
     return node;
   }
 
-  async function request(finish, fallback) {
+  async function request(finish) {
     const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(), fallback ? 15000 : 7000);
+    const timer = setTimeout(()=>controller.abort(), 15000);
     const op = finish ? 'finish' : 'start';
     const args = finish ? {ticket:state.token, answers:state.answers} : {};
-    const url = fallback ? new URL('/functions/v1/software5',base) : base+'rpc/'+op+'_software5';
     try {
-      const response = await fetch(url,{
-        method:'POST', signal:controller.signal,
-        headers:fallback ? {'Content-Type':'text/plain'} : {apikey,'Content-Type':'application/json'},
-        body:JSON.stringify(fallback ? {op,...args} : args)
+      const response = await fetch('/api/quiz/software5',{
+        method:'POST',signal:controller.signal,cache:'no-store',redirect:'error',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({op,...args})
       });
       if (!response.ok) throw new Error('HTTP '+response.status);
       const data=await response.json();
@@ -73,12 +69,7 @@ const softwareTest = (() => {
     message.textContent = finish ? 'Проверяем работу…' : 'Загружаем задания…';
     let data;
     try {
-      try {
-        data = await request(finish,false);
-      } catch {
-        message.textContent = 'Пробуем резервное подключение…';
-        data = await request(finish,true);
-      }
+      data = await request(finish);
     } catch (error) {
       const reason = error.message?.startsWith('HTTP') ? ' ('+error.message+')' : '';
       message.textContent = (finish ? 'Не удалось проверить работу' : 'Не удалось загрузить задания') +

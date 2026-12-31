@@ -1,34 +1,42 @@
-import {materials, fingerprint} from './materials.mjs';
-const base = 'https://nvcthqzzmmsibgxtydyk.supabase.co/rest/v1/';
-const apikey = 'sb_publishable_J-S1OvN7j77lGQmT-cC76w_7koB7SQA';
+import {materials} from './materials.mjs';
 import './answers.mjs?v=2';
 const hub = window.sborkaStudy;
 class CabinetError extends Error {}
 
-async function request(path, body, timeout, retry = false) {
+async function api(path, tab, data) {
+  const headers = {};
+  if (tab) headers['X-Bazis-Tab'] = tab;
+  if (data !== undefined) headers['Content-Type'] = 'application/json';
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
+  const timer = setTimeout(()=>controller.abort(),18000);
   try {
-    const response = await fetch(base+'rpc/'+path,{
-      method:'POST', headers:{apikey,'Content-Type':'application/json'},
-      body:JSON.stringify(body),credentials:'omit',cache:'no-store',signal:controller.signal
+    const response = await fetch('/api/'+path, {
+      method:data === undefined ? 'GET':'POST', headers,
+      body:JSON.stringify(data), credentials:'same-origin', cache:'no-store',
+      signal:controller.signal, redirect:'error'
     });
+    if (response.status === 401) {
+      if(tab && sessionStorage.getItem('bazis.it.session.v1')===tab) {
+        hub.suspend();
+        location.reload();
+      }
+      return null;
+    }
+    if (response.status === 429 && path === 'auth/login') return {limited:true};
     if (!response.ok) throw new CabinetError('Ошибка сервера ('+response.status+').');
-    const data = await response.text();
-    return data ? JSON.parse(data) : null;
+    if (path === 'auth/login') {
+      const ticket = response.headers.get('X-Bazis-Tab');
+      if (!ticket) throw new CabinetError('Сервер не подтвердил вход.');
+      return {ticket};
+    }
+    return await response.json();
   } catch (error) {
     if (error instanceof CabinetError) throw error;
-    if (error instanceof SyntaxError) throw new CabinetError('Ответ сервера не удалось прочитать.');
-    if (retry && navigator.onLine !== false) return request(path,body,timeout);
-    if (controller.signal.aborted) throw new CabinetError('Сервер не ответил вовремя. Повтори попытку.');
-    throw new CabinetError(navigator.onLine === false ? 'Нет подключения к сети.' :
-      'Нет связи с сервером кабинета. Проверь подключение к сети.');
+    throw new CabinetError('Нет ответа от сервера. Проверь подключение и повтори попытку.');
   } finally { clearTimeout(timer); }
 }
-
-function study(credential,payload) {
-  // Повторяем только чтение. Записью управляет очередь сохранения.
-  return request('study',{credential,payload},18000,payload === null);
+function study(tab,payload) {
+  return api('student/work',tab,payload ?? undefined);
 }
 const css = document.createElement('link');
 css.rel = 'stylesheet';
@@ -47,7 +55,7 @@ dialog.innerHTML = `
   <form>
     <label>Логин ученика<input required maxlength="64" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
     <p>Ответы и код сохраняются в кабинете и видны учителю. Не указывай личные данные. На общем компьютере нажми «Выйти» после работы.</p><button class="cab-primary">Войти</button>
-    <a class="cab-teacher" href="./accounts/teacher.html" target="_blank" rel="noopener">Кабинет учителя ↗</a>
+    <a class="cab-teacher" href="/teacher.html" target="_blank" rel="noopener">Кабинет учителя ↗</a>
   </form>
   <p role="status"></p>`;
 document.body.append(dialog);
@@ -56,7 +64,7 @@ home.className = 'learner';
 home.innerHTML = `
   <div class="learner-top"><h1>Личный кабинет</h1>
     <button class="cab-refresh">Обновить</button><button class="cab-out">Выйти</button></div>
-  <small id="study-state" role="status"></small><div class="notice" role="status"></div>
+  <div class="learner-name" hidden style="font-weight:600;overflow-wrap:anywhere;margin:0 0 12px"></div><small id="study-state" role="status"></small><div class="notice" role="status"></div>
   <div class="resume"></div>
   <div class="numbers"></div>
   <div class="learner-grid">
@@ -66,8 +74,12 @@ home.innerHTML = `
   <section id="study-results"></section>`;
 const find = s => dialog.querySelector(s) || home.querySelector(s);
 const form = find('form'), field = find('input'), status = find('p[role=status]');
+const sessions = typeof BroadcastChannel==='function' ? new BroadcastChannel('bazis.student.session') : null;
+if (sessions) sessions.onmessage = () => {
+  if (hub.active) { hub.suspend(); location.reload(); }
+};
 hub.connect(study);
-const key = 'sborka.learner.session.v1';
+const key = 'bazis.it.session.v1';
 let generation = 0;
 let ticket = '', busy = false;
 try { ticket = sessionStorage.getItem(key) || ''; } catch {}
@@ -77,7 +89,37 @@ function display() {
   form.hidden = Boolean(ticket);
 
 }
+
+const nameLine = home.querySelector('.learner-name');
+let profileRevision = 0;
+function clearProfile() {
+  profileRevision++;
+  nameLine.textContent = '';
+  nameLine.hidden = true;
+}
+async function showProfile(tab, current) {
+  clearProfile();
+  const revision = profileRevision;
+  if (!tab || tab !== ticket || current !== generation) return;
+  try {
+    const profile = await api('student/work?profile=1', tab);
+    if (revision !== profileRevision || tab !== ticket || current !== generation) return;
+    const name = profile?.displayName;
+    if (typeof name === 'string' && name.trim()) {
+      nameLine.textContent = name.trim();
+      nameLine.hidden = false;
+    }
+  } catch {
+    // Profile failures must not block assignments or progress.
+  }
+}
+window.addEventListener('pagehide', clearProfile);
+window.addEventListener('pageshow', event => {
+  if (event.persisted && home.isConnected && ticket) mount();
+});
 function reset() {
+  clearProfile();
+  generation++;
   ticket = '';
   hub.logout();
   find('#study-results').replaceChildren();
@@ -85,9 +127,6 @@ function reset() {
   find('.cab-tasks').replaceChildren();
   field.value = '';
   display();
-}
-async function rpc(op, credential, task_id = null) {
-  return request('learner_portal',{op,credential,task_id},12000,op === 'list');
 }
 function render(tasks) {
   const box = find('.cab-tasks');
@@ -104,12 +143,13 @@ function render(tasks) {
     mark.textContent = task.done ? '✓ Есть верное решение' : task.material==='logic' ? 'Самопроверка' : 'Ещё нет решения';
     mark.setAttribute('aria-pressed',String(task.done));
     if (task.done) mark.style.color='#91deb4';
+    if (task.due_on) mark.textContent += ' / Сдать до ' + task.due_on.split('-').reverse().join('.');
     row.append(a,mark);
     box.append(row);
   }
-  
+
 }
-async function update(op, id) {
+async function update() {
   if (busy) return;
   busy = true;
   const before = ticket;
@@ -125,9 +165,15 @@ async function update(op, id) {
       sessionStorage.setItem('sborka.login.check','1');
       sessionStorage.removeItem('sborka.login.check');
     }
-    if (before) await hub.flush();
-    const result = await rpc(op, before || await fingerprint(field.value), id);
-    if (ticket !== before || (!before && current !== generation)) return;
+    if (before && !await hub.flush()) {
+      status.textContent='Не все ответы отправлены. Проверь сеть и обнови кабинет.';
+      return;
+    }
+    const result = before ? await study(before,null) : await api('auth/login',null,{login:field.value});
+    if (ticket !== before || current !== generation) {
+      if (result?.ticket) await api('auth/logout',result.ticket,{});
+      return;
+    }
     if (result?.limited) { status.textContent = 'Слишком много попыток. Попробуй через минуту.'; return; }
     if (!result) {
       if (before) { reset(); location.reload(); return; }
@@ -137,8 +183,12 @@ async function update(op, id) {
     if (result.ticket) {
       stage = 'Прогресс';
       status.textContent = 'Загружаем прогресс…';
+      sessions?.postMessage('changed');
       await hub.login(result.ticket, () => current === generation);
-      if (current !== generation) return;
+      if (current !== generation) {
+        await api('auth/logout',result.ticket,{});
+        return;
+      }
       field.value = '';
       if (!location.hash || location.hash === '#/') history.replaceState(null,'','#/cabinet');
       location.reload();
@@ -147,7 +197,8 @@ async function update(op, id) {
     status.textContent = '';
     display();
     render(result.tasks);
-    const report = await study(before,null);
+    void showProfile(before, current);
+    const report = result;
     if (before === ticket && report) {
       const {dashboard} = await import('./dashboard.mjs');
       if (before === ticket && current === generation) dashboard(home,report,hub);
@@ -168,17 +219,18 @@ form.onsubmit = e => {
     status.textContent = 'Введи русские буквы и две цифры в конце.';
     return;
   }
-  update('login');
+  update();
 };
 find('.cab-close').onclick = () => dialog.close();
-find('.cab-refresh').onclick = () => update('list');
+find('.cab-refresh').onclick = () => update();
 find('.cab-out').onclick = async () => {
   if (!await hub.flush() && !confirm('Есть несохранённые ответы. Выйти без сохранения?')) return;
-  const old = ticket;
+
+  try { await api('auth/logout',ticket,{}); sessions?.postMessage('changed'); }
+  catch { find('.notice').textContent='Выход не подтверждён. Повтори попытку.'; return; }
   reset();
   status.textContent = '';
   dialog.close();
-  fetch(base+'rpc/learner_portal',{method:'POST',headers:{apikey,'Content-Type':'application/json'},body:JSON.stringify({op:'logout',credential:old,task_id:null}),keepalive:true}).catch(()=>{});
   history.replaceState(null,'',location.pathname);
   location.reload();
 };
@@ -191,8 +243,9 @@ function mount() {
     page.querySelector('button').onclick = () => open.click();
     return;
   }
+  clearProfile();
   page.replaceChildren(home);
-  update('list');
+  update();
 }
 open.onclick = () => {
   if (ticket) {

@@ -1,68 +1,10 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8">
-  <script>
-  if (location.hostname === 'gim5.github.io' && location.pathname.startsWith('/sborka/')) {
-    location.replace('https://bazis5.ru/teacher.html' + location.search + location.hash);
-  }
-  </script><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>Кабинет учителя | Сборка</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#192637;font:17px/1.5 system-ui}main{max-width:820px;margin:auto;padding:24px 16px}a{color:inherit;font-weight:800}section{padding:clamp(14px,4vw,30px);border:2px solid;border-radius:16px;background:white;margin:20px 0;box-shadow:4px 4px #192637}h1,h2{line-height:1.15;margin:12px 0 18px}h2{font-size:22px}button,input,select{font:inherit;max-width:100%;padding:10px;border:2px solid #192637;border-radius:9px;margin:5px 0;background:white;color:inherit}button{background:#ffbb70;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}p{margin:10px 0}#list{overflow:auto;max-height:45vh}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #ddd}th{position:sticky;top:0;background:#def1f3}#msg{font-weight:bold}header{display:flex;justify-content:space-between;align-items:center}input[type=email]{width:100%}
-body{background:#191c20;color:#f4f3ef;font-family:Inter,Arial,sans-serif}
-section{background:#23272c;border:1px solid #393d43;box-shadow:none}
-button,input,select{background:#31353b;color:inherit;border:1px solid #4a5056}
-button{color:#ffc19b;cursor:pointer}#save,#assign,form button{background:#f6ac88;color:#201b19}
-td,th{border-color:#42474d}th{background:#31353b}
-header a,#work a{color:#ffc19b}#work article,.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#work article{padding:10px 0;border-top:1px solid #474c50;justify-content:space-between}
-#work small,p{color:#c4c9cf}#work article button{font-size:14px}
-input,select,button{box-sizing:border-box}#group{min-width:110px}
-@media(max-width:550px){body{font-size:16px}td,th{font-size:14px;padding:8px 5px}main{padding:16px 10px}.controls{gap:4px}}
-#login{max-width:510px;margin:20px auto}fieldset{border:0;padding:0;margin:0;min-width:0}#login input,#login button{width:100%;margin:5px 0 15px}summary{cursor:pointer;color:#ffc19b}code{display:block;overflow-wrap:anywhere;user-select:all;margin:12px 0}#msg{text-align:center}#setup a{color:#ffc19b}
-#login .password-row{margin-bottom:15px}#login .password-row input{margin-bottom:2px}
-#login #show-password,#login #copy-query{width:auto;margin:2px 0 0;padding:5px 10px;font-size:.88em}
-#login ol{padding-inline-start:24px}#login li{margin-block:10px}
-#login #copy-state{font-size:.88em;color:#c4c9cf}
-[hidden]{display:none!important}
-</style>
-<main><header><a href="../">← Сборка</a><button id="exit" hidden>Выйти</button></header>
-<h1 id="page-title">Кабинет учителя</h1>
-<section id="login" aria-label="Вход для учителя">
-<form id="signin" method="post"><fieldset disabled>
-<label>Электронная почта<input type="email" required autocomplete="username"></label>
-<label for="teacher-password">Пароль</label>
-<div class="password-row"><input id="teacher-password" type="password" required autocomplete="current-password">
-<button id="show-password" type="button" aria-controls="teacher-password" aria-pressed="false">Показать пароль</button></div>
-<button>Войти</button>
-</fieldset></form>
-<details id="setup"><summary>Первый вход или забыли пароль?</summary>
-<p>Этот раздел нужен только для установки нового пароля. Если пароль уже есть, войдите через форму выше.</p>
-<ol>
-<li><a href="https://supabase.com/dashboard/project/nvcthqzzmmsibgxtydyk/sql/new" target="_blank" rel="noopener noreferrer">Откройте редактор Supabase</a> под аккаунтом владельца проекта.</li>
-<li>Вставьте команду и нажмите <b>Run</b>.
-<code id="setup-query">select sborka_private.teacher_code();</code>
-<button id="copy-query" type="button" hidden>Скопировать команду</button>
-<span id="copy-state" role="status"></span></li>
-<li>Скопируйте код из результата и вставьте его ниже. Он действует 10 минут.</li>
-</ol>
-<form id="change" method="post"><fieldset disabled>
-<label>Код из Supabase<input id="code" autocomplete="off" type="password" required></label>
-<label>Новый пароль (от 12 символов)<input id="fresh" type="password" minlength="12" autocomplete="new-password" required></label>
-<label>Повторите пароль<input id="repeat" type="password" autocomplete="new-password" required></label>
-<button>Сохранить пароль</button>
-</fieldset></form></details>
-</section>
-<p id="msg" role="status"></p>
-<section id="dashboard" hidden>
-<div class="controls"><label>Класс <select id="group"></select></label><button id="refresh">Обновить</button></div>
-<p id="summary"></p><h2>Задания</h2>
-<div class="controls"><select id="material" aria-label="Материал"></select><button id="assign">Назначить</button></div>
-<div id="work"></div><small>Отметка появляется после первого верного решения по назначенному материалу. Внешние тренажёры проверяются отдельно.</small>
-</section>
-<section id="roster" hidden><h2>Список учеников</h2><label>Выберите Excel со столбцами «Класс», «Фамилия», «Имя», «Логин».<br><input type="file" accept=".xlsx"></label>
-<p>Файл обрабатывается в браузере. Имена и фамилии остаются здесь. При подключении передаются классы и хеши логинов.</p>
-<p id="info" role="status"></p>
-<div id="preview" hidden><select id="filter" aria-label="Выберите класс"></select> <button id="save" hidden>Подключить учеников</button>
-<div id="list"><table><thead><tr><th>Класс</th><th>Ученик</th><th>Логин</th><th>Задания</th><th>Прогресс</th></tr></thead><tbody></tbody></table></div></div></section><section id="history" hidden><button id="close-history">Закрыть</button><h2></h2><div></div></section></main>
-<script type="module" src="./teacher.mjs?v=7"></script></html>
+<html lang="ru">
+<meta charset="utf-8">
+<title>Кабинет учителя</title>
+<script>
+  const origin = location.hostname === 'gim5.github.io' ? 'https://bazis5.ru' : '';
+  location.replace(origin + '/teacher.html' + location.search + location.hash);
+</script>
+<a href="https://bazis5.ru/teacher.html">Кабинет учителя</a>
+</html>
