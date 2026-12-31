@@ -23,6 +23,10 @@ const softwareTest = (() => {
   function mount(main) {
     panel = main.querySelector('[data-test5-body]');
     message = main.querySelector('[data-test5-alert]');
+    if (location.hostname === 'gim5.github.io') {
+      panel.innerHTML = '<p>Для проверки ответов нужен Базис.</p><a class="return" href="https://bazis5.ru/it/#/class/7/test/5">Открыть тест на Базисе</a>';
+      return;
+    }
     if (!state) {
       try { state = JSON.parse(sessionStorage.getItem(key)) || {}; } catch { state = {}; }
     }
