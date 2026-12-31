@@ -23,9 +23,11 @@ with sync_playwright() as pw:
     assert page.locator('.poster').count() == 5
     assert not any(x.startswith(('trainers/', 'practice/', 'preparation/', 'class-topics/')) for x in urls)
     assert 'fonts/inter.woff2' not in urls
-    # Budget the delivered document AND the shell without inline mobile fallbacks.
+    # Keep the first links ahead of the route catalog and independent of artwork.
     html = (root / 'index.html').read_bytes().replace(b'\r\n',b'\n')
-    assert len(gzip.compress(html,compresslevel=5)) < 80000
+    assert len(gzip.compress(html,compresslevel=5)) < 30000
+    assert len(gzip.compress(html.split(b'const topics=[')[0],compresslevel=5)) < 15000
+    assert b'data:image/webp;base64,' not in html and b'data:font/woff2;' not in html
     assert len(re.sub(rb'data:[^;]+;base64,[A-Za-z0-9+/=]+',b'',html)) < 80000
     assert html.count(b'id="home-critical"') == 1
     assert page.locator('.poster img').evaluate_all("imgs => imgs.length === 5 && imgs.every(img => img.naturalWidth > 0)")
@@ -65,5 +67,19 @@ with sync_playwright() as pw:
     page.wait_for_load_state('networkidle')
     assert page.locator('.poster').count() == 5
     assert not errors, errors
+    # Simulate an unresolved bootstrap script. The tab can recover without a second download.
+    slow = browser.new_page(viewport={'width':390,'height':844})
+    slow.add_init_script('''const delay=window.setTimeout.bind(window);
+        window.setTimeout=(fn,ms,...args)=>delay(fn,ms===12000?150:ms,...args);''')
+    held = []
+    slow.route('**/projector.js*', lambda route: held.append(route))
+    slow.goto(url, wait_until='commit')
+    slow.click('a.poster[href="#/class/9"]')
+    slow.get_by_role('button',name='Обновить страницу').wait_for(timeout=4000)
+    assert len(held) == 1
+    held[0].continue_()
+    slow.wait_for_selector('.grade-switch',timeout=5000)
+    assert not slow.get_by_text('Загрузка затянулась').count()
+    slow.close()
     browser.close()
 server.shutdown()

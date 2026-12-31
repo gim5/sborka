@@ -1,3 +1,11 @@
+const guestMirror = location.hostname === 'gim5.github.io' && location.pathname.startsWith('/sborka/');
+if (guestMirror) {
+  const note = document.createElement('aside');
+  note.className = 'shell ui-caption guest-notice';
+  note.style.cssText = 'text-align:center;padding:8px 0;color:var(--muted)';
+  note.innerHTML = 'Гостевая версия. Прогресс не передаётся в <a style="color:var(--grade8-link);text-decoration:underline" href="https://bazis5.ru/it/">личный кабинет</a>.';
+  document.querySelector('main')?.before(note);
+}
 const projectPages = (() => {
   const scale = ['Да','Скорее да','Скорее нет','Нет','Не пробовал(а)'];
   const questions = [
@@ -133,7 +141,9 @@ const projectPages = (() => {
   return new Map([
     ['/cabinet',{
       title:'Личный кабинет',
-      page:()=>'<div id="learner-page">Загрузка…</div>',
+      page:()=>guestMirror
+        ? '<h1>Гостевая версия</h1><a class="return" href="https://bazis5.ru/it/#/cabinet">Открыть кабинет на Базисе</a>'
+        : '<div id="learner-page">Загрузка…</div>',
       mount:()=>queueMicrotask(()=>window.dispatchEvent(new Event('learner-page')))
     }],
     ['/about',{title:'О проекте',page:about}],
@@ -146,7 +156,8 @@ const projectPages = (() => {
 
 
 // Отдельное пространство хранения для текущего входа. Никогда не загружаем гостевые записи.
-window.sborkaStudy = (() => {
+// GitHub Pages serves only guest materials, even while a legacy URL redirects.
+if (!guestMirror) window.sborkaStudy = (() => {
   const sessionKey = 'bazis.it.session.v1', cacheKey = 'bazis.it.tab.v1';
   let ticket = '', cache;
   try {
@@ -320,4 +331,4 @@ window.sborkaStudy = (() => {
 })();
 
 // Кабинет загружается независимо от каталога и гостевых тренажёров.
-import('./accounts/cabinet.mjs?v=2d1a32a8f426').catch(error => console.error('Кабинет недоступен', error));
+if (!guestMirror) import('./accounts/cabinet.mjs?v=2d1a32a8f426').catch(error => console.error('Кабинет недоступен', error));
