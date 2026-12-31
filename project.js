@@ -147,18 +147,40 @@ const projectPages = (() => {
 
 // Отдельное пространство хранения для текущего входа. Никогда не загружаем гостевые записи.
 window.sborkaStudy = (() => {
-  const sessionKey = 'sborka.learner.session.v1', cacheKey = 'sborka.study.tab.v1';
+  const sessionKey = 'bazis.it.session.v1', cacheKey = 'bazis.it.tab.v1';
   let ticket = '', cache;
   try {
     ticket = sessionStorage.getItem(sessionKey) || '';
     cache = JSON.parse(sessionStorage.getItem(cacheKey));
   } catch {}
-  if (!ticket || cache?.ticket !== ticket || Date.now() >= cache.until) {
+  const mathKey = 'bazis.math.v1';
+  function preserveMath() {
+    const math = JSON.parse(sessionStorage.getItem(mathKey));
+    if (math?.dirty && cache?.owner && math.token === ticket && cache.ticket === ticket) {
+      sessionStorage.setItem('bazis.math.pending.' + cache.owner,
+        JSON.stringify({state:math.state, revision:math.revision}));
+    }
+    sessionStorage.removeItem(mathKey);
+  }
+  function preserve() {
+    if (!cache?.owner || cache.ticket !== ticket) return;
+    if (cache.batch || cache.checks.length || Object.keys(cache.changed).length) {
+      const {batch,checks,changed} = cache;
+      const state = Object.fromEntries(Object.keys(changed).map(k => [k,cache.state[k]]));
+      sessionStorage.setItem('bazis.pending.' + cache.owner,JSON.stringify({batch,checks,changed,state}));
+    }
+  }
+  if (!ticket || !cache?.owner || cache.ticket !== ticket || !(cache.until > Date.now())) {
+    try { preserve(); preserveMath(); } catch {}
     ticket = '';
     cache = null;
     try { sessionStorage.removeItem(sessionKey); sessionStorage.removeItem(cacheKey); } catch {}
   }
-  let timer, writing, send;
+  let timer, writing, send, expiry;
+  if (ticket) expiry = setTimeout(() => {
+    window.sborkaStudy.suspend();
+    location.reload();
+  },cache.until-Date.now());
   const notify = text => {
     const node = document.querySelector('#study-state');
     if (node) node.textContent = text;
@@ -173,8 +195,8 @@ window.sborkaStudy = (() => {
     catch { notify('Недостаточно места в браузере. Оставь вкладку открытой.'); }
   }
   function queue() {
-    persist();
     notify('Сохраняем…');
+    persist();
     clearTimeout(timer);
     timer = setTimeout(flush,650);
   }
@@ -182,19 +204,38 @@ window.sborkaStudy = (() => {
   async function drain() {
     while (dirty() && ticket && send) {
       if (!cache.batch) {
-        const slots = Object.keys(cache.changed).slice(0,3).map(slot => ({
-          slot, value: cache.state[slot][0], previous: cache.state[slot][1]
-        }));
+        const slots = [], checks = [];
+        const batch = crypto.randomUUID();
+        const encoder = new TextEncoder();
+        // Count UTF-8 bytes once per record, including the JSON separators.
+        let remaining = 1200000 - encoder.encode(JSON.stringify({batch,slots,checks})).length;
+        const append = (list,item) => {
+          const cost = encoder.encode(JSON.stringify(item)).length + (list.length ? 1 : 0);
+          if (cost > remaining) return false;
+          list.push(item);
+          remaining -= cost;
+          return true;
+        };
+        for (const slot of Object.keys(cache.changed).slice(0,3)) {
+          const [value,previous] = cache.state[slot];
+          if (!append(slots,{slot,value,previous})) break;
+        }
+        for (const item of cache.checks.slice(0,80)) {
+          if (!append(checks,item)) break;
+        }
+        if (!slots.length && !checks.length) throw Error('oversize');
         for (const {slot} of slots) delete cache.changed[slot];
-        cache.batch = { batch:crypto.randomUUID(), checks:cache.checks.splice(0,80), slots };
+        cache.checks.splice(0,checks.length);
+        cache.batch = {batch,slots,checks};
         persist();
       }
       const {batch,slots} = cache.batch;
       const result = await send(ticket,cache.batch);
       if (!result) throw Error('expired');
-      if (!cache || cache.batch?.batch !== batch) return;
+      if (!cache || cache.batch?.batch !== batch) return false;
       if (result.duplicate) {
         const stored = await send(ticket,null);
+        if (!stored || cache?.batch?.batch !== batch) return false;
         result.conflicts = slots.filter(s=>stored.state[s.slot]?.[1] !== batch).map(s=>s.slot);
       }
       for (const {slot} of slots) {
@@ -207,8 +248,11 @@ window.sborkaStudy = (() => {
     if (ticket) notify(cache.conflict ? 'Есть более новая версия на другом устройстве. Войди заново, чтобы открыть её.' : 'Сохранено');
     return true;
   }
+  window.addEventListener('beforeunload',event=>{
+    if(ticket && dirty()){event.preventDefault();event.returnValue=''}
+  });
   function flush() {
-    if (!ticket || !send) return Promise.resolve(true);
+    if (!ticket || !send) return Promise.resolve(!dirty());
     if (!writing) writing = drain().catch(error=>{
       notify(error.message==='expired' ? 'Сеанс истёк. Войди заново.' : 'Не сохранено. Проверь сеть и нажми «Обновить».');
       return false;
@@ -241,10 +285,23 @@ window.sborkaStudy = (() => {
       if (!active()) return;
       if (!initial) throw Error('expired');
       const next = {ticket:value,until:Date.now()+7190000,state:initial.state,changed:{},checks:[],batch:null};
+      if (!initial.owner) throw Error('expired');
+      next.owner=initial.owner;
+      const key='bazis.pending.'+initial.owner;
+      const saved=JSON.parse(sessionStorage.getItem(key));
+      if(saved){
+        next.batch=saved.batch;next.checks=saved.checks;next.changed=saved.changed;
+        for(const entry of saved.batch?.slots||[])next.state[entry.slot]=[entry.value,entry.previous];
+        Object.assign(next.state,saved.state);
+      }
       sessionStorage.setItem(cacheKey,JSON.stringify(next));
       sessionStorage.setItem(sessionKey,value);
+      sessionStorage.removeItem(key);
     },
+    suspend() { try { preserve(); } catch {} this.logout(); },
     logout() {
+      clearTimeout(expiry);
+      try { preserveMath(); } catch { sessionStorage.removeItem(mathKey); }
       ticket = ''; cache = null; clearTimeout(timer);
       sessionStorage.removeItem(sessionKey);
       sessionStorage.removeItem(cacheKey);
@@ -263,4 +320,4 @@ window.sborkaStudy = (() => {
 })();
 
 // Кабинет загружается независимо от каталога и гостевых тренажёров.
-import('./accounts/cabinet.mjs?v=9').catch(error => console.error('Кабинет недоступен', error));
+import('./accounts/cabinet.mjs?v=2d1a32a8f426').catch(error => console.error('Кабинет недоступен', error));

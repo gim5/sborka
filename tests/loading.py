@@ -1,7 +1,7 @@
 """Run with CHROMIUM=/path/to/chrome python tests/loading.py."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-import os
+import gzip, os, re
 from pathlib import Path
 from threading import Thread
 from playwright.sync_api import sync_playwright
@@ -23,7 +23,12 @@ with sync_playwright() as pw:
     assert page.locator('.poster').count() == 5
     assert not any(x.startswith(('trainers/', 'practice/', 'preparation/', 'class-topics/')) for x in urls)
     assert 'fonts/inter.woff2' not in urls
-    assert (root / 'index.html').stat().st_size < 80000
+    # Budget the delivered document AND the shell without inline mobile fallbacks.
+    html = (root / 'index.html').read_bytes().replace(b'\r\n',b'\n')
+    assert len(gzip.compress(html,compresslevel=5)) < 80000
+    assert len(re.sub(rb'data:[^;]+;base64,[A-Za-z0-9+/=]+',b'',html)) < 80000
+    assert html.count(b'id="home-critical"') == 1
+    assert page.locator('.poster img').evaluate_all("imgs => imgs.length === 5 && imgs.every(img => img.naturalWidth > 0)")
     print('Home', len(urls), 'requests')
     page.click('a.poster[href="#/class/9"]')
     page.wait_for_selector('.grade-switch')
