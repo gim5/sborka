@@ -472,11 +472,24 @@ header .header,main:has(.posters){font-family:HomeInter,Arial,sans-serif}
 }</style>
   <link rel="stylesheet" href="design.css?v=0a2db249d673" media="print" onload="this.onload=null;this.media='all'"><noscript><link rel="stylesheet" href="design.css?v=0a2db249d673"></noscript>
   <link rel="stylesheet" href="projector.css?v=b942fc60ebb2" media="print" onload="this.onload=null;this.media='all'"><noscript><link rel="stylesheet" href="projector.css?v=b942fc60ebb2"></noscript>
+<style>
+.site-identity{display:flex;align-items:center;column-gap:4px;width:max-content;margin-right:auto}
+.header .site-identity .brand{margin:0}
+.site-picker{position:relative;margin:0;color:var(--text,#fff);text-align:left}
+.site-picker summary{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;padding:0;cursor:pointer;list-style:none;border-radius:12px}
+.site-picker summary::-webkit-details-marker{display:none}
+.site-picker summary::after{content:"";box-sizing:content-box;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.site-picker[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.site-picker summary:hover,.site-picker[open] summary,.site-picker a:hover{background:#ffffff12}
+.site-picker div{position:absolute;z-index:100;right:0;top:100%;display:grid;justify-content:stretch;gap:0;min-width:145px;padding:6px;border-radius:16px;background:var(--raised,#2b3038);box-shadow:0 10px 32px #0005}
+.site-picker a{display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:8px 14px;border:0;border-radius:12px;color:inherit;text-decoration:none;font-size:16px;line-height:1.3;font-weight:600}
+@media(max-width:400px){.header .site-identity .brand{gap:4px}.header .site-identity .brand span{font-size:1.28rem}.header .site-picker summary{width:36px}.header .site-picker div{right:-16px}}
+</style>
 </head>
 <body>
   <a class="skip" href="#main">К содержанию</a>
   <header><div class="shell header">
-    <a class="brand" href="#/" aria-label="Сборка, главная">
+    <div class="site-identity"><a class="brand" href="#/" aria-label="Сборка, главная">
       <svg viewBox="0 0 52 54" width="38" height="40" aria-hidden="true">
         <path fill="var(--logo-top,#ffc19b)" d="M3 14 25 1l23 13-11 6-12-7-11 7z"/>
         <path fill="var(--logo-left,#d8795b)" d="m3 14 11 6v14l11 7v12L3 40z"/>
@@ -484,6 +497,30 @@ header .header,main:has(.posters){font-family:HomeInter,Arial,sans-serif}
         <path fill="var(--logo-right,#ee9270)" d="m25 41 23-14v13L25 53z"/>
         <path fill="var(--logo-shadow,#af604a)" d="m14 20 11-7v9l-11 7z"/>
       </svg><span>сборка</span></a>
+    <details class="site-picker"><summary aria-label="Сменить раздел платформы"></summary>
+      <div><a href="https://bazis5.ru/">Базис</a><a href="https://bazis5.ru/math/">Аксиома</a></div>
+    </details>
+  </div>
+  <script>
+  (() => {
+    const picker = document.querySelector('.site-picker');
+    if (location.hostname === 'gim5.github.io' && new URLSearchParams(location.search).get('guest') === '1') {
+      picker.querySelector('a:last-child').href = 'https://gim5.github.io/axiom/?guest=1';
+    }
+    document.addEventListener('click', event => {
+      if (!picker.contains(event.target) || event.target.closest('a')) picker.open = false;
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && picker.open) {
+        picker.open = false;
+        picker.querySelector('summary').focus();
+      }
+    });
+    document.addEventListener('focusin', event => {
+      if (!picker.contains(event.target)) picker.open = false;
+    });
+  })();
+  </script>
     <button type="button" class="menu-toggle" aria-label="Меню" aria-expanded="false" aria-controls="site-nav">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
