@@ -332,3 +332,20 @@ if (!guestMirror) window.sborkaStudy = (() => {
 
 // Кабинет загружается независимо от каталога и гостевых тренажёров.
 if (!guestMirror) import('./accounts/cabinet.mjs?v=2d1a32a8f426').catch(error => console.error('Кабинет недоступен', error));
+
+const picker = document.querySelector('.site-picker');
+if (picker) {
+  if (guestMirror) picker.querySelector('a:last-child').href = 'https://gim5.github.io/axiom/?guest=1';
+  document.addEventListener('click', event => {
+    if (!picker.contains(event.target) || event.target.closest('a')) picker.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      picker.querySelector('summary').focus();
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+}
