@@ -17,7 +17,7 @@ const classTopics = (() => {
     }));
     if (topic.slidesLocked || topic.slides) {
       items.unshift({
-        id: 'slides', label: 'Презентация', iconName: 'presentation',
+        id: 'slides', label: topic.slidesPdf ? 'Открыть презентацию' : 'Скачать PPT', iconName: 'presentation',
         href: topic.slidesLocked || topic.slidesPdf ? sectionHref(grade, topic, 'slides') : topic.slides,
         locked: topic.slidesLocked, external: !topic.slidesLocked && !topic.slidesPdf
       });
@@ -98,13 +98,18 @@ const classTopics = (() => {
         item.href = '#' + lesson.route;
         item.label = lesson.title;
       }
-      rows.push({...item, kind: id === 'practice' && topic.practiceTitle ? 'trainers' : id});
+      if (id === 'lessons' && !lesson && topic.lessons?.length) {
+        const count = topic.lessons.reduce((sum, item) => sum + (item.cardCount || 1), 0) + (grade === '10' && topic.id === 'logic' ? 1 : 0);
+        item.hint = count + (count < 5 ? ' материала' : ' материалов');
+      }
+      rows.push({...item, kind: id});
     }
+    for (const trainer of topic.trainers || []) rows.push({...trainer, kind: 'trainers'});
     for (const lab of topic.labs || []) rows.push({...lab, kind: 'labs', external: !lab.href.startsWith('#/')});
     if (topic.test) rows.push({...topic.test, kind: 'test'});
     for (const [number, hint, task] of topic.vpr || []) {
       const path = task ? 'tasks/' + task : 'sections/topic-' + number;
-      rows.push({kind: 'vpr', label: 'ВПР № ' + number, hint, href: '#/vpr/' + grade + '/' + path});
+      rows.push({kind: 'vpr', label: 'ВПР № ' + number, hint, href: '#/vpr/' + grade + '/' + path});
     }
     return rows.map(row => ({...row, topic}));
   }
@@ -221,27 +226,39 @@ const classTopics = (() => {
       };
       const art = byType ? workArt : topicArt;
       const options = byType ? types.map(id => ({id, title: kinds[id]})) : topics;
+      const closed = o => !byType && o.slidesLocked && !rows.some(r => r.topic === o);
+      const optionLabel = o => o.title + (closed(o) ? ' (пока закрыто)' : '');
       const current = options.find(o => o.id === state[mode]) ||
         options.find(o => byType || rows.some(r => r.topic === o)) || options[0];
       if (!current) { box.textContent = 'Темы пока не добавлены.'; return; }
       state[mode] = current.id;
       save();
-      function link({topic, label, href, external, hint, kind}) {
-        const match = label.match(/^Лабораторная работа №\s*(\d+)\.\s*/);
+      function link({topic, label, href, external, hint, kind, number, subjects}) {
         const generic = byType && (label === kinds[kind] || kind === 'slides');
-        const title = generic ? topic.title : match ? label.slice(match[0].length) : label;
-        const caption = generic ? null : byType ? topic.title : hint;
-        return `<a href="${safe(href)}" aria-label="${safe([...new Set([label, hint, topic.title].filter(Boolean))].join(', '))}"
-          ${external ? 'target="_blank" rel="noopener noreferrer"' : ''}>
+        const title = generic ? topic.title : label;
+        const caption = [kind === 'slides' && byType ? label : hint,
+          byType && !generic ? (subjects || topic.title) : null].filter(Boolean).join(' / ');
+        const prefix = number ? '№ ' + number : '';
+        return `<a href="${safe(href)}" aria-label="${safe([...new Set([prefix, title, caption, subjects || topic.title].filter(Boolean))].join(', '))}"
+          ${external ? (kind === 'slides' ? 'download' : 'target="_blank" rel="noopener noreferrer"') : ''}>
           ${!byType && (label === kinds[kind] || kind === 'slides') ? workArt(kind) : ''}
-          ${match ? '<b>№ ' + match[1] + '</b>' : ''}
+          ${prefix ? '<b>' + prefix + '</b>' : ''}
           <span>${safe(title)}${caption ? '<small>' + safe(caption) + '</small>' : ''}</span>
           ${icon('arrow')}</a>`;
       }
       const groups = (byType ? [current.id] : types).map(k => {
-        const list = rows.filter(r => r.kind === k && (byType || r.topic === current));
+        let list = rows.filter(r => r.kind === k && (byType || r.topic === current));
         if (!list.length) return '';
-        if (byType) list.sort((a,b) => a.label.localeCompare(b.label, 'ru', {numeric:true}));
+        if (byType && k === 'vpr') {
+          const unique = new Map();
+          for (const row of list) {
+            const previous = unique.get(row.href);
+            if (previous) previous.subjects += ' / ' + row.topic.title;
+            else unique.set(row.href, {...row, subjects:row.topic.title});
+          }
+          list = [...unique.values()];
+        }
+        if (byType) list.sort((a,b) => (a.number || 0) - (b.number || 0) || a.label.localeCompare(b.label, 'ru', {numeric:true}));
         const heading = !byType && (list.length > 1 || (k !== 'slides' && list[0].label !== kinds[k]));
         return `<div class="${byType ? '' : 'work-group'}">
           ${heading ? '<h3>' + workArt(k) + kinds[k] + '</h3>' : ''}
@@ -257,9 +274,9 @@ const classTopics = (() => {
         <button data-mode="topic" aria-pressed="${!byType}">По темам</button>
         <button data-mode="type" aria-pressed="${byType}" ${types.length ? '' : 'disabled'}>По видам работ</button></div>
         <div class="course-picker">${art(current.id)}<label class="picker-label"><span aria-hidden="true">${safe(current.title)}</span><select aria-label="${byType ? 'Вид работы' : 'Тема'}">${options.map(o =>
-          `<option value="${o.id}" ${o === current ? 'selected' : ''}>${safe(o.title)}</option>`).join('')}</select></label></div>
+          `<option value="${o.id}" ${o === current ? 'selected' : ''}>${safe(optionLabel(o))}</option>`).join('')}</select></label></div>
         <div class="course-layout"><div class="course-menu">${options.map(o => {
-          return `<button data-choice="${o.id}" aria-pressed="${o === current}">${art(o.id)}${safe(o.title)}</button>`;
+          return `<button data-choice="${o.id}" aria-pressed="${o === current}">${art(o.id)}<span>${safe(o.title)}${closed(o) ? '<small class="ui-caption" style="display:block">Пока закрыто</small>' : ''}</span></button>`;
         }).join('')}</div>
         <div class="course-body" aria-live="polite">${panel}
         </div></div>`;
@@ -317,9 +334,11 @@ const classTopics = (() => {
     if (!topic) return null;
     if (route === '/class/7/practice/programs-and-data') {
       return {
-        title: topic.practiceTitle,
-        html: crumb([[`${grade} класс`, `#/class/${grade}`], [topic.title]]) +
-          '<div data-virtual-pc>Загрузка практической работы…</div>'
+        title: topic.trainers.find(item => item.href === '#' + route).label,
+        html: crumb(history.state?.trainerFrom === '#/train'
+          ? [['Тренажёры', '#/train'], ['Виртуальный компьютер']]
+          : [[`${grade} класс`, `#/class/${grade}`], [topic.title], ['Виртуальный компьютер']]) +
+          '<div data-virtual-pc>Загрузка тренажёра…</div>'
       };
     }
     if (section === 'slides' && topic.slidesLocked) {
@@ -343,7 +362,7 @@ const classTopics = (() => {
     }
     if (route === '/class/10/lessons/logic') {
       const card = `<a class="sl-card ll-card" href="#${quizRoute}"><span>${quizIcon}</span>
-        <strong>${quizTitle}</strong>${icon('arrow')}</a>`;
+        <span style="display:grid;gap:5px;min-width:0"><small class="ui-caption">Сетевая игра</small><strong>${quizTitle}</strong></span>${icon('arrow')}</a>`;
       content = `<div class="entries">${entries.map(lesson => lesson.card()).join('')}${card}</div>`;
     }
     if (groups?.length) {
@@ -404,7 +423,7 @@ const classTopics = (() => {
         if (computer.isConnected) mount(computer);
       }).catch(error => {
         console.error(error);
-        computer.textContent = 'Не удалось загрузить практическую работу. Обновите страницу.';
+        computer.textContent = 'Не удалось загрузить тренажёр. Обновите страницу.';
       });
     }
 

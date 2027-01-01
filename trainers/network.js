@@ -696,6 +696,8 @@ const networkLab = (() => {
     } catch {
       warn = 'Не удалось прочитать сохранение.';
     }
+    if (root.dataset.networkBuilder === 'true') d.mode = 3;
+    else if (d.mode === 3) d.mode = 0;
     const level = () => (d.mode === 2 ? 8 : d.mode === 3 ? 7 : d.l);
     const state = () => d.labs[level()];
     const name = (i) => esc(state().nodes[i].name);
@@ -1201,8 +1203,8 @@ const networkLab = (() => {
     };
     draw(null, false);
   }
-  function page(train = false) {
-    return `<section class="net-lab grade-10" data-lesson><h1><a class="nw-back" aria-label="Назад к ${train ? 'тренажёрам' : 'урокам'}" href="${train ? '#/train' : '#/class/10/lessons/computer-networks'}">←</a>${title}</h1><div class="nw-warning ui-warning" role="status"></div><div class="nw-content"></div></section>`;
+  function page(train = false, parent = ['Тренажёры','#/train']) {
+    return `<section class="net-lab grade-10" data-lesson data-network-builder="${train}"><h1><a class="nw-back" aria-label="Вернуться в раздел «${train ? parent[0] : '10 класс'}»" href="${train ? parent[1] : '#/class/10'}">←</a>${train ? 'Конструктор сетей' : title}</h1><div class="nw-warning ui-warning" role="status"></div><div class="nw-content"></div></section>`;
   }
   function card() {
     return `<a class="sl-card" href="#${route}"><strong>${title}</strong>${icon('arrow')}</a>`;

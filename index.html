@@ -650,7 +650,7 @@ function classPage(n, body = classTopics.catalog(n)){
           <h1>${n} класс</h1>
           ${['7','8','9','10','11'].map(g => `<a href="#/class/${g}" aria-label="${g} класс" ${g === n ? 'aria-current="page"' : ''}>${g}</a>`).join('')}
         </div>
-        ${n === '11' ? `<a class="grade-exam" href="#/ege/variant/saved">${icon('target')}Пробники ЕГЭ${icon('arrow')}</a>` : gradeBankLink(n)}
+        ${gradeBankLink(n)}
       </div>
       ${body}
     </div>`;
@@ -828,28 +828,8 @@ function bindEgeCheck(form) {
   });
 }
 
-function examTrainerLink(number) {
-  if (Number(number) === 8) {
-    const links = [['product','Перебор с повторениями'],['permutations','Перестановки']].map(([id,title]) =>
-      `<a class="variant-launch" href="#/class/11/lessons/${id}"><img width="40" height="40" src="class-art/python-${id}.webp" alt=""><strong>${title}</strong>${icon('arrow')}</a>`).join('');
-    return `<div class="counting-links">${links}</div>`;
-  }
-  const trainer = {
-    6: ['turtle', 'Черепаха', 'M4 17h16M5 17a7 7 0 0 1 14 0M18 12a3 3 0 1 1 3 3M7 17v2m10-2v2'],
-    7: ['sound', 'Звук и каналы связи', 'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'],
-    16: ['recursion', 'Рекурсия', 'M20 11a8 8 0 1 0-3 7M20 4v7h-7M9 10h5v5H9z'],
-    18: ['robot', 'Робот и монеты', 'M12 3v4M10 3h4M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 12v1m8-1v1m-6 3h4']
-  }[number];
-  if (!trainer) return '';
-  const [route, label, path] = trainer;
-  return `<a class="variant-launch" href="${route === 'turtle' ? '#/train/turtle' : route === 'recursion' ? '#/class/11/lessons/' + route : '#/ege/' + route}" title="${label}">
-    <span class="variant-launch-icon"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${path}"/></svg></span>
-    <strong>Научиться решать</strong>${icon('arrow')}
-  </a>`;
-}
-
 function task(number, sourceIndex) {
-  const trainer = examTrainerLink(number);
+  const trainer = examUI.examTrainerLink(number);
   const pool = topicExercises(number);
   const order = exerciseOrder(number);
   const exercises = order.length
@@ -921,28 +901,28 @@ const versions = {
   "class-topics/logic-predicates.js": "403a118837e8",
   "class-topics/logic-gates.js": "8c7bbf8b9f2e",
   "class-topics/lesson-quiz.js": "78af64dbcb3b",
-  "class-topics/dictionaries.js": "f2b1fa919880",
-  "class-topics/lists.js": "9837ff771760",
+  "class-topics/dictionaries.js": "38c52b6cbff9",
+  "class-topics/lists.js": "4b2e4a51a405",
   "class-topics/winter.js": "28c9e05310f1",
-  "class-topics/sieve.js": "1e0db40a4b80",
-  "class-topics/oge6.js": "812228f298e3",
+  "class-topics/sieve.js": "9ee2b1a43624",
+  "class-topics/oge6.js": "3089eb259038",
   "class-topics/oge6-course.js": "f73b2f324c99",
   "class-topics/graphs.js": "334b34d458fb",
   "class-topics/count-paths.js": "84d1fd90da93",
-  "class-topics/models.js": "e68f8a35e24c",
+  "class-topics/models.js": "9a7c82d3adb8",
   "class-topics/lesson-view.js": "f798c85fe2e7",
   "class-topics/logic.js": "fdf3da33fad5",
   "class-topics/data-encoding.js": "eaa740eb5bb1",
-  "trainers/network.js": "642272aafae1",
-  "class-topics/materials.js": "2f63411c485b",
-  "class-topics/topics.js": "361f5c08ae00",
+  "trainers/network.js": "0d7d2ed2920b",
+  "class-topics/materials.js": "b2b33792cc86",
+  "class-topics/topics.js": "712509101821",
   "practice/bank.js": "a4e91d724784",
-  "practice/software/test5.js": "2d8c3de3462a",
+  "practice/software/test5.js": "b568af124217",
   "practice/data-encoding.js": "d2555d7b78a1",
   "practice/information.js": "378cff5700d3",
   "practice/number-systems.js": "67f143af1947",
   "practice/logic.js": "022948c523e3",
-  "trainers/catalog.js": "90021402aaf4",
+  "trainers/catalog.js": "c595cb57d238",
   "trainers/turtle.js": "015bb9e1f674",
   "trainers/graph-paths.js": "1089d6518fa3",
   "trainers/pc.js": "472ddeeed31c",
@@ -953,9 +933,9 @@ const versions = {
   "trainers/robot.js": "7ae1477603d8",
   "trainers/sound-channel.js": "0fb7c94b39d9",
   "preparation/ege-figures.js": "f1e9b7a267f3",
-  "trainers/ege-variant.js": "b9aeb52c6601",
-  "preparation/workspace.js": "73ed3ad48f1d",
-  "preparation/banks.js": "35b08a32083d",
+  "trainers/ege-variant.js": "d9b93d127e8d",
+  "preparation/workspace.js": "5ee7d0e64665",
+  "preparation/banks.js": "1b9185429898",
   "preparation/ege/1.json": "ac422c228fa3",
   "preparation/ege/10.json": "0ba5b1b3d97a",
   "preparation/ege/11.json": "873ca41daedb",
@@ -1053,10 +1033,17 @@ function resource(path){
   return request;
 }
 function gradeBankLink(grade){
-  const item = {7:['/vpr/7','ВПР за 7 класс'],8:['/vpr/8','ВПР за 8 класс'],9:['/oge','ОГЭ']}[grade];
+  const item = {7:['/vpr/7','ВПР за 7 класс'],8:['/vpr/8','ВПР за 8 класс'],9:['/oge','ОГЭ'],11:['/ege','ЕГЭ']}[grade];
   return item ? `<a class="grade-exam" href="#${item[0]}">${icon('target')}Подготовка к ${item[1]}${icon('arrow')}</a>` : '';
 }
 let navigation=0;
+function trainerParent(){
+  const from = history.state?.trainerFrom;
+  const grade = /^#\/class\/(7|8|9|10|11)$/.exec(from)?.[1];
+  if (grade) return [grade+' класс', from];
+  if (from === '#/oge/sections/9') return ['ОГЭ № 9', from];
+  return ['Тренажёры','#/train'];
+}
 async function render(focus=false){
   const ticket=++navigation;
   const previous = location.hash.slice(1) || '/';
@@ -1158,9 +1145,9 @@ async function showRoute(route, ticket, focus){
   if(route==='/')html=home();
   else if(grade && Object.hasOwn(gradeArt,grade)){html=classPage(grade);title=grade+' класс';}
   else if(route==='/class/10/lab/1'){
-    title='Лабораторная работа № 1. Исследование запросов для поисковых систем';
+    title='Лабораторная работа № 1. Поисковые запросы';
     html='<div id="search-lab">Загрузка…</div>';
-    import('./practice/search/lab.js?v=9').then(({mount})=>{
+    import('./practice/search/lab.js?v=10').then(({mount})=>{
       const host=main.querySelector('#search-lab');
       if(host && !host.shadowRoot) mount(host);
     }).catch(error=>{
@@ -1216,9 +1203,9 @@ async function showRoute(route, ticket, focus){
     html=crumb([['Python','#/python'],[title]])+pythonCatalog.stepik();
   }
   else if(/^\/train\/python(?:\/|$)/.test(route)){
-    tab='python'; title='Python с нуля';
+    tab='python'; title='От алгоритма к программе';
     html=crumb([['Python','#/python'],[title,route==='/train/python'?null:'#/train/python']])+'<div id="python-course">Загрузка курса…</div>';
-    import('./trainers/python/course.js').then(({mount})=>{
+    import('./trainers/python/course.js?v=2').then(({mount})=>{
       if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#python-course'),route,icon('arrow'));
     }).catch(error=>{console.error(error);const box=main.querySelector('#python-course');if(box)box.textContent='Не удалось открыть курс. Обнови страницу.'});
   }
@@ -1230,10 +1217,10 @@ async function showRoute(route, ticket, focus){
       if(location.hash.slice(1)===route) window.pythonUnmount=mount(main.querySelector('#file17'),examExercises[17],sequencePrototypes);
     }).catch(error=>{console.error(error);const box=main.querySelector('#file17');if(box)box.textContent='Не удалось открыть тренажёр. Обновите страницу.'});
   }
-  else if(route==="/train/pc"){html=crumb([["Тренажёры","#/train"],["Сборка компьютера"]])+'<section class="pc-lab"></section>';tab="train";title="Сборка компьютера"}
-  else if(route==="/train/network"){html=networkLab.page(true);tab="train";title=networkLab.title}
-  else if(route==="/train/circuits"){html=crumb([["Тренажёры","#/train"],["Конструктор логических схем"]])+'<section class="circuit-lab"></section>';tab="train";title="Конструктор логических схем"}
-  else if(route==='/train/graph-paths'){html=crumb([['Тренажёры','#/train'],['Пути в графе']])+graphPaths.page();tab='train';title='Пути в графе';}
+  else if(route==="/train/pc"){html=crumb([trainerParent(),["Сборка компьютера"]])+'<section class="pc-lab"></section>';tab="train";title="Сборка компьютера"}
+  else if(route==="/train/network"){html=networkLab.page(true,trainerParent());tab="train";title="Конструктор сетей"}
+  else if(route==="/train/circuits"){html=crumb([trainerParent(),["Конструктор логических схем"]])+'<section class="circuit-lab"></section>';tab="train";title="Конструктор логических схем"}
+  else if(route==='/train/graph-paths'){html=crumb([trainerParent(),['Пути в графе']])+graphPaths.page();tab='train';title='Пути в графе';}
   else if(route==='/train/powers'){html=crumb([['Тренажёры','#/train'],['Степени двойки']])+powersTrainer.page();tab='train';title='Степени двойки';}
   else if(route==='/train/logic'){html=logicTrainerPage();tab='train';title='Логические элементы';}
   else html='<h1>Страница не найдена</h1><a class="return" href="#/">Вернуться на главную</a>';
@@ -1291,6 +1278,9 @@ if (initialHome) upgradePosters();
 clearTimeout(bootTimer);
 window.removeEventListener('hashchange',bootWait);
 window.addEventListener('hashchange',event=>{
+  if ((/^#\/train\/(pc|network|circuits|graph-paths)$/.test(location.hash) || location.hash === '#/class/7/practice/programs-and-data') && !history.state?.trainerFrom) {
+    history.replaceState({...history.state,trainerFrom:new URL(event.oldURL).hash},'');
+  }
   if (/^#\/(train\/turtle|class\/11\/lessons\/turtle)$/.test(location.hash)) {
     const from = new URL(event.oldURL).hash;
     if (/^#\/(train$|class\/11|ege\/6(?:\/|$))/.test(from)) history.replaceState({...history.state,turtleFrom:from},'');

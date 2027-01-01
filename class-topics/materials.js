@@ -7,10 +7,11 @@ function lessonCard(route, title) {
 }
 
 function pythonLesson(id, title) {
+  const exam = {files:17, recursion:16, product:8, permutations:8, turtle:6}[id];
   return {
     card: () => `<a class="sl-card" href="#/class/11/lessons/${id}">
 
-      <strong>${title}</strong>${icon('arrow')}</a>`
+      <span style="display:grid;gap:5px;min-width:0">${exam ? `<small class="ui-caption">ЕГЭ № ${exam}</small>` : ''}<strong>${title}</strong></span>${icon('arrow')}</a>`
   };
 }
 
@@ -36,7 +37,7 @@ const classMaterials = {
     },
     {
       id: 'computer',
-      labs: [{label: "Сборка компьютера", href: "#/train/pc"}],
+      trainers: [{label: "Сборка компьютера", href: "#/train/pc"}],
       vpr: [[1, 'Устройства компьютера']],
       title: 'Компьютер – универсальное устройство обработки данных',
       slidesLocked: true,
@@ -47,12 +48,11 @@ const classMaterials = {
     {
       id: 'programs-and-data',
       vpr: [[2, 'Файлы и папки'], [3, 'Расширения файлов'], [13, 'Поиск файлов и текста']],
-      practice: '#/class/7/practice/programs-and-data',
-      practiceTitle: 'Виртуальный компьютер',
-      test: {label: 'Тест №5', href: '#/class/7/test/5'},
+      trainers: [{label: 'Виртуальный компьютер', href: '#/class/7/practice/programs-and-data'}],
+      test: {label: 'Тест № 5. Программное обеспечение компьютера', href: '#/class/7/test/5'},
       labs: [
-        {label: 'Лабораторная работа №2. Программное обеспечение компьютера', href: 'practice/software/index.html'},
-        {label: 'Лабораторная работа №3. Поиск файлов средствами операционной системы', href: 'practice/file-search/index.html'},
+        {number: 2, label: 'Программное обеспечение компьютера', href: 'practice/software/index.html'},
+        {number: 3, label: 'Поиск файлов средствами операционной системы', href: 'practice/file-search/index.html'},
       ],
       title: 'Программы и данные',
       slidesLocked: true,
@@ -62,8 +62,8 @@ const classMaterials = {
     },
     {
       id: 'computer-networks',
-      labs: [{label: "Конструктор сетей", href: "#/train/network"}],
-      vpr: [[4, 'Адрес файла в сети'], [9, 'Скорость передачи']],
+      trainers: [{label: "Конструктор сетей", href: "#/train/network"}],
+      vpr: [[4, 'Адрес файла в сети'], [9, 'Передача информации']],
       title: 'Компьютерные сети',
       slidesLocked: true,
       practiceTasks: [],
@@ -72,7 +72,7 @@ const classMaterials = {
     },
     {
       id: 'text-documents',
-      vpr: [[10, 'Объём текста'], [12, 'Форматирование'], [13, 'Поиск в тексте'], [14, 'Создание документа']],
+      vpr: [[10, 'Объём текста'], [12, 'Форматирование'], [13, 'Поиск файлов и текста'], [14, 'Все задания']],
       title: 'Текстовые документы',
       slidesLocked: true,
       practiceTasks: [],
@@ -90,7 +90,7 @@ const classMaterials = {
     },
     {
       id: 'multimedia-presentations',
-      vpr: [[14, 'Презентация «Рябина»', 'vpr7-14-24']],
+      vpr: [[14, 'Задача 24. Презентация «Рябина»', 'vpr7-14-24']],
       title: 'Мультимедийные презентации',
       slidesLocked: true,
       practiceTasks: [],
@@ -110,7 +110,7 @@ const classMaterials = {
     },
     {
       id: 'logic',
-      labs: [{label: 'Конструктор логических схем', href: '#/train/circuits'}],
+      trainers: [{label: 'Конструктор логических схем', href: '#/train/circuits'}],
       vpr: [[5, 'Логические высказывания'], [6, 'Таблицы истинности'], [10, 'Таблицы истинности для трёх и четырёх переменных']],
       title: 'Элементы математической логики',
       slidesLocked: true,
@@ -177,7 +177,7 @@ const classMaterials = {
     },
     {
       id: 'algorithms-and-programs',
-      lessons: [{route:'/class/9/lessons/algorithms-and-programs', card:()=>ogeSix.launch()}],
+      lessons: [{route:'/class/9/lessons/algorithms-and-programs', title:'ОГЭ № 6. Анализ программы', card:()=>ogeSix.launch()}],
       title: 'Разработка алгоритмов и программ',
       slidesLocked: true,
       practiceTasks: [],
@@ -212,7 +212,7 @@ const classMaterials = {
   10: [
     {
       id: 'computer-hardware',
-      labs: [{label: "Сборка компьютера", href: "#/train/pc"}],
+      trainers: [{label: "Сборка компьютера", href: "#/train/pc"}],
       title: 'Устройство компьютера',
       slides: 'files/class-10/01-computer-hardware.ppt',
       practiceTasks: [],
@@ -280,8 +280,8 @@ const classMaterials = {
         lessonCard('/class/10/lessons/logic-venn', 'Множества и диаграммы Венна'),
         lessonCard('/class/10/lessons/logic-predicates', 'Предикаты, кванторы и множества'),
         lessonCard('/class/10/lessons/logic-gates', 'Логические элементы компьютера')],
-      labs: [{label: 'Конструктор логических схем', href: '#/train/circuits'},
-        {label: 'Лабораторная работа №1. Исследование запросов для поисковых систем', href: '#/class/10/lab/1'}],
+      trainers: [{label: 'Конструктор логических схем', href: '#/train/circuits'}],
+      labs: [{number: 1, label: 'Поисковые запросы', href: '#/class/10/lab/1'}],
       title: 'Логика',
       slides: 'files/class-10/06-logic.ppt',
       slidesPdf: 'files/class-10/06-logic.pdf',
@@ -317,10 +317,11 @@ const classMaterials = {
     {
       id: 'python',
       title: 'Python',
+      practice: '#/class/11/lessons/sieve-41', practiceTitle: 'Поиск простых чисел',
       lessons: [lessonCard('/class/11/lessons/list-comprehensions', 'Генераторы списков'),
         lessonCard('/class/11/lessons/dictionaries', 'Словари'),
         lessonCard('/class/11/lessons/winter-python', 'Новогодняя почта на Python'),
-        {card:()=>`<div class="sv-entry">${pythonLesson('sieve','Простые числа и решето Эратосфена').card()}
+        {cardCount:2, card:()=>`<div class="sv-entry">${pythonLesson('sieve','Простые числа и решето Эратосфена').card()}
           <a class="sl-card" href="#/class/11/lessons/sieve-41">
             <span style="display:grid;gap:5px;min-width:0">
               <small style="color:#ffcb98;font-weight:600">Практическая работа</small>

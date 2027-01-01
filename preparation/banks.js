@@ -290,7 +290,9 @@ const preparation = (() => {
     const card = taskCard(bank, task, { inputId: 'practice-answer', label: 'Условие' });
     const content = task.answer.type === 'robot' ? `<form data-task="${id}">${card}</form>` : task.answer.type === 'short' ? `<form data-task="${id}">${card}</form>` : card;
     if (numberedTask) {
-      const trainer = bank.file === 'oge' && section.id === '6' ? ogeSix.launch(true) : '';
+      const trainer = bank.file === 'oge' && section.id === '6' ? ogeSix.launch(true)
+        : bank.file === 'oge' && section.id === '9'
+          ? `<a class="variant-launch" href="#/train/graph-paths"><img width="40" height="40" src="trainers/icons/graph.webp" alt=""><strong>Пути в графе</strong>${icon('arrow')}</a>` : '';
       const { controls, pager } = exerciseNavigation(bank, data, section, id);
       const links = data.sections.map(item => {
         const label = safe(`№ ${item.number} – ${item.title}`);

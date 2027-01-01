@@ -10,6 +10,7 @@ const trainerCatalog = (() => {
     ['ЕГЭ', '/ege/sound', 'sound', 'Звук и каналы связи', 'Рассчитайте время передачи звукового файла', 'ЕГЭ № 7'],
     ['ЕГЭ', '/ege/robot', 'robot', 'Робот и монеты', 'Найдите наибольшую и наименьшую сумму монет на пути', 'ЕГЭ № 18'],
     ['Основы', '/train/pc', 'pc', 'Сборка компьютера', 'Подберите комплектующие и запустите компьютер'],
+    ['Основы', '/class/7/practice/programs-and-data', 'desktop', 'Виртуальный компьютер', 'Изучите программы и поработайте с файлами', '7 класс'],
     ['Основы', '/train/network', 'network', 'Конструктор сетей', 'Изучите оборудование и соберите сеть двух кабинетов'],
     ['Основы', '/train/circuits', 'circuits', 'Конструктор логических схем', 'Соберите схему и изучите таблицу истинности'],
     ['Основы', '/train/powers', 'powers', 'Степени двойки', 'Найдите значение степени или её показатель'],
@@ -19,7 +20,7 @@ const trainerCatalog = (() => {
 
   function card([category, path, art, title, description, label = category]) {
     return `<a href="#${path}" class="ui-card" data-category="${category}">
-      <span class="trainer-picture" aria-hidden="true"><img class="trainer-art" src="trainers/icons/${art}.webp" width="72" height="72" alt=""></span>
+      <span class="trainer-picture" aria-hidden="true"><img class="trainer-art" src="${art === 'desktop' ? 'class-art/computer' : 'trainers/icons/' + art}.webp" width="72" height="72" alt=""></span>
       <span class="trainer-copy"><small>${label}</small><strong>${title}</strong>
       <span class="ui-caption">${description}</span></span>${icon('arrow')}</a>`;
   }

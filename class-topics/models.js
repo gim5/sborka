@@ -754,15 +754,14 @@ ${txt(left - 26, 111, wall ? 'x' : x + ' м')}${txt(200, top + h + 25, wall ? '�
         '</a>',
       page: () =>
         '<div class="models grade-9" data-lesson><div class="mr">' +
+        '<a class="ui-button secondary icon-only" href="' + back + '" aria-label="К урокам темы" title="К урокам темы">←</a>' +
         img +
         '<h1>' +
         title +
         '</h1>' +
         btn('menu', 'Содержание') +
         (n ? btn('condition', 'Условие') : '') +
-        '<a class="ui-button secondary" href="' +
-        back +
-        '">К урокам темы</a></div><nav aria-label="Шаги"></nav><div class="ui-card" id="modelBody"></div><dialog class="ui-dialog"></dialog></div>',
+        '<span class="ui-caption" data-position></span></div><nav aria-label="Шаги"></nav><div class="ui-card" id="modelBody"></div><dialog class="ui-dialog"></dialog></div>',
       mount: (main) => mount(main, steps, route, slug),
     };
   });
@@ -873,6 +872,7 @@ ${txt(left - 26, 111, wall ? 'x' : x + ' м')}${txt(200, top + h + 25, wall ? '�
         .join('');
     }
     function header() {
+      $('[data-position]').textContent = (pos + 1) + ' из ' + steps.length;
       $('nav').innerHTML = steps
         .map((s, i) => {
           const label = i + 1 + '. ' + s[2] + '. ' + status(s);

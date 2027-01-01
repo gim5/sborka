@@ -2,7 +2,7 @@ export function mount(host) {
 const root=host.attachShadow({mode:'open'});
 root.innerHTML=`<link rel="stylesheet" href="${new URL('./lab.css?v=8',import.meta.url)}">
 <header><a href="#/class/10" aria-label="Вернуться в 10 класс">← 10 класс</a>
-<h1><span>Лабораторная работа&nbsp;№&nbsp;1</span> Поисковые запросы</h1>
+<h1><span>Лабораторная работа&nbsp;№&nbsp;1</span> Поисковые запросы<small id="lab-count" style="display:block;font-size:0.85rem;text-transform:none;letter-spacing:normal;margin-top:5px"></small></h1>
 <button id="clear" title="Начать заново" aria-label="Начать заново">↻</button></header>
 <nav aria-label="Этапы работы"></nav>
 <p id="storage" role="status"></p>
@@ -233,9 +233,13 @@ function conclusions(){
   <details><summary>Сравнить число страниц на диаграммах</summary>${[1,2,3].map(chart).join('')}</details>
   ${summary.map((q,i)=>note('note'+i,q)).join('')}`;
 }
+function updateCount(){
+  $('#lab-count').textContent='Выполнено '+$('nav').querySelectorAll('[data-done]').length+' из 6';
+}
 function render(){
   const p=Number.isInteger(s.page)&&s.page>=1&&s.page<=7?s.page:s.page===0&&s.fourSteps?0:1;
   $('nav').innerHTML=[1,2,3,4,5,6].map(i=>`<button data-page="${i}" ${completed(i)?'data-done':''} ${p===i?'class="current" aria-current="step"':''}>${i}.&nbsp;${names[i]}</button>`).join('');
+  updateCount();
   $('article').innerHTML=p===0?intro():p<4?experiment(p):p===4?conclusions():p===7?report():
     `<h2>${names[p]}</h2><p>Считай данные точными. Запиши решения в тетрадь.</p>`+Array.from({length:5},(_,i)=>task(i+(p===6?5:0))).join('');
   if(p===6)$('article').insertAdjacentHTML('beforeend',submission());
@@ -274,6 +278,7 @@ root.addEventListener('input',({target:f})=>{
     }
   }
   if(k!=='surname'&&k!=='student')$('nav [aria-current]')?.removeAttribute('data-done');
+  updateCount();
   save();
 });
 root.addEventListener('focusout',({target:f})=>{

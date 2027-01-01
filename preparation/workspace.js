@@ -101,5 +101,26 @@ const examUI = (() => {
     };
     body.before(open);
   }
-  return {workspace, controls, bindAnswer, enhance};
+  function examTrainerLink(number) {
+    if (Number(number) === 8) {
+      const links = [['product','Перебор с повторениями'],['permutations','Перестановки']].map(([id,title]) =>
+        `<a class="variant-launch" href="#/class/11/lessons/${id}"><img width="40" height="40" src="class-art/python-${id}.webp" alt=""><strong>${title}</strong>${icon('arrow')}</a>`).join('');
+      return `<div class="counting-links">${links}</div>`;
+    }
+    const trainer = {
+      6: ['turtle', 'Черепаха', 'M4 17h16M5 17a7 7 0 0 1 14 0M18 12a3 3 0 1 1 3 3M7 17v2m10-2v2'],
+      7: ['sound', 'Звук и каналы связи', 'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4'],
+      17: ['files', 'Файлы в Python', 'M5 3h10l4 4v14H5zM14 3v6h5M8 13h8M8 17h8'],
+      16: ['recursion', 'Рекурсия', 'M20 11a8 8 0 1 0-3 7M20 4v7h-7M9 10h5v5H9z'],
+      18: ['robot', 'Робот и монеты', 'M12 3v4M10 3h4M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2ZM8 12v1m8-1v1m-6 3h4']
+    }[number];
+    if (!trainer) return '';
+    const [route, label, path] = trainer;
+    return `<a class="variant-launch" href="${route === 'turtle' ? '#/train/turtle' : ['recursion','files'].includes(route) ? '#/class/11/lessons/' + route : '#/ege/' + route}" title="${label}">
+      <span class="variant-launch-icon"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${path}"/></svg></span>
+      <strong>${label}</strong>${icon('arrow')}
+    </a>`;
+  }
+
+  return {workspace, controls, bindAnswer, enhance, examTrainerLink};
 })();
