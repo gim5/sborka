@@ -1,6 +1,6 @@
 const softwareTest = (() => {
   const route = '/class/7/test/5';
-  const title = 'Тест №5';
+  const title = 'Тест № 5';
   const key = 'software5-v1';
   let state, panel, message, busy = false;
 
@@ -9,7 +9,7 @@ const softwareTest = (() => {
       <div class="bank-page bank-overview software-test">
         <h1>Программное обеспечение компьютера</h1>
         <article class="exercise-card">
-          <div class="test5-title">${icon('questions')} Тест №5</div>
+          <div class="test5-title">${icon('questions')} Тест № 5</div>
           <div data-test5-body></div>
           <div data-test5-alert role="alert"></div>
         </article>

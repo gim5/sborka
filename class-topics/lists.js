@@ -45,8 +45,9 @@ ${p[1]} ${p[2]}:
       <path d="M22 14H11v52h11m36-52h11v52H58"/><path stroke="#d3bfff" d="M21 40h10"/><path stroke="#9acaff" d="M35 40h10"/><path stroke="#97e3ce" d="M49 40h10"/></svg><strong>${title}</strong>${icon('arrow')}</a>`;
   }
   function page() {
-    return crumb([['11 класс','#/class/11'],['Python',back],['Урок']])+`
-    <div class="sl lc" data-lesson><h1>${title}</h1>
+    return `
+    <div class="sl lc" data-lesson><h1><a class="ui-button secondary icon-only" aria-label="К урокам Python" href="${back}">←</a> ${title}</h1>
+    <div data-position class="ui-caption"></div>
     <div class="sl-tabs">${tabs.map((t,i)=>`<button data-lctab="${i}">${t}</button>`).join('')}</div>
     <section></section><div class="sl-row"><span data-prev></span><button class="lc-next"></button>
     <button data-reset aria-label="Начать заново" title="Начать заново">↻</button></div></div>`;
@@ -82,6 +83,7 @@ ${p[1]} ${p[2]}:
     new ResizeObserver(draw).observe(panel);
     function render() {
       root.append(next.parentElement);
+      root.querySelector('[data-position]').textContent=(tab+1)+' из '+tabs.length;
       root.querySelectorAll('[data-lctab]').forEach((b,i)=>b.setAttribute('aria-pressed',i===tab));
       const n=step[tab], test=tab===2;
       let end=0;

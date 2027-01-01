@@ -46,8 +46,9 @@ const sieveLesson = (() => {
   function page(route) {
     const lab = route===routes[1];
     const heading = lab ? work+' «'+practiceTitle+'»' : title;
-    return {title:heading,html:crumb([['11 класс','#/class/11'],['Python','#/class/11/lessons/python'],[lab?work:'Простые числа']])+
-      `<section class="sv" data-lesson><h1>${heading}</h1>
+    return {title:heading,html:
+      `<section class="sv" data-lesson><h1><a class="ui-button secondary icon-only" aria-label="К урокам Python" href="#/class/11/lessons/python">←</a> ${heading}</h1>
+      <div class="ui-caption" data-position></div>
       <div class="sv-bar">${lab?'':tabs.map((t,i)=>`<button data-tab="${i}"><small>${practical.includes(i)?'Практика':'Теория'}</small>${t}</button>`).join('')}
       ${link(lab?0:1)}<button data-reset title="Сбросить текущий раздел" aria-label="Сбросить текущий раздел">↻</button></div>
       <div class="sv-body"></div></section>`};
@@ -230,6 +231,7 @@ def sieve(n):
     function draw(){
       cancel();
       const i=data.tab??0;
+      if(!lab) root.querySelector('[data-position]').textContent=(i+1)+' из '+tabs.length;
       root.querySelectorAll('[data-tab]').forEach((el,j)=>{
         el.setAttribute('aria-pressed',j===i);
         el.classList.toggle('solved',!!data['done'+j]);

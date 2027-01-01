@@ -118,7 +118,7 @@ export function mount(root, route, arrow) {
   function map() {
     const last = all.find((x) => x.id === db.last);
     const total = all.filter(x => complete(x) || previouslyCompleted(x.id)).length;
-    return `<h1>Python. От алгоритма к программе</h1>
+    return `<h1>От алгоритма к программе</h1>
       <p>Начни с команд робота и дойди до самостоятельной обработки данных. На каждое занятие отведено 45 минут.</p>
       <div class="row">${link(last ? url(last.id, db[last.id].tab) : url(all[0].id), (last ? 'Продолжить – ' + last.title : 'Начать') + arrow, 'primary')}
       <strong>Завершено ${total} из ${all.length}</strong><progress value="${total}" max="${all.length}" aria-label="Прогресс курса"></progress>${btn('notes', 'Весь конспект')}</div>

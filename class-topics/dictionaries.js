@@ -124,8 +124,9 @@ sum(d.values())  # 7 голосов</pre>Метод <code>values()</code> даё
   ];
 
   function page() {
-    return crumb([['11 класс','#/class/11'],['Python',back],['Урок']])+`
-    <div class="sl dict" data-lesson><h1>${title}</h1>
+    return `
+    <div class="sl dict" data-lesson><h1><a class="ui-button secondary icon-only" aria-label="К урокам Python" href="${back}">←</a> ${title}</h1>
+    <div data-position class="ui-caption"></div>
     <div class="sl-tabs">${tabs.map(t=>`<button data-tab>${t}</button>`).join('')}</div>
     <section><h2>Куда пропал номер телефона?</h2>
       <p>Что вернёт <code>a[1]</code>, если перед телефоном вставить фамилию? А <code>d["телефон"]</code>?</p>
@@ -248,6 +249,7 @@ d[c] = old + 1</pre>
       };
     }
     function open(i,scroll=true) {
+      root.querySelector('[data-position]').textContent=(i+1)+' из '+tabs.length;
       select(all('[data-tab]'),i);
       panels.forEach((panel,j)=>panel.hidden=i!==j);
       state.tab=i;

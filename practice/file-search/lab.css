@@ -127,7 +127,7 @@ ol>li{padding-left:33px}
 }
 
 
-.back{display:inline-block;color:var(--g);font-size:15px;margin-bottom:8px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--g);font-size:15px}
 nav button.active .num,nav button.done .num{background:var(--g);color:white}
 :focus-visible{outline:3px solid #a02b60;outline-offset:3px}
 main,article,.head>div{overflow-wrap:anywhere;min-width:0}

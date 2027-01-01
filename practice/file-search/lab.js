@@ -42,7 +42,7 @@ try {
 } catch {}
 function nav(){
   try { if(!ended) sessionStorage.setItem(draftKey, JSON.stringify({i,vals,student,group,word})); } catch {}
-let count=data.filter((_,j)=>ok(j)).length;$('#status').textContent='Пройдено '+count+' из 6 этапов';$('progress').value=count;
+let count=data.filter((_,j)=>ok(j)).length;$('#status').textContent='Выполнено '+count+' из 6';$('progress').value=count;
 $('nav').innerHTML=data.map(([t],j)=>`<button ${i===j?'aria-current="step"':''} class="${i===j?'active ':''}${ok(j)?'done':''}" onclick="go(${j})"><span class="num">${ok(j)?'✓':j+1}</span><span>${t}</span></button>`).join('');
 }
 function update(){nav();$('#msg').textContent=''}

@@ -182,7 +182,7 @@ function createExamVariant(oge = null) {
     return `<div class="variant-launchers">
       ${card(trainingMode, 'Тренировка', 'grid', 'Без таймера')}
       ${card(soloMode, 'Пробник', 'file', 'С таймером')}
-    </div><a class="variant-group-link" href="#${archiveRoute}">${oge ? "<span>Учителю</span>Мои варианты" : "Архив пробников"}</a>
+    </div><a class="variant-group-link" href="#${archiveRoute}">${oge ? "<span>Учителю</span>Мои пробники" : "Архив пробников"}</a>
       <a class="variant-group-link exam-teacher" href="${setupUrl()}"><span>Учителю</span>Пробник для группы</a>`;
   }
 
@@ -342,7 +342,7 @@ function createExamVariant(oge = null) {
     const links = items => items.map(({ name, code }) =>
       `<a href="${setupUrl(code)}">${safe(name)} <small>${readGroup(code).minutes} мин</small>${icon('arrow')}</a>`).join('');
     return `<section class="variant-library">
-      <p class="variant-note">Мои варианты хранятся в этом браузере. Для переноса на другой компьютер скачайте вариант без результатов учеников.</p>
+      <p class="variant-note">Мои пробники хранятся в этом браузере. Для переноса на другой компьютер скачайте вариант без результатов учеников.</p>
       ${links(personal)}
       <label class="variant-secondary">Загрузить вариант<input type="file" accept=".json,application/json" data-restore></label>
       <p role="status" data-restore-status></p></section>`;
@@ -489,10 +489,10 @@ function createExamVariant(oge = null) {
 
   function page(route) {
     if (isArchive(route)) {
-      const title = 'Прошедшие пробники ЕГЭ';
+      const title = 'Архив пробников ЕГЭ';
       const links = publishedGroups.map(item =>
         `<a class="variant-secondary" href="#${item.route}">${safe(item.name)}${icon('arrow')}</a>`).join('');
-      return { title, html: crumb([['11 класс', '#/class/11'], [title]]) +
+      return { title, html: crumb([['Подготовка', '#/preparation'], ['ЕГЭ', '#/ege'], [title]]) +
         `<section class="variant-wrap"><h1>${title}</h1><div class="variant-actions">${links}</div></section>` };
     }
     const published = publishedGroups.find(item => item.route === route);
@@ -508,19 +508,19 @@ function createExamVariant(oge = null) {
           <p class="answer-value"><strong>Ответ:</strong> ${safe(answer)}</p>
         </article>`;
       }).join('') : '<p>Вариант временно недоступен.</p>';
-      return { title, html: crumb([['Пробники ЕГЭ', '#' + archiveRoute], [title]]) +
+      return { title, html: crumb([['Подготовка', '#/preparation'], ['ЕГЭ', '#/ege'], ['Архив пробников ЕГЭ', '#' + archiveRoute], [title]]) +
         `<section class="variant-wrap"><h1>${safe(title)}</h1><div style="display:grid;gap:16px">${tasks}</div></section>` };
     }
     if (route === libraryRoute) {
       const title = oge ? 'Мои пробники' : 'Личные варианты';
-      return { title, html: crumb([oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]) +
+      return { title, html: crumb([['Подготовка', '#/preparation'], oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]) +
         `<section class="variant-wrap"><h1>${title}</h1>${library()}
         <a class="variant-primary" href="${setupUrl()}">Создать пробник</a></section>` };
     }
     const mode = routeData(route);
     const { organizer, group, training, invalid, part } = mode;
     const title = organizer ? 'Пробник для группы' : training ? 'Тренировочный вариант' : oge ? 'Пробник ОГЭ' : 'Пробник ЕГЭ';
-    const breadcrumbs = crumb([oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]);
+    const breadcrumbs = crumb([['Подготовка', '#/preparation'], oge ? ['ОГЭ', '#/oge'] : ['ЕГЭ', '#/ege'], [title]]);
     if (invalid) {
       return { title, html: breadcrumbs + '<h1>Вариант недоступен</h1><p>Проверьте ссылку или попросите преподавателя прислать новую.</p>' };
     }
